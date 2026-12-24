@@ -45,6 +45,12 @@ A function matches when the compiler's output for our source equals the original
 
 Other regions and versions have not been examined.
 
+## How this was made
+
+Most of this work was done by AI agents, directed by the maintainer. They wrote the reconstructed source, including its names and comments, as well as the tools and the documentation. The review that each accepted state goes through was also done by an AI agent, separate from the ones that wrote the code. It was not a line-by-line review by a person.
+
+The matches do not depend on trusting any of that: they are byte comparisons with the original executable, and anyone with the game and the compiler can repeat them. Names, comments and functions that do not match have no such proof, so read them critically and [report mistakes](CONTRIBUTING.md#reporting-a-mistake). Contributors are free to work with or without AI tools.
+
 ## Goals
 
 1. Source for every function of the game that compiles to the original's bytes.
