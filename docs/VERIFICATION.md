@@ -58,7 +58,7 @@ One seed is not enough: use 1, 77 and 5303. `SAME` with all three is evidence th
 - Bytes are those of the original's functions without the jump tables behind them, each byte once. The size of our compiled code is never used.
 - A byte that two functions share has the lower of their states.
 - A few functions have an uncertain end in the original. They are counted as functions, but their bytes are left out. When such a function is matched, its end is known and its bytes join the total, so the total can grow. The last time, `0x12E100` in `src/d/hud.c` added its 357 bytes: 3,472,059 became 3,472,416.
-- Code of the SDK, the C runtime and FESL is not counted.
+- FESL has a table of its own and is never added to the game's code. Code of the SDK and the C runtime is not counted.
 
 `python tools/progress.py` counts from `config/functions.csv`.
 

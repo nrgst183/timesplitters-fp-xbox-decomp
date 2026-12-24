@@ -10,7 +10,7 @@ Four states, always kept apart:
   written    source exists; its behaviour is not verified
   missing    no source yet
 Bytes are those of the original's functions without the jump tables behind them, each byte once. A byte that two functions share counts for the lower state.
-Functions whose end in the original is uncertain are counted, but their bytes are left out. XDK, C runtime and FESL code is never part of these figures.
+Functions whose end in the original is uncertain are counted, but their bytes are left out. XDK and C runtime code is never part of these figures. FESL, the network library, is counted by itself.
 """
 import collections, csv, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,19 +18,20 @@ j = lambda *a: os.path.join(ROOT, *a)
 STATES = ("matching", "tested", "written", "missing")
 START, END = "<!-- progress:start (written by tools/progress.py) -->", "<!-- progress:end -->"
 
-def count():
+def count(kind="game"):
     functions, level, uncertain = collections.Counter(), {}, set()
     with open(j("config", "functions.csv"), encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            if r["kind"] != "game":
+            if r["kind"] != kind:
                 continue
-            functions[r["state"]] += 1
+            state = r["state"] or "missing"
+            functions[state] += 1
             a = int(r["address"], 16)
             for x in range(a, a + int(r["size"] or 0)):
                 if r["end"] == "uncertain":
                     uncertain.add(x)
                 else:
-                    level[x] = max(level.get(x, 0), STATES.index(r["state"]))
+                    level[x] = max(level.get(x, 0), STATES.index(state))
     n = collections.Counter(STATES[k] for x, k in level.items() if x not in uncertain)
     if set(functions) - set(STATES) or not functions:
         sys.exit("INCOMPLETE: config/functions.csv is empty or has an unknown state")
@@ -50,7 +51,7 @@ def percent(part, whole):
     tenth = (2000 * part + whole) // (2 * whole)
     return "<0.1%" if tenth == 0 else ">99.9%" if tenth == 1000 else f"{tenth / 10:.1f}%"
 
-def block(c, accepted):
+def block(c, l, accepted):
     f, b = c["functions"], c["bytes"]
     line = lambda name, k: f"| {name} | {f[k]:,} | {percent(f[k], f['total'])} | {b[k]:,} | {percent(b[k], b['total'])} |"
     return "\n".join([
@@ -61,7 +62,9 @@ def block(c, accepted):
         "| State of the game's own code | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
         line("**Matching**: identical bytes, every address verified", "matching"), line("**Tested, not matching**: passed the recorded differential tests", "tested"),
         line("**Written, not verified**: source exists, behaviour not established", "written"), line("**Not written**", "missing"),
-        f"| Total | {f['total']:,} | 100% | {b['total']:,} | 100% |", END])
+        f"| Total | {f['total']:,} | 100% | {b['total']:,} | 100% |", "",
+        "| FESL network library, counted separately | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
+        f"| **Matching** | {l['functions']['matching']:,} of {l['functions']['total']:,} | {percent(l['functions']['matching'], l['functions']['total'])} | {l['bytes']['matching']:,} of {l['bytes']['total']:,} | {percent(l['bytes']['matching'], l['bytes']['total'])} |", END])
 
 def main():
     c = count(); stored = json.load(open(j("config", "progress.json"), encoding="utf-8")); wrong = []
@@ -71,7 +74,7 @@ def main():
     text = open(j("README.md"), encoding="utf-8").read()
     if text.count(START) != 1 or text.count(END) != 1:
         sys.exit("INCOMPLETE: README.md does not have its progress markers")
-    a, z = text.index(START), text.index(END) + len(END); new = block(c, stored["accepted"])
+    a, z = text.index(START), text.index(END) + len(END); new = block(c, count("fesl"), stored["accepted"])
     if "--write" in sys.argv and not wrong:
         open(j("README.md"), "w", encoding="utf-8", newline="\n").write(text[:a] + new + text[z:])
     elif text[a:z] != new:

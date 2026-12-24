@@ -21,11 +21,17 @@ Accepted state of 2026-12-24. Percentages are rounded to one decimal place.
 | **Written, not verified**: source exists, behaviour not established | 295 | 2.8% | 558,532 | 16.1% |
 | **Not written** | 64 | 0.6% | 1,320 | <0.1% |
 | Total | 10,488 | 100% | 3,472,416 | 100% |
+
+| FESL network library, counted separately | Functions | Share | Code bytes | Share |
+|---|---:|---:|---:|---:|
+| **Matching** | 0 of 891 | 0% | 0 of 114,094 | 0% |
 <!-- progress:end -->
 
 These four states are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
 
-The figures cover the game's own code only. The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes) and 891 functions of the FESL 1.4 network library (114,094 bytes). These are not being decompiled and are not counted above. Another 31,998 bytes in the game's code range belong to no known function. Most of them are jump tables.
+The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but work on it has not started, and it is always counted separately.
+
+The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes). These are not being decompiled. Another 31,998 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
 **There is no playable build.** The source compiles file by file and is compared function by function. It has never been linked into an executable, and none of it has run on a console or inside the game.
 
@@ -53,7 +59,7 @@ The matches do not depend on trusting any of that: they are byte comparisons wit
 
 ## Goals
 
-1. Source for every function of the game that compiles to the original's bytes.
+1. Source for every function of the game, and of the FESL library in it, that compiles to the original's bytes.
 2. Source that people can read and maintain. A match does not justify code that nobody would write.
 3. An honest record of what is proven, what is tested and what is only believed.
 4. In the long run, a complete program that can be linked, run and studied.
