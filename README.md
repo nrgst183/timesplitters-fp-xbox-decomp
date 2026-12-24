@@ -29,7 +29,7 @@ Accepted state of 2026-12-24. Percentages are rounded to one decimal place.
 
 These four states are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
 
-The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but work on it has not started, and it is always counted separately.
+The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but comes last: the game's own code has priority, and work on FESL starts when that is finished. It is always counted separately.
 
 The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes). These are not being decompiled. Another 31,998 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
