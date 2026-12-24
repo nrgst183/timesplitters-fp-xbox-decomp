@@ -1,0 +1,2 @@
+address,first,second,function,cleanup,construct,destroy,reason
+0x030680,??1FeslAddress@@UAE@XZ,??1FeslBuffer@@UAE@XZ,0x039760,0x3d1920,0x03a253,0x03a2a6,"The buffer at [ebp-908h] of 0x39760 is made by the constructor of FeslBuffer and destroyed in line by the destructor of its base, 0x3A9D40; the clean-up of the same object calls 0x30680"

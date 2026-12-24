@@ -1,0 +1,13 @@
+#ifndef CHRTYPE_H
+#define CHRTYPE_H
+/* what belongs to a kind of character. Not in actors.h: 0x1A2470 depends on the declarations in sight */
+
+typedef struct ChrTypeInfo {    /* 20 bytes, by Chr.type48 */
+    float unk00;
+    float unk04, unk08;         /* 0x04 copied to Chr.turnLimit and Chr.unkB24 */
+    int   unk0C;
+    int   flags;                /* 0x10 */
+} ChrTypeInfo;
+ASSERT_SIZE(ChrTypeInfo, 20);
+extern ChrTypeInfo flt_53C4F8[];
+#endif

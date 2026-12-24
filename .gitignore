@@ -1,0 +1,39 @@
+# Your own copy of the game, local settings and build output. None of this may be committed.
+/orig/
+/build/
+/config/local.json
+/tests/cases/
+/tests/replay/
+.venv/
+__pycache__/
+*.pyc
+
+# Game images, game data and proprietary development files
+*.xbe
+*.iso
+*.pak
+*.xmv
+*.obj
+*.lib
+*.pdb
+*.exe
+*.dll
+
+# Analysis databases and dumps
+*.i64
+*.idb
+*.id0
+*.id1
+*.nam
+*.til
+*.gzf
+*.gpr
+*.rep/
+*.dmp
+
+# Editors and systems
+.vscode/
+.vs/
+.idea/
+Thumbs.db
+.DS_Store

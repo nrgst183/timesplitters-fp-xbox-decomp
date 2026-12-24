@@ -1,0 +1,2 @@
+address,name,header,owner,caller,reason
+0x0174e0,sub_174E0,include/chrFlags.h,src/a/game1.c,0x259b22,"0x259930 keeps the counter dword_5201EC in ebp over this call and uses it at 0x259995; behind the call at 0x259A7E, whose body it cannot see, it is read again (0x259AAC, 0x259960)"

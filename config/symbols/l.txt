@@ -1,0 +1,2 @@
+0x35DE60 stageFolded35DE60
+0x78AD20 frontVars

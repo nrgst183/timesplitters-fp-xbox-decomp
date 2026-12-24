@@ -1,0 +1,17 @@
+0x352770 netSetDriver
+0x3533F0 netIsActive
+0x353760 netPlayerName
+0x353820 netSendPacket
+0x353A90 netSendToAll
+0x353C00 netPlayerLabel
+0x353FE0 netSendMessage
+0x355EC0 netIsHost
+0x355F10 netIsClient
+0x35E960 onlineIsLive
+0x35EB30 onlineStatSet
+0x359390 netEntityFromId
+0x359400 netWriteEntity
+0x3594B0 netReadEntity
+0x35AF40 netOwnsEntity
+0x35BE90 netSendOwned
+0x35DE60 returnOne

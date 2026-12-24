@@ -1,0 +1,103 @@
+# TimeSplitters: Future Perfect — Xbox Decompilation
+
+A matching decompilation of the original Xbox version of *TimeSplitters: Future Perfect* (2005): C and C++ source that compiles, with the original compiler, to the same machine code as the retail executable.
+
+This repository contains source code, tools and documentation. It contains no game executable, no assets and no Microsoft development files. You need your own copy of the game to check anything against it. Please read the [legal notes](docs/LEGAL.md).
+
+## Progress
+
+<!-- progress:start (written by tools/progress.py) -->
+Accepted state of 2026-12-24. Percentages are rounded to one decimal place.
+
+| Matching | Progress | Share | Count |
+|---|---|---:|---:|
+| Game functions | `████████████████████████████░░` | 96.4% | 10,107 of 10,488 |
+| Game code bytes | `█████████████████████████░░░░░` | 83.4% | 2,897,019 of 3,472,416 |
+
+| State of the game's own code | Functions | Share | Code bytes | Share |
+|---|---:|---:|---:|---:|
+| **Matching**: identical bytes, every address verified | 10,107 | 96.4% | 2,897,019 | 83.4% |
+| **Tested, not matching**: passed the recorded differential tests | 22 | 0.2% | 15,545 | 0.4% |
+| **Written, not verified**: source exists, behaviour not established | 295 | 2.8% | 558,532 | 16.1% |
+| **Not written** | 64 | 0.6% | 1,320 | <0.1% |
+| Total | 10,488 | 100% | 3,472,416 | 100% |
+<!-- progress:end -->
+
+These four states are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
+
+The figures cover the game's own code only. The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes) and 891 functions of the FESL 1.4 network library (114,094 bytes). These are not being decompiled and are not counted above. Another 31,998 bytes in the game's code range belong to no known function. Most of them are jump tables.
+
+**There is no playable build.** The source compiles file by file and is compared function by function. It has never been linked into an executable, and none of it has run on a console or inside the game.
+
+## What "matching" means
+
+A function matches when the compiler's output for our source equals the original function byte for byte, after every call target and data address has been resolved and checked against the original. A match is strong evidence that the source is equivalent to what the developers compiled. It says nothing about names or comments: the retail executable has no symbols, so nearly all names here are ours, and some are guesses.
+
+## Target
+
+| | |
+|---|---|
+| Game | TimeSplitters: Future Perfect, original Xbox, retail |
+| Title ID | `0x45410066` (North American region flag, version 1) |
+| Executable | `default.xbe`, 6,270,976 bytes, built 28 February 2005 |
+| SHA-256 | `3cfd001a84fc3e08175d6c4b2e42ebf49577a089b5d0bd87ac724f61a41816bc` |
+| Compiler | Visual C++ 7.1 (13.10.3077) from Xbox SDK 5849 |
+
+Other regions and versions have not been examined.
+
+## Goals
+
+1. Source for every function of the game that compiles to the original's bytes.
+2. Source that people can read and maintain. A match does not justify code that nobody would write.
+3. An honest record of what is proven, what is tested and what is only believed.
+4. In the long run, a complete program that can be linked, run and studied.
+
+See the [roadmap](docs/ROADMAP.md).
+
+## What works today
+
+- All source files compile with the original compiler and one common set of flags.
+- `tools/check.py` compares every function with the original and verifies every address and constant it refers to.
+- `tools/difftest.py` runs our version and the original's side by side in a CPU emulator, for functions that do not match.
+- `tools/verify.py` checks that no accepted match has been lost.
+
+## What does not
+
+- The unfinished functions are mostly the larger ones, which is why the share of bytes is lower than the share of functions. [docs/UNFINISHED.md](docs/UNFINISHED.md) lists every one.
+- Most of the game's global data is declared but not defined, so the program cannot be linked.
+- Many structure fields are unknown and are named after their offset (`unk4C`). Many functions are still called `sub_` and their address.
+- A few functions are [known to behave slightly differently](docs/KNOWN_DEVIATIONS.md) from the original.
+
+The remaining functions are hard for one main reason: this compiler's choice of registers, stack slots and instruction order depends on details of the source that leave no other trace. A function can be logically complete and still differ in two instructions.
+
+## Getting started
+
+You need Windows, Python 3.12, your own `default.xbe` and your own copy of Xbox SDK 5849. [docs/SETUP.md](docs/SETUP.md) has the details. Then:
+
+```
+python tools/check.py src/a/playsound.c   compare one file with the original
+python tools/verify.py                    check everything
+```
+
+Without the game or the SDK you can still read the source, improve names and documentation, and run `python tools/verify.py --quick`.
+
+## Contributing
+
+Contributions are welcome, from a single better name to a large function. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+| Document | Contents |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | choosing work, claiming it, submitting it, reporting mistakes |
+| [docs/SETUP.md](docs/SETUP.md) | prerequisites and configuration |
+| [docs/STRUCTURE.md](docs/STRUCTURE.md) | what is where |
+| [docs/STANDARDS.md](docs/STANDARDS.md) | which source is accepted, and which is not even if it matches |
+| [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md) | how to get a match: a method and known compiler patterns |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | the tools, what they prove, how progress is counted |
+| [docs/SYSTEMS.md](docs/SYSTEMS.md) | what is known about the game's main objects |
+| [docs/QUIRKS.md](docs/QUIRKS.md) | oddities of the original that are kept on purpose |
+| [docs/KNOWN_DEVIATIONS.md](docs/KNOWN_DEVIATIONS.md) | where our source is known to differ in behaviour |
+| [docs/UNFINISHED.md](docs/UNFINISHED.md) | every function that is still open |
+
+## Legal
+
+This is an independent, unofficial research and preservation project. It is not affiliated with, endorsed by or supported by the rights holders of the game, by Microsoft or by anyone else connected with the original. All trademarks belong to their owners. No license has been chosen for this repository yet. Details are in [docs/LEGAL.md](docs/LEGAL.md).

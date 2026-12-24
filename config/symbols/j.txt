@@ -1,0 +1,10 @@
+0x2400E0 propGroupCount
+0x240560 propDataByName
+0x240020 propGroupFirst
+0x240070 propGroupList
+0x2402B0 propSetName
+0x240410 propClearName
+0x2404D0 propLeaveGroup
+0x2570E0 slideSound
+0x257400 loopSounds
+0x2574A0 impactSounds

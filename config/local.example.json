@@ -1,0 +1,4 @@
+{
+  "xdk": "<folder of XDK 5849>/xbox",
+  "clang": "<folder of clang>/clang.exe"
+}
