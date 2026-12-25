@@ -159,12 +159,6 @@ static __forceinline float vecDot(Vec3 *a, Vec3 *b)
 {
     return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
-static __forceinline void vecSub(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
 static __forceinline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
 {
     out->x = a->y * b->z - a->z * b->y;
@@ -172,7 +166,6 @@ static __forceinline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = a->x * b->y - a->y * b->x;
 }
 
-/* NONMATCHING: two registers are exchanged in the cross product; everything else is the same; differential test INCOMPLETE (11 runs the same, 32% executed) */
 /* lays a corpse along the ground below it, at most 1.5 degrees at a time if it is to happen gradually */
 void sub_B2FD0(Prop *p, int gradual)
 {
@@ -189,8 +182,11 @@ void sub_B2FD0(Prop *p, int gradual)
     sub_C3E60(&p->pos, 0.1f, F32(dword_7B0C7C, 0xA0), &ground, 0, 0);
     if (ground) {
         Vec3 a, b, n;
-        vecSub(&b, &ground->points[1].pos, &ground->points[0].pos);
-        vecSub(&a, &ground->points[2].pos, &ground->points[1].pos);
+        int i;
+        for (i = 0; i < 3; i++) {                       /* both edges axis by axis: with one after the other b.z and a.y are in each other's register */
+            (&b.x)[i] = (&ground->points[1].pos.x)[i] - (&ground->points[0].pos.x)[i];
+            (&a.x)[i] = (&ground->points[2].pos.x)[i] - (&ground->points[1].pos.x)[i];
+        }
         n.x = b.y * a.z - b.z * a.y;
         n.y = b.z * a.x - b.x * a.z;
         n.z = b.x * a.y - b.y * a.x;

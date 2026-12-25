@@ -725,8 +725,8 @@ static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = (a->x * b->y) - (a->y * b->x);
 }
 
-/* NONMATCHING: 165 of 696 instructions, 47 without registers, frame exact, 25 bytes more: plane.z is kept in a register over the loop, and the cross product and
-   the scaling of the plane use other ones; the original clears numOut only in front of the inner loop (so written the size is 9 off, but more registers differ).
+/* NONMATCHING: 114 of 696 instructions, 21 without registers and stack places, frame exact, 28 bytes more: the original clears numOut in front of the first isInside and
+   walks its pointer to the next point only in the inner loop, which looks like to[numOut] without a variable out (so written 15 are left, but two products turn).
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (94, 98 and 86 runs the same, none different, 97 to 100% of the code run)
    cut a mark to the shape of a face, 0 when nothing is left. sides: the sides of the face that it goes over */
 static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3 *origin, int packed, signed char *index, int n, CutSide *sides)
@@ -741,15 +741,15 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
     float dist;
 
     if (n >= 3) {
-        Vec3 a, b, d1, d2;
+        Vec3 a, b, c, d1, d2;
         float len;
 
         sub_12D80(&a.x, points, &origin->x, packed, index[0]);
         sub_12D80(&b.x, points, &origin->x, packed, index[1]);
-        sub_12D80(&plane.x, points, &origin->x, packed, index[2]);
-        d2.x = plane.x - b.x;
-        d2.y = plane.y - b.y;
-        d2.z = plane.z - b.z;
+        sub_12D80(&c.x, points, &origin->x, packed, index[2]);
+        d2.x = c.x - b.x;
+        d2.y = c.y - b.y;
+        d2.z = c.z - b.z;
         d1.x = a.x - b.x;
         d1.y = a.y - b.y;
         d1.z = a.z - b.z;
@@ -843,7 +843,7 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
     v0.x = t->points[(v + 3) % 4].x; v0.y = t->points[(v + 3) % 4].y; v0.z = t->points[(v + 3) % 4].z;
     v1.x = t->points[v].x; v1.y = t->points[v].y; v1.z = t->points[v].z;
     for (i = 0; i < count; i++) {
-        Vec3 *p, flat;
+        Vec3 *p;
         float d, f;
 
         if (i & 1)
@@ -851,12 +851,9 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
         else
             p = &from[(int)(count - ((unsigned int)i >> 1)) % count];
         d = ((p->x * plane.x + p->y * plane.y) + p->z * plane.z) - dist;
-        flat.x = p->x - d * plane.x;
-        flat.y = p->y - d * plane.y;
-        flat.z = p->z - d * plane.z;
-        p->x = flat.x;
-        p->y = flat.y;
-        p->z = flat.z;
+        p->x -= d * plane.x;
+        p->y -= d * plane.y;
+        p->z -= d * plane.z;
         if (packed) {
             t->points[i].x = p->x - origin->x;
             t->points[i].y = p->y - origin->y;
@@ -1044,9 +1041,6 @@ static Tracked *sub_114290(TrackedRef *m, int u, int v, Prop *owner, int matrix,
     t->unk96 = -1;
     return 0;
 }
-
-/* turn the four bytes round */
-#define SWAP_BYTES(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
 
 /* the colour of a mark for the other setting of the game */
 static __inline unsigned int markColour(int type)

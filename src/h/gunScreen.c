@@ -297,9 +297,12 @@ static __inline float tableSin(float angle)
     return dword_7A38A0[(int)(angle + 0.5f) & 2047];
 }
 
+/* half a side of a strip of light */
+#define HALF_SIDE(side) ((side) * 0.5f)
+
 /* the picture hangs over the gun: beams from the muzzle to its upper edge, the picture, its disturbances, strips of light and sparks. world: not used.
-   NONMATCHING, size the same: the edges of a strip of light: x1 is worked out first, in the original y1 (0x34D849 to 0x34D868); the way of a band is compared in xmm0, in the original
-   in xmm3 (0x34DB10). Differential test, seeds 1, 77, 5303: INCOMPLETE. On made-up valid records 1,000 runs the same, 99% of the code (evidence, not a verdict) */
+   HALF_SIDE is a guess: without its brackets two sums at the edges of a strip add the other way round (0x34D849 to 0x34D868).
+   The half between two beams is no side of a strip and stays plain: with the macro there too the function does not match. */
 void sub_34CAA0(float *world, float *local, Vec3 *pos)
 {
     if (dword_7676B8) {
@@ -391,9 +394,8 @@ void sub_34CAA0(float *world, float *local, Vec3 *pos)
         glow = texGetId(285);
         sub_1ED50(glow);
         for (i = 0; i < 3; i++) {
-            Band *band = &dword_5354E8[i];
-            float y0 = 0.5f - band->height * 0.5f, x0 = band->x - band->width * 0.5f;
-            float x1 = x0 + band->width, y1 = band->height + y0;
+            float y0 = 0.5f - HALF_SIDE(dword_5354E8[i].height), x0 = dword_5354E8[i].x - HALF_SIDE(dword_5354E8[i].width);
+            float y1 = y0 + dword_5354E8[i].height, x1 = x0 + dword_5354E8[i].width;
             unsigned int colour = ((unsigned int)(unsigned char)(sub_153BD0() * dword_7676D4 * 27.0f) << 24) | 0x467F7F;
             Vec3 side, below, p1, p2, p3;
 
@@ -418,18 +420,18 @@ void sub_34CAA0(float *world, float *local, Vec3 *pos)
             sub_1F0F0(glow, (Vec3 *)&at, &p1, &p2, &p3, colour, colour, colour, colour, 0.0f, 0.0f, 1.0f, 1.0f);
         }
         for (i = 0; i < 3; i++) {
-            Band *band = &dword_5354E8[i];
             float round = (dword_7DE318 % 60) * 0.016666668f;
 
-            if (band->way < 0.0f)
+            if (dword_5354E8[i].way < 0.0f)
                 round = 1.0f - round;
             for (n = 0; n < 4; n++) {
-                float fade = band->way > 0.0f ? n * 0.25f : 1.0f - n * 0.25f;
+                float part = n * 0.25f;
+                float fade = dword_5354E8[i].way > 0.0f ? part : 1.0f - part;
                 float turn = (n * 0.02f + round) * 6.2831855f;
-                float radius = band->height * 0.5f;
+                float radius = HALF_SIDE(dword_5354E8[i].height);
                 float along = tableCos(turn) * radius + 0.5f;
                 float front = tableSin(turn) * radius;
-                float down = band->x - front * 0.1f;
+                float down = dword_5354E8[i].x - front * 0.1f;
                 unsigned int colour = ((unsigned int)(fade * dword_7676D4 * 80.0f) << 24) | 0x28467F;
 
                 screenPlace((Vec3 *)&at, along, down, front);

@@ -79,7 +79,6 @@ extern unsigned char byte_535234;
 void sub_341980(TextOverlay *, int, int, float);
 void sub_A1FA0(Prop *prop, Vec4 *corners);      /* of its box */
 unsigned int sub_19CC0(int);
-int  sub_19D30(void);
 int  sub_18060(int kind, void *key, int index, float x, float y, float depth);
 void sub_FA190(int count, int size, int flag, float x0, float y0, float x1, float y1, float dx0, float dy0, float dx1, float dy1, int colour);
 extern ParticleDef dword_765F40;

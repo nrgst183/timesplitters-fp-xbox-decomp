@@ -60,7 +60,6 @@ static StreamEntry *g_streamEntries;                         /* 0x7087A4 */
 static int dword_7087B0;
 static Block *g_blocks;                 /* 7087BC */
 
-void  sub_192A0(void *);
 void  debugNull();
 
 static TexRef *dword_708780;
@@ -750,8 +749,7 @@ static void sub_87A70(ScreenPoly *out, ScreenPoly *in, float limit, int axis)
     }
 }
 
-/* NONMATCHING: the two pointers of the last loop are moved on in the other order, 2 instructions of 276, same size. SAME with seeds 1, 77 and 5303.
-   Cuts a polygon to a part of the screen and works out where its corners are */
+/* Cuts a polygon to a part of the screen and works out where its corners are. The first cut reads the polygon itself, the others what the last one left */
 static void sub_87BB0(ScreenPoly *poly, int x0, int x1, int y0, int y1)
 {
     ScreenPoly other, *to = &other, *from = poly, *swap;
@@ -760,12 +758,12 @@ static void sub_87BB0(ScreenPoly *poly, int x0, int x1, int y0, int y1)
 
     any = 0;
     all = 1;
-    for (i = 0; i < from->count; i++) {
-        if (0.0f > from->v[i].w) {
-            from->outside[i] = 1;
+    for (i = 0; i < poly->count; i++) {
+        if (0.0f > poly->v[i].w) {
+            poly->outside[i] = 1;
             any = 1;
         } else {
-            from->outside[i] = 0;
+            poly->outside[i] = 0;
             all = 0;
         }
     }
@@ -828,7 +826,7 @@ static void sub_87BB0(ScreenPoly *poly, int x0, int x1, int y0, int y1)
 
     any = 0;
     all = 1;
-    limit = 0.0f - ((float)y0 - (float)dword_7E71C8->cy) / (float)dword_7E71C8->halfHeight;
+    limit = -(((float)y0 - (float)dword_7E71C8->cy) / (float)dword_7E71C8->halfHeight);
     for (i = 0; i < from->count; i++) {
         if (from->v[i].y > from->v[i].w * limit) {
             from->outside[i] = 1;
@@ -851,9 +849,9 @@ static void sub_87BB0(ScreenPoly *poly, int x0, int x1, int y0, int y1)
 
     any = 0;
     all = 1;
-    limit = 0.0f - ((float)y1 - (float)dword_7E71C8->cy) / (float)dword_7E71C8->halfHeight;
+    limit = -(((float)y1 - (float)dword_7E71C8->cy) / (float)dword_7E71C8->halfHeight);
     for (i = 0; i < from->count; i++) {
-        if (from->v[i].y < (from->v[i].w * limit)) {
+        if (from->v[i].y < from->v[i].w * limit) {
             from->outside[i] = 1;
             any = 1;
         } else {
@@ -872,8 +870,10 @@ static void sub_87BB0(ScreenPoly *poly, int x0, int x1, int y0, int y1)
 
     poly->count = from->count;
     for (i = 0; i < from->count; i++) {
-        poly->v[i].x = ((float)dword_7E71C8->halfWidth * from->v[i].x) / from->v[i].w + (float)dword_7E71C8->cx;
-        poly->v[i].y = (float)dword_7E71C8->cy - ((float)dword_7E71C8->halfHeight * from->v[i].y) / from->v[i].w;
+        Vec4 *v = &poly->v[i];
+
+        v->x = ((float)dword_7E71C8->halfWidth * from->v[i].x) / from->v[i].w + (float)dword_7E71C8->cx;
+        v->y = (float)dword_7E71C8->cy - ((float)dword_7E71C8->halfHeight * from->v[i].y) / from->v[i].w;
     }
     poly->hidden = 0;
 }
@@ -1301,7 +1301,8 @@ static __inline void portalSetAll(int i, int mask)
 
 /* NONMATCHING: 17 of 220 instructions: two pairs of registers, and the padding that follows from their code. Differential test: INCOMPLETE with
    seeds 1, 77 and 5303 (instruction and memory limit; 32 to 70% executed, 15 runs the same, none different) */
-/* every tick: which rooms are needed; those that are not go, those that were read come in */
+/* every tick: which rooms are needed; those that are not go, those that were read come in.
+   The next piece of the heap is worked out in the test and in the step, as in the functions of the heap above; stepped once and tested then, two pairs of registers differ */
 void sub_88EA0(void)
 {
     char name[64];
@@ -1310,14 +1311,16 @@ void sub_88EA0(void)
 
     if (!g_bgStreaming)
         return;
-    do {
+    for (;;) {
         if (h->locked) {
             h->unk08++;
             if (h->unk08 >= 2)
                 streamHeapFree(h);
         }
+        if ((char *)h + h->size >= (char *)g_streamHeap + STREAM_HEAP_SIZE)
+            break;
         h = (HeapNode *)((char *)h + h->size);
-    } while ((char *)h < (char *)g_streamHeap + STREAM_HEAP_SIZE);
+    }
     for (i = 0; i < g_numRooms; i++)
         g_streamEntries[2312 + i].flags &= ~1;
     for (i = 0; i < g_numViews; i++) {
@@ -2942,13 +2945,13 @@ static __inline int joinsRooms(Portal *p, int a, int b)
 
 /* puts the rooms of an edited map together: each tile brings a file with rooms and portals. Then the portals of neighbouring tiles are joined where they meet, those that lead nowhere go, and several
    between the same two rooms become one.
-   NONMATCHING: about 3 of 1,411 instructions differ: the order of two stores of start values (numTiles and tileSet), and which factor of normal.y * inv is loaded first. Constants, calls and conditions
+   NONMATCHING: 2 of 1,411 instructions differ, and two fillers: which factor of normal.y * inv is loaded first (8b8f2). Constants, calls and conditions
    are the same. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (12% executed, 1,078 runs the same, none different, 2 at the instruction limit);
    10 runs with a made-up map file, 96% executed: the same (evidence, no verdict) */
 void sub_8A780(void)
 {
     BgFile *files = 0;
-    int tileSet = -1, textures = 0, materials = 0, numTiles = -1;
+    int textures = 0, materials = 0, numTiles = -1, tileSet = -1;
     char there[MAX_TILE_PORTALS];           /* portals that are still used; only the first half is set (a mistake?) */
     int same[24];
     PlacedTile place;
@@ -3417,7 +3420,6 @@ void sub_862C0(Prop *prop)
     }
 }
 
-int   sub_19260(int data);
 int   sub_949C0(ModelSurface *surface);
 
 /* the file of a block of rooms. The vertices of all its rooms are in one buffer */
@@ -3606,7 +3608,8 @@ extern char byte_704278[];
 int   sub_62CA0(char *name);
 void  sub_639E0(char *name, void *data), sub_63A40(char *name, void *data);
 
-/* Asks for the file of the level, or for those of the tiles of a map: how often each is needed is counted first */
+/* Asks for the file of the level, or for those of the tiles of a map: how often each is needed is counted first.
+   data and chunk weigh the same for their two stack places: how many names the headers declare decides between them, as in sub_240590 */
 void sub_85920(void)
 {
     if (dword_79094C == 100) {

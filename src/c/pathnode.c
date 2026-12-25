@@ -747,9 +747,8 @@ int sub_9B630(int from, int to, short *out, int max, float limit)
         max--;
     }
     while (at >= 0 && max > 0) {
-        int last = at;
-        out[n] = word_70E178[last].link;
-        at = word_70E178[last].parent;
+        out[n] = word_70E178[at].link;
+        at = word_70E178[at].parent;
         n++;
         max--;
     }
@@ -915,7 +914,7 @@ int sub_9BAE0(int from, int to, short *out, int max)
     return n;
 }
 
-/* NONMATCHING: the entry is addressed another way in the last loop. Differential test: INCOMPLETE, no difference found. */
+/* the same, up to a length. The first and the last loop are written as in the matching sub_9B630; with a pointer to the entry in the last one its address is a register */
 int sub_9BBE0(int from, int to, short *out, int max, float limit)
 {
     PathOpen *o = 0;
@@ -928,8 +927,8 @@ int sub_9BBE0(int from, int to, short *out, int max, float limit)
     link = sub_9B900(-1, from, 0.0f);
     while (link < 0) {
         at = dword_715ED8;
-        dword_715ED8 = word_712058[at].next;
         o = &word_712058[at];
+        dword_715ED8 = word_712058[at].next;
         o->next = dword_712050;
         dword_712050 = at;
         if (o->cost > limit)
@@ -942,9 +941,8 @@ int sub_9BBE0(int from, int to, short *out, int max, float limit)
         max--;
     }
     while (at >= 0 && max > 0) {
-        PathOpen *p = &word_712058[at];
-        out[n] = p->link;
-        at = p->parent;
+        out[n] = word_712058[at].link;
+        at = word_712058[at].parent;
         n++;
         max--;
     }
@@ -1616,7 +1614,8 @@ void sub_9DD60(void)
     }
 }
 
-/* NONMATCHING: the numbers in the two sums for area->list are loaded in another order. Differential test: INCOMPLETE (0% reached).
+/* NONMATCHING: 3 instructions: in the second of the three sums for area->list the counts are loaded in another order. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (0% reached);
+   300 own runs on made-up valid records are the same, 272 of 272 instructions executed, 55 of 56 real planted mistakes seen (the call of the empty debugNull is not compared).
    The nodes and links of the level, and for each area what belongs to it */
 void sub_9DEB0(void)
 {
@@ -1628,8 +1627,8 @@ void sub_9DEB0(void)
         for (i = 0; i < dword_7B666C; i++) {
             for (k = 0; k < g_numPathLinks; k++) {
                 if (g_pathLinks[k].flags & 0x10000) {
-                    int a = g_pathNodes[g_pathLinks[k].nodeA].index, b = g_pathNodes[g_pathLinks[k].nodeB].index;
-                    if (a != b && (a == i || b == i))
+                    int a = g_pathNodes[g_pathLinks[k].nodeA].index;
+                    if (a != g_pathNodes[g_pathLinks[k].nodeB].index && (a == i || g_pathNodes[g_pathLinks[k].nodeB].index == i))
                         between++;
                 }
             }

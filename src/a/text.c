@@ -299,7 +299,9 @@ static int sub_3FC90(char *text, char **end)
     value = atoi(digits) * 0.01f
 
 /* the size of a text on the screen; one: only its first line */
-/* NONMATCHING: 33 of 377 instructions, size exact, only registers and stack places: x and smallHeight have each other's register, scaleX and right, ownX and ownY each other's place. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (75, 75 and 71% executed), 360 runs the same with each; 1,000 runs on made-up valid records the same, all of the code executed, 184 of 194 planted mistakes seen */
+/* NONMATCHING: 17 of 377 instructions, size exact, only stack places and two scratch registers: scaleX and right, ownX and ownY have each other's place, and behind the letter 's' the original
+   multiplies the value itself by ownX and a copy by ownY (0x40191 to 0x401b2). x moves on in each case of the switch as in sub_40FA0. Differential test: INCOMPLETE with seeds 1, 77 and 5303
+   (75, 75 and 71% executed), 360 runs the same with each; 300 runs on made-up valid records the same, all of the code executed, 182 of 194 planted mistakes seen */
 void sub_3FCF0(float *w, float *h, char *text, int one)
 {
     LetterShape *shapes = SHAPES(g_font);
@@ -403,20 +405,18 @@ void sub_3FCF0(float *w, float *h, char *text, int one)
                     x += (float)(sub_3FAA0(text) + shape->w) * scaleX;
                 } else {
                     Font *font = &g_fonts[g_textStyle->font];
-                    float width;
                     switch (c) {
                     case '.':
                     case ':':
-                        width = font->dotWidth * font->unk1C + font->beforeDot;
+                        x += (font->dotWidth * font->unk1C + font->beforeDot) * scaleX;
                         break;
                     case '/':
-                        width = font->slashWidth * font->unk1C + font->beforeSlash;
+                        x += (font->slashWidth * font->unk1C + font->beforeSlash) * scaleX;
                         break;
                     default:
-                        width = font->unk1C;
+                        x += font->unk1C * scaleX;
                         break;
                     }
-                    x += width * scaleX;
                 }
                 if (x > right)
                     right = x;

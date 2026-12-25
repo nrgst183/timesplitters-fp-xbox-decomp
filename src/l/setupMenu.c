@@ -1631,9 +1631,7 @@ static __forceinline void chrValues(int chr, int *value)
         value[3] = 5;
 }
 
-/* the four bars of a character beside its picture, to the right (side 1) or to the left of the middle
-   NONMATCHING: xmm6 and xmm7 exchanged, `gap` worked out before the comparison with 1 instead of behind it, 13 of 395 instructions;
-   same constants, calls and stores. Differential test, seeds 1, 77, 5303: INCOMPLETE (nothing reached) */
+/* the four bars of a character beside its picture, to the right (side 1) or to the left of the middle */
 static void sub_2C2000(int chr, float x0, float y0, float x1, float y1, float alpha, int side)
 {
     unsigned int colour = ((unsigned int)(CLAMP01(alpha) * 127.0f) & 0xFF) | 0x7F7F7F00;
@@ -1646,15 +1644,14 @@ static void sub_2C2000(int chr, float x0, float y0, float x1, float y1, float al
     int blend = sub_19650(0);
     int filter = sub_19D70(1);
     int font = textSetFont(19);
-    float half = (x1 - x0) * 0.5f;
-    float middle = half + x0;
+    float middle = (x1 - x0) * 0.5f + x0;
     float height = y1 - y0;
     float step = height * 0.25f;
     float bar = height * 0.2f;
     float y = step * 0.5f + y0;
+    float half = (x1 - x0) * 0.5f;
     float ratio = height / half;
     float scale = 1.0f;
-    float gap = (x1 - x0) * 0.0125f;
     float textX;
     char *names[4];
     int value[4];
@@ -1663,17 +1660,17 @@ static void sub_2C2000(int chr, float x0, float y0, float x1, float y1, float al
     if (!(step / flt_7E7264 > 1.0f))
         scale = step / flt_7E7264;
     if (side)
-        textX = gap + middle;
+        textX = (x1 - x0) * 0.0125f + middle;
     else
-        textX = middle - gap;
+        textX = middle - (x1 - x0) * 0.0125f;
     if (ratio < 2.0f) {
         half = (ratio * 0.5f) * half;
         if (side) {
             middle = half + x0;
-            textX = gap + middle;
+            textX = (x1 - x0) * 0.0125f + middle;
         } else {
             middle = x1 - half;
-            textX = middle - gap;
+            textX = middle - (x1 - x0) * 0.0125f;
         }
     }
     textSetScale(scale, scale, 1.0f);
@@ -5640,8 +5637,8 @@ void sub_2D4D00(Menu *menu)
 }
 
 /* what one of the game types of the profile asks for, with a button that starts it
-   NONMATCHING: scratch registers in front of the first sub_780E0 (`height` in ecx or edx), 5 of 166 instructions, same size; same constants, calls and stores.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (nothing reached) */
+   NONMATCHING: 8 of 166 instructions, two bytes longer: the sum gap + height at 0x2D606B adds as if height were set in front of gap; the registers there follow.
+   Differential test, seeds 1, 77 and 5303: INCOMPLETE (nothing reached); 300 made-up valid records the same, 100% executed */
 void sub_2D5F40(Menu *menu)
 {
     ModeDef *def = gameModeGetDef(dword_78AD40);
@@ -5664,9 +5661,7 @@ void sub_2D5F40(Menu *menu)
     sub_795F0();
     sub_79710(0);
     if (sub_22D790(def)) {
-        Menu *front = dword_7BB1E8;
-
-        sub_780E0(37.0f - ((float)(gap + height) + front->style->unk30 + front->style->unk2C), 0);
+        sub_780E0(37.0f - ((float)(gap + height) + dword_7BB1E8->style->unk30 + dword_7BB1E8->style->unk2C), 0);
     } else {
         sub_780E0(37.0f, 0);
     }

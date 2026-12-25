@@ -54,7 +54,6 @@ static int dword_7670F8;
 static float dword_7670FC;                  /* strength of a flash over everything, -1 none */
 
 void  sub_60F80(void *scene, int actor, struct Pose *pose, Vec3 *lo, Vec3 *hi);
-int   sub_19C50(int, int);
 void  debugNull();
 
 static __inline float absf(float x)

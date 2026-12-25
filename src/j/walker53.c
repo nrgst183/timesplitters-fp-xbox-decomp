@@ -902,6 +902,9 @@ void sub_253FC0(Prop *prop, Vec3 *pos, Vec3 *dir, int gun)
 
 #define SECONDS(n) (dword_4E8CEC * (n))     /* a guess, as in a/account.cpp: without its brackets heading and yaw are added the other way round */
 
+/* a guess; without its brackets d.x is loaded for the call at 0x2544D5 in front of p2->y, not behind it */
+#define DIFFERENCE(a, b) ((a) - (b))
+
 /* fire one gun if it has been on target long enough. A guess that this was a function of its own: the original reads gun->point once and splits it
    three times (0x25420A to 0x25428A); this compiler does that only when gun is a parameter */
 static __forceinline int fireGun(Prop *prop, WalkerGun *gun, int i)
@@ -940,24 +943,24 @@ static __forceinline int fireGun(Prop *prop, WalkerGun *gun, int i)
         sub_153440(r, prop->heading * 0.017453292f);
         sub_153650(m, r);
         matTransformPoint(m, &pos);
-        d.x = gun->target.x - pos.x;
-        d.y = gun->target.y - pos.y;
-        d.z = gun->target.z - pos.z;
+        d.x = DIFFERENCE(gun->target.x, pos.x);
+        d.y = DIFFERENCE(gun->target.y, pos.y);
+        d.z = DIFFERENCE(gun->target.z, pos.z);
         vecNormalise(&d);
         vecNormalise(&dir);
         yaw = (float)atan2(d.x, d.z) * 57.295776f - prop->heading + 180.0f;
         wrapAngle(&yaw);
         if (!gun->ready(yaw, gun))
             return 0;
-        muzzle.x = p3->x - p2->x;
-        muzzle.y = p3->y - p2->y;
-        muzzle.z = p3->z - p2->z;
-        pos.x = p1->x - p0->x;
-        pos.y = p1->y - p0->y;
-        pos.z = p1->z - p0->z;
-        d.x = p2->x - p1->x;
-        d.y = p2->y - p1->y;
-        d.z = p2->z - p1->z;
+        muzzle.x = DIFFERENCE(p3->x, p2->x);
+        muzzle.y = DIFFERENCE(p3->y, p2->y);
+        muzzle.z = DIFFERENCE(p3->z, p2->z);
+        pos.x = DIFFERENCE(p1->x, p0->x);
+        pos.y = DIFFERENCE(p1->y, p0->y);
+        pos.z = DIFFERENCE(p1->z, p0->z);
+        d.x = DIFFERENCE(p2->x, p1->x);
+        d.y = DIFFERENCE(p2->y, p1->y);
+        d.z = DIFFERENCE(p2->z, p1->z);
         sub_153550(m, d.x, d.y, d.z);
         sub_1533E0(r, gun->pitch * 0.017453292f);
         sub_153650(m, r);
@@ -981,9 +984,6 @@ static __forceinline int fireGun(Prop *prop, WalkerGun *gun, int i)
     return 0;
 }
 
-/* NONMATCHING: one instruction: d.x is loaded for the call at 0x2544D5, behind the load of p2->y; ours loads it in front.
-   difftest: INCOMPLETE with seeds 1, 77 and 5303 (7% executed, nothing different): gun->ready and gun->fire go to made-up addresses. With real
-   functions there that return 1, then 0, all 2,160 runs of the three seeds are the same */
 static int sub_2540B0(Prop *prop, int i)
 {
     return fireGun(prop, &dword_78B560.guns[i], i);

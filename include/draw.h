@@ -23,6 +23,9 @@ ASSERT_OFFSET(Camera, y0, 0x14);
 ASSERT_OFFSET(Camera, scaleX, 0x28);
 ASSERT_OFFSET(Camera, unk38, 0x38);
 
+/* a colour with its four bytes in the other order */
+#define SWAP_BYTES(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
+
 int sub_19650(int blend);                                   /* these return the old state */
 int sub_19D70(int filter);
 int sub_1ED60(int index);

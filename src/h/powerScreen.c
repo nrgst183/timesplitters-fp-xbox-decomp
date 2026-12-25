@@ -130,14 +130,20 @@ int sub_377810(ScreenState *screen)
 }
 
 /* the slider under the pointer, -1 = none
-   NONMATCHING: two instructions exchanged. Differential test INCOMPLETE (600 runs the same, 83% of the code) */
+   The original works the lower edge out in front of the first jump (0x377858); a plain local or y + 10 in the condition is worked out behind it, the field of a record is not.
+   The record is a guess: an array of two matches as well; a plain local, a counter and four inline helpers do not */
 static int sub_377830(ScreenState *screen)
 {
     int i, y;
 
-    for (i = 0, y = 28; y < 224; i++, y += 28)
-        if (screen->x >= 13.0f && screen->x <= 140.0f && screen->y >= y && screen->y <= y + 10)
+    for (i = 0, y = 28; y < 224; i++, y += 28) {
+        struct { int top, bottom; } bar;
+
+        bar.top = y;
+        bar.bottom = y + 10;
+        if (screen->x >= 13.0f && screen->x <= 140.0f && screen->y >= bar.top && screen->y <= bar.bottom)
             return i;
+    }
     return -1;
 }
 
@@ -219,22 +225,24 @@ static void sub_377A60(int x, int y)
     }
 }
 
-/* NONMATCHING: two instructions exchanged before the loop. Differential test INCOMPLETE (no run got through) */
 void sub_377B30(void)
 {
     int old = textSetFont(26);
-    int i, y;
+    int i;
 
-    for (i = 0, y = 28; y < 224; i++, y += 28) {
+    for (i = 0; i < 7; i++) {
+        struct { int top, bottom; } bar; /* a guess, as in 0x377830 */
         char *text;
         int id;
 
-        sub_36E870(13, y, 140, y + 10, unk_548EB0[i].level, 127);
+        bar.top = (i + 1) * 28;
+        bar.bottom = bar.top + 10;
+        sub_36E870(13, bar.top, 140, bar.bottom, unk_548EB0[i].level, 127);
         text = sub_3D7B0(unk_548EB0[i].text);
-        sub_42190(10.0f, (float)(y + 10), text, 0x7F7F7F7F, 255);
+        sub_42190(10.0f, (float)bar.bottom, text, 0x7F7F7F7F, 255);
         id = texGetId(907);
         sub_1ED50(id);
-        sub_1F090(144, y, 164, y + 20, 0, g_texTable->info[id].height << 4, g_texTable->info[id].width << 4, 0, unk_548EB0[i].on ? 0x7F7F7F7F : 0x7F7F7F20);
+        sub_1F090(144, bar.top, 164, bar.bottom + 10, 0, g_texTable->info[id].height << 4, g_texTable->info[id].width << 4, 0, unk_548EB0[i].on ? 0x7F7F7F7F : 0x7F7F7F20);
     }
     textSetFont(old);
 }

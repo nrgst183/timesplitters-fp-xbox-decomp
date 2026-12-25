@@ -852,8 +852,8 @@ static __forceinline float clampTwice(float x, float lo, float hi)
     return lo > (x > hi ? hi : x) ? lo : (x > hi ? hi : x);
 }
 
-/* state 0x400: he sits in a vehicle, at the wheel, at its gun or as a passenger */
-/* NONMATCHING: 15 of 475 instructions: stack slots of the angles, x and step, nothing else. INCOMPLETE with seeds 1, 77 and 5303 (17 to 22% of the code executed), no run differs. */
+/* state 0x400: he sits in a vehicle, at the wheel, at its gun or as a passenger.
+   stick as an array of two is a guess: with two floats 15 of 475 instructions differ, all in the places on the stack */
 void sub_D2470(void)
 {
     Player *p = dword_7B0C7C;
@@ -888,24 +888,24 @@ void sub_D2470(void)
         if (padGetButtons(p->num) & 0x20)
             input.flags |= 0x200;
     } else if (seat == 3 || seat == 4) {
-        float across, ahead, steer, length;
+        float stick[2], length;                 /* to the side and ahead; then the same rounded */
         int index;
 
         statAdd(85, p->num, (1.0f / dword_4E8CEC) * dword_4E794C);
         if (sub_42760(p->num) & 0xC00)
             input.flags |= 0x80;
-        across = p->controls.button[21] ? sub_42970(p->num, p->controls.button[21]) : 0.0f;
-        ahead = p->controls.button[20] ? sub_42970(p->num, p->controls.button[20]) : 0.0f;
-        length = (float)sqrt(ahead * ahead + across * across);
+        stick[0] = p->controls.button[21] ? sub_42970(p->num, p->controls.button[21]) : 0.0f;
+        stick[1] = p->controls.button[20] ? sub_42970(p->num, p->controls.button[20]) : 0.0f;
+        length = (float)sqrt(stick[1] * stick[1] + stick[0] * stick[0]);
         length = clampTwice(length, 0.0f, 1.0f);
-        index = (int)((float)atan2(ahead, across) * 325.94931f + 0.5f);
-        steer = dword_7A38A0[(index + 512) & 0x7FF] * length * length;
-        ahead = dword_7A38A0[index & 0x7FF] * length * length;
+        index = (int)((float)atan2(stick[1], stick[0]) * 325.94931f + 0.5f);
+        stick[0] = dword_7A38A0[(index + 512) & 0x7FF] * length * length;
+        stick[1] = dword_7A38A0[index & 0x7FF] * length * length;
         if (!(p->settings->flags & 1))
-            ahead = 0.0f - ahead;
+            stick[1] = 0.0f - stick[1];
         p->unkF80 += (1.0f - p->unkF80) * 0.3f;
-        input.steer = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 110.0f)) * dword_4E794C * steer;
-        input.drive = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 50.0f)) * dword_4E794C * ahead;
+        input.steer = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 110.0f)) * dword_4E794C * stick[0];
+        input.drive = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 50.0f)) * dword_4E794C * stick[1];
         p->unk100 = mathWrap(yaw, -180.0f, 180.0f);
         p->unk104 = 0.0f;
     } else if (!seat) {

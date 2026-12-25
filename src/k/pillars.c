@@ -487,6 +487,8 @@ void sub_2AA610(Vec3 *pos, Cell **cells)
     }
 }
 
+#define TO_FLOAT(x) ((float)(x))
+
 static __inline void vecCopy(Vec3 *v, Vec3 *a)
 {
     v->x = a->x;
@@ -506,14 +508,15 @@ static __forceinline float wrapDegrees(float x)
 /* 0-360 degrees, 0 along z */
 static __forceinline float headingFrom(Vec3 *from, Vec3 *to)
 {
-    float heading = (float)atan2(to->x - from->x, to->z - from->z) * 57.295776f;
+    float heading = TO_FLOAT(atan2(to->x - from->x, to->z - from->z)) * 57.295776f;
     if (heading < 0.0f)
         heading += 360.0f;
     return heading;
 }
 
 /* moves the pillars: out of the wall as a chain, winding up over a cell, hovering until the boss comes near or it rose twice, falling, standing
-   NONMATCHING: 13 instructions, the operands of the sums that move x and z of a part and raise the first part, and what pads the loops; constants and calls agree.
+   NONMATCHING: 13 instructions, the stores of the three sums that move a part in case 1 (ours stand one load earlier), the operands of the one that raises the parts in case 4, and what pads the loops; constants and calls agree.
+   way as an array is a guess: with two floats x and z are added with the operands exchanged (2AA952, 2AA956). TO_FLOAT is a guess too: without it one more sum turns (2AB133)
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (0% of the code run: instruction limit). Own runs with replaced callees: 200 runs the
    same bit for bit, 95 of them up to its limit, 90% of the code run */
 
@@ -522,7 +525,7 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
     int i, j;
     Vec3 pos, d;
     Vec3 *part;
-    float dx, dz;
+    float way[2];               /* x and z */
 
     for (i = 0; i < 8; i++) {
         Pillar *p = &pillars[i];
@@ -564,13 +567,13 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
                 d.y = p->pos[j - 1].y - p->pos[j].y;
                 d.z = p->pos[j - 1].z - p->pos[j].z;
                 vecCopy(&p->vel[j], &pos);
-                length = (float)sqrt((d.x * d.x) + (d.y * d.y) + (d.z * d.z));
+                length = TO_FLOAT(sqrt((d.x * d.x) + (d.y * d.y) + (d.z * d.z)));
                 scale = (length - 0.41f) / length;
-                dx = scale * d.x;
-                dz = scale * d.z;
-                p->pos[j].x += dx;
+                way[0] = scale * d.x;
                 p->pos[j].y += scale * d.y;
-                p->pos[j].z += dz;
+                way[1] = scale * d.z;
+                p->pos[j].x += way[0];
+                p->pos[j].z += way[1];
             }
             break;
         case 2: {
@@ -579,13 +582,13 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
             centre[0] = pillars[i].pos[p->unkE4].x;
             centre[1] = pillars[i].pos[p->unkE4].z;
             if (p->unkE4 + 1 < 4) {
-                float s = (float)sin(4.0f * (3.1415927f / 180.0));
-                float c = (float)cos(4.0f * (3.1415927f / 180.0));
+                float s = TO_FLOAT(sin(4.0f * (3.1415927f / 180.0)));
+                float c = TO_FLOAT(cos(4.0f * (3.1415927f / 180.0)));
                 for (j = p->unkE4 + 1; j < 4; j++) {
-                    dx = pillars[i].pos[j].x - centre[0];
-                    dz = pillars[i].pos[j].z - centre[1];
-                    pillars[i].pos[j].x = (s * dz + c * dx) + centre[0];
-                    pillars[i].pos[j].z = (c * dz - s * dx) + centre[1];
+                    way[0] = pillars[i].pos[j].x - centre[0];
+                    way[1] = pillars[i].pos[j].z - centre[1];
+                    pillars[i].pos[j].x = (s * way[1] + c * way[0]) + centre[0];
+                    pillars[i].pos[j].z = (c * way[1] - s * way[0]) + centre[1];
                     if (sub_59DD0(pillars[i].props[j]->obj))
                         sub_5F460(pillars[i].props[j], 2070, 0.0f, 1.0f);
                 }
@@ -612,9 +615,9 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
         }
         case 3: {
             float y = p->pos[0].y;
-            dx = boss->x - p->target[3].x;
-            dz = boss->z - p->target[3].z;
-            if (dz * dz + dx * dx < 9.0f) {
+            way[0] = boss->x - p->target[3].x;
+            way[1] = boss->z - p->target[3].z;
+            if (way[1] * way[1] + way[0] * way[0] < 9.0f) {
                 p->unkE8 = 0;
                 p->state = 4;
             } else if (p->unkE8 == 1) {
@@ -689,7 +692,7 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
             if (p->unk14C > 40)
                 p->glow -= 0.05f;
             else
-                p->glow = (float)sin(p->unk14C * 0.0628318563f) + 0.1f;
+                p->glow = TO_FLOAT(sin(p->unk14C * 0.0628318563f)) + 0.1f;
             p->unk12C += 0.04f;
             p->left = p->unk12C * 10.0f;
             p->right = p->unk12C * 10.0f;
@@ -730,8 +733,6 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
         sub_468A0(&p->unk164, &p->pos[0], 1268, volume, 50.0f, 1.0f, 0);
     }
 }
-
-#define TO_FLOAT(x) ((float)(x))
 
 /* starts a pillar: four parts come out of a wall and gather over the middle of a cell */
 void sub_2AB1B0(Pillar *pillar, Cell *cell, Vec3 *pos, Vec3 *dir, int row, int col)

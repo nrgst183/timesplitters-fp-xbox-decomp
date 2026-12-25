@@ -8,7 +8,7 @@ typedef struct PakEntry {
     unsigned int hash;      /* crc32 of the file name */
     unsigned int offset;
     unsigned int size;
-    unsigned int unk0C;     /* must be 0 for direct in-memory access */
+    unsigned int packedSize; /* 0x0C bytes in the archive when packed, else 0 (pakFileRead) */
 } PakEntry;
 
 /* start of a .pak; the directory is the last dirSize bytes of the file */

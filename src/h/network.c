@@ -469,27 +469,31 @@ void sub_3530F0(int client)
             freePending(&queue[i]);
 }
 
-/* NONMATCHING: loop test placement; differential test: SAME (recorded) */
-/* remember a reliable packet until it is acknowledged */
+/* remember a reliable packet until it is acknowledged. The search ends by a flag: the original tests the count on top only (0x353170, 0x35319D), as with a condition of two parts. pending is read behind the search only if found is set, so never without a value, in the original too: 0x353176 leaves without reading it, 0x35319F is reached from 0x353189 only (warning C4701 is harmless) */
 void sub_353160(NetClient *client, unsigned short number, void *data, unsigned short size)
 {
-    int i;
     int slot = dword_76B120;
+    int i = 0, found = 0;
+    NetPending *pending;
 
-    for (i = 0; i < MAX_PENDING; i++) {
-        NetPending *pending = &dword_76ADF0[slot];
-        if (!pending->inUse) {
-            pending->inUse = 1;
-            pending->size = size;
-            pending->number = number;
-            pending->age = 0;
-            pending->retries = 0;
-            pending->client = client->index;
-            memcpy(pending->data, data, sizeof(pending->data));
-            dword_76B120 = slot;
-            return;
+    while (!found && i < MAX_PENDING) {
+        pending = &dword_76ADF0[slot];
+        if (!pending->inUse)
+            found = 1;
+        else {
+            slot = (slot + 1) % MAX_PENDING;
+            i++;
         }
-        slot = (slot + 1) % MAX_PENDING;
+    }
+    if (found) {
+        pending->inUse = 1;
+        pending->size = size;
+        pending->number = number;
+        pending->age = 0;
+        pending->retries = 0;
+        pending->client = client->index;
+        memcpy(pending->data, data, sizeof(pending->data));
+        dword_76B120 = slot;
     }
 }
 

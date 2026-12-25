@@ -1036,8 +1036,8 @@ static __forceinline int weaponSize(Chr *chr)
 static __forceinline int startState(Prop *prop, Chr *chr, ChrSetup *s)
 {
     int reason;
-    chr->flags28 &= ~2;
     chr->unkB30 = 0.0f;
+    chr->flags28 &= ~2;
     switch (s->type) {
     case 0:
         scriptSetState(chr, 2);
@@ -1257,67 +1257,15 @@ static __forceinline int startState(Prop *prop, Chr *chr, ChrSetup *s)
     return 0;
 }
 
-/* state 3: keeps near the first player */
-static __forceinline void keepNear(Prop *prop, Chr *chr, ChrSetup *s, int seen)
-{
-    PathNode *goal = pathGetNode(chr->unk684);
-    PathNode *here = pathGetNode(chr->node);
-    int hostile = isHostile(chr->index, dword_78B2C8->index);
-    if (sub_2772B0(prop))
-        return;
-    if (distance(&here->pos, &dword_78B2C8->prop->pos) < 10.0f && hostile) {
-        SCRIPT_GO_TO(chr, chr->node);
-    } else if (!goal || distance(&goal->pos, &dword_78B2C8->prop->pos) > 10.0f || (chr->node == chr->unk684 && !hostile)) {
-        /* the node that lies nearest to the present player, without the one of the first player */
-        float bestDist = 3.4028235e38f;
-        PathNode *without = pathGetNode(dword_78B2C8->node);
-        int best = -1;
-        int *nodes;
-        int i, n = sub_9C550(sub_9D4A0(without), &nodes);
-        for (i = 0; i < n; i++) {
-            PathNode *node = &g_pathNodes[nodes[i]];
-            float x = dword_7B0C7C->prop->pos.x - node->pos.x;
-            float z = dword_7B0C7C->prop->pos.z - node->pos.z;
-            float dist = z * z + x * x;
-            if (node != without && (bestDist > dist || best < 0)) {
-                bestDist = dist;
-                best = nodes[i];
-            }
-        }
-        if (best < 0)
-            best = chr->node;
-        SCRIPT_GO_TO(chr, best);
-    }
-    if (chr->node != chr->unk684) {
-        sub_15D500(prop, chr->unk684);
-        sub_277E00(prop, dword_78B2C8);
-        sub_15CD00(prop);
-    } else {
-        if ((s->flags & 1) && chr->target && chr->target->health > 0.0f) {
-            sub_277530(prop);
-            if (seen)
-                chr->flags28 |= 2;
-            chr->flags28 |= 0x40000;
-            sub_5C1C0(prop->obj, 2, 0.4f);
-        } else {
-            sub_277D90(prop, 0.33f);
-            turnOff(prop, chr);
-        }
-        sub_158F80(prop, g_players[0].prop, 0);
-    }
-    if (s->unk0C && dword_520628[s->unk0C](prop)) {
-        chr->setup++;
-        scriptSetState(chr, 1);
-    }
-}
-
-/* NONMATCHING: 78 of 3412 instructions, 47 without registers and stack slots: scratch registers at the head and from state 7 on, and at five places how much of two equal endings is merged.
-   Constants, calls and offsets agree. With scriptSetState as a macro, do { .. } while (0), it is 31 and 20 (tried on a copy).
+/* NONMATCHING: 4 of 13280 bytes with the tables: the order of two loads in one loop (279379). Constants, calls and offsets agree.
+   State 13: the five statements stand once behind the inner switch and once in the arm of the flag 0x200000, as the original has two copies (27B291, 27B378) and 27B275 jumps to the second.
+   With one copy for both ways of the default step 27B275 jumps to the first; with three copies it is right, but the sum at 278578 adds in another order.
+   Mistakes planted into each statement of both copies, the two tests and the two ways out are seen (14 of 14).
    The division into functions is a guess (names too); only that state 1 is one shows in the jumps.
-   difftest INCOMPLETE x3 (285, 266 and 232 runs the same with 1, 77 and 5303, none different, only 9% executed: the state is made up).
-   With made-up but valid records (x87 at 24 bits) 600 runs over all states are the same, and 300 or 400 more aimed at single states or a few at once,
+   difftest INCOMPLETE x3 (285, 232 and 266 runs the same with 1, 77 and 5303, none different, only 9% executed: the state is made up).
+   With made-up but valid records (x87 at 24 bits) 600 runs over all states are the same, and 300 more each aimed at single states or a few at once,
    all states in turn (places equally far or at the limit): calls, arguments, the character and its prop at every call, everything written.
-   Of 897 blocks 742 have a planted mistake that was seen, 9 one that was not, 146 were not run or have nothing to change
+   In an earlier text 740 of 896 blocks have a planted mistake that was seen, 10 one that was not, 146 were not run or have nothing to change
    a character that goes with the player by the steps of the level (ChrSetup): 1 chooses the state for its step, 2 and 4 walk, 3 keeps near the player,
    5 aims, 6 to 9 come to the help of somebody, 10 and 11 shoot standing and kneeling(?), 12 plays an animation, 13 waits, 17 and 18 a list of nodes, 20 waits for a vehicle */
 void sub_2784D0(Prop *prop)
@@ -1334,13 +1282,13 @@ void sub_2784D0(Prop *prop)
     dist = DIST_SQ(prop, dword_78B2C8->prop);
     if (dword_78B25C != -1 || dword_78B2D4 != -1) {
         for (i = 0; i < g_numPlayers; i++) {
-            int node = dword_7A3580[i]->node;
-            if (node == dword_78B260 || node == dword_78B2C4 || node == dword_78B2D0) {
+            Chr *player = dword_7A3580[i];
+            if (player->node == dword_78B260 || player->node == dword_78B2C4 || player->node == dword_78B2D0) {
                 startStep(chr, dword_78B25C);
                 dword_78B260 = dword_78B2C4 = dword_78B2D0 = dword_78B25C = -1;
                 break;
             }
-            if (node == dword_78B2C0 || node == dword_78B254 || node == dword_78B264) {
+            if (player->node == dword_78B2C0 || player->node == dword_78B254 || player->node == dword_78B264) {
                 startStep(chr, dword_78B2D4);
                 dword_78B2C0 = dword_78B254 = dword_78B264 = dword_78B2D4 = -1;
                 break;
@@ -1412,9 +1360,58 @@ void sub_2784D0(Prop *prop)
         turnOff(prop, chr);
         break;
     }
-    case 3:
-        keepNear(prop, chr, s, seen);
+    case 3: {
+        PathNode *goal = pathGetNode(chr->unk684);
+        PathNode *here = pathGetNode(chr->node);
+        int hostile = isHostile(chr->index, dword_78B2C8->index);
+        if (sub_2772B0(prop))
+            break;
+        if (distance(&here->pos, &dword_78B2C8->prop->pos) < 10.0f && hostile) {
+            SCRIPT_GO_TO(chr, chr->node);
+        } else if (!goal || distance(&goal->pos, &dword_78B2C8->prop->pos) > 10.0f || (chr->node == chr->unk684 && !hostile)) {
+            /* the node that lies nearest to the present player, without the one of the first player */
+            float bestDist = 3.4028235e38f;
+            PathNode *without = pathGetNode(dword_78B2C8->node);
+            int best = -1;
+            int *nodes;
+            int j, n = sub_9C550(sub_9D4A0(without), &nodes);
+            for (j = 0; j < n; j++) {
+                PathNode *node = &g_pathNodes[nodes[j]];
+                float x = dword_7B0C7C->prop->pos.x - node->pos.x;
+                float z = dword_7B0C7C->prop->pos.z - node->pos.z;
+                float away = z * z + x * x;
+                if (node != without && (bestDist > away || best < 0)) {
+                    bestDist = away;
+                    best = nodes[j];
+                }
+            }
+            if (best < 0)
+                best = chr->node;
+            SCRIPT_GO_TO(chr, best);
+        }
+        if (chr->node != chr->unk684) {
+            sub_15D500(prop, chr->unk684);
+            sub_277E00(prop, dword_78B2C8);
+            sub_15CD00(prop);
+        } else {
+            if ((s->flags & 1) && chr->target && chr->target->health > 0.0f) {
+                sub_277530(prop);
+                if (seen)
+                    chr->flags28 |= 2;
+                chr->flags28 |= 0x40000;
+                sub_5C1C0(prop->obj, 2, 0.4f);
+            } else {
+                sub_277D90(prop, 0.33f);
+                turnOff(prop, chr);
+            }
+            sub_158F80(prop, g_players[0].prop, 0);
+        }
+        if (s->unk0C && dword_520628[s->unk0C](prop)) {
+            chr->setup++;
+            scriptSetState(chr, 1);
+        }
         break;
+    }
     case 6:
         count = LIST();
         if (sub_2779F0(prop, count, list)) {
@@ -1889,13 +1886,8 @@ void sub_2784D0(Prop *prop)
         switch (s->type) {
         case 1:
         case 3:
-            if (dist > 36.0f || chr->unkB34 > 2.0f) {
-                chr->unkB34 = 0.0f;
-                dword_78B26C = 0;
-                scriptSetState(chr, 1);
-                chr->unk9AC = 0;
-                chr->unk9A8 = 0;
-            }
+            if (dist > 36.0f || chr->unkB34 > 2.0f)
+                break;
             return;
         case 41:
             count = LIST();
@@ -1914,15 +1906,21 @@ void sub_2784D0(Prop *prop)
                 int walk = sub_2762E0(prop);
                 if (walk && walk != 3)
                     return;
+                chr->unkB34 = 0.0f;
+                dword_78B26C = 0;
+                scriptSetState(chr, 1);
+                chr->unk9AC = 0;
+                chr->unk9A8 = 0;
+                return;
             }
-            chr->unkB34 = 0.0f;
-            dword_78B26C = 0;
-            scriptSetState(chr, 1);
-            chr->unk9AC = 0;
-            chr->unk9A8 = 0;
-            return;
+            break;
         }
-        break;
+        chr->unkB34 = 0.0f;
+        dword_78B26C = 0;
+        scriptSetState(chr, 1);
+        chr->unk9AC = 0;
+        chr->unk9A8 = 0;
+        return;
     case 14:
         chr->setup = s->next;
         scriptSetState(chr, 1);

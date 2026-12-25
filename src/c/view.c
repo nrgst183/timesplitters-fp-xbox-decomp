@@ -59,11 +59,20 @@ static int dword_733090;                            /* 1: the extra view shows n
 extern int dword_6B988C;                            /* set: characters start anywhere (guess) */
 extern int dword_7DE4A0;
 
-static Vec3 dword_4DD350;                           /* three angles, in degrees, that turn while a view shakes */
+/* three angles, in degrees, that turn while a view shakes; floats of their own and no vector: with a Vec3 the first two change registers in sub_C79C0 */
+static float dword_4DD350 = 75.0f, dword_4DD354 = 18.0f, dword_4DD358 = 170.0f;
 
 #define ANGLE_INDEX(a) ((int)((a) * 325.9493f + 0.5f))
 #define SIN_TABLE(i) dword_7A38A0[(i) & 2047]
 #define COS_TABLE(i) dword_7A38A0[((i) + 512) & 2047]
+
+/* the functions of an angle with floats, word for word what sinf, cosf, asinf and atan2f are in the C++ math.h of this XDK, which C does not get. A guess that rests on the order of the code: the casts of the arguments leave no
+   instruction, but with the plain (float)sin(x) 28 instructions more of sub_CA040 stand in another order (0xCA3F0 to 0xCA4AD).
+   The eight matching functions of this file with an angle function or a root match with such macros, too */
+#define SINF(x) ((float)sin((double)(x)))
+#define COSF(x) ((float)cos((double)(x)))
+#define ASINF(x) ((float)asin((double)(x)))
+#define ATAN2F(y, x) ((float)atan2((double)(y), (double)(x)))
 
 void chrGlowSetAll(ChrFx *fx, float amount);
 
@@ -644,9 +653,9 @@ void sub_C6150(void)
     dword_7B0CC0 = g_views;
     dword_7330AC = (float)(dword_4E8CF0 - 184);
     dword_7330B0 = 20.0f;
-    dword_4DD350.x = 75.0f;
-    dword_4DD350.y = 18.0f;
-    dword_4DD350.z = 170.0f;
+    dword_4DD350 = 75.0f;
+    dword_4DD354 = 18.0f;
+    dword_4DD358 = 170.0f;
     dword_7330D8 = 0;
 }
 
@@ -668,9 +677,9 @@ void sub_C61D0(void)
     dword_7B0CC0 = g_views;
     dword_7330AC = (float)(dword_4E8CF0 - 184);
     dword_7330B0 = 20.0f;
-    dword_4DD350.x = 75.0f;
-    dword_4DD350.y = 18.0f;
-    dword_4DD350.z = 170.0f;
+    dword_4DD350 = 75.0f;
+    dword_4DD354 = 18.0f;
+    dword_4DD358 = 170.0f;
     dword_7330D0 = 2.0f;
     dword_7330C8 = 0.0f;
     dword_7330CC = 0.0f;
@@ -1071,7 +1080,7 @@ void sub_C7950(void)
 }
 
 /* the shaking of the view, and the pushes from sub_C5B90 and sub_C5BE0 */
-/* NONMATCHING: registers of the first three sums and of the last three differences. Differential test not run (static) */
+/* `half` and `place` as vectors are a guess that rests on the order of the code (0xC7FB7 to 0xC800D): with floats the half step is not fetched before the differences, and the three places share one register */
 static void sub_C79C0(Vec3 *dir)
 {
     float x, y, z, yaw;
@@ -1091,15 +1100,15 @@ static void sub_C79C0(Vec3 *dir)
     }
     if (dword_7B0CC0->shakeTime > 0.0f) {
         dword_7B0CC0->shakeTime -= dword_4E794C / dword_4E8CEC;
-        dword_4DD350.x += dword_4E794C * 2280.0f / dword_4E8CEC;
-        dword_4DD350.y += dword_4E794C * 1800.0f / dword_4E8CEC;
-        dword_4DD350.z += dword_4E794C * 1940.0f / dword_4E8CEC;
+        dword_4DD350 += dword_4E794C * 2280.0f / dword_4E8CEC;
+        dword_4DD354 += dword_4E794C * 1800.0f / dword_4E8CEC;
+        dword_4DD358 += dword_4E794C * 1940.0f / dword_4E8CEC;
         if (dword_7B0CC0->shakeTime < 0.0f)
             dword_7B0CC0->shakeTime = 0.0f;
     }
-    x = SIN_TABLE(ANGLE_INDEX(dword_4DD350.x * DEG)) * dword_7B0CC0->shakeTime;
-    y = SIN_TABLE(ANGLE_INDEX(dword_4DD350.y * DEG)) * dword_7B0CC0->shakeTime;
-    z = SIN_TABLE(ANGLE_INDEX(dword_4DD350.z * DEG)) * dword_7B0CC0->shakeTime;
+    x = SIN_TABLE(ANGLE_INDEX(dword_4DD350 * DEG)) * dword_7B0CC0->shakeTime;
+    y = SIN_TABLE(ANGLE_INDEX(dword_4DD354 * DEG)) * dword_7B0CC0->shakeTime;
+    z = SIN_TABLE(ANGLE_INDEX(dword_4DD358 * DEG)) * dword_7B0CC0->shakeTime;
     d.x = dword_7B0CC0->shakeAmount * x;
     d.y = dword_7B0CC0->shakeAmount * y * 2.0f;
     d.z = dword_7B0CC0->shakeAmount * z;
@@ -1115,7 +1124,7 @@ static void sub_C79C0(Vec3 *dir)
     d.x += push.x;
     d.y += push.y;
     d.z += push.z;
-    yaw = (float)atan2(dir->x, dir->z);
+    yaw = ATAN2F(dir->x, dir->z);
     sub_153440(&m, -yaw);
     matTransformPoint(&m, dir);
     sub_1533E0(&m, 0.0f - (dword_7B0CC0->unk3AC * DEG));
@@ -1135,20 +1144,24 @@ static void sub_C79C0(Vec3 *dir)
         Vec3 hit, normal, to, back;
         float nx = d.x, ny = d.y, nz = d.z;
         NORMALIZE(nx, ny, nz);
-        nx *= 0.5f;
-        ny *= 0.5f;
-        nz *= 0.5f;
-        to.x = nx + d.x;
-        to.y = ny + d.y;
-        to.z = nz + d.z;
+        to.x = (nx * 0.5f) + d.x;
+        to.y = (ny * 0.5f) + d.y;
+        to.z = (nz * 0.5f) + d.z;
         if (dword_7B0CC0->room2 <= 200
             && sub_88C60(dword_7B0CC0->room2, &dword_7B0CC0->unk27C, &to, 0, &hit, &normal, 0, -7, 0, 0)) {
             float dx = hit.x - dword_7B0CC0->unk27C.x, dy = hit.y - dword_7B0CC0->unk27C.y, dz = hit.z - dword_7B0CC0->unk27C.z;
+            Vec3 half, place;
 
             if (TO_FLOAT(sqrt(dx * dx + dy * dy + dz * dz)) > 0.55f) {
-                back.x = hit.x - nx - dword_7B0CC0->unk27C.x;
-                back.y = hit.y - ny - dword_7B0CC0->unk27C.y;
-                back.z = hit.z - nz - dword_7B0CC0->unk27C.z;
+                half.x = nx * 0.5f;
+                half.y = ny * 0.5f;
+                half.z = nz * 0.5f;
+                place.x = hit.x - half.x;
+                place.y = hit.y - half.y;
+                place.z = hit.z - half.z;
+                back.x = place.x - dword_7B0CC0->unk27C.x;
+                back.y = place.y - dword_7B0CC0->unk27C.y;
+                back.z = place.z - dword_7B0CC0->unk27C.z;
                 dword_7B0CC0->room = sub_88430(&dword_7B0CC0->unk27C, &back, dword_7B0CC0->room2, 0, 0, 0, 0);
                 dword_7B0CC0->unk27C.x += back.x;
                 dword_7B0CC0->unk27C.y += back.y;
@@ -1771,11 +1784,13 @@ float sub_165650(void);
 
 #define DOT_XYZ(a, b) (((a).x * (b).x) + ((a).y * (b).y) + ((a).z * (b).z))
 
+#define SQ(x) ((x) * (x))
+
 /* the view hangs behind a character or a prop on a spring, and does not go through walls */
-/* NONMATCHING: 63 instructions of 838, registers and scheduling: the sums where the way starts, operands in the second loop over the contacts and in the last
-   normalisation. The three brackets at `to` were found by a search (their number counts, with a period of four).
+/* NONMATCHING: 35 instructions of 838: the operands of products in the loops over the contacts and in the last normalisation. SQ at the distance is a guess,
+   too: written out, the products behind it have their operands the other way round.
    Differential test, seeds 1, 77 and 5303: INCOMPLETE (no run ends); 400 own runs on made-up valid records are the same,
-   833 of 834 instructions executed */
+   838 of 839 instructions executed */
 void sub_CA040(void)
 {
     Prop *prop, *seat;
@@ -1791,7 +1806,7 @@ void sub_CA040(void)
     damping = (float)sqrt(dword_7B0CC0->unkFF4) * -2.0f;
     chr = 0;
     seat = 0;
-    distance = fastSqrt(dword_7B0CC0->unkFEC * dword_7B0CC0->unkFEC + dword_7B0CC0->unkFF0 * dword_7B0CC0->unkFF0);
+    distance = fastSqrt(SQ(dword_7B0CC0->unkFEC) + SQ(dword_7B0CC0->unkFF0));
     seatFlags = 0;
     mask = 120;
     dt = sub_165650() * (1.0f / dword_4E8CEC);
@@ -1834,18 +1849,18 @@ void sub_CA040(void)
     d.y = dword_7B0CC0->unk27C.y - at.y;
     d.z = dword_7B0CC0->unk27C.z - at.z;
     NORMALIZE(d.x, d.y, d.z);
-    to.x = (d.x * distance) + at.x;
-    to.y = (d.y * distance) + at.y;
-    to.z = (d.z * distance) + at.z;
+    to.x = d.x * distance + at.x;
+    to.y = d.y * distance + at.y;
+    to.z = d.z * distance + at.z;
     F32(dword_7B0CC0, 0xFE4) = mathWrapLerp(F32(dword_7B0CC0, 0xFE4), dword_7B0CC0->unkFDC, dt * turn * 0.111f, 0.0f, 360.0f);
     dword_7B0CC0->unkFE8 = mathWrapLerp(dword_7B0CC0->unkFE8, dword_7B0CC0->unkFE0, dt * turn * 0.333f, 0.0f, 360.0f);
     sub_C9F80(&polar, &to, &at);
-    polar.y = (float)atan2(-facing.z, -facing.x) + dword_7B0CC0->unkFE8 * DEG;
-    polar.z = (float)asin((-1.0f / distance) * dword_7B0CC0->unkFF0) + 1.5707964f;
-    ring = (float)sin(polar.z);
-    to.x = (float)cos(polar.y) * polar.x * ring;
-    to.y = (float)cos(polar.z) * polar.x;
-    to.z = (float)sin(polar.y) * polar.x * ring;
+    polar.y = ATAN2F(-facing.z, -facing.x) + dword_7B0CC0->unkFE8 * DEG;
+    polar.z = ASINF((-1.0f / distance) * dword_7B0CC0->unkFF0) + 1.5707964f;
+    ring = SINF(polar.z);
+    to.x = COSF(polar.y) * polar.x * ring;
+    to.y = COSF(polar.z) * polar.x;
+    to.z = SINF(polar.y) * polar.x * ring;
     speed.x = dword_7B0CC0->unk294.x;
     speed.y = dword_7B0CC0->unk294.y;
     speed.z = dword_7B0CC0->unk294.z;
@@ -2632,7 +2647,7 @@ extern Vec3 dword_7B0D00, dword_7B0D0C;
 extern float dword_7B0D18, dword_7B0D1C;
 
 /* the view of the player: where it stands, where it looks, and its matrices. Once from tick for each view */
-/* NONMATCHING: 41 instructions without registers and stack places (the arc cosine is stored late, 0xCECD2: TO_FLOAT, sine and cosine are not): the operands of the normalisations are loaded in the other order; target has another stack place. Differential test: INCOMPLETE (51%), no difference found */
+/* NONMATCHING: 42 instructions without registers and stack places (the arc cosine is stored late, 0xCECD2: TO_FLOAT, sine and cosine are not; with macros like SINF for all six angle functions and roots the products at 0xCE748 and 0xCE768 come right, but 0xCE77B and 0xCE790 turn): the operands of the normalisations are loaded in the other order; target has another stack place. Differential test: INCOMPLETE (51%), no difference found */
 void sub_CCAB0(void)
 {
     Player *player = dword_7B0C7C;

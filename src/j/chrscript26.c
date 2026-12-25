@@ -27,6 +27,7 @@
 #include "drawcalls.h"
 #include "worldcalls.h"
 #include "gamecalls.h"
+#include "angles.h"
 
 
 
@@ -3416,21 +3417,22 @@ static __forceinline float pitchDrop(float from, float to, float dist)
     return sqrtGuess(absFloat(((float)tan(turn * 0.017453292f) - ((float)tan(to * 0.017453292f))) * dist * 0.2f));
 }
 
-/* NONMATCHING: 41 of 1,178 instructions besides registers: the original keeps both angles of the gun in ebp and esi over the call of mathWrapDiff and reads the parameter again, ours keeps
-   prop and the address of Chr.aim there; what follows from it: a 0 in esi in state 0, a shared ending in state 3.
-   difftest INCOMPLETE x3 (35 to 73 runs the same, none different, 46 to 72% executed, instruction limit), before the order of two sums
-   was corrected; since then 78 runs with stubs and forced jumps, all of the code, none different.
+/* NONMATCHING: 5 of 1,178 instructions besides registers and stack slots (12 with the registers): the factors of one product (aim.z times way.z) are exchanged,
+   one zero is set two instructions later, and y and z of NORMALIZE(chr->aim) have each other's register.
+   difftest: seeds 77 and 5303 INCOMPLETE, none different; seed 1 has one run (20) that ends in made-up code behind def->findTarget, on both sides, in another way.
+   With made-up but valid records 1,000 runs are the same, 14 of them end at 0x26A0C4 on both sides
    order 4: go to a mounted gun and shoot with it. 0 choose the node, 1 on the way, 2 waits for a target, 3 aims beside it(?), 4 shoots, 5 lost it */
 void sub_269240(Prop *prop)
 {
     Chr *chr = prop->chr;
     int seen = sub_15E120(chr, 1);
     float dt;
-    Unit *unit = 0;
+    Unit *unit;
     Vec3 from;
     __int64 flags;
     int i;
     scriptAdvance(chr);
+    unit = 0;
     dt = (1.0f / dword_4E8CEC) * dword_4E794C;
     chr->flags28 &= ~2;
     if (chr->def->findTarget && (chr->index == dword_7A3500 || !chr->target))
@@ -3459,7 +3461,7 @@ void sub_269240(Prop *prop)
     case 5: {
         TypeDef *def;
         Vec3 place, way;
-        float pitch, yaw, wantPitch, wantYaw, dist, speed, heading;
+        float pitch, yaw, wantPitch, wantYaw, dist, speed;
         unit = chr->unkC14->unit;
         def = propGetTypeDef(chr->unkC14);
         sub_242E60(chr->unkC14, &from);
@@ -3496,7 +3498,7 @@ void sub_269240(Prop *prop)
         way.x -= from.x;
         way.y -= from.y;
         way.z -= from.z;
-        dist = (float)sqrt(way.x * way.x + way.z * way.z);
+        dist = LENGTH(way.x, way.z);
         normalize(&way);
         if (chr->state == 3) {
             Vec3 back, goal;
@@ -3523,13 +3525,13 @@ void sub_269240(Prop *prop)
                 ahead.x = ahead.x * 8.0f + chr->target->pos.x;
                 ahead.y = ahead.y * 8.0f + chr->target->pos.y;
                 ahead.z = ahead.z * 8.0f + chr->target->pos.z;
-                goal.x = reach * back.x + ahead.x;
-                goal.y = reach * back.y + ahead.y;
-                goal.z = reach * back.z + ahead.z;
+                goal.x = (reach * back.x) + ahead.x;
+                goal.y = (reach * back.y) + ahead.y;
+                goal.z = (reach * back.z) + ahead.z;
                 goal.x -= from.x;
                 goal.y -= from.y;
                 goal.z -= from.z;
-                dist = (float)sqrt(way.x * way.x + way.z * way.z);
+                dist = LENGTH(way.x, way.z);
                 normalize(&goal);
                 if (!chr->unk9DC) {
                     float goalYaw;
@@ -3549,7 +3551,7 @@ void sub_269240(Prop *prop)
             float dot, drop;
             sub_153CD0(&way, &wantPitch, &wantYaw);
             drop = pitchDrop(pitch, wantPitch, dist);
-            dot = (chr->aim.x * way.x + chr->aim.y * way.y) + chr->aim.z * way.z;
+            dot = ((chr->aim.x * way.x) + (chr->aim.y * way.y)) + (chr->aim.z * way.z);
             pitch = mathWrapStep(pitch, wantPitch, (1.5f - absFloat(dot)) * drop * speed * dt * 75.0f, -180.0f, 180.0f);
             yaw = mathWrapStep(yaw, wantYaw, speed * dt * 75.0f, -180.0f, 180.0f);
         }
@@ -3572,9 +3574,8 @@ void sub_269240(Prop *prop)
         }
         sub_153C60(&chr->aim, pitch, yaw);
         NORMALIZE(chr->aim);
-        heading = yaw;
-        chr->unkAE0 = mathWrapDiff(prop->heading, heading, 0.0f, 360.0f);
-        prop->unk0C4 = mathWrapLerp(prop->unk0C4, heading, unit->unk5C * speed * dt, 0.0f, 360.0f);
+        chr->unkAE0 = mathWrapDiff(prop->heading, yaw, 0.0f, 360.0f);
+        prop->unk0C4 = mathWrapLerp(prop->unk0C4, yaw, unit->unk5C * speed * dt, 0.0f, 360.0f);
         break;
     }
     }

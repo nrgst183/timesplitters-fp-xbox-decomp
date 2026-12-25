@@ -1486,11 +1486,17 @@ static __inline int showsLight(void)
     return dword_7844A8->screen == 2 || (dword_7844A8->screen == 4 && dword_7844A8->state == 6);
 }
 
+/* does the screen of the editor show the items? A function of its own is a guess: the original makes the value of the whole test, and the part
+   for screen 3 is reached with screen 4 too */
+static __inline int showsItems(void)
+{
+    return dword_7844A8->screen == 1 || (dword_7844A8->screen == 4 && dword_7844A8->state != 6) || dword_7844A8->screen == 3;
+}
+
 /* a tile: its floor, its walls, its items and its light.
    mode: 0 plain, 1 selected, 2 held, 3 held and does not fit, 4 and 5 marked, 6 the floor below, 8 to 10 in a menu.
-   NONMATCHING: 24 instructions, all at the end: the test for screen 3 stands before the call in the original, scratch registers follow from that.
-   Same constants, calls and stores.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (8% of the code reached, none different) */
+   The name frame for the grey of the light's edge is a guess: with the number in the call the first of the two last rectangles is written in, in the original both are calls.
+   The links count with a variable of their own, n, and the far corner stands in both calls: with a shared one or with locals for the corner two loads of case 3 are exchanged */
 void sub_30DE40(float x, float y, TileShape *shape, int mode, MapTile *tile, float alpha, int links)
 {
     unsigned int bright, shade, dark;
@@ -1636,8 +1642,10 @@ void sub_30DE40(float x, float y, TileShape *shape, int mode, MapTile *tile, flo
         }
     }
     if (links) {
-        for (i = 0; i < shape->numLinks; i++) {
-            TileLink *link = &shape->links[i];
+        int n;
+
+        for (n = 0; n < shape->numLinks; n++) {
+            TileLink *link = &shape->links[n];
             float half = alpha * 0.5f;
 
             if ((unsigned int)(dword_7844A8->floor - tile->z) == link->level && link->unk05 != 2) {
@@ -1731,20 +1739,16 @@ void sub_30DE40(float x, float y, TileShape *shape, int mode, MapTile *tile, flo
         }
     }
     if (mode != 8 && mode != 9 && mode != 10 && mode != 6) {
-        int screen = dword_7844A8->screen;
-
-        if (screen == 1 || (screen == 4 && dword_7844A8->state != 6) || screen == 3) {
+        if (showsItems()) {
             sub_30DD40(tile);
         } else if (showsLight()) {
             float x0 = shape->width * 0.5f + x - 0.25f;
             float y0 = shape->depth * 0.5f + y - 0.25f;
             unsigned int colour = sub_30A2D0(&tile->light);
-            float x1, y1;
+            unsigned int frame = 0x78787880;
 
-            y1 = y0 + 0.5f;
-            x1 = x0 + 0.5f;
-            sub_308B10(x0, y0, x1, y1, 0x78787880);
-            sub_308B10(x0 + EDGE, y0 + EDGE, x1 - EDGE, y1 - EDGE, colour);
+            sub_308B10(x0, y0, x0 + 0.5f, y0 + 0.5f, frame);
+            sub_308B10(x0 + EDGE, y0 + EDGE, x0 + 0.5f - EDGE, y0 + 0.5f - EDGE, colour);
         }
     }
 }

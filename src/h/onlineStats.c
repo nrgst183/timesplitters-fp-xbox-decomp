@@ -17,7 +17,7 @@ static StatRow *dword_76BCA8;           /* 101, the results of each */
 static int     *dword_76BCD8;           /* 101, whether they have come */
 static StatRow *dword_76BCC8;           /* 20, just received */
 static int     *dword_76BCD4;           /* 20, who was asked for */
-extern int      dword_76BCCC;           /* how many of those */
+static int      dword_76BCCC;           /* how many of those */
 int   sub_38890(int player, FriendInfo *out, int *error);
 
 int   sub_366F0(void);
@@ -344,18 +344,25 @@ void sub_35F1E0(void)
     memset(dword_76BCD4, 0, 80);
 }
 
+/* there is nobody to ask, or the question was refused: this round is over */
+static __inline void askNobody(void)
+{
+    dword_76BCCC = 0;
+    dword_76BD88 = 5;
+}
+
 /* the list of friends with their results in one statistic, one step a tick: asks for the friends, puts ourselves in front, asks for the
    results of one after the other, and sorts what has come by rank. count: rows written to out, -1 when it failed.
-   NONMATCHING: dword_76BCD4 is loaded four instructions early, in front of the second loop, and one local has another
-   stack slot.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (instruction limit, 41 to 80% reached), 586 runs the same, none different */
+   Nobody left to ask and a refused question are two cases that take the same step, askNobody: with one test for both the code is another one
+   (0x35F43E, 0x35F7C1), and with nobody left its first store writes a 0 over a 0. least = best stands in the head of the loop: at the end of its body
+   9 bytes differ. */
 void sub_35F300(int *count, StatRow *out)
 {
-    int rows;
     int i, n;
 
     switch (dword_76BD88) {
     case 1: {
+        int rows;
 
         if (sub_35F110(&rows, 20, dword_76BCC8))
             dword_76BD88 = 2;
@@ -386,26 +393,28 @@ void sub_35F300(int *count, StatRow *out)
             dword_76BD88 = 5;
             break;
         }
-        n = 0;
-        dword_76BCCC = n;
-        for (i = 0; i < dword_76BD8C && n < 1; i++)
+        dword_76BCCC = 0;
+        for (i = 0; i < dword_76BD8C && dword_76BCCC < 1; i++)
             if (!dword_76BCD8[i] && *(__int64 *)&dword_76BCD0[i].id)
-                dword_76BCD4[n++] = i;
-        dword_76BCCC = n;
-        if (n && sub_35EF20(dword_76BD9C)) {
-            for (i = 0; i < n; i++)
-                sub_35EF70(&dword_76BCD0[dword_76BCD4[i]].id);
-            sub_35F0F0();
-            dword_76BD88 = 4;
+                dword_76BCD4[dword_76BCCC++] = i;
+        if (dword_76BCCC) {
+            if (sub_35EF20(dword_76BD9C)) {
+                for (i = 0; i < dword_76BCCC; i++)
+                    sub_35EF70(&dword_76BCD0[dword_76BCD4[i]].id);
+                sub_35F0F0();
+                dword_76BD88 = 4;
+            } else {
+                askNobody();
+            }
         } else {
-            dword_76BCCC = 0;
-            dword_76BD88 = 5;
+            askNobody();
         }
         break;
     case 4: {
         int used[101] = { 0 };
         int place = 0;
         int least, best, found;
+        int rows;
 
         if (sub_35F110(&rows, 20, dword_76BCC8)) {
             for (i = 0; i < rows && i < dword_76BCCC; i++) {
@@ -421,7 +430,7 @@ void sub_35F300(int *count, StatRow *out)
                 dword_76BCD8[dword_76BCD4[0]] = 1;
             }
             least = 1;
-            for (; place < dword_76BD8C; place++) {
+            for (; place < dword_76BD8C; place++, least = best) {
                 found = 0x7FFFFFFF;
                 best = 0x7FFFFFFF;
                 for (i = 0; i < dword_76BD8C; i++)
@@ -441,7 +450,6 @@ void sub_35F300(int *count, StatRow *out)
                 strncpy(out[place].name, dword_76BCA8[found].name, 55);
                 out[place].unk78 = dword_76BCA8[found].unk78;
                 out[place].value = dword_76BCA8[found].value;
-                least = best;
             }
             *count = place;
             dword_76BD88 = 3;

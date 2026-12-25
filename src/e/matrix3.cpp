@@ -4,7 +4,6 @@
 
 extern "C" void matFromEuler(float *m, float pitch, float yaw, float roll);
 extern "C" void sub_151790(float *m, float x, float y, float z, float pitch, float yaw, float roll);
-extern "C" void matFromAxisAngle(float *m, float *axis, float angle);
 extern "C" void sub_152A10(float *m, float *axis, float angle);
 
 /* rotation from pitch, yaw, roll. The parentheses matter: without them the compiler regroups the products, and the last bit differs. */
@@ -54,26 +53,6 @@ void sub_151790(float *m, float x, float y, float z, float pitch, float yaw, flo
     m[12] = x;
     m[13] = y;
     m[14] = z;
-    m[15] = 1.0f;
-}
-
-/* rotation of `angle` radians about a unit axis */
-void matFromAxisAngle(float *m, float *axis, float angle)
-{
-    float s = sinf(angle), c = cosf(angle);
-    float t = 1.0f - c;
-    float x = axis[0], y = axis[1], z = axis[2];
-    m[0] = ((x * x) * t) + c;
-    m[1] = ((y * x) * t) - (z * s);
-    m[2] = (y * s) + ((z * x) * t);
-    m[4] = (z * s) + ((y * x) * t);
-    m[5] = ((y * y) * t) + c;
-    m[6] = ((z * y) * t) - (x * s);
-    m[8] = ((z * x) * t) - (y * s);
-    m[9] = (x * s) + ((z * y) * t);
-    m[10] = ((z * z) * t) + c;
-    m[3] = m[7] = m[11] = 0.0f;
-    m[12] = m[13] = m[14] = 0.0f;
     m[15] = 1.0f;
 }
 

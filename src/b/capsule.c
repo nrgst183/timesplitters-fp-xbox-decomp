@@ -284,7 +284,8 @@ static __inline void closestOnLines(Vec3 *pa, Vec3 *ua, Vec3 *pb, Vec3 *ub, floa
 /* NONMATCHING: the order of the loads in the nine products at the start, and with them registers and stack slots, 353 instructions without registers and slots; the frame is 4 bytes smaller; constants, calls and
    stores agree. c1, c2 and the four m add in the order of the original: with DOT and DOTV their last bit differs and so does a point (seed 1, run 260).
    Differential test: SAME with seed 1 (360 runs, 94% of the code executed), INCOMPLETE with 77 and 5303 (89% executed, 360 runs the same each).
-   With forced jumps and replaced callees some runs differ (4 of 139, 8 of 345, an earlier text differs in such runs, too): undetermined, not read to the end;
+   With forced jumps and replaced callees some runs differ (4 of 139, 8 of 345, an earlier text differs in such runs, too): read to the end, no mistake: in all 12 the original
+   reads the half sides at 5224C with an index that does not exist. At 519CA, 519E0 and 519F5 ours multiplies by the sign (1 or -1) in another order, which is exact;
    3,000 made-up valid records with the real callees: the same bit for bit */
 /* two boxes, by the axes that can part them (15): the points where they touch, at most max, the direction and how far apart they are (negative) */
 int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2, Vec3 *points, Vec3 *normal, float *depths, int max, int stride)

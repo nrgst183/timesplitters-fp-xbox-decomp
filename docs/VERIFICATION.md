@@ -45,6 +45,8 @@ Both versions run inside the original's memory image. Memory that the image does
 | `DIFFERENT` | at least one run differs. The output shows where |
 | `INCOMPLETE` | anything else, with the reason. **This is not a pass** |
 
+A run in which made-up code changes itself, reached through a made-up pointer, is reported and counts neither as the same nor as a difference, unless it happens on one side only.
+
 One seed is not enough: use 1, 77 and 5303. `SAME` with all three is evidence that the two behave alike, not a proof. Made-up inputs rarely look like real game data, so many functions can only be run in part. For those, the verdict stays `INCOMPLETE`, and the function counts as "written, not verified" however many of its runs agreed.
 
 `--record` adds a function that passes to `config/equivalent.csv`. The entry is tied to the exact code: after any change to that code the test has to be made again.
@@ -57,7 +59,7 @@ One seed is not enough: use 1, 77 and 5303. `SAME` with all three is evidence th
 - **Matching**, **tested**, **written** and **not written** are separate states and are never added up into one figure for progress.
 - Bytes are those of the original's functions without the jump tables behind them, each byte once. The size of our compiled code is never used.
 - A byte that two functions share has the lower of their states.
-- A few functions have an uncertain end in the original. They are counted as functions, but their bytes are left out. When such a function is matched, its end is known and its bytes join the total, so the total can grow. The last time, `0x12E100` in `src/d/hud.c` added its 357 bytes: 3,472,059 became 3,472,416.
+- A few functions have an uncertain end in the original. They are counted as functions, but their bytes are left out. When such a function is matched, its end is known and its bytes join the total, so the total can grow. The size of a function can also be corrected while it is matched. The last time, the end of `0x70410` in `src/b/menu.c` turned out to be 40 bytes further on: 3,472,416 became 3,472,456.
 - FESL has a table of its own and is never added to the game's code. Code of the SDK and the C runtime is not counted.
 
 `python tools/progress.py` counts from `config/functions.csv`.

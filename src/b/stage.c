@@ -1931,8 +1931,10 @@ static __forceinline void propsMake(LevelSetup *setup)
 }
 
 /* makes everything a level is made of: props, pick-ups, doors, units, vehicles, switches and lifts */
-/* NONMATCHING: 83 instructions without registers and places on the stack: the order of loads and stores around the pairs of doors, and the portal between them (the original keeps
-   the sum of its corners in registers). All calls agree. Differential test: INCOMPLETE (1% of the code executed) */
+/* NONMATCHING: 63 of 1,366 instructions, 46 without registers and places on the stack: at the heads of the loops over the pick-ups and the doors p is added up before it is read (0x6D990, 0x6DD31); the sum of a portal's corners, which the original keeps in
+   registers behind its loop, with y of a corner loaded first (0x6E270); when the pair of props moved by its angle is stored (0x6E5DE). The six limits lie apart in the frame (0x6E164 to 0x6E1C5), so they are floats
+   and no vectors. Both doors of a pair are made in each arm: the original cleans the two calls up together (0x6E0F1).
+   On made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict). All calls agree. Differential test: INCOMPLETE (1% of the code executed) */
 void sub_6D7A0(int unused)
 {
     LevelSetup *setup = sub_6A850(dword_79094C);
@@ -1959,13 +1961,14 @@ void sub_6D7A0(int unused)
     propsMake(setup);
     sub_A8C40();
     for (i = 0; i < setup->numPickups; i++) {
-        PickupSetup *p = &setup->pickups[i];
         int gun = 0, gun2 = 0, count = 0, count2 = 0;
+        PickupSetup *p = &setup->pickups[i];
         if (p->nodeId != -1 && p->node != -1 && sub_9A330(pathGetNode(p->node)) && filterFits(p->filter)
                 && (p->kind != 128 || (g_gameFlags & 0x40000)) && !(byte_7DE456 == 8 && p->kind == 128 && p->type == 2)) {
             int type = sub_6BF10(p->kind, p->type);
             if (type != -1) {
                 int flags = p->unk08[1];
+                Prop *prop;
                 if (p->filter & 0x4000) {
                     if (byte_7DE455 == 3)
                         flags |= 2;
@@ -1994,48 +1997,51 @@ void sub_6D7A0(int unused)
                         count2 = ammo.spare * hands;
                     }
                 }
-                if (!(p->filter & 0x10000000) && p->kind != 1024
-                        && !((p->kind == 8 || p->kind == 16) && (byte_7DE456 == 13 || byte_7DE456 == 14))) {
-                    Prop *prop = sub_C2D40(flags, p->kind, type, p->unk08[0], p->nodeId, (PickupRule *)&p->unk1C[6], gun, count, gun2, count2);
-                    if (p->filter & 0x20000000) {
-                        sub_6B480(prop->id, p->unk1C[2], 0x20000000);
-                        prop->flags &= ~1;
-                    }
-                    sub_6B5A0(prop, p->filter, -1);
-                    if (byte_7DE455 == 2 && p->kind == 32) {
-                        Prop *base = sub_C2D40(0, 1, type, p->unk08[0], p->nodeId, (PickupRule *)&p->unk1C[6], 0, 0, 0, 0);
-                        sub_1608E0(base, sub_9CC40(p->nodeId));
-                        sub_240290(base);
-                    }
-                    propSetName(p->unk1C[0], prop);
-                    sub_240360(p->unk1C[1], prop);
-                    if (prop) {
-                        if (byte_7DE455 != 10) {
-                            sub_240290(prop);
-                            switch (p->kind) {
-                            case 8:
-                            case 16:
-                                if (byte_7DE456 != 13 && byte_7DE456 != 14)
-                                    sub_160940(prop, p->node);
-                                break;
-                            case 1:
-                                sub_1608E0(prop, p->node);
-                                break;
-                            case 2:
-                            case 2048:
-                                sub_160820(prop, p->node);
-                                break;
-                            case 128:
-                                sub_160910(prop, p->node);
-                                break;
-                            case 32:
-                                sub_160970(prop, p->node);
-                                break;
-                            }
+                if (p->filter & 0x10000000)
+                    continue;
+                if (p->kind == 1024)
+                    continue;
+                if ((p->kind == 8 || p->kind == 16) && (byte_7DE456 == 13 || byte_7DE456 == 14))
+                    continue;
+                prop = sub_C2D40(flags, p->kind, type, p->unk08[0], p->nodeId, (PickupRule *)&p->unk1C[6], gun, count, gun2, count2);
+                if (p->filter & 0x20000000) {
+                    sub_6B480(prop->id, p->unk1C[2], 0x20000000);
+                    prop->flags &= ~1;
+                }
+                sub_6B5A0(prop, p->filter, -1);
+                if (byte_7DE455 == 2 && p->kind == 32) {
+                    Prop *base = sub_C2D40(0, 1, type, p->unk08[0], p->nodeId, (PickupRule *)&p->unk1C[6], 0, 0, 0, 0);
+                    sub_1608E0(base, sub_9CC40(p->nodeId));
+                    sub_240290(base);
+                }
+                propSetName(p->unk1C[0], prop);
+                sub_240360(p->unk1C[1], prop);
+                if (prop) {
+                    if (byte_7DE455 != 10) {
+                        sub_240290(prop);
+                        switch (p->kind) {
+                        case 8:
+                        case 16:
+                            if (byte_7DE456 != 13 && byte_7DE456 != 14)
+                                sub_160940(prop, p->node);
+                            break;
+                        case 1:
+                            sub_1608E0(prop, p->node);
+                            break;
+                        case 2:
+                        case 2048:
+                            sub_160820(prop, p->node);
+                            break;
+                        case 128:
+                            sub_160910(prop, p->node);
+                            break;
+                        case 32:
+                            sub_160970(prop, p->node);
+                            break;
                         }
-                        if (dword_7BC5A0)
-                            dword_7BC5A0[i] = prop;
                     }
+                    if (dword_7BC5A0)
+                        dword_7BC5A0[i] = prop;
                 }
             }
         }
@@ -2090,7 +2096,7 @@ void sub_6D7A0(int unused)
                     Door *door;
                     int *list;
                     int count;
-                    Vec3 low, high, middle;
+                    float middleX, middleY, middleZ, lowX, lowY, lowZ, highX, highY, highZ;
                     a.x = ax = pos->x;
                     a.y = pos->y;
                     a.z = az = pos->z;
@@ -2139,13 +2145,15 @@ void sub_6D7A0(int unused)
                         b.z = bz + 0.551f;
                         break;
                     }
-                    if (p->model != 2170 && p->model != 2172 && p->model != 2174 && p->model != 2176 && p->model != 2178 && p->model != 2180)
+                    if (p->model != 2170 && p->model != 2172 && p->model != 2174 && p->model != 2176 && p->model != 2178 && p->model != 2180) {
                         prop = sub_B05E0(p->model, p->key, &a, &rot, node, 15, p->travel, p->speed, (int)p->holdTime, p->flags,
                                          p->range, p->unk44, -1);
-                    else
+                        other = propCreate(p->model + 1, &b, &rot, 0, 0);
+                    } else {
                         prop = sub_B05E0(p->model, p->key, &a, &rot, node, 15, 0.0f - p->travel, p->speed, (int)p->holdTime, p->flags,
                                          p->range, p->unk44, -1);
-                    other = propCreate(p->model + 1, &b, &rot, 0, 0);
+                        other = propCreate(p->model + 1, &b, &rot, 0, 0);
+                    }
                     if (dword_79094C == 100) {
                         sub_33C670(prop);
                         sub_33C670(other);
@@ -2155,15 +2163,15 @@ void sub_6D7A0(int unused)
                     /* the portal between them */
                     list = (int *)g_rooms[prop->rooms[0]].unk04[0];
                     door = prop->door;
-                    middle.x = (other->pos.x + prop->pos.x) * 0.5f;
-                    middle.y = (other->pos.y + prop->pos.y) * 0.5f;
-                    middle.z = (other->pos.z + prop->pos.z) * 0.5f;
-                    low.x = middle.x - 0.5f;
-                    low.y = middle.y - 0.5f;
-                    low.z = middle.z - 0.5f;
-                    high.x = middle.x + 0.5f;
-                    high.y = middle.y + 0.5f;
-                    high.z = middle.z + 0.5f;
+                    middleX = (other->pos.x + prop->pos.x) * 0.5f;
+                    middleY = (other->pos.y + prop->pos.y) * 0.5f;
+                    middleZ = (other->pos.z + prop->pos.z) * 0.5f;
+                    lowX = middleX - 0.5f;
+                    highX = middleX + 0.5f;
+                    lowY = middleY - 0.5f;
+                    highY = middleY + 0.5f;
+                    lowZ = middleZ - 0.5f;
+                    highZ = middleZ + 0.5f;
                     count = list[0];
                     for (j = 0; j < count; j++) {
                         Vec3 sum = { 0.0f, 0.0f, 0.0f };
@@ -2171,7 +2179,6 @@ void sub_6D7A0(int unused)
                         Vec3 most = { -3.4028235e38f, -3.4028235e38f, -3.4028235e38f };
                         Portal *portal = sub_88E90(list[j + 1]);
                         if (portal && !portal->unk16) {
-                            Vec3 centre;
                             float scale;
                             int k;
                             for (k = 0; k < portal->numCorners; k++) {
@@ -2196,17 +2203,17 @@ void sub_6D7A0(int unused)
                                     least.z = PORTAL_CORNERS(portal)[k].z;
                             }
                             scale = 1.0f / portal->numCorners;
-                            centre.x = sum.x * scale;
-                            centre.y = sum.y * scale;
-                            centre.z = sum.z * scale;
-                            if (centre.x > low.x && centre.x < high.x && centre.y > low.y && centre.y < high.y && centre.z > low.z && centre.z < high.z) {
+                            sum.x *= scale;
+                            sum.y *= scale;
+                            sum.z *= scale;
+                            if (sum.x > lowX && sum.x < highX && sum.y > lowY && sum.y < highY && sum.z > lowZ && sum.z < highZ) {
                                 Vec3 from, to;
-                                from.x = low.x - prop->unk1C0.x - 1.0f;
-                                from.y = low.y - prop->unk1C0.y - 1.0f;
-                                from.z = low.z - prop->unk1C0.z - 1.0f;
-                                to.x = high.x + prop->unk1C0.x + 1.0f;
-                                to.y = high.y + prop->unk1C0.y + 1.0f;
-                                to.z = high.z + prop->unk1C0.z + 1.0f;
+                                from.x = lowX - prop->unk1C0.x - 1.0f;
+                                from.y = lowY - prop->unk1C0.y - 1.0f;
+                                from.z = lowZ - prop->unk1C0.z - 1.0f;
+                                to.x = highX + prop->unk1C0.x + 1.0f;
+                                to.y = highY + prop->unk1C0.y + 1.0f;
+                                to.z = highZ + prop->unk1C0.z + 1.0f;
                                 if (least.x > from.x && least.y > from.y && least.z > from.z && most.x < to.x && most.y < to.y && most.z < to.z) {
                                     portal->unk16 = 0xFFFF;
                                     break;
@@ -2307,11 +2314,12 @@ void sub_6D7A0(int unused)
             if (n)
                 roomB = n->room;
             if (roomA && roomB) {
-                prop->rooms[0] = roomA;
                 if (roomA != roomB) {
+                    prop->rooms[0] = roomA;
                     prop->rooms[1] = roomB;
                     prop->numRooms = 2;
                 } else {
+                    prop->rooms[0] = roomA;
                     prop->numRooms = 1;
                 }
                 prop->roomNum = roomA;
@@ -2335,12 +2343,12 @@ void sub_6D7A0(int unused)
     for (i = 0; i < setup->numUnkDC; i++) {
         Setup64 *p = &setup->unkDC[i];
         Prop *prop = 0;
-        if (!(p->unk04 & 0x10000000)) {
-            if (!bySection(p->model) && filterFits(p->unk04))
-                prop = makeSetup64(p);
-            if ((p->unk04 & 0x20000000) && prop)
-                prop->flags &= ~1;
-        }
+        if (p->unk04 & 0x10000000)
+            continue;
+        if (!bySection(p->model) && filterFits(p->unk04))
+            prop = makeSetup64(p);
+        if ((p->unk04 & 0x20000000) && prop)
+            prop->flags &= ~1;
     }
     if (!dword_6B7AA8)
         sub_C5C40();

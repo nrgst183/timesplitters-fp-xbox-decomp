@@ -186,7 +186,7 @@ static __inline int levelHasFlags(Stage *stage)
     ((p).x >= 0.0f - (limit) && (limit) >= (p).x && (p).y >= 0.0f - (limit) && (limit) >= (p).y && (p).z >= 0.0f - (p).w && (p).w >= (p).z)
 
 /* draws the sparks of this view as strips with a width on the screen */
-/* NONMATCHING: 15 of 243 instructions: registers and order of the sums of the four corners;
+/* NONMATCHING: 4 of 243 instructions, one place (0x127150): the colour and the shifted alpha have each other's register;
    difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). On 300 made-up sets of sparks (99% of the code run) everything is the same */
 void sub_126DE0(void)
 {
@@ -225,18 +225,18 @@ void sub_126DE0(void)
                     q.z = inverse2 * q.z;
                     sub_55F00(&a, &p);
                     sub_55F00(&b, &q);
-                    dy = (b.y - a.y) * width;
-                    dx = (b.x - a.x) * width;
-                    c.x = dy + a.x;
-                    c.y = a.y - dx;
+                    dx = b.x - a.x;
+                    dy = b.y - a.y;
+                    c.x = dy * width + a.x;
+                    c.y = a.y - dx * width;
                     c.z = a.z;
-                    d.x = dy + b.x;
-                    d.y = b.y - dx;
+                    d.x = dy * width + b.x;
+                    d.y = b.y - dx * width;
                     d.z = b.z;
-                    a.x = a.x - dy;
-                    a.y = dx + a.y;
-                    b.x = b.x - dy;
-                    b.y = dx + b.y;
+                    a.x = a.x - dy * width;
+                    a.y = dx * width + a.y;
+                    b.x = b.x - dy * width;
+                    b.y = dx * width + b.y;
                     if (s->active == 2) {
                         float left = 10.0f - part * 30.0f;
                         alpha = (unsigned int)(left < 0.0f ? 0.0f : left);

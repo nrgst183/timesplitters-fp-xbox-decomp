@@ -7,20 +7,20 @@ This repository contains source code, tools and documentation. It contains no ga
 ## Progress
 
 <!-- progress:start (written by tools/progress.py) -->
-Accepted state of 2026-12-24. Percentages are rounded to one decimal place.
+Accepted state of 2026-12-25. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `████████████████████████████░░` | 96.4% | 10,107 of 10,488 |
-| Game code bytes | `█████████████████████████░░░░░` | 83.4% | 2,897,019 of 3,472,416 |
+| Game functions | `█████████████████████████████░` | 96.9% | 10,164 of 10,488 |
+| Game code bytes | `█████████████████████████░░░░░` | 86.7% | 3,009,250 of 3,472,456 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,107 | 96.4% | 2,897,019 | 83.4% |
-| **Tested, not matching**: passed the recorded differential tests | 22 | 0.2% | 15,545 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 295 | 2.8% | 558,532 | 16.1% |
+| **Matching**: identical bytes, every address verified | 10,164 | 96.9% | 3,009,250 | 86.7% |
+| **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
+| **Written, not verified**: source exists, behaviour not established | 243 | 2.3% | 447,001 | 12.9% |
 | **Not written** | 64 | 0.6% | 1,320 | <0.1% |
-| Total | 10,488 | 100% | 3,472,416 | 100% |
+| Total | 10,488 | 100% | 3,472,456 | 100% |
 
 | FESL network library, counted separately | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ These four states are never added together. Only the first one means that a func
 
 The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but comes last: the game's own code has priority, and work on FESL starts when that is finished. It is always counted separately.
 
-The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes). These are not being decompiled. Another 31,998 bytes in the game's code range belong to no known function. Most of them are jump tables.
+The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes). These are not being decompiled. Another 31,958 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
 **There is no playable build.** The source compiles file by file and is compared function by function. It has never been linked into an executable, and none of it has run on a console or inside the game.
 
@@ -109,6 +109,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 | [docs/QUIRKS.md](docs/QUIRKS.md) | oddities of the original that are kept on purpose |
 | [docs/KNOWN_DEVIATIONS.md](docs/KNOWN_DEVIATIONS.md) | where our source is known to differ in behaviour |
 | [docs/UNFINISHED.md](docs/UNFINISHED.md) | every function that is still open |
+| [CHANGELOG.md](CHANGELOG.md) | what changed between the published states |
 
 ## Legal
 

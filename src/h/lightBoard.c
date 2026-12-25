@@ -285,7 +285,6 @@ void sub_363350(void)
     }
 }
 
-#define SWAP_BYTES(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
 #define SWAP_COLOUR(c) ((((c) << 16 | ((c) & 0xFF00)) << 8) | (((c) >> 16 | ((c) & 0xFF0000)) >> 8))
 #define TEX(id) (g_texTable->info[texGetId(id)])
 

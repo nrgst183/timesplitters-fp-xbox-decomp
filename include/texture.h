@@ -57,13 +57,6 @@ void texLoad(int index);
 extern char byte_4B9074;
 extern int dword_4D9658;
 extern int dword_4E0D6C;
-extern unsigned int dword_55FAD4;                           /* size of the target */
-extern unsigned int dword_55FAD8;
-extern int dword_55FB18;
-extern int dword_55FB1C;
-extern int dword_55FB20;
-extern float dword_55FB24;
-extern int dword_55FB28;
 extern TexInfo unk_563120[];
 extern int dword_6652E0[];
 extern int dword_665408;

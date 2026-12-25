@@ -897,9 +897,15 @@ static __forceinline void setState(Chr *chr, int state)
     SET_STATE(state)
 }
 
+/* an axis of a matrix, turned about y by an angle in degrees */
+#define TURN_AXIS(to, axis, degrees) { \
+    (to).x = (float)cos((degrees) * 3.1415927f / 180.0) * (axis)[0] - (float)sin((degrees) * 3.1415927f / 180.0) * (axis)[2]; \
+    (to).y = (axis)[1]; \
+    (to).z = (float)sin((degrees) * 3.1415927f / 180.0) * (axis)[0] + (float)cos((degrees) * 3.1415927f / 180.0) * (axis)[2]; \
+}
+
 /* the boss: keeps its weapons in place, and walks from cell to cell, fires or raises pillars by its state.
-   NONMATCHING: 1,971 of 1,980 instructions. Four stand one or two places off, one sum in state 10 is made in another register.
-   Differential test: INCOMPLETE (seeds 1, 77 and 5303), no run conclusive (instruction limit) */
+   TURN_AXIS is a guess (the name too): with the cosine and the sine as locals four instructions behind the turns stand elsewhere and a sum in state 10 is made in another register */
 void sub_28FE30(Prop *boss)
 {
     Chr *chr = boss->chr;
@@ -947,7 +953,6 @@ void sub_28FE30(Prop *boss)
     sub_28FD10();
     ARENA->unk1D94.y -= 2.0f;
     if (!ARENA->turned) {
-        float c, s;
         PART_MIDDLE(ARENA->unk1DA0, part, 5)
         PART_MIDDLE(ARENA->beams[0].pos, part, 7)
         matMul(&turned, boss->obj->mtx + part->matrix * 16, &m);
@@ -958,21 +963,13 @@ void sub_28FE30(Prop *boss)
         matMul(&turned, boss->obj->mtx + 6 * 16, &m);
         COPY_AXIS(ARENA->beams[1].axes[0], turned.m[1])
         COPY_AXIS(ARENA->beams[1].axes[1], turned.m[0])
-        c = (float)cos(-40.0f * 3.1415927f / 180.0);
-        s = (float)sin(-40.0f * 3.1415927f / 180.0);
-        ARENA->beams[1].axes[2].x = c * turned.m[2][0] - s * turned.m[2][2];
-        ARENA->beams[1].axes[2].y = turned.m[2][1];
-        ARENA->beams[1].axes[2].z = (s * turned.m[2][0]) + c * turned.m[2][2];
+        TURN_AXIS(ARENA->beams[1].axes[2], turned.m[2], -40.0f)
         PART_MIDDLE(ARENA->beams[2].pos, part, 10)
         matMul(&turned, boss->obj->mtx + 8 * 16, &m);
         COPY_AXIS(ARENA->beams[2].axes[0], turned.m[1])
         COPY_AXIS(ARENA->beams[2].axes[1], turned.m[0])
         COPY_AXIS(ARENA->beams[2].axes[2], turned.m[2])
-        c = (float)cos(-140.0f * 3.1415927f / 180.0);
-        s = (float)sin(-140.0f * 3.1415927f / 180.0);
-        ARENA->beams[2].axes[2].x = c * turned.m[2][0] - s * turned.m[2][2];
-        ARENA->beams[2].axes[2].y = turned.m[2][1];
-        ARENA->beams[2].axes[2].z = (s * turned.m[2][0]) + c * turned.m[2][2];
+        TURN_AXIS(ARENA->beams[2].axes[2], turned.m[2], -140.0f)
         bone = ((RoomMesh *)boss->obj->model - boss->obj->model->numParts)[4].matrix;
         matTransformPoint((Mtx *)boss->obj->mtx + bone, &side1);
         matTransformPoint(&m, &side1);

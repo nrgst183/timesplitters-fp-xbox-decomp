@@ -345,8 +345,8 @@ static __forceinline void aimAtTarget(Prop *prop, Chr *chr, int seen)
 }
 
 /* script of an attacker in the missions with sections: 0 choose a goal, 1 go there, 2 fetch a weapon, 3 attack it, 4 use it
-   NONMATCHING: 69 instructions: in state 2 the original holds seen in edi, so the endings behind the aiming in states 1 and 2 are shared in another way;
-   counter and pointer of the first loop are exchanged. Constants, calls and stores are the same. difftest INCOMPLETE x3 (none different, 48 to 55% executed, instruction limit) */
+   NONMATCHING: 67 instructions: in state 2 the original holds seen in edi, so the endings behind the aiming in states 1 and 2 are shared in another way;
+   counter and pointer of the first loop are exchanged. Constants, calls and stores are the same. difftest INCOMPLETE x3 (none different, 47 to 55% executed, instruction limit) */
 void sub_272800(Prop *prop)
 {
     Chr *chr = prop->chr;

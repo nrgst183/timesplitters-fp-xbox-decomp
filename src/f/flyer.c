@@ -115,9 +115,20 @@ void sub_1899B0(PathCorner *out, PathCorner a, PathCorner b, float y)
 }
 
 #define SWAP_COLOUR(c) (((((c) << 16) | ((c) & 0xFF00)) << 8) | ((((c) >> 16) | ((c) & 0xFF0000)) >> 8))
-#define PUT_FLOAT(v) (*g_vtxOut = (v), g_vtxOut++)
-#define PUT_INT(v) (*(unsigned int *)g_vtxOut = (v), g_vtxOut++)
 #define GROUND 50.0f            /* the light does not go below this height */
+
+/* one value of a vertex; functions, not macros: the number of expressions in 0x189AA0 decides the order of the two halves of SWAP_COLOUR */
+static __forceinline void putFloat(float v)
+{
+    *g_vtxOut = v;
+    g_vtxOut++;
+}
+
+static __forceinline void putInt(unsigned int v)
+{
+    *(unsigned int *)g_vtxOut = v;
+    g_vtxOut++;
+}
 
 static __forceinline void putPathCorner(PathCorner *corner, Vec3 *shift, unsigned int rgb, unsigned char light, unsigned char edge, int fades)
 {
@@ -127,19 +138,19 @@ static __forceinline void putPathCorner(PathCorner *corner, Vec3 *shift, unsigne
     at.x = shift->x + corner->pos.x;
     at.y = shift->y + corner->pos.y;
     at.z = shift->z + corner->pos.z;
-    PUT_FLOAT(at.x);
-    PUT_FLOAT(at.y);
-    PUT_FLOAT(at.z);
-    PUT_INT(SWAP_COLOUR(colour));
-    PUT_FLOAT(corner->u);
-    PUT_FLOAT(corner->v);
+    putFloat(at.x);
+    putFloat(at.y);
+    putFloat(at.z);
+    putInt(SWAP_COLOUR(colour));
+    putFloat(corner->u);
+    putFloat(corner->v);
 }
 
 /* the light with which the flyers search: a triangle in front of each, 15 metres long and 30 high, cut off at a height of 50, the colour by
    what it is doing, in four layers; and a line that runs up and down in it */
-/* NONMATCHING: 57 registers and stack places, all else is the same: the compiler puts sub_1899B0 in place in the
+/* NONMATCHING: 26 registers and stack places, all else is the same: the compiler puts sub_1899B0 in place in the
    second case only, as in the original. That needs the test of n in front of the loop. Left: `prop` and `i` have each
-   other's register, `cut` and `layer` each other's place, `time` and 15.0 each other's register. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; none different, 2% of the code);
+   other's register, `cut` and `layer` (with `scroll`) each other's place. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; none different, 2% of the code);
    500 valid records the same, 99% of the code */
 void sub_189AA0(void)
 {
@@ -275,8 +286,9 @@ void sub_189AA0(void)
         time = sub_153890() * (1.0f / dword_4E8CEC);
         time -= (int)(sub_153890() * (1.0f / dword_4E8CEC));
         if ((int)(sub_153890() * (1.0f / dword_4E8CEC)) % 2)
-            time = 1.0f - time;
-        time = (time - 0.5f) * 30.0f;
+            time = (1.0f - time - 0.5f) * 30.0f;
+        else
+            time = (time - 0.5f) * 30.0f;
         end.x = ahead.x * 15.0f + prop->pos.x;
         end.y = ahead.y * 15.0f + prop->pos.y;
         end.z = ahead.z * 15.0f + prop->pos.z;
@@ -933,10 +945,14 @@ static __forceinline float lenSqXZ(float x, float y, float z)
 #define FRAME (1.0f / dword_4E8CEC)
 #define DISTANCE2(a, b) lenSq((a).x - (b).x, (a).y - (b).y, (a).z - (b).z)
 
+/* a random number between -1 and 1. A macro is a guess: written out, the players' places are read as [ecx + edi] from 18C1A2 on, where the original has [edi + ecx] */
+#define RANDOM_BOTH_WAYS ((randomFloat() - 0.5f) * 2.0f)
+
 /* what it does: chooses a point to fly to by its state, fires, and turns towards the point.
-   NONMATCHING: 78 instructions, 22 without slots and registers: the result of the product in state 2 is copied in the original, and registers where the turning is slowed down. The three
-   branches there (state 2 by the kind) follow the jumps of the original. Seeds 1, 77, 5303: INCOMPLETE, 19 to 30% run, no difference.
-   With believable values and some callees replaced (compared byte for byte, no verdict of the test): 270 runs the same with each of the three seeds, 94 to 97% run */
+   NONMATCHING: 33 instructions, 15 without slots and registers: the slowing down of the turning (18CC51 to 18CDC3: spin.x is kept in a register and its factor comes first in the original,
+   the three branches of spin.y have an ending each), one faddp ten instructions earlier (18C778) and filling. The vectors `to` and `off` are variables of their blocks: with one for the
+   whole function the products at 18C479 begin with `forward` and `along` is not copied (18C4AD). Known deviation: the factors of spin.x at 18CC67. Seeds 1, 77, 5303: INCOMPLETE,
+   no difference; none with valid records either */
 void sub_18B790(Prop *prop, Glider *flyer)
 {
     float oldTime = flyer->stateTime;
@@ -971,23 +987,25 @@ void sub_18B790(Prop *prop, Glider *flyer)
             flyer->tilt = 0;
         }
         break;
-    case 5:
-        d.x = (randomFloat() - 0.5f) * 2.0f;
-        d.y = (randomFloat() - 0.5f) * 2.0f;
-        d.z = (randomFloat() - 0.5f) * 2.0f;
-        d.x *= 15.0f;
-        d.y *= 15.0f;
-        d.z *= 15.0f;
+    case 5: {
+        Vec3 off;
+
+        off.x = RANDOM_BOTH_WAYS;
+        off.y = RANDOM_BOTH_WAYS;
+        off.z = RANDOM_BOTH_WAYS;
+        off.x *= 15.0f;
+        off.y *= 15.0f;
+        off.z *= 15.0f;
         flyer->tilt = 40.0f;
         flyer->unk4C = 45.0f;
         if (flyer->pos.z < 67.09f && (flyer->target.z < 80.0f || flyer->target.x == 0)) {
-            at.x = d.x + 231.18f;
-            at.y = d.y + 76.03f;
-            at.z = d.z + 104.69f;
+            at.x = off.x + 231.18f;
+            at.y = off.y + 76.03f;
+            at.z = off.z + 104.69f;
         } else if (flyer->pos.z > 98.0f && (flyer->target.z > 80.0f || flyer->target.x == 0)) {
-            at.x = d.x + 221.18f;
-            at.y = d.y + 76.03f;
-            at.z = d.z + 46.34f;
+            at.x = off.x + 221.18f;
+            at.y = off.y + 76.03f;
+            at.z = off.z + 46.34f;
         } else {
             at.x = flyer->target.x;
             at.y = flyer->target.y;
@@ -995,6 +1013,7 @@ void sub_18B790(Prop *prop, Glider *flyer)
         }
         flyer->unk74 += STEP_TIME;
         break;
+    }
     case 0:
     case 3: {
         ScriptStep *steps = dword_74C36C->stepLists[flyer->path].steps;
@@ -1155,20 +1174,20 @@ void sub_18B790(Prop *prop, Glider *flyer)
         break;
     case 2:
     case 5: {
-        Vec3 forward;
+        Vec3 forward, to;
         Mtx m;
         float along;
 
         forward.x = 0;
         forward.y = 0;
         forward.z = 1.0f;
-        d.x = g_players[best].unk0B4.x - flyer->pos.x;
-        d.y = g_players[best].unk0B4.y - flyer->pos.y;
-        d.z = g_players[best].unk0B4.z - flyer->pos.z;
-        vecNormalise(&d);
+        to.x = g_players[best].unk0B4.x - flyer->pos.x;
+        to.y = g_players[best].unk0B4.y - flyer->pos.y;
+        to.z = g_players[best].unk0B4.z - flyer->pos.z;
+        vecNormalise(&to);
         sub_A14B0(&m, prop, 0, 0);
         matRotateVec(&m, &forward);
-        along = DOT(d, forward);
+        along = DOT(to, forward);
         second = 0;
         if (along > dword_7A38A0[683] || DISTANCE2(g_players[best].unk0B4, flyer->pos) < 25.0f) {
             fire = flyer->unk74 > 0.2f;
@@ -1309,14 +1328,22 @@ void sub_18B790(Prop *prop, Glider *flyer)
         sub_18AF40(prop, flyer, second);
 }
 
+/* the square of a distance along the ground. Its brackets are a guess: with two pairs, or with lenSq(x, 0.0f, z), sums from 18D32F on begin with `at` instead of the field; with three the original's order */
+static __forceinline float lenSqFlat(float x, float z)
+{
+    return ((x * x) + (z * z));
+}
+
 /* state 3: hovers round the points of its script, turned to the nearest player, and fires at him.
-   NONMATCHING: order of operands in six sums, and registers; seeds 1, 77, 5303: DIFFERENT only through the cycle counter 0x153890, which is not the same twice. With it a constant, and
-   believable values: SAME three times, 100% run */
+   NONMATCHING: 20 instructions, 13 without slots and registers, size exact: the terms y and x of the comparisons at 18D738 and 18D89B in the other order (the same sum), numbers loaded
+   some instructions earlier or later (18D45E, 18DBC8). `up` as a vector is seen by what it does: with 0, 1, 0 written out 63 instructions differ. Seeds 1, 77, 5303: DIFFERENT only through
+   the cycle counter 0x153890, which is not the same twice: the original against itself differs as often (49, 66 and 57 runs of 147, 165 and 158, ours 47, 60 and 50), and with
+   the counter held still on both sides none of these runs differs (INCOMPLETE by limits, 97% of the code); 400 valid records with it replaced are the same (99% of the code) */
 void sub_18D030(Prop *prop, Glider *flyer)
 {
     float nearest = 3.40282347e+38f;
     int best = 0;
-    Vec3 forward;
+    Vec3 forward, up;
     Vec3 at;
     ScriptStep *steps;
     float dt, pitch, yaw, along;
@@ -1366,7 +1393,7 @@ void sub_18D030(Prop *prop, Glider *flyer)
             at.z = NODE(steps[flyer->step].arg)->pos.z;
         }
     }
-    if (lenSq(at.x - flyer->pos.x, 0.0f, at.z - flyer->pos.z) < 9.0f) {
+    if (lenSqFlat(at.x - flyer->pos.x, at.z - flyer->pos.z) < 9.0f) {
         if (steps[flyer->step].kind == 1 || steps[flyer->step].kind == 0) {
             flyer->step++;
             if (steps[flyer->step].kind == 18)
@@ -1382,8 +1409,8 @@ void sub_18D030(Prop *prop, Glider *flyer)
     prop->pos.z = flyer->pos.z;
     flyer->unkB0 -= STEP_TIME;
     if (flyer->unkB0 < 0) {
-        flyer->start.z += (randomFloat() - 0.5f) * 2.0f;
-        flyer->start.y += (randomFloat() - 0.5f) * 2.0f;
+        flyer->start.z += RANDOM_BOTH_WAYS;
+        flyer->start.y += RANDOM_BOTH_WAYS;
         flyer->start.x += randomFloat() - 0.5f;
         flyer->unkB0 = (randomFloat() + 1.0f) * 0.5f;
     }
@@ -1406,18 +1433,21 @@ void sub_18D030(Prop *prop, Glider *flyer)
     flyer->start.y += at.y;
     flyer->start.z += at.z;
     matRotateVec(prop->matrix, &forward);
-    at.x = (forward.y * 0.0f) - (forward.z * 1.0f);
-    at.y = (forward.z * 0.0f) - (forward.x * 0.0f);
-    at.z = (forward.x * 1.0f) - (forward.y * 0.0f);
-    if ((flyer->start.x * 0.0f) + (flyer->start.y * 1.0f) + (flyer->start.z * 0.0f) > (flyer->pos.x * 0.0f) + (flyer->pos.y * 1.0f) + (flyer->pos.z * 0.0f))
-        pushBy(flyer, 4.0f, 0.0f, 1.0f, 0.0f);
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    at.x = (forward.y * up.z) - (forward.z * up.y);
+    at.y = (forward.z * up.x) - (forward.x * up.z);
+    at.z = (forward.x * up.y) - (forward.y * up.x);
+    if ((flyer->start.x * up.x) + (flyer->start.y * up.y) + (flyer->start.z * up.z) > (flyer->pos.x * up.x) + (flyer->pos.y * up.y) + (flyer->pos.z * up.z))
+        pushBy(flyer, 4.0f, up.x, up.y, up.z);
     else
-        pushBy(flyer, -4.0f, 0.0f, 1.0f, 0.0f);
-    if (((flyer->start.z * at.z) + ((flyer->start.y * at.y) + (flyer->start.x * at.x))) > DOT(flyer->pos, at))
+        pushBy(flyer, -4.0f, up.x, up.y, up.z);
+    if (DOT(flyer->start, at) > DOT(flyer->pos, at))
         pushBy(flyer, 4.0f, at.x, at.y, at.z);
     else
         pushBy(flyer, -4.0f, at.x, at.y, at.z);
-    if (((forward.z * flyer->start.z) + ((forward.y * flyer->start.y) + (forward.x * flyer->start.x))) > DOT(flyer->pos, forward))
+    if (DOT(flyer->start, forward) > DOT(flyer->pos, forward))
         pushBy(flyer, 4.0f, forward.x, forward.y, forward.z);
     else
         pushBy(flyer, -4.0f, forward.x, forward.y, forward.z);

@@ -672,29 +672,26 @@ static __inline int limitColour(int x)
     return MAX(0, MIN(127, x));
 }
 
-static __inline RoomMesh *objPart(ObjInst *obj, int part)
-{
-    RoomMesh *parts = (RoomMesh *)obj->model - obj->model->numParts;
-
-    return &parts[part];
-}
-
-/* NONMATCHING: 124 of 157 instructions, 34 without registers: the part is addressed through one pointer that moves, the original keeps it and counts beside it.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (20, 18 and 37 runs the same, none different, 97 to 99% executed).
+/* NONMATCHING: two instructions, all code is right: behind the inner loop the address of the part and i come back from the stack in the other order (a59c7, a59cb). mesh is set in the loop because the original keeps
+   base and offset apart at both uses (a5860, a58a2); in is read in front of the store of out (a58a2, a58a6).
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (20, 18 and 37 runs the same, none different, 97 to 99% executed). On made-up valid records 1,000 runs the same (all of the code), 15 of 15 planted mistakes seen.
    The colours of the vertices of a part: something is added to each, or they are replaced where a value is given */
 void sub_A5820(Prop *p, int part, char red, char green, char blue, char alpha, unsigned char setRed, unsigned char setGreen, unsigned char setBlue, unsigned char setAlpha)
 {
-    RoomMesh *mesh = objPart(p->obj, part);
+    RoomMesh *parts = (RoomMesh *)p->obj->model - p->obj->model->numParts;
     int i, k, size;
 
     for (i = 0; i < 3; i++) {
+        RoomMesh *mesh = &parts[part];
+
         if (mesh->unk00[i][4]) {
-            unsigned int *out, *in;
+            unsigned int *colours, *out, *in;
 
             sub_96A40(p->obj, part, i, 4);
-            out = (unsigned int *)sub_968C0(p->obj, part, i, 4, 0, 0, &size);
-            if (out) {
+            colours = (unsigned int *)sub_968C0(p->obj, part, i, 4, 0, 0, &size);
+            if (colours) {
                 in = (unsigned int *)mesh->unk00[i][4];
+                out = colours;
                 for (k = 0; k < size; k++) {
                     unsigned int old = *in++;
                     int oldRed = old & 0xFF, oldGreen = (old >> 8) & 0xFF, oldBlue = (old >> 16) & 0xFF, oldAlpha = old >> 24;
@@ -763,11 +760,14 @@ void sub_A3890(ChrMove *m, float *box, int *rooms, int count, int moving, int fl
 }
 
 
-/* NONMATCHING: 28 of 176 instructions, 8 without registers: pos + centre is worked out once for both sides of x, the original adds it again. Without the brackets in the first
-   sum the size is right and 7 are left, but it adds in another order. The root is compared as fsqrt leaves it: this compiler drops
-   the cast in `least > (float)root`. The game computes with 24 bits (0x23944), where that is a rounded float already: with two props equally far the first one stays, in the
-   original, here, and in the older text that rounded before (2,000 cases each, none different). Only with 53 bits does it matter: there the original takes the second in 1,035.
-   Settles the props of a level: their rooms, what each stands on, and what is broken with the prop below it (guess) */
+/* how high the floor of a room is below a place, and which wall it is. A guess that this was a function: with the call written out in 0xA8C40 the sums of its
+   last test add in another order (8 instructions) */
+static __inline float groundAt(int room, Wall **walls, Vec3 *pos, Wall **floor)
+{
+    return sub_C38F0(sub_87800(room, 1), walls, g_roomObjs[room]->obj->shownParts, pos, 0.0f, floor);
+}
+
+/* Settles the props of a level: their rooms, what each stands on, and what is broken with the prop below it (guess) */
 void sub_A8C40(void)
 {
     int rooms = g_numRooms;
@@ -787,14 +787,14 @@ void sub_A8C40(void)
             pos.x = prop->centre.x + prop->unk0A8.x;
             pos.y = prop->centre.y + prop->unk0A8.y;
             pos.z = prop->centre.z + prop->unk0A8.z;
-            prop->unk218 = sub_C38F0(sub_87800(prop->roomNum, 1), walls, g_roomObjs[prop->roomNum]->obj->shownParts, &pos, 0.0f, &floor);
+            prop->unk218 = groundAt(prop->roomNum, walls, &pos, &floor);
             prop->unk21C = floor;
             if (prop->flags09C & 1) {
                 ModelInfo *def = prop->def;
 
                 if (def->created)
                     def->created(prop, 0);
-                if (!(prop->unk0AC >= prop->unk218) || !(prop->unk218 + 0.05f > prop->unk0AC)) {
+                if (!sub_A4CA0(prop)) {
                     float least = 3.4028235e38f;
                     Prop *below = 0;
 
@@ -803,14 +803,14 @@ void sub_A8C40(void)
                     for (k = 0; k < count; k++) {
                         Prop *other = dword_7B5F00[prop->roomNum][k];
 
-                        if (other != prop && (other->pos.x + other->centre.x) + other->unk1C0.x > pos.x
+                        if (other != prop && other->pos.x + other->centre.x + other->unk1C0.x > pos.x
                             && pos.x > other->pos.x + other->centre.x - other->unk1C0.x
-                            && (other->unk1C0.z + other->pos.z) + other->centre.z > pos.z
+                            && other->pos.z + other->centre.z + other->unk1C0.z > pos.z
                             && pos.z > other->pos.z + other->centre.z - other->unk1C0.z
-                            && prop->pos.y > other->centre.y + other->pos.y) {
+                            && prop->pos.y > other->pos.y + other->centre.y) {
                             float x = prop->pos.x - other->pos.x;
                             float z = prop->pos.z - other->pos.y;       /* y, as in the original: docs/QUIRKS.md */
-                            double root = sqrt(z * z + x * x);          /* kept as a float; with 24 bits it is one already */
+                            double root = sqrt(z * z + x * x);          /* compared as fsqrt leaves it: this compiler drops the cast below. With the 24 bits of the game (0x23944) it is a rounded float already */
                             float dist = (float)root;
 
                             if (least > (float)root) {

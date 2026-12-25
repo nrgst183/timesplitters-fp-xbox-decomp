@@ -416,6 +416,8 @@ static void sub_366820(LoosePiece *p)
 #define DOT(a, b) (((a)->x * (b)->x) + ((a)->y * (b)->y) + ((a)->z * (b)->z))
 /* the part of a vector product along the floor */
 #define DOT_FLAT(a, b) (((a)->x * (b)->x) + ((a)->z * (b)->z))
+#define TO_FLOAT(x) ((float)(x))
+#define ATAN2(y, x) ((float)atan2((y), (x)))
 #define RANDOM (syncRand() * 2.3283064e-10f)
 
 /* x between lo and hi */
@@ -443,21 +445,15 @@ static __forceinline float dot(Vec3 *a, Vec3 *b)
     return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
-static __forceinline void vecAddScaled(Vec3 *out, Vec3 *a, float scale, Vec3 *b)
-{
-    out->x = a->x + (scale * b->x);
-    out->y = a->y + (scale * b->y);
-    out->z = a->z + (scale * b->z);
-}
-
 /* puts a piece on the plane of its wall and turns its way along it. Walls stand upright.
-   NONMATCHING: the size is right; the parts of normal, the zero and the first distance stand one xmm register further on, and the places are stored in another order;
-   without registers and slots 12 instructions differ; differential test SAME */
+   The original keeps each distance apart from its negative (0x367784), as when 0 - away is written out in every line. TO_FLOAT is a guess (as in 13 other files):
+   with a plain cast 6 instructions differ, the products of the second distance change places. dot() beside DOT is a guess, too:
+   the first distance written out with its brackets matches as well */
 static void sub_3675E0(LoosePiece *p, Vec3 *out)
 {
     Piece *wall = p->wall;
     Vec3 normal, from, side, up;
-    float far;
+    float away;
 
     if (wall->a.x == wall->b.x && !dword_76C238->turn && !out) {
         p->pos.x = wall->a.x;
@@ -487,15 +483,17 @@ static void sub_3675E0(LoosePiece *p, Vec3 *out)
     if (dword_76C238->turn) {
         p->rot.z = 0.0f;
         p->rot.x = 0.0f;
-        p->rot.y = (float)atan2(normal.x, normal.z);
+        p->rot.y = TO_FLOAT(atan2(normal.x, normal.z));
         dword_76C238->turn = 0;
     }
-    far = 0.0f - dot(&from, &normal);
-    vecAddScaled(&p->pos, &p->pos, far, &normal);
-    far = 0.0f - DOT(&p->way, &normal);
-    p->way.x += far * normal.x;
-    p->way.y += far * normal.y;
-    p->way.z += far * normal.z;
+    away = dot(&from, &normal);
+    p->pos.x += (0.0f - away) * normal.x;
+    p->pos.y += (0.0f - away) * normal.y;
+    p->pos.z += (0.0f - away) * normal.z;
+    away = DOT(&p->way, &normal);
+    p->way.x += (0.0f - away) * normal.x;
+    p->way.y += (0.0f - away) * normal.y;
+    p->way.z += (0.0f - away) * normal.z;
 }
 
 /* where between two distances to a plane the plane lies */
@@ -510,8 +508,8 @@ static __forceinline float shareOf(float a, float b)
 }
 
 /* a group that has gone through a wall since the last tick goes on along it.
-   NONMATCHING: 8 instructions without registers and slots, 26 with them: which register takes the first distance of sub_3675E0 inside it (as there), the share and at, and two products
-   that take their operands the other way round. All sums are added in the order of the original; differential test INCOMPLETE (seeds 1, 77, 5303: 56, 42, 59 runs the same, none different, 99% executed) */
+   Which access goes through wall and which through walls[i] is not visible, this is one mixture that matches: with wall in the plane 2 of 269 instructions differ, with wall everywhere 43,
+   with walls[i] everywhere 137 */
 static void sub_367820(PieceGroup *g, Vec3 *from)
 {
     LoosePiece *p = &g->head;
@@ -534,7 +532,7 @@ static void sub_367820(PieceGroup *g, Vec3 *from)
             side.y = 0.0f;
             side.z = wall->b.z - wall->a.z;
             CROSS(&normal, &up, &side)
-            plane = DOT_FLAT(&wall->a, &normal);
+            plane = DOT_FLAT(&walls[i]->a, &normal);
             now = DOT_FLAT(&g->pos, &normal) - plane;
             before = DOT_FLAT(from, &normal) - plane;
             if (before * now < 0.0f) {
@@ -542,8 +540,10 @@ static void sub_367820(PieceGroup *g, Vec3 *from)
                 Vec3 at;
                 float along;
 
-                at.x = (1.0f - share) * g->pos.x + from->x * share;
-                at.z = (1.0f - share) * g->pos.z + from->z * share;
+                at.x = (1.0f - share) * g->pos.x;
+                at.z = (1.0f - share) * g->pos.z;
+                at.x += from->x * share;
+                at.z += from->z * share;
                 along = DOT_FLAT(&at, &side);
                 if (along >= DOT_FLAT(&walls[i]->a, &side) && DOT_FLAT(&walls[i]->b, &side) >= along) {
                     Vec3 old;
@@ -861,9 +861,13 @@ static __inline int stepLasts(int step, float time)
     return dword_5476E0[step].until > time;
 }
 
+/* seconds since the last picture */
+#define STEP ((1.0f / dword_4E8CEC) * dword_4E7944)
+
 /* moves the groups: at first to fixed places, then to the nearest player, along the walls and the floor.
-   NONMATCHING: 7 of 900 instructions: one of the two atan2 of the upright axis is shared with the other branch in ours, the product for way.y after divSqrt takes its operands the other way round;
-   differential test INCOMPLETE (9, 15, 16 runs the same, none different, 43 to 64% executed) */
+   ATAN2 is a guess (the name too): with a plain (float)atan2() the last instruction of the second angle is shared by both arms (0x369057, 0x3690FF),
+   with TO_FLOAT(atan2()) the product for way.y behind divSqrt takes its operands the other way round (0x369410). STEP stands for the time as in the
+   functions below. Only the distance to the players is written out in products: with SQ there the loads change places at 0x368D53 */
 void sub_368A10(void)
 {
     int kind = -1;
@@ -876,7 +880,7 @@ void sub_368A10(void)
     if (!dword_4E7944)
         return;
     before = dword_76C238->time;
-    dword_76C238->time += (1.0f / dword_4E8CEC) * dword_4E7944;
+    dword_76C238->time += STEP;
     step = -1;
     for (i = 0; i < 3; i++)
         if (stepLasts(i, dword_76C238->time)) {
@@ -907,7 +911,7 @@ void sub_368A10(void)
         float turn, far, square;
         Vec3 old;
 
-        g->unk04C = (g->unk04C - 1.0f) * (float)pow(dword_5476C0, dword_4E794C) + 1.0f;
+        g->unk04C = (g->unk04C - 1.0f) * TO_FLOAT(pow(dword_5476C0, dword_4E794C)) + 1.0f;
         if (g->count <= 0)
             continue;
         turn = 0.0f;
@@ -918,7 +922,7 @@ void sub_368A10(void)
                 if (i != k && other->count > 0) {
                     float z = g->pos.z - dword_76C238->group[k].pos.z, y = g->pos.y - dword_76C238->group[k].pos.y, x = g->pos.x - dword_76C238->group[k].pos.x;
 
-                    square = (x * x + y * y) + z * z;
+                    square = SQ(x) + SQ(y) + SQ(z);
                     if (other->unk048 != i) {
                         if (SQ(0.2f) > square) {
                             g->count += other->count;
@@ -949,7 +953,9 @@ void sub_368A10(void)
             float best = FLT_MAX;
 
             for (k = 0; k < g_numPlayers; k++) {
-                square = SQ(g_players[k].unk0A8 - g->pos.x) + SQ(g_players[k].unk0AC - g->pos.y) + SQ(g_players[k].unk0B0 - g->pos.z);
+                square = (g_players[k].unk0A8 - g->pos.x) * (g_players[k].unk0A8 - g->pos.x)
+                    + (g_players[k].unk0AC - g->pos.y) * (g_players[k].unk0AC - g->pos.y)
+                    + (g_players[k].unk0B0 - g->pos.z) * (g_players[k].unk0B0 - g->pos.z);
                 if (best > square) {
                     best = square;
                     target.x = g_players[k].unk0A8;
@@ -967,8 +973,8 @@ void sub_368A10(void)
             way.y = target.y - g->pos.y;
             way.z = target.z - g->pos.z;
             if (g->axis.y == 1.0f) {
-                there = (float)atan2(way.x, way.z);
-                here = (float)atan2(g->way.x, g->way.z);
+                there = ATAN2(way.x, way.z);
+                here = ATAN2(g->way.x, g->way.z);
             } else {
                 Vec3 up, side;
 
@@ -976,8 +982,8 @@ void sub_368A10(void)
                 up.y = 1.0f;
                 up.z = 0.0f;
                 CROSS(&side, &up, &g->axis)
-                there = (float)atan2(DOT(&way, &up), way.x * side.x + way.y * side.y + way.z * side.z);
-                here = (float)atan2(DOT(&g->way, &up), (g->way.x * side.x + g->way.z * side.z) + g->way.y * side.y);
+                there = ATAN2(DOT(&way, &up), DOT(&way, &side));
+                here = ATAN2(DOT(&g->way, &up), DOT(&g->way, &side));
             }
             if (k == 0) {
                 g->unk03C += (RANDOM * 2.0f - 1.0f) * (1.0f / dword_4E8CEC) * 10.0f;
@@ -985,7 +991,7 @@ void sub_368A10(void)
                 turn = (1.0f / dword_4E8CEC) * g->unk03C;
             }
             if (kind == -1)
-                turn += (syncRand() * 2.3283064e-10f - 0.5f) * (1.0f / dword_4E8CEC) * dword_547794;
+                turn += (RANDOM - 0.5f) * (1.0f / dword_4E8CEC) * dword_547794;
             off = shortestTurn(here - there);
             if (off < 0.0f)
                 matFromAxisAngle(m, &g->axis.x, 0.0f - turn);
@@ -998,11 +1004,11 @@ void sub_368A10(void)
                 g->pos.z += ((1.0f / dword_4E8CEC) * g->unk04C * dword_5476B4) * g->way.z;
             }
         }
-        far = 0.0f - (((g->way.x * g->axis.x) + (g->way.z * g->axis.z)) + (g->way.y * g->axis.y));
+        far = 0.0f - ((g->way.x * g->axis.x + g->way.z * g->axis.z) + g->way.y * g->axis.y);
         g->way.x += far * g->axis.x;
         g->way.y += far * g->axis.y;
         g->way.z += far * g->axis.z;
-        square = g->way.x * g->way.x + (g->way.y * g->way.y + g->way.z * g->way.z);
+        square = SQ(g->way.x) + SQ(g->way.y) + SQ(g->way.z);
         if (absf(square - 1.0f) > 0.1f && square > 0.0000001f) {
             float scale = divSqrt(1.0f, square);
 
@@ -1062,12 +1068,9 @@ void sub_368A10(void)
     }
 }
 
-/* seconds since the last picture */
-#define STEP ((1.0f / dword_4E8CEC) * dword_4E7944)
-
 /* the tick of the pieces themselves. Those of a group follow the way it has gone, each some ticks behind it, along the walls or on the floor.
    When its time is up a piece flies at the nearest player, or at the character FOOD, and hurts whom it reaches; hit ones fall and go to dust.
-   NONMATCHING: about 295 instructions, 128 without registers and slots: sub_3675E0 inside it twice, which does not match itself (its two copies of from share a slot in the
+   NONMATCHING: 415 instructions, 118 without registers and slots: sub_3675E0 inside it twice (it matches by itself; its two copies of from share a slot in the
    original), the copy of the place of FOOD. One sum is added in another order: the length of normal in the first sub_366130 inside it (x and y first in the original, at 0x369FFC;
    the later copies from the same line begin with y and z there too);
    differential test INCOMPLETE (3, 5, 2 runs the same with seeds 1, 77, 5303, none different, up to 60% executed) */
@@ -1405,7 +1408,7 @@ void sub_3697C0(void)
 }
 
 /* everything to its beginning: three groups at fixed places, all pieces shared out between the first two, the effects and the shape of a piece.
-   NONMATCHING: the product of the third components in the sum before "far" is loaded the other way round, and with it two registers change places up to the end of that block; differential test INCOMPLETE (no conclusive run with seeds 1, 77, 5303: instruction limit) */
+   NONMATCHING: 2 instructions: way.z is read again for the distance (0x36C3E2), the original still has it in a register from the test of the loop; differential test INCOMPLETE (no conclusive run with seeds 1, 77, 5303: instruction limit) */
 void sub_36BAB0(void)
 {
     Vec3 zero = { 0.0f, 0.0f, 0.0f };
@@ -1475,17 +1478,17 @@ void sub_36BAB0(void)
                 p->way.z = RANDOM;
             } while (--tries && p->way.x * p->way.x + p->way.y * p->way.y + p->way.z * p->way.z <= FLT_EPSILON);
         } else {
-            float far;
+            float away;
 
             do {
                 p->way.x = (RANDOM - 0.5f) * 2.0f;
                 p->way.y = (RANDOM - 0.5f) * 2.0f;
                 p->way.z = (RANDOM - 0.5f) * 2.0f;
             } while (--tries && p->way.x * p->way.x + p->way.y * p->way.y + p->way.z * p->way.z <= FLT_EPSILON);
-            far = 0.0f - DOT(&g->axis, &p->way);
-            p->way.x += far * g->axis.x;
-            p->way.y += far * g->axis.y;
-            p->way.z += far * g->axis.z;
+            away = dot(&g->axis, &p->way);
+            p->way.x += (0.0f - away) * g->axis.x;
+            p->way.y += (0.0f - away) * g->axis.y;
+            p->way.z += (0.0f - away) * g->axis.z;
         }
         square = p->way.x * p->way.x + p->way.y * p->way.y + p->way.z * p->way.z;
         if (square > 0.0000001f) {

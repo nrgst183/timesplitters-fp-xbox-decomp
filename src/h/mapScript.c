@@ -135,9 +135,7 @@ extern struct { int kind; int (*test)(Prop *prop); } dword_52ED18[2];
 
 /* breaks a text into lines: a new line stands for the last space before the end of a line, or goes into a word that is too long.
    Up to 1140 wide a line has 380, a longer text is cut into three.
-   NONMATCHING: same size; one comparison in the first loop takes the end of the piece where the original takes its copy, and the places of two locals are exchanged:
-   24 of 349 instructions, 2 without places. Differential test, seeds 1, 77, 5303: INCOMPLETE (instruction limit), 206 to 209 runs the same, none different;
-   on made-up valid records 1,000 runs the same, all of the code but two fillings (evidence, not a verdict) */
+   How often done = 1 stands in the source shows only in the stack places of done and n: once behind all of the first loop's arms 27 instructions differ in them */
 void sub_3385D0(char *text)
 {
     char line[256];
@@ -164,8 +162,7 @@ void sub_3385D0(char *text)
                     text[n - 1] = '\n';
                     done = 1;
                 } else {
-                    char *end = &text[n - 1];
-                    char *space = end;
+                    char *space = &text[n - 1];
 
                     while (space > text && *space != ' ')
                         space--;
@@ -173,14 +170,13 @@ void sub_3385D0(char *text)
                         memset(line, 0, sizeof(line));
                         strncpy(line, text, n - 1);
                         strcat(line, "\n");
-                        strcat(line, end);
+                        strcat(line, &text[n - 1]);
                         *(int *)text = 0;
                         strcpy(text, line);
-                        done = 1;
                     } else {
                         *space = '\n';
-                        done = 1;
                     }
+                    done = 1;
                 }
             } else {
                 memset(line, 0, sizeof(line));
@@ -198,22 +194,22 @@ void sub_3385D0(char *text)
                 strncpy(line, last, n);
                 if (textWidth(line) >= (float)width) {
                     char *space = &last[n - 1];
-                    char *end = space;
 
-                    if (*space != ' ') {
+                    if (*space == ' ') {
+                        *space = '\n';
+                    } else {
                         while (space > last && *space != ' ')
                             space--;
                         if (space == last) {
                             memset(line, 0, sizeof(line));
                             strncpy(line, last, n - 1);
                             strcat(line, "\n");
-                            strcat(line, end);
+                            strcat(line, &last[n - 1]);
                             strcpy(last, line);
-                            done = 1;
-                            continue;
+                        } else {
+                            *space = '\n';
                         }
                     }
-                    *space = '\n';
                     done = 1;
                 } else {
                     memset(line, 0, sizeof(line));

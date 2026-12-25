@@ -29,7 +29,7 @@ Names are ours unless a text in the executable confirms them. The headers in `in
 
 - `Prop.parent` is the `ObjInst` of the carrier, and an `ObjInst` starts with a pointer to its `Prop`.
 - The shorts in `PlayerResult` count kills by victim.
-- Several functions near 0x1654A0 to 0x16CA00 come from one original file. They share static variables, and all of them are in `src/e/physbody.c`.
+- Several functions near 0x1654A0 to 0x16CA00 come from one original file. They share static variables, and all of them are in `src/e/physbody.cpp`.
 - The linker merged identical functions. 0x389B0 (does nothing) and 0x35DE70 (returns 0) stand for many different functions of the source.
 
 ## Not reliable yet

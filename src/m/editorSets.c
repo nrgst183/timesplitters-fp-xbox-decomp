@@ -801,11 +801,12 @@ void sub_313310(Menu *menu)
     sub_300580();
 }
 
-/* the settings of the map. NONMATCHING: the compiler keeps `off | 0x800` in a register, the original computes it twice; the
-   rest is the same. Differential test INCOMPLETE (instruction limit). */
+/* the settings of the map. The rows of unk00220 and unk00224 are switched off by the same setting, each by a variable of its own: a guess.
+   The original works `off | 0x800` out twice (0x3137DE, 0x313896); with one variable for both rows the compiler keeps it in a register. */
 void sub_3133E0(Menu *menu)
 {
-    int off = dword_7844A8->unk0021C != 0;
+    int off220 = dword_7844A8->unk0021C != 0;
+    int off224 = dword_7844A8->unk0021C != 0;
     int i;
 
     sub_3356F0(0);
@@ -866,8 +867,8 @@ void sub_3133E0(Menu *menu)
     menuBindBool(&dword_7844A8->unk00214);
     sub_783D0();
 
-    sub_79DE0(sub_3D7B0(2750), -1, off | 0x800, 0, 0);
-    sub_7D4A0(off, 0.0f);
+    sub_79DE0(sub_3D7B0(2750), -1, off220 | 0x800, 0, 0);
+    sub_7D4A0(off220, 0.0f);
     sub_716D0(53);
     for (i = 0; i < 11; i++)
         menuAddOptionValue((int)sub_3D7B0(dword_52D150[i].text), dword_52D150[i].value);
@@ -878,8 +879,8 @@ void sub_3133E0(Menu *menu)
     menuBindBool(&dword_7844A8->unk0021C);
     sub_783D0();
 
-    sub_79DE0(sub_3D7B0(2752), -1, off | 0x800, 0, 0);
-    sub_7D4A0(off, 0.0f);
+    sub_79DE0(sub_3D7B0(2752), -1, off224 | 0x800, 0, 0);
+    sub_7D4A0(off224, 0.0f);
     sub_716D0(54);
     for (i = 0; i < 4; i++)
         menuAddOptionValue((int)sub_3D7B0(dword_52D1A8[i].text), dword_52D1A8[i].value);

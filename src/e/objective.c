@@ -81,11 +81,13 @@ static __forceinline float absAngle(float angle)
 }
 
 /* a blow with one of the hands. A character that fights against another one (no player) hits him without a test, once for each blow;
-   otherwise what lies on the way of the hand since the last tick is hit, weaker when the two do not look the same way within 60 degrees.
-   NONMATCHING: 4 instructions, the load of chr->unk04A stands before two stores to `to` instead of behind them; differential test INCOMPLETE (seeds 1, 77, 5303: 5, 8 and 11 runs the same, none different, 50 to 66% executed) */
+   otherwise what lies on the way of the hand since the last tick is hit, weaker when the two do not look the same way within 60 degrees. The vectors are declared at the head:
+   as locals of the second arm they let the load of chr->unk04A pass two stores to `to` */
 void sub_160F80(Prop *prop, int hand, int kind)
 {
     Chr *chr = prop->chr;
+    float place[16], m[16];
+    Vec3 from, to, at;
 
     if (dword_7DE318 > dword_4E7944 + chr->unkB68)
         chr->unkB6C = 0;
@@ -114,8 +116,6 @@ void sub_160F80(Prop *prop, int hand, int kind)
             sub_BB6C0(&hit);
         }
     } else {
-        float place[16], m[16];
-        Vec3 from, to, at;
         Prop *target;
 
         sub_1534E0(place, prop->pos.x, prop->pos.y, prop->pos.z, prop->heading * 0.017453292f);
@@ -142,7 +142,7 @@ void sub_160F80(Prop *prop, int hand, int kind)
         to.x += from.x;
         to.y += from.y;
         to.z += from.z;
-        target = sub_A4B40(prop, &from, &FIELD(Vec3, chr, 0xE60), &to, &at, 0);
+        target = sub_A4B40(prop, &from, &chr->unkE60, &to, &at, 0);
         if (target && target->kind == 8) {
             Chr *other = target->chr;
 
@@ -172,9 +172,9 @@ void sub_160F80(Prop *prop, int hand, int kind)
                 sub_BB6C0(&hit);
             }
         }
-        FIELD(Vec3, chr, 0xE60).x = to.x;
-        FIELD(Vec3, chr, 0xE60).y = to.y;
-        FIELD(Vec3, chr, 0xE60).z = to.z;
+        chr->unkE60.x = to.x;
+        chr->unkE60.y = to.y;
+        chr->unkE60.z = to.z;
     }
 }
 

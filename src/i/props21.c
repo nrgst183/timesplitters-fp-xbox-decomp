@@ -789,7 +789,7 @@ void sub_217050(Prop *prop)
             most = dword_79094C == 26 ? 7.5f : 24.0f;
             least = 0.0f - most;
             prop->unk0E4 = MAX(least, MIN(most, prop->unk0E4));
-            prop->unk0E8 -= (((1.0f / dword_4E8CEC) * prop->unk0C8) * dword_4E794C) * 0.16f;
+            prop->unk0E8 -= ((1.0f / dword_4E8CEC) * prop->unk0C8) * dword_4E794C * 0.16f;
         }
         prop->unk0CC += STEP;
         if (prop->unk0CC > 0.2f) {
@@ -2800,7 +2800,8 @@ static __inline float partDrag(BossPart *part, Prop *prop, float want)
 }
 
 /* a part of the machine of sub_220350 on its own: state 1 it drops and another prop takes its place, 2 it catches itself, 3 it flies, 4 it goes.
-   NONMATCHING: order of loads and stores and SSE registers at four places: the light, the sums along `up`, `to` and its length, the 0.8 of aim.y. Differential test,
+   NONMATCHING: order of loads and stores and SSE registers at four places: the light, the way to the goal (0x21F8B2), the factors of facing, the 0.8 of aim.y. `way` is a guess: with `to` alone the
+   way to the player is stored part by part and the square takes other registers (0x21F880 to 0x21F955). Differential test,
    seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict) */
 void sub_21E6D0(Prop *prop)
 {
@@ -2951,8 +2952,8 @@ void sub_21E6D0(Prop *prop)
             break;
         case 1:
             goal.x = prop->unk0B4 * 2.0f + prop->pos.x;
-            goal.y = 0.0f;
             goal.z = prop->unk0BC * 2.0f + prop->pos.z;
+            goal.y = 0.0f;
             if (prop->pos.y < 12.0f) {
                 fxFree(part->fx);
                 partLight(prop, part);
@@ -2973,8 +2974,8 @@ void sub_21E6D0(Prop *prop)
             break;
         case 2:
             goal.x = dword_508F98[part->from].pos.x;
-            goal.y = dword_508F98[part->from].pos.y;
             goal.z = dword_508F98[part->from].pos.z;
+            goal.y = dword_508F98[part->from].pos.y;
             if (prop->pos.y > goal.y)
                 prop->unk0D0 = 0.0f;
             if (wayAlong(part, prop, &goal) > -10.0f)
@@ -3062,18 +3063,31 @@ void sub_21E6D0(Prop *prop)
             player = g_players;
             if (inside && (part->unk06 == 4 || part->unk06 == 3 || part->unk06 == 6)) {
                 float square, facing;
+                Vec3 way;               /* as `to`, before that is made one long */
 
                 vecSet(&aim, 0.0f, 0.0f, 1.0f);
-                to.x = player->place.x - prop->pos.x;
-                to.y = player->place.y - prop->pos.y;
-                to.z = player->place.z - prop->pos.z;
+                way.x = player->place.x - prop->pos.x;
+                way.y = player->place.y - prop->pos.y;
+                way.z = player->place.z - prop->pos.z;
+                to.x = way.x;
+                to.y = way.y;
+                to.z = way.z;
                 if (part->unk06 == 6) {
                     to.x = goal.x - prop->pos.x;
                     to.y = goal.y - prop->pos.y;
                     to.z = goal.z - prop->pos.z;
+                    way.x = to.x;
+                    way.y = to.y;
+                    way.z = to.z;
                 }
-                square = to.z * to.z + to.y * to.y + to.x * to.x;
-                normalizeBy(&to, square);
+                square = way.z * way.z + way.y * way.y + way.x * way.x;
+                if (square > 0.0000001f) {
+                    float scale = divSqrt(1.0f, square);
+
+                    to.x = scale * way.x;
+                    to.y = scale * way.y;
+                    to.z = scale * way.z;
+                }
                 matRotateVec(m, &aim);
                 facing = ((to.z * aim.z) + (to.y * aim.y)) + (to.x * aim.x);
                 if ((facing > 0.9f && square < 8100.0f) || (facing > 0.86f && part->unk06 == 6)) {

@@ -182,6 +182,9 @@ def compiler_stamp(xdk=None):
     return h.hexdigest()
 def stamp_of(path): return hashlib.sha256((compiler_stamp() + " ".join(FLAGS) + relative(path).lower()).encode() + b"".join(k.encode() + b"\0" + hashlib.sha256(v).digest() for k, v in sorted(closure(path).items())) + open(path, "rb").read()).hexdigest()
 
+def count_first(paths):
+    """what of these files will be compiled is counted before a place is asked for (slots.first)"""
+    if not os.environ.get("DECOMP_SLOT"): slots.first([p for p in paths if not os.path.exists(os.path.join(CACHE, "obj", stamp_of(p)[:32] + ".obj"))])
 def compile_all(paths, keep=True):
     """[(path, returncode, diagnostics, object path)]. Objects are cached by content under build/obj."""
     xdk, env = toolchain(); os.makedirs(os.path.join(CACHE, "obj"), exist_ok=True)
@@ -195,6 +198,7 @@ def compile_all(paths, keep=True):
         if r.returncode: return path, r.returncode, text, None
         with open(tmp + ".log", "w") as f: f.write(text)
         put(tmp + ".log", log); put(tmp, obj); return path, 0, text, obj
+    count_first(paths)
     with slots.gate("check"), ThreadPoolExecutor(4) as pool: return list(pool.map(one, paths))
 
 ASM = re.compile(r"\b(__asm|_asm|__emit|_emit|__declspec\s*\(\s*naked)\b")
@@ -330,11 +334,11 @@ def settle_shared(rows, read, texts=None):
     entries = shared()
     for e in entries:
         copies = [r for r in rows if r["address"] == int(e["address"], 16)]
-        if not any(r["status"] == "DUPLICATE" for r in copies): continue
+        if len(copies) < 2: continue            # judged whenever the address has a further copy, also if none of them is good
         texts = project_texts() if texts is None else texts; why = shared_faults(e, rows, entries, texts, read)
         for r in copies:
             if why:
-                if r["status"] == "DUPLICATE": r["why"] = why
+                if r["status"] != "MATCH": r["why"] = why
             else: r["status"] = "MATCH" if r["file"] == e["owner"] else "SHARED"
     return rows
 
@@ -417,4 +421,5 @@ def main():
     if out: json.dump([{k: v for k, v in r.items() if k != "code"} for r in rows], open(out, "w"))
     if lost: print(f"INCOMPLETE: NOT PROCESSED, {len(lost)} of {len(args)} asked for: " + "; ".join(lost)); return 2
     return 1 if ok != len(rows) or any(k != "WARNING" for k, _, _ in problems) else 0
-if __name__ == "__main__": slots.take("check"); sys.exit(main())
+if __name__ == "__main__":
+    count_first(sources([os.path.abspath(a).lower() for a in sys.argv[1:] if a.endswith((".c", ".cpp"))])); slots.take("check"); sys.exit(main())

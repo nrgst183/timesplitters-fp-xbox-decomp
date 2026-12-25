@@ -1374,18 +1374,21 @@ static void sub_12EFF0(int *y, float alpha)
     *y += sub_12E3F0((float)(dword_7E71C8->x0 + dword_7A6140), (float)*y, sub_3D7B0(1726), strFormat("%d", sub_22BDC0()), alpha, 0, 0x7F7F7F60);
 }
 
-/* NONMATCHING: 31 of 118 instructions: y is copied to a second register before the sum. The frame of the original has 0x18 bytes, ours 0x10: y lies behind two
-   floats that nothing uses, as if it were the last part of a vector; with such a vector 11 instructions are left, but nothing shows what the other parts were;
-   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run).
+/* NONMATCHING: 11 of 118 instructions, 454 of 461 bytes: the original loads at.z and adds the step to it, ours adds at.z to the step, and two more
+   instructions stand a few places away. That the place is a Vec3 is a guess: the frame of the original has 0x18 bytes, and the words behind d that nothing uses fit one of which only z
+   got a place in memory; with two floats 31 instructions differ and the frame has 0x10. vec() and add3() for the two steps of at give the same code.
+   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run); 300 runs on made-up records: all the same.
    the mark of a ball or a pin on the picture of the lane */
 void sub_12F060(float x, int colour, Vec3 *pos)
 {
-    float y = (float)(dword_7E71C8->y0 + dword_7A6144) + dword_4E68F8 * 340.45f;
-    int   texture = texGetId(267);
+    int   texture;
     int   width, height;
     float dist, angle, across, down;
-    Vec3  d;
+    Vec3  d, at;
 
+    at.z = (float)(dword_7E71C8->y0 + dword_7A6144) + dword_4E68F8 * 340.45f;
+    at.x = x;
+    texture = texGetId(267);
     sub_1ED50(texture);
     width = TEXTURE(texture).width / 2u;
     height = TEXTURE(texture).height / 2u;
@@ -1402,9 +1405,9 @@ void sub_12F060(float x, int colour, Vec3 *pos)
     down = (COSINE(angle) * dist) * dword_4E68F8;
     across = 0.0f - across;
     down = 0.0f - down;
-    x += across;
-    y += down;
-    sub_1F090((int)(x - (float)(width / 2)), (int)(y - (float)(height / 2)), (int)(x + (float)(width / 2)), (int)(y + (float)(height / 2)),
+    at.x += across;
+    at.z += down;
+    sub_1F090((int)(at.x - (float)(width / 2)), (int)(at.z - (float)(height / 2)), (int)(at.x + (float)(width / 2)), (int)(at.z + (float)(height / 2)),
               0, 0, width * 32, height * 32, colour);
 }
 
@@ -2140,7 +2143,7 @@ void sub_131C60(int ammo, AmmoLook *look, int x, int y, float part, int fromRigh
         int width = TEXTURE(id).width;
         int end = (int)(scale * 8.0f);
         unsigned int colour = ((unsigned int)(alpha * 127.0f) & 0xFF) | 0x7F7F7F00;
-        int u0 = 8, u1 = 8;
+        int u1 = 8, u0 = 8;
         int inner, x0, x1, v1;
 
         if (fromRight) {
@@ -2701,18 +2704,17 @@ static __inline float wrap360(float a)
 }
 
 /* the radar in the upper right corner: marks for the others and for what the mode is about, the arrow to the target. The result is half its height, nobody reads it */
-/* NONMATCHING: 28 of 1,155 instructions besides registers: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
-   none different, limits hit, 1% executed); 52 runs with stubs and forced jumps, all of the code and all 120 conditions, none different */
+/* NONMATCHING: 79 of 1,155 instructions, 77 without the stack slots, 36 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
+   none different, limits hit, 1% executed); 500 made-up records, 99% of the code, none different */
 int sub_133AB0(void)
 {
     Hud  *hud;
     Chr  *chr;
     Prop *list[60];
     Prop *target;
-    int   i, j, n, flash, texture;
+    int   i, flash, texture;
     float size, x, y, high, goal, turn, s, c;
     Vec3  a, b, d, e;
-    Prop *prop;
     float angle;
 
     if (dword_7B0C7C->controller >= 0) {
@@ -2723,6 +2725,7 @@ int sub_133AB0(void)
     sub_19D70(1);
     for (i = 0; i < dword_7A2958 + g_numPlayers; i++) {
         Chr  *other;
+        Prop *prop;
         if (i >= 52)
             break;
         other = &g_chrs[i];
@@ -2738,7 +2741,9 @@ int sub_133AB0(void)
                     colour = dword_4D1E38[0].colour;
             } else if ((g_gameFlags & 0x40) && dword_7DE470 == 15) {
                 unsigned int part = (unsigned int)((other->unk9E0 * 0.6666667f) * 127.0f);
-                colour = (127 - part) << 24 | (part & 0xFF) << 16 | 0x64;
+                unsigned int green = part & 0xFF;
+                unsigned int red = 127 - part;
+                colour = red << 24 | green << 16 | 0x64;
             } else if (g_gameFlags & 1)
                 colour = g_chrs[i].colour;
             else
@@ -2756,7 +2761,9 @@ int sub_133AB0(void)
         }
     }
     if (byte_7DE455 == 1) {
+        int j;
         for (j = 0; j < 6; j++) {
+            Prop *prop;
             int   colour;
             if (i >= 52)
                 break;
@@ -2784,7 +2791,9 @@ int sub_133AB0(void)
         }
     }
     if (byte_7DE455 == 6) {
+        int j;
         for (j = 0; j < dword_74C394; j++) {
+            Prop *prop;
             if (i >= 52)
                 break;
             prop = dword_7A2C60[j].prop;
@@ -2802,13 +2811,13 @@ int sub_133AB0(void)
     }
     if (g_gameFlags & 0x40) {
         if (dword_7DE470 == 10) {
-            n = propGroupList('APOT', list, 60);
+            int j, n = propGroupList('APOT', list, 60);
             for (j = 0; j < n; j++)
                 if (list[j]->obj->shownParts == 2 && IS_SHOWN(list[j]))
                     sub_1339E0(&list[j]->pos, 0x7F1E1E5A, texGetId(255));
         }
         if (dword_7DE470 == 11) {
-            n = propGroupList('BTTL', list, 60);
+            int j, n = propGroupList('BTTL', list, 60);
             for (j = 0; j < n; j++)
                 if (IS_SHOWN(list[j])) {
                     int colour = absf(list[j]->pos.y - dword_7B0C7C->unk0AC) < 1.5f ? 0x1E7F1E5A : 0x1E7F1E28;
@@ -2816,7 +2825,7 @@ int sub_133AB0(void)
                 }
         }
         if (dword_7DE470 == 20) {
-            n = propGroupList('PLNE', list, 60);
+            int j, n = propGroupList('PLNE', list, 60);
             for (j = 0; j < n; j++)
                 if (IS_SHOWN(list[j]))
                     sub_1339E0(&list[j]->pos, 0x1E1E7F5A, texGetId(255));
@@ -2828,8 +2837,12 @@ int sub_133AB0(void)
     y = (float)(dword_7E71C8->y0 + dword_7A6144) + high;
     texture = texGetId(250);
     sub_1ED50(texture);
-    sub_1B7B0(x - size * dword_4E68F4, y - high, size * dword_4E68F4 + x, y + high, 0, 0, TEXTURE(texture).width << 4, TEXTURE(texture).height << 4,
-              RADAR_COLOUR());
+    {
+        int colour = RADAR_COLOUR();
+        TexInfo *info = &TEXTURE(texture);
+
+        sub_1B7B0(x - size * dword_4E68F4, y - high, size * dword_4E68F4 + x, y + high, 0, 0, info->width << 4, info->height << 4, colour);
+    }
     target = propOf(&chr->unk090);
     goal = 0.0f;
     if (target && target->kind == 8 && target != chr->prop) {
@@ -4492,28 +4505,39 @@ static __forceinline void barVertex(float x, float y, unsigned int colour, float
 
 #define BAR_COLOUR(alpha, piece) ((((((alpha) << 8 | (piece)->blue) << 8) | (piece)->green) << 8) | (piece)->red)
 
+/* a square picture turned by an angle round the point x, y: along and aside are half its size in its two directions, flat is the height of the view against its width */
+static __inline void turnedPicture(float x, float y, float flat, float alongX, float asideX, float alongY, float asideY, int width, int height, unsigned int colour)
+{
+    sub_1C140(0.0f, x - asideX - alongX, ((0.0f - alongY) - asideY) * flat + y,
+              (asideX + x) - alongX, (asideY - alongY) * flat + y,
+              (x - asideX) + alongX, (alongY - asideY) * flat + y,
+              (alongX + asideX) + x, (alongY + asideY) * flat + y,
+              0, 0, width << 4, 0, 0, height << 4, width << 4, height << 4, colour, colour, colour, colour);
+}
+
 /* the two curved bars at the sides of the view, health on the left and armour on the right, in three layers: a glow, the bars and their light;
    and the mark that shows where a hit came from */
-/* NONMATCHING: 271 of 1,140 instructions, 106 without the stack slots, 19 without registers too, 4,748 of 4,769 bytes: at the head of the loop over the sides the original loads
+/* NONMATCHING: 224 of 1,140 instructions, 84 without the stack slots, 13 without registers too, 4,749 of 4,769 bytes: at the head of the loop over the sides the original loads
    message and the height of the bars, and gives the height a second place (its frame has 4 bytes more). That sine and cosine are arrays is read from the frame: each pair lies side by side,
    and nothing else uses the place of the second.
-   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit); 350 runs on made-up records, 99% of the code executed: none different, 50 ended in a bad address in both */
+   turnedPicture is a guess: the original loads the four products by 32 as aside[1], along[1], aside[0], along[0], the order in which arguments are worked out; four plain statements in that order give the same code.
+   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit); 300 runs on made-up records, 99% of the code executed: all the same */
 void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned int light, unsigned int dark, unsigned int glow, unsigned int glowDark)
 {
     float size = (sub_1CDAE0() <= 2 || (sub_1CDAE0() == 3 && !dword_7B0C7C->controller) ? 1.2f : 1.08f) * scale;
     float half = ((sub_1CDAE0() < 3 ? 512 : sub_1CDAE0() == 3 && !dword_7B0C7C->controller ? 512 : 300) * size) * 0.5f;
     float tall = ((sub_1CDAE0() != 1 ? 220 : 340) * scale) * 0.5f;
     float middleX = dword_7E71C8->cx + x - dword_7E71C8->x0;
-    float middleY = dword_7E71C8->cy + y - dword_7E71C8->y0;
     float left = middleX - half;
     float right = middleX + half;
+    float middleY = dword_7E71C8->cy + y - dword_7E71C8->y0;
     float top = middleY - tall;
     float bottom = middleY + tall;
     float leftEnd = half * 0.65f + left;
     float rightEnd = right - half * 0.65f;
     int texture = 0;
     int number, picture, width, height, layer, side, i;
-    float flat, radius, along[2], aside[2], at[2], halfAlong[2], halfAside[2];  /* two directions as sine and cosine; the place of the picture; the directions times half its size */
+    float flat, radius, along[2], aside[2], at[2];  /* two directions as sine and cosine; the place of the picture */
     unsigned int colour;
 
     if (dword_7B0C7C)
@@ -4541,15 +4565,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
     sub_19650(0);
     sub_19D70(2);
     sub_1ED50(picture);
-    halfAlong[0] = along[0] * 32.0f;
-    halfAlong[1] = along[1] * 32.0f;
-    halfAside[0] = aside[0] * 32.0f;
-    halfAside[1] = aside[1] * 32.0f;
-    sub_1C140(0.0f, at[0] - halfAside[0] - halfAlong[0], ((0.0f - halfAlong[1]) - halfAside[1]) * flat + at[1],
-              (halfAside[0] + at[0]) - halfAlong[0], (halfAside[1] - halfAlong[1]) * flat + at[1],
-              (at[0] - halfAside[0]) + halfAlong[0], (halfAlong[1] - halfAside[1]) * flat + at[1],
-              (halfAlong[0] + halfAside[0]) + at[0], (halfAlong[1] + halfAside[1]) * flat + at[1],
-              0, 0, width << 4, 0, 0, height << 4, width << 4, height << 4, colour, colour, colour, colour);
+    turnedPicture(at[0], at[1], flat, along[0] * 32.0f, aside[0] * 32.0f, along[1] * 32.0f, aside[1] * 32.0f, width, height, colour);
     sub_19650(12);
     for (layer = 0; layer < 3; layer++) {
         switch (layer) {
@@ -4568,8 +4584,13 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
         }
         sub_1ED50(texture);
         for (side = 0; side < 2; side++) {
-            int centre = (side != 0) * 2 + 8;       /* the piece in the middle */
+            int centre;                             /* the piece in the middle */
             float high = bottom - top;
+
+            if (side == 0)
+                centre = 8;
+            else
+                centre = 10;
 
             for (i = 0; i < BAR_PIECES; i++) {
                 unsigned int c0 = 0, c1 = 0;
@@ -6217,8 +6238,8 @@ static __inline float hudTextLevel(void)
 }
 
 /* the row of weapons while the player chooses */
-/* NONMATCHING: 118 of 604 instructions, 6 besides slots and registers: x1 at the end of its limit.
-   300 runs on made-up valid records, 99% of the code executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit) */
+/* NONMATCHING: 104 of 604 instructions, 6 besides slots and registers: x1 at the end of its limit.
+   500 runs on made-up valid records, 602 of the 604 instructions executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit) */
 void sub_141E30(void)
 {
     Hud  *hud;
@@ -6237,6 +6258,7 @@ void sub_141E30(void)
     float high = 10.5f, pitch = 14.625f;        /* in percent of the screen: height of a box, distance between two groups */
     float pictureWidth = 7.5f, boxWidth = 11.25f, wideWidth = 14.25f;      /* the last one for a picture of 128 pixels, its box is as wide as the pitch */
     float margin = 0.04f;
+    float gap = 0.0f;                           /* between two groups */
 
     if (dword_7B0C7C->controller < 0)
         return;
@@ -6260,15 +6282,15 @@ void sub_141E30(void)
                     at += 3.375f;
                     after = 1;
                 }
-                if (++n < groups)
-                    at += high + 0.0f;
-                else
-                    at += high;
+                n++;
+                at += high;
+                if (n < groups)
+                    at += gap;
             }
             seen[group]++;
         }
     }
-    start = 50.0f - ((float)(groups - 1) * 0.0f + (float)groups * pitch) * 0.5f;
+    start = 50.0f - ((float)(groups - 1) * gap + (float)groups * pitch) * 0.5f;
     if (dword_749144 == 0)
         y = 4.0f;
     else if (dword_749144 == 1) {
@@ -6298,7 +6320,7 @@ void sub_141E30(void)
                 width = wideWidth;
                 box = pitch;
             }
-            x = ((box - width) + (pitch - box)) * 0.5f + x;
+            x = (box - width + (pitch - box)) * 0.5f + x;
             if (after)
                 x1 = PART_X(x) + (float)PART_WIDTH() * width * 0.01f;
             else {

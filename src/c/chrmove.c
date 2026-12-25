@@ -67,8 +67,8 @@ static __forceinline int wallContains(Wall *w, Vec3 *pos, float radius)
 }
 
 /* the highest of some walls (floors) under a place */
-/* NONMATCHING: 5 instructions without registers: radius + pos->z is added the other way round, and the last pos->z is loaded one place earlier. Differential test:
-   INCOMPLETE with seeds 1, 77 and 5303 (113, 132 and 143 runs the same, none different, 100% executed) */
+/* NONMATCHING: 4 instructions without registers: n.x * pos->x is multiplied the other way round (0xC3AA5) and pos->z stands in the product itself (0xC3AAD); the registers of n.x and n.z
+   hang on that. The edges are set axis by axis, y first, as the original's registers and products show */
 float sub_C38F0(int count, Wall **walls, int parts, Vec3 *pos, float radius, Wall **hit)
 {
     int i;
@@ -82,24 +82,25 @@ float sub_C38F0(int count, Wall **walls, int parts, Vec3 *pos, float radius, Wal
             continue;
         if ((w->unk08 & 0x10) && !(pos->y >= w->points[0].pos.y))
             continue;
-        if (pos->x + radius >= w->minX && w->maxX >= pos->x - radius && radius + pos->z >= w->minZ && w->maxZ >= pos->z - radius) {
+        if ((pos->x + radius) >= w->minX && w->maxX >= (pos->x - radius) && (pos->z + radius) >= w->minZ && w->maxZ >= (pos->z - radius)) {
             float y;
             if (!wallContains(w, pos, radius))
                 continue;
             if (w->unk08 & 0x10)
                 y = w->points[0].pos.y;
             else {
-                float ay = w->points[1].pos.y - w->points[0].pos.y;
-                float by = w->points[2].pos.y - w->points[1].pos.y;
-                float az = w->points[1].pos.z - w->points[0].pos.z;
-                float bz = w->points[2].pos.z - w->points[1].pos.z;
-                float ax = w->points[1].pos.x - w->points[0].pos.x;
-                float bx = w->points[2].pos.x - w->points[1].pos.x;
-                float nx = bz * ay - az * by;
-                float ny = bx * az - ax * bz;
-                float nz = ax * by - bx * ay;
-                float d = w->points[0].pos.x * nx + w->points[0].pos.y * ny + w->points[0].pos.z * nz;
-                y = (d - nx * pos->x - nz * pos->z) / ny;
+                Vec3 a, b, n;
+
+                b.y = w->points[1].pos.y - w->points[0].pos.y;
+                a.y = w->points[2].pos.y - w->points[1].pos.y;
+                b.z = w->points[1].pos.z - w->points[0].pos.z;
+                a.z = w->points[2].pos.z - w->points[1].pos.z;
+                b.x = w->points[1].pos.x - w->points[0].pos.x;
+                a.x = w->points[2].pos.x - w->points[1].pos.x;
+                n.x = b.y * a.z - b.z * a.y;
+                n.y = b.z * a.x - b.x * a.z;
+                n.z = b.x * a.y - b.y * a.x;
+                y = (n.x * w->points[0].pos.x + n.y * w->points[0].pos.y + n.z * w->points[0].pos.z - n.x * pos->x - n.z * pos->z) / n.y;
             }
             if (y > best && pos->y >= y) {
                 best = y;

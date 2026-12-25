@@ -1218,9 +1218,8 @@ static __inline float lengthSq(Vec3 *v)
     return v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
-/* fly. NONMATCHING: 4 instructions: in one of the turns of roll (0x250633) the step stands first in the sum, ours has the angle first and so loads it in front of the branch.
-   The speed is copied into a record of its own and the time into a local before they are multiplied: only then does the time stand first in the products (0x2501B7).
-   Seeds 1, 77, 5303: INCOMPLETE, instruction limit, 96, 113 and 127 runs the same, none different, 76 to 81% executed */
+/* fly. The speed is copied into a record of its own and the time into a local before they are multiplied: only then does the time stand first in the products (0x2501B7).
+   That sine and cosine have names is a guess: with two named values more in front of 0x250633 (these, or the turn and the slower speed) every byte is right, without them four instructions differ there */
 static void sub_24FEE0(Prop *prop)
 {
     float accel = dword_78B644 * dword_4E794C;
@@ -1305,8 +1304,9 @@ static void sub_24FEE0(Prop *prop)
         yaw -= 360.0f;
     {
         int angle = (int)(RADIANS(yaw) * 325.94931f + 0.5f);
-        pitch = dword_7A38A0[(angle + 512) & 0x7FF] * length;
-        roll = (0.0f - dword_7A38A0[angle & 0x7FF]) * length;
+        float c = dword_7A38A0[(angle + 512) & 0x7FF], s = dword_7A38A0[angle & 0x7FF];
+        pitch = c * length;
+        roll = (0.0f - s) * length;
     }
     if (dword_78B620.x < 0)
         pitch = clampTo(dword_78B620.x * -10.0f, 0.0f, 4.0f) * pitch;

@@ -143,7 +143,6 @@ void sub_2F3460(float open);
 unsigned int sub_154F30(unsigned int a, unsigned int b);
 void  sub_20860(int texture, int target, int x0, int y0, int x1, int y1, int, int, int, unsigned int colour);
 void  sub_389B0(int);                       /* empty */
-void  sub_18790(int to, int from, int x, int y, int width, int height);
 void  sub_20760(int to, int from, int, int, int, int, int, int, int, int, int, unsigned int);
 void  sub_20800(int texture, int target, int, int, int, int, int, int, int, unsigned int);
 float sub_2E4FF0(float x, float y, int draw, float alpha);

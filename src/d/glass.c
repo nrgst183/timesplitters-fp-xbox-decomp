@@ -747,9 +747,12 @@ static __inline void paneGetUV(Pane *pane, Vec3 *pos, float *uv)
     uv[1] = ((d.x * b.x) + (d.y * b.y) + (d.z * b.z)) / (b.x * b.x + b.y * b.y + b.z * b.z);
 }
 
+/* a guess that this was a macro, as in d/hud.c: without its brackets the last product of reflect in 0x129F50 (0x12A118) and the test of the flags change */
+#define ROOT(a) ((float)sqrt(a))
+
 static __inline void normalize(Vec3 *d, Vec3 *s)
 {
-    float scale = 1.0f / (float)sqrt(s->x * s->x + s->y * s->y + s->z * s->z);
+    float scale = 1.0f / ROOT(s->x * s->x + s->y * s->y + s->z * s->z);
 
     d->x = scale * s->x;
     d->y = scale * s->y;
@@ -759,15 +762,15 @@ static __inline void normalize(Vec3 *d, Vec3 *s)
 /* the direction after bouncing off a surface */
 static __inline void reflect(Vec3 *v, Vec3 *normal)
 {
-    float dot = ((normal->y * v->y) + (normal->z * v->z) + (normal->x * v->x)) * 2.0f;
+    float dot = (normal->x * v->x) + (normal->y * v->y) + (normal->z * v->z);
 
-    v->x -= dot * normal->x;
-    v->y -= dot * normal->y;
-    v->z -= dot * normal->z;
+    v->x -= (dot * 2.0f) * normal->x;
+    v->y -= (dot * 2.0f) * normal->y;
+    v->z -= (dot * 2.0f) * normal->z;
 }
 
 /* something hits a pane and breaks it
-   NONMATCHING: 5 instructions: one product in reflect with its factors exchanged, and pane->flags is read three instructions earlier. difftest INCOMPLETE (seeds 1, 77, 5303: 4, 3 and 2
+   NONMATCHING: one instruction: pane->flags is tested (0x12A087) behind fdivr, fld and fmul in ours, in front of them in the original. difftest INCOMPLETE (seeds 1, 77, 5303: 4, 3 and 2
    runs the same, none different). 150 made-up panes (all of the code run) are the same, 17 planted mistakes all seen */
 void sub_129F50(Prop *prop, Pane *pane, Vec3 *pos, Vec3 *normal, Vec3 *dir, float force)
 {

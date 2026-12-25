@@ -27,12 +27,7 @@ typedef struct {
 extern VtxInput dword_55FB90[16];       /* of the shader in use */
 extern int dword_5608C8;
 
-extern int dword_55FAD0;
-extern Mtx unk_55FA00, unk_55FA40, unk_55FA80;
-extern int dword_55FAF8, dword_55FB10, dword_55FB04, dword_55FAFC;
-extern int dword_55FADC, dword_55FAE0, dword_55FAE4, dword_55FAE8;
-extern int dword_55F998[], dword_55FB00, dword_55FB08, dword_55FB0C;
-extern int dword_55FAC0[4];             /* texture in each stage, -1 = none */
+extern int dword_55F998[];
 
 /* vertices that are kept for later instead of being drawn, 28 bytes */
 typedef struct {
@@ -45,15 +40,38 @@ typedef struct {
     int   texture;              /* 0x18 */
 } VtxRecord;
 
-extern int        dword_55FB6C;         /* 1 while they are kept */
-extern float     *dword_55FB70;
-extern VtxRecord *dword_55FB74;
-extern int        dword_55FB78;
-extern int        dword_55FB64, dword_55FB68;
+/* the state of the drawing, one record of 0x17C bytes: sub_194D0 clears it as a whole, and in the original no store to a field moves in front of that.
+   It stands here and not in include/ because only src/a uses it; other areas go through the functions of tex.c and prims.c */
+typedef struct {
+    Mtx   camera;               /* 0x00 */
+    Mtx   unk40;
+    Mtx   both;                 /* 0x80 the product of the two, sub_19610 */
+    int   texture[4];           /* 0xC0 in each stage, -1 = none */
+    int   changed;              /* 0xD0 1: `both` has to be worked out again */
+    unsigned int width, height; /* 0xD4 of the target */
+    int   unkDC, unkE0, unkE4, unkE8;
+    int   unkEC;
+    void *unkF0, *unkF4;        /* the screen and its depth buffer, while something else is the target */
+    int   unkF8, unkFC;
+    int   unk100, unk104;
+    int   unk108, unk10C, unk110, unk114;
+    int   unk118;
+    int   unk11C, unk120;
+    float unk124;
+    int   unk128;
+    Vec4  unk12C, unk13C;
+    float unk14C, unk150, unk154, unk158, unk15C;
+    float unk160;
+    int   unk164, unk168;
+    int   keep;                 /* 0x16C 1 while vertices are kept */
+    float *unk170;
+    VtxRecord *kept;            /* 0x174 */
+    int   unk178;
+} DrawState;
+
+extern DrawState unk_55FA00;
+
 extern float      dword_55F990, dword_55F994;       /* scale of the texture coordinates */
-extern int dword_55FAEC;
-extern void *dword_55FAF0, *dword_55FAF4;
-extern float dword_55FB4C, dword_55FB50, dword_55FB54, dword_55FB58, dword_55FB5C;
 Mtx *sub_19610(void);
 void sub_22520(Mtx *m, int slot);
 unsigned int sub_19CC0(unsigned int colour);

@@ -1001,8 +1001,7 @@ static __inline float particleSize(Emitter *e, EmitterDef *def, Particle *p, flo
 }
 
 /* shape 3: flat pictures across the direction of the emitter, turned round it */
-/* NONMATCHING: 12 of 295 instructions stand a few places away, the size is the same; difftest INCOMPLETE (seeds 1, 77, 5303: 11, 14 and 6 runs
-   the same, none different, limits hit, 100% executed) */
+/* alpha has a variable of its own as in sub_10FD70, and the corner a is grouped (minus across) less along, as in a/math.c: without the first some instructions stand elsewhere, without the second eight sums are turned */
 static void sub_10F880(Emitter *e, int texture)
 {
     EmitterDef *def = EMITTER_PARTICLE(e);
@@ -1027,11 +1026,11 @@ static void sub_10F880(Emitter *e, int texture)
             float height = def->unk70 * size;
             float angle = 0.0f - (p->spinSpeed * p->age + p->spin);
             unsigned int colour = sub_10C550(e, p);
-            int argb = (unsigned int)(sub_10C390(t, &def->keys[0].time, def->numKeys) * 127.0f);
+            float alpha = sub_10C390(t, &def->keys[0].time, def->numKeys);
+            int argb = SWAP_COLOUR(colour, (unsigned int)(alpha * 127.0f));
             Vec3 a, b, c, d, along, across;
             float m[16];
 
-            argb = SWAP_COLOUR(colour, argb);
             across.x = size * right.x;
             across.y = size * right.y;
             across.z = size * right.z;
@@ -1044,9 +1043,9 @@ static void sub_10F880(Emitter *e, int texture)
             d.x = along.x + across.x;
             d.y = along.y + across.y;
             d.z = along.z + across.z;
-            a.x = 0.0f - across.x - along.x;
-            a.y = 0.0f - across.y - along.y;
-            a.z = 0.0f - across.z - along.z;
+            a.x = (0.0f - across.x) - along.x;
+            a.y = (0.0f - across.y) - along.y;
+            a.z = (0.0f - across.z) - along.z;
             b.x = across.x - along.x;
             b.y = across.y - along.y;
             b.z = across.z - along.z;

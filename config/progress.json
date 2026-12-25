@@ -1,22 +1,22 @@
 {
- "accepted": "2026-12-24",
- "revision": "0cb21f4",
+ "accepted": "2026-12-25",
+ "revision": "3eb2166",
  "functions": {
-  "matching": 10107,
-  "tested": 22,
-  "written": 295,
+  "matching": 10164,
+  "tested": 17,
+  "written": 243,
   "missing": 64,
   "total": 10488
  },
  "bytes": {
-  "matching": 2897019,
-  "tested": 15545,
-  "written": 558532,
+  "matching": 3009250,
+  "tested": 14885,
+  "written": 447001,
   "missing": 1320,
-  "total": 3472416
+  "total": 3472456
  },
  "uncertain_bytes": 1418,
- "unassigned_bytes": 31998,
+ "unassigned_bytes": 31958,
  "other": {
   "library": [
    1121,

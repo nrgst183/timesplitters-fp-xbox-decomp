@@ -18,6 +18,7 @@
 #include "curves.h"
 #include "chrcalls.h"
 #include "drawcalls.h"
+#include "angles.h"
 
 extern int dword_520838[][8], dword_520840[][8];
 extern int dword_520898[4];         /* its four muzzles: part << 16 | point */
@@ -559,9 +560,7 @@ static __forceinline float yawTo(Vec3 *d, float *pitch)
     return yaw;
 }
 
-/* the script of this boss: it walks to its target or a node, stands up and turns, then fires its four guns. Names are guesses.
-   NONMATCHING: in state 7 the new heading lies in another stack slot (two operands); all other bytes are identical.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit; 11 runs the same, none different) */
+/* the script of this boss: it walks to its target or a node, stands up and turns, then fires its four guns. Names are guesses. */
 void sub_284A00(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -806,7 +805,7 @@ void sub_284A00(Prop *prop)
             seen = 1;
         if (seen) {
             TO_TARGET(d, chr->target)
-            yaw = yawTo(&d, &pitch);
+            sub_153CD0(&d, &pitch, &yaw);
             chr->unkAA0 = mathSign(mathWrapDiff(chr->unk9E0, yaw, -180.0f, 180.0f));
             heading = mathWrapStep(chr->unk9E0, yaw, 5.0f, 0.0f, 360.0f);
             chr->unk9E0 = heading;

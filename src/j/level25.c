@@ -142,7 +142,7 @@ static __inline Chr *chrAt(int i)
 
 /* one step of a round over all pairs of a player and something he could aim at: how near it is to the middle of his view, and
    whether there is a wall between. Goes on from the last pair and stops at the first that he may aim at.
-   NONMATCHING: 4 instructions and some registers: `done` is read a second time behind its test (0x25997E), the order of two pairs of stores and loads (0x259AC0, 0x259AD8), and x and z have each other's register. Differential test: INCOMPLETE with seeds 1, 77 and 5303, no run differs */
+   y is set in each arm of the test of the flag: with y -= 0.15f under it x and z have each other's xmm register (0x259BFB to 0x259C8B) */
 void sub_259930(void)
 {
     int seen = 0;
@@ -165,8 +165,8 @@ void sub_259930(void)
 
         if (done >= total)
             return;
-        done++;
         chr = dword_7A3580[dword_5201E8];
+        done++;
         dword_5201EC++;
         other = chrAt(dword_5201EC);
         if (dword_5201EC >= things) {
@@ -189,14 +189,14 @@ void sub_259930(void)
         if (!other || !sub_3568C0(other->index) || chr->index == other->index)
             continue;
         player = &g_players[chr->index];
-        self = player->prop->chr;
         prop = 0;
         target = 0;
+        self = player->prop->chr;
         flags = 0x2010278;
         if (dword_5201EC < dword_74C37C) {
+            target = other;
             mark = &player->marks[other->index];
             mark->flags = 0;
-            target = other;
             if (dword_5201EC >= g_numPlayers && !(target->prop->room & 0xFFFF))
                 continue;
             if (target->flags24 & 8)
@@ -225,9 +225,10 @@ void sub_259930(void)
             sub_1534E0(&place, target->prop->pos.x, target->prop->pos.y, target->prop->pos.z, target->prop->heading * 0.017453292f);
             matMul(&head, target->prop->obj->mtx + target->prop->obj->bones->unk18 * 16, &place);
             x = head.m[3][0];
-            y = head.m[3][1];
-            if (!(dword_4FA128[self->unk094].flags & 0x40))
-                y -= 0.15f;
+            if (dword_4FA128[self->unk094].flags & 0x40)
+                y = head.m[3][1];
+            else
+                y = head.m[3][1] - 0.15f;
             z = head.m[3][2];
         } else {
             x = prop->centre.x + prop->pos.x;
@@ -478,12 +479,10 @@ static void sub_25D270(Prop *prop, float *stick)
 /* a stick beside its dead zone, stretched to the full way: one side, and both (names guessed) */
 #define OVER_ZONE(v, zone) ((1.0f / (1.0f - (zone))) * ((v) > (zone) ? (v) - (zone) : 0.0f))
 #define UNDER_ZONE(v, zone) ((1.0f / (1.0f - (zone))) * (0.0f - (zone) > (v) ? (v) + (zone) : 0.0f))
-#define DEAD_ZONE(v, zone) ((1.0f / (1.0f - (zone))) * ((v) > 0.0f ? ((v) > (zone) ? (v) - (zone) : 0.0f) : (0.0f - (zone) > (v) ? (v) + (zone) : 0.0f)))
+#define DEAD_ZONE(v, zone) ((v) > 0.0f ? OVER_ZONE(v, zone) : UNDER_ZONE(v, zone))
 
 /* the stick for looking: the middle, how fast, and the angles of the player or of what he holds.
-   NONMATCHING: 24 instructions, registers only: zone and the 0 are exchanged in the second branch, and base and index in five addresses of the loop.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (82 to 87% executed, 206 to 226 runs the same, none different);
-   1,000 own runs on made-up valid records are the same, 478 of 479 instructions executed */
+   A zone for each axis in the second branch is a guess: with 0.0f written out for x, 15 instructions differ (base and index of stickHeld[i] in the loop) */
 void sub_25D520(float *turn, float *stick, float *more)
 {
     Chr *chr = dword_7B0C7C->prop->chr;
@@ -510,13 +509,16 @@ void sub_25D520(float *turn, float *stick, float *more)
             else
                 more[1] = UNDER_ZONE(turn[1], zone);
         } else {
-            zone = dword_7B0C7C->state == 0x40 ? 0.05f : 0.1f;
+            float zoneX, zoneY;
+
+            zoneX = 0.0f;
+            zoneY = dword_7B0C7C->state == 0x40 ? 0.05f : 0.1f;
             if (dword_7B0C7C->settings->unk74 == 2)
-                zone = 0.0f;
+                zoneY = 0.0f;
             more[0] = turn[0];
             more[1] = turn[1];
-            more[0] = DEAD_ZONE(turn[0], 0.0f);
-            more[1] = DEAD_ZONE(turn[1], zone);
+            more[0] = DEAD_ZONE(turn[0], zoneX);
+            more[1] = DEAD_ZONE(turn[1], zoneY);
             if (dword_7B0C7C->settings->flags & 1)
                 more[1] = 0.0f - more[1];
         }

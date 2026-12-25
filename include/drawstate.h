@@ -16,4 +16,12 @@ extern void *dword_70AADC;                                  /* the ObjInst of al
 extern int   dword_70AAE0;                                  /* how many lamps */
 extern int   dword_7AD29C, dword_7AF31C;                    /* size of a cell of the picture, src/d/puff.c */
 int sub_2A360(void);
+/* functions of src/a/tex.c that other areas call. Seven names here or in texture.h also keep the match of sub_85920 in src/c/bg.c (see its remark) */
+int  sub_18380(int file);
+void sub_18790(int to, int from, int x, int y, int width, int height);
+int  sub_18FF0(int primitive, int state, int count);
+int  sub_19260(int data);
+void sub_192A0(void *data);
+int  sub_19C50(int a, int b);
+int  sub_19D30(void);
 #endif

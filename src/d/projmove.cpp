@@ -6958,14 +6958,10 @@ static __forceinline void vecAdd(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = a->z + b->z;
 }
 
-static __inline float atLeast(float x, float least)
-{
-    return x > least ? x : least;
-}
-
 /* the ball of light at the muzzle of a gun that charges, and fifty sparks that fly to its middle: the draw function of a prop */
-/* NONMATCHING: 32 of 850 instructions: the clip of `square` to 0.2 and the two quotients after it, and the place of a few loads and stores;
-   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run) */
+/* NONMATCHING: 1 of 850 instructions: the pointer to the camera is loaded three instructions too early (0xE6109). The pull is written out in the three lines of the speed:
+   as a variable the compiler works out the two quotients in the other order;
+   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). 300 runs on made-up valid records, 99% of the code executed: none different */
 void sub_E5E60(Prop *prop)
 {
     int blend = sub_19650(2);
@@ -6978,9 +6974,9 @@ void sub_E5E60(Prop *prop)
     sub_1FD950(prop);
     if (gun->charge == 0.0f) {
         for (i = 0; i < 50; i++) {
-            unk_736EA0[i].pos.x = (syncRand() * 2.3283064e-10f - 0.5f) * 2.0f;
-            unk_736EA0[i].pos.y = (syncRand() * 2.3283064e-10f - 0.5f) * 2.0f;
-            unk_736EA0[i].pos.z = (syncRand() * 2.3283064e-10f - 0.5f) * 2.0f;
+            unk_736EA0[i].pos.x = (RANDOM() - 0.5f) * 2.0f;
+            unk_736EA0[i].pos.y = (RANDOM() - 0.5f) * 2.0f;
+            unk_736EA0[i].pos.z = (RANDOM() - 0.5f) * 2.0f;
             unk_736EA0[i].pos.x *= 3.0f;
             unk_736EA0[i].pos.y *= 3.0f;
             unk_736EA0[i].pos.z *= 3.0f;
@@ -7018,7 +7014,7 @@ void sub_E5E60(Prop *prop)
         for (i = 0; i < 20; i++) {
             for (j = 0; j < 4; j++) {
                 float part = j * 0.25f, part2 = (j + 1) * 0.25f;
-            float width = SINE(part * 3.1415927f) * gun->charge * 1.4f;
+                float width = SINE(part * 3.1415927f) * gun->charge * 1.4f;
                 float width2 = SINE(part2 * 3.1415927f) * gun->charge * 1.4f;
                 float along = COSINE(part * 3.1415927f) * 2.0f;
                 float along2 = COSINE(part2 * 3.1415927f) * 2.0f;
@@ -7035,17 +7031,18 @@ void sub_E5E60(Prop *prop)
             }
             matRotateVec(m, &side);
         }
-        colour = (int)(gun->charge * 255.0f) | 0x7F7F6F00;
+        unsigned int bright = (int)(gun->charge * 255.0f) | 0x7F7F6F00;
         for (i = 0; i < 50; i++) {
             ChargeSpark *spark = &unk_736EA0[i];
-            float square = atLeast(((spark->pos.x * spark->pos.x) + (spark->pos.y * spark->pos.y) + (spark->pos.z * spark->pos.z)), 0.2f);
-            float pull;
+            float square = spark->pos.x * spark->pos.x + spark->pos.y * spark->pos.y + spark->pos.z * spark->pos.z;
+            float force;
 
-            pull = ((1.0f / dword_4E8CEC) * (1.0f / square)) * dword_4E794C * -100.0f;
-
-            spark->speed.x += spark->pos.x * pull;
-            spark->speed.y += pull * spark->pos.y;
-            spark->speed.z += spark->pos.z * pull;
+            if (!(square > 0.2f))
+                square = 0.2f;
+            force = 1.0f / square;
+            spark->speed.x += spark->pos.x * (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f);
+            spark->speed.y += (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f) * spark->pos.y;
+            spark->speed.z += spark->pos.z * (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f);
             spark->pos.x += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.x;
             spark->pos.y += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.y;
             spark->pos.z += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.z;
@@ -7053,46 +7050,17 @@ void sub_E5E60(Prop *prop)
             at.x = spark->pos.x + pos.x;
             at.y = spark->pos.y + pos.y;
             at.z = spark->pos.z + pos.z;
-            drawSpark(&at, spark, SWAP_COLOUR(colour));
+            drawSpark(&at, spark, SWAP_COLOUR(bright));
         }
     }
     sub_19D70(filter);
     sub_19650(blend);
 }
 
-/* the ball of light on its way from the muzzle to the place it flies to, with its fifty sparks; it fades in the second half */
-static __forceinline void drawBall(Projectile *p, float way, unsigned int colour)
-{
-    Vec3 at, up;
-    float alpha;
-    int i;
-
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    at.x = (1.0f - way) * p->pos.x;
-    at.y = (1.0f - way) * p->pos.y;
-    at.z = (1.0f - way) * p->pos.z;
-    at.x += p->unk1A0.x * way;
-    at.y += p->unk1A0.y * way;
-    at.z += p->unk1A0.z * way;
-    sub_35DE70(&p->pos, &p->unk1A0, 0x7F00007F);
-    debugNull(&at, &up, 0x7F007F7F);
-    alpha = (1.0f - way) * 2.0f < 1.0f ? (1.0f - way) * 2.0f : 1.0f;
-    colour = (colour & 0xFFFFFF00) | (int)(alpha * 255.0f);
-    for (i = 0; i < 50; i++) {
-        Vec3 pos;
-
-        vecAdd(&pos, &unk_736EA0[i].pos, &at);
-        drawSpark(&pos, &unk_736EA0[i], SWAP_COLOUR(colour));
-    }
-}
-
 /* the shot of such a gun: twenty flat rays from the muzzle to the place it flies to, and the ball of light with its sparks on the way there;
    shakes the view of every player while it is young */
-/* NONMATCHING: 35 of 889 instructions, 18 without the registers: the registers of the first cross product, and two operands of the last colour; size and stack are the same.
-   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). 200 own runs on made-up records (x87 at 24 bits, stubs for the callees), all but one instruction executed, are exactly the same,
-   and a mistake planted in any of 19 blocks shows in them */
+/* NONMATCHING: 33 of 889 instructions, 14 without the registers: the registers of the first cross product (side.x has xmm0 in the original, dir.x here); size and stack are the same.
+   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). 300 runs on made-up valid records, 887 of 889 instructions executed: none different */
 void sub_E4EA0(Projectile *p)
 {
     int blend = sub_19650(2);
@@ -7116,9 +7084,7 @@ void sub_E4EA0(Projectile *p)
     dir.x = p->way.x;
     dir.y = p->way.y;
     dir.z = p->way.z;
-    side.x = dir.y * 0.0f - dir.z * axis.y;
-    side.y = dir.z * axis.x - dir.x * 0.0f;
-    side.z = dir.x * axis.y - dir.y * axis.x;
+    cross(&side, &dir, &axis);
     inv = divSqrt(4.0f, side.x * side.x + side.y * side.y + side.z * side.z);
     side.x *= inv;
     side.y *= inv;
@@ -7166,7 +7132,30 @@ void sub_E4EA0(Projectile *p)
         matRotateVec(m, &axis);
         matRotateVec(m, &small);
     }
-    drawBall(p, way, colour);
+    {       /* the ball of light on its way there, with its fifty sparks; it fades in the second half */
+        Vec3 at, up;
+        float alpha;
+
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        at.x = (1.0f - way) * p->pos.x;
+        at.y = (1.0f - way) * p->pos.y;
+        at.z = (1.0f - way) * p->pos.z;
+        at.x += p->unk1A0.x * way;
+        at.y += p->unk1A0.y * way;
+        at.z += p->unk1A0.z * way;
+        sub_35DE70(&p->pos, &p->unk1A0, 0x7F00007F);
+        debugNull(&at, &up, 0x7F007F7F);
+        alpha = (1.0f - way) * 2.0f < 1.0f ? (1.0f - way) * 2.0f : 1.0f;
+        colour = (colour & 0xFFFFFF00) | (int)(alpha * 255.0f);
+        for (i = 0; i < 50; i++) {
+            Vec3 pos;
+
+            vecAdd(&pos, &unk_736EA0[i].pos, &at);
+            drawSpark(&pos, &unk_736EA0[i], SWAP_COLOUR(colour));
+        }
+    }
     sub_19D70(filter);
     sub_19650(blend);
 }

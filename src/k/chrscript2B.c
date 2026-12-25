@@ -1370,28 +1370,23 @@ int sub_2B26F0(Prop *item)
     } \
 }
 
-/* one step of 0.2, or what is left, along a direction that is made one long */
+/* one step of 0.2, or what is left, along a direction, which is made one long in place */
 #define STEP_ALONG(d, square, distance) { \
     Vec3 step; \
-    float x, y, z; \
     if (square > 0.0000001f) { \
         float scale = divSqrt(1.0f, square); \
-        x = scale * d.x; \
-        y = scale * d.y; \
-        z = scale * d.z; \
-    } else { \
-        x = d.x; \
-        y = d.y; \
-        z = d.z; \
+        d.x = scale * d.x; \
+        d.y = scale * d.y; \
+        d.z = scale * d.z; \
     } \
     if (distance < 0.2f) { \
-        step.x = distance * x; \
-        step.y = distance * y; \
-        step.z = distance * z; \
+        step.x = distance * d.x; \
+        step.y = distance * d.y; \
+        step.z = distance * d.z; \
     } else { \
-        step.x = x * 0.2f; \
-        step.y = y * 0.2f; \
-        step.z = z * 0.2f; \
+        step.x = d.x * 0.2f; \
+        step.y = d.y * 0.2f; \
+        step.z = d.z * 0.2f; \
     } \
     prop->pos.x += step.x; \
     prop->pos.y += step.y; \
@@ -1407,13 +1402,14 @@ int sub_2B26F0(Prop *item)
 
 /* the script of the people in the bowling alley: 1 to 3 walk about and fall, 4 and 5 walk along a row of nodes, 6 to 9 roll the ball, 10 and 11 hold a bottle, 12 and 13 walk round, 14 puts something down.
    The names are guesses.
-   NONMATCHING: 146 instructions without the places on the stack, 51 without the registers: one shared ending stands at another place, registers of the step in states 7 and 9; constants and calls agree.
+   NONMATCHING: 98 instructions without the places on the stack, 18 without the registers: the root in state 6 is stored at once, registers of the squares and of the step in state 7; constants and calls agree.
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit, no difference reported, 16-29% of the code reached). With made-up but valid
    records 1,000 runs are the same, 98% of the code run */
 void sub_2B2750(Prop *prop)
 {
     Chr *chr = prop->chr;
     float speed;
+    Vec3 way;                   /* states 7 and 9: to the place where it goes */
 
     scriptUpdate(chr);
     switch (chr->state) {
@@ -1539,25 +1535,24 @@ void sub_2B2750(Prop *prop)
     }
     case 7: {
         Prop *ball = BALL;
-        Vec3 d;
         float x, y, z, square, distance;
         BESIDE_BALL(x, y, z)
         if (chr->index == 1) {
-            d.x = x * -2.0f;
-            d.y = y * -2.0f;
-            d.z = z * -2.0f;
-            d.x -= 1.0f;
+            way.x = x * -2.0f;
+            way.y = y * -2.0f;
+            way.z = z * -2.0f;
+            way.x -= 1.0f;
         } else {
             float back = -2.0f - (float)(chr->index - 1);
-            d.x = back * x;
-            d.y = back * y;
-            d.z = back * z;
-            d.x += 1.0f;
+            way.x = back * x;
+            way.y = back * y;
+            way.z = back * z;
+            way.x += 1.0f;
         }
-        d.x = (d.x + ball->pos.x) - prop->pos.x;
-        d.y = (d.y + ball->pos.y) - prop->pos.y;
-        d.z = (d.z + ball->pos.z) - prop->pos.z;
-        square = (d.x * d.x) + (d.y * d.y) + (d.z * d.z);
+        way.x = (way.x + ball->pos.x) - prop->pos.x;
+        way.y = (way.y + ball->pos.y) - prop->pos.y;
+        way.z = (way.z + ball->pos.z) - prop->pos.z;
+        square = (way.x * way.x) + (way.y * way.y) + (way.z * way.z);
         distance = (float)sqrt(square);
         sub_158F80(prop, ball, 0);
         if (distance < 0.25f) {
@@ -1565,7 +1560,7 @@ void sub_2B2750(Prop *prop)
             START_IF_NOT(272, 0.3f, prop->timer)
             break;
         }
-        STEP_ALONG(d, square, distance)
+        STEP_ALONG(way, square, distance)
         START_IF_NOT(38, 0.0f, 0.3f)
         prop->pos.y = 0.0f;
         if (prop->timer > 1.0f) {
@@ -1630,23 +1625,24 @@ void sub_2B2750(Prop *prop)
                 sub_16E880(ball->body, 24);
                 dword_75F6EC = 0;
             }
-        } else
-            askState(chr, 9);
+            return;
+        }
+        askState(chr, 9);
         return;
     }
     case 9: {
         Prop *ball = BALL;
-        Vec3 lane, d;
+        Vec3 lane;
         PathNode *node;
         float square, distance;
         lane.x = 67.55f;
         lane.y = 1.46f;
         lane.z = 133.47f;
         node = sub_9CCA0((chr->index != 1) + 1054);
-        d.x = node->pos.x - prop->pos.x;
-        d.y = node->pos.y - prop->pos.y;
-        d.z = node->pos.z - prop->pos.z;
-        square = (d.x * d.x) + (d.y * d.y) + (d.z * d.z);
+        way.x = node->pos.x - prop->pos.x;
+        way.y = node->pos.y - prop->pos.y;
+        way.z = node->pos.z - prop->pos.z;
+        square = (way.x * way.x) + (way.y * way.y) + (way.z * way.z);
         distance = (float)sqrt(square);
         if (distance < 0.001f) {
             askState(chr, 6);
@@ -1660,7 +1656,7 @@ void sub_2B2750(Prop *prop)
             START_IF_NOT(37, 0.2f, 1.0f)
             sub_159150(prop, &lane, 0);
         }
-        STEP_ALONG(d, square, distance)
+        STEP_ALONG(way, square, distance)
         return;
     }
     case 10: {
@@ -2206,7 +2202,9 @@ void sub_2B53F0(Prop *prop)
 }
 
 /* fetches a weapon, or goes from place to place until there is one.
-   NONMATCHING: 115 instructions, 7 bytes more: the original keeps 8 and then 0 in ebx through the whole function, ours only the 8; some shared endings stand at another place.
+   NONMATCHING: 92 instructions (73 without slots and registers), 59 bytes more: the original keeps 2 in edi in the states 0 and 1, ours writes the number, and it joins the endings of
+   scriptSetState at the first copy (0x2B5884, 0x2B59C5), ours at the last or not at all. State 4 has an arm of its own for each kind of game: the original asks for 3, 2 and 6 one by one
+   (0x2B5B3C), and only so its 0 stays in ebx through the whole function.
    difftest INCOMPLETE x3 (357 to 359 runs the same, none different, 52 to 65% executed); 1,500 own runs on made-up valid records are the same, all of the code executed */
 void sub_2B55D0(Prop *prop)
 {
@@ -2311,7 +2309,11 @@ void sub_2B55D0(Prop *prop)
                 sub_17570(chr, 0x2000);
             else
                 sub_17570(chr, 0x800);
-        } else if (byte_7DE455 != 3 && byte_7DE455 != 2 && byte_7DE455 == 6)
+        } else if (byte_7DE455 == 3)
+            sub_17570(chr, 16);
+        else if (byte_7DE455 == 2)
+            sub_17570(chr, 16);
+        else if (byte_7DE455 == 6)
             sub_17570(chr, 0x4000);
         else
             sub_17570(chr, 16);

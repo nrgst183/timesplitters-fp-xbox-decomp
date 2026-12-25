@@ -2064,9 +2064,6 @@ typedef struct {            /* 36 bytes, the looks of an effect of type 12 */
 ASSERT_SIZE(BeamLook, 36);
 extern BeamLook dword_4E5E48[];
 
-/* turn the four bytes round */
-#define SWAP_BYTES(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
-
 /* a beam: two crossed ribbons, and two sprites at its start */
 void sub_10A2D0(Fx *fx)
 {

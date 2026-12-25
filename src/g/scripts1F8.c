@@ -1884,7 +1884,8 @@ static __inline int roomVisible(int room)
 
 #define TICK ((1.0f / dword_4E8CEC) * dword_4E7944)
 
-/* NONMATCHING: 13 of 714 instructions: the operands of three products (each with speed.y) and three addresses. Differential test INCOMPLETE (seeds 1, 77, 5303: instruction and memory limit), no run different.
+/* NONMATCHING: 11 of 714 instructions: the operands of three products (each with speed.y) and one address (0x1FD982). That speed is scaled by a loop over the axes is
+   shown by two addresses only (0x1FDE40, 0x1FDE9F: written out they have base and index exchanged). Differential test INCOMPLETE (seeds 1, 77, 5303: instruction and memory limit), no run different.
    The drops of the splash creep over the walls and floors and draw a trail of four pieces behind them; ends with a push for every player */
 void sub_1FD950(Prop *unused)
 {
@@ -2031,9 +2032,8 @@ void sub_1FD950(Prop *unused)
                 float z = drop->speed.z, y = drop->speed.y, x = drop->speed.x;
                 float s = divSqrt(15.0f, x * x + y * y + z * z);
 
-                drop->speed.x *= s;
-                drop->speed.y *= s;
-                drop->speed.z *= s;
+                for (k = 0; k < 3; k++)
+                    (&drop->speed.x)[k] *= s;
             }
         }
         drop->size -= TICK;

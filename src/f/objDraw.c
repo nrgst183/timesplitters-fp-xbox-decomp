@@ -40,7 +40,6 @@ float *sub_948B0(Material *material, ObjPartTex *partTex, int slot);
 int   sub_949C0(ModelSurface *surface);
 int   sub_19380(int *pos, int posStride, int *colour, int colourStride, int *colour2, int colour2Stride, int *place, int placeStride, int *weight, int weightStride,
                 int *normal, int normalStride, int count);
-int   sub_18FF0(int primitive, int state, int count);
 void  sub_1535B0(void *matrix, float scale);
 void  sub_8EAC0(Prop *prop, int part, RoomMesh *mesh, Mtx *view, Mtx *world, int);
 
@@ -57,8 +56,9 @@ static __inline ObjBuffers *ownBuffers(ObjInst *o, int part, int pass)
 
 /* draw one part of an object, in one of three passes: its vertices from the card or, when the object has buffers of its own, copied for this once;
    the matrices and the light for the effect of each surface; the indices once for each pass of the effect */
-/* NONMATCHING: 33 of 975 instructions: the normals lie in ebp in the original, the second colour here;
-   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run) */
+/* NONMATCHING: 33 of 975 instructions, 13 without places on the stack and registers: the original keeps 1 in eax while the start values are set (0x18EC50) and writes the zeros out, here 0 is kept, so the two
+   questions behind them compare with it; and places on the stack. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 300 made-up valid records the same, 972 of 975 instructions run;
+   the three others are the correction of two unsigned bytes, which no input reaches, and a filler. 51 of 53 planted mistakes seen, two without a result */
 void sub_18EA90(ObjInst *o, int part, int pass, int player)
 {
     int changed = 0, direct = 0;
@@ -101,35 +101,32 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     batch = mesh->unkBC[pass];
     lists = mesh->unk00[pass];
     if (surface) {
+        int normalStride = model->flags & SHORT_NORMALS ? 2 : 4;
+        int *pos = (int *)lists[1];
+        int *uv = (int *)lists[2];
+        int *normal = (int *)lists[3];
+        int *colour = (int *)lists[4];
+        int *tangent = (int *)lists[5];
         int *colour2 = 0;
         int colourStride = 1;
-        int *pos = (int *)lists[1];
-        int normalStride = model->flags & SHORT_NORMALS ? 2 : 4;
-        int *colour = (int *)lists[4];
-        int first = 0;
-        int *tangent = (int *)lists[5];
         float dark = 0.0f;
-        int *uv = (int *)lists[2];
+        int first = 0;
         int shared = 1;
         int *weight;
-        int *normal = (int *)lists[3];
         int mode;
+        int *flicker;
         float *matrix;
 
         if (own && changed) {
-            if (own->b[1])
-                pos = (int *)own->b[1];
-            uv = (int *)own->b[2];
-            if (!uv)
-                uv = (int *)lists[2];
-            if (own->b[4])
-                colour = (int *)own->b[4];
-            if (own->b[3])
-                normal = (int *)own->b[3];
+            pos = own->b[1] ? (int *)own->b[1] : (int *)lists[1];
+            uv = own->b[2] ? (int *)own->b[2] : (int *)lists[2];
+            colour = own->b[4] ? (int *)own->b[4] : (int *)lists[4];
+            normal = own->b[3] ? (int *)own->b[3] : (int *)lists[3];
             shared = 0;
         }
-        if (mesh->flicker) {
-            dark = 1.0f - sub_1570B0(mesh->flicker + 1, *mesh->flicker);
+        flicker = mesh->flicker;
+        if (flicker) {
+            dark = 1.0f - sub_1570B0(flicker + 1, *flicker);
             colour2 = colour + 1;
             colourStride = 2;
         }
@@ -285,8 +282,8 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
                         matMul(&view, &world, dword_7B0CC0->mtx210);
                         sub_153650(&view, matrix);
                     }
-                    vec4Set(&dword_6653A8, eye.x, eye.y, eye.z, 0.0f);
                     dword_665268[9] = (float *)&view;
+                    vec4Set(&dword_6653A8, eye.x, eye.y, eye.z, 0.0f);
                 } else if (effect == 29 || effect == 38) {
                     RoomLight *light = roomLightGet(prop->roomNum);
 

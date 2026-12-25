@@ -1327,8 +1327,8 @@ remove:
     chr->flags10 = 2;
 }
 
-/* everything about the characters, the objects of the mode and their lists as at the start of a level
-   NONMATCHING: one store of the memset of dword_7A3560 stands earlier (1 of 159 instructions). Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit), none differs */
+/* everything about the characters, the objects of the mode and their lists as at the start of a level.
+   Where the last two memsets stand among the counters shows only in the last store of dword_7A3560 (0x15E65C, behind that of dword_7A36C8) */
 void sub_15E4F0(void)
 {
     int i;
@@ -1347,8 +1347,6 @@ void sub_15E4F0(void)
     memset(dword_7A2C20, 0, sizeof(dword_7A2C20));
     memset(dword_7A3620, 0, sizeof(dword_7A3620));
     memset(dword_7A2B70, 0, sizeof(dword_7A2B70));
-    memset(dword_7A3560, 0, sizeof(dword_7A3560));
-    memset(dword_7A2880, 0, sizeof(dword_7A2880));
     dword_74C380 = 0;
     dword_74C384 = 0;
     dword_4E7CA4 = 4;
@@ -1361,6 +1359,8 @@ void sub_15E4F0(void)
     dword_74C370 = 0;
     dword_7A3604 = 0;
     dword_7A36C8 = 0;
+    memset(dword_7A3560, 0, sizeof(dword_7A3560));
+    memset(dword_7A2880, 0, sizeof(dword_7A2880));
     dword_74C36C = 0;
     dword_74C3A0 = 0;
     dword_74C3A4 = 0;

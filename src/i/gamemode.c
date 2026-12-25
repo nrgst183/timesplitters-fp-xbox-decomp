@@ -27,6 +27,7 @@
 #include "racestate.h"
 #include "hits.h"
 #include "chrcalls.h"
+#include "chrFlags.h"
 #include "drawcalls.h"
 #include "paths.h"
 #include "blast.h"
@@ -2862,9 +2863,11 @@ static __forceinline float propFall(Prop *prop, float dt)
     return ground;
 }
 
-/* mode 11: the characters let go of what they carry, which breaks when it reaches the ground.
-   NONMATCHING: the two terms of each sum of unk248 and the carrier's place are loaded the other way round. Differential test INCOMPLETE
-   with seeds 1, 77 and 5303: nothing different, 34% of the code ran at most */
+/* where a prop is that hangs on another one. A guess that this was a macro: with the three sums written out 13 instructions of propFall differ,
+   which the compiler writes in further down in 0x22F400 (0x22F5F3 to 0x22F667) */
+#define HANGS_AT(prop, axis) ((prop)->unk248.axis + (prop)->parent->prop->pos.axis)
+
+/* mode 11: the characters let go of what they carry, which breaks when it reaches the ground */
 void sub_22F400(void)
 {
     int i;
@@ -2883,10 +2886,10 @@ void sub_22F400(void)
         if (chr) {
             Prop *prop = propFindByName(chr->index + 'BTL0');
 
-            if (((byte_7DE455 == 10 ? chr->flags10 : chr->flags18) & 1) && prop && prop->parent) {
-                prop->pos.x = prop->unk248.x + prop->parent->prop->pos.x;
-                prop->pos.y = prop->unk248.y + prop->parent->prop->pos.y;
-                prop->pos.z = prop->unk248.z + prop->parent->prop->pos.z;
+            if (sub_174E0(chr, 1) && prop && prop->parent) {
+                prop->pos.x = HANGS_AT(prop, x);
+                prop->pos.y = HANGS_AT(prop, y);
+                prop->pos.z = HANGS_AT(prop, z);
                 prop->parent = 0;
                 prop->unk128 = 0;
                 prop->node = -1;

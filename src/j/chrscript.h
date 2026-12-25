@@ -50,15 +50,16 @@ static __forceinline int scriptUpdate(Chr *chr)
     (who)->unk9A8 = 0; \
 }
 
-static __forceinline void scriptSetState(Chr *chr, int state)
-{
-    if (chr->state != state) {
-        chr->prevState = chr->state;
-        chr->state = state;
-        chr->stateTime = 0.0f;
-        chr->nextState = state;
-    }
-}
+/* a new state from now on. A macro with do .. while (0), as 0x2998E0 (k/boss81.cpp) shows it for the same step: there the original reads a state that is a field again
+   at each use (29C143, 29C15D), which a function does not, and joins two endings (29B4F1), which a plain block does not. In 0x2784D0 an inline function gives other code at four places. */
+#define scriptSetState(chr, to) do { \
+    if ((chr)->state != (to)) { \
+        (chr)->prevState = (chr)->state; \
+        (chr)->state = (to); \
+        (chr)->stateTime = 0.0f; \
+        (chr)->nextState = (to); \
+    } \
+} while (0)
 
 /* dead or not in the game any more; only for characters that are not players */
 static __forceinline int chrIsGone(Chr *chr)

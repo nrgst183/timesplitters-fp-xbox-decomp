@@ -121,11 +121,11 @@ void sub_13030(Fx *fx)
 }
 
 /* a trail of two crossed ribbons, each point with its own two directions; it begins where the effect is now */
-/* NONMATCHING: the sums of putPair are worked out in another order, with 8 bytes more stack for it; 43 of 365 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 14% executed, nothing different, instruction limit) */
+/* NONMATCHING: the sums of putPair are worked out in another order, with 8 bytes more stack for it; 39 of 365 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 14% executed, nothing different, instruction limit) */
 void sub_13450(Fx *fx)
 {
-    FxType *look = &g_fxTypes[fx->subType];
     FxRibbon *d = fx->data;
+    FxType *look = &g_fxTypes[fx->subType];
     int texture = texGetId(look->picture);
     float life = (float)look->duration / d->rate;
     float level = 1.0f;
@@ -274,8 +274,9 @@ typedef struct {
 
 /* putPair for one point of a FxBand. The vectors are reached from the record by their number: with pointers to them the walking pointer of sub_13EB0 starts at
    side.y instead of up.x and the sums add in another order (92 instructions differ instead of 2) */
-static __forceinline void putPairBand(FxBand *d, int k, float c, float s, unsigned int colour)
+static __forceinline void putPairBand(FxBand *d, int k, float cosine, float sine, unsigned int colour)
 {
+    float c = d->width[k] * cosine, s = d->width[k] * sine;
     Vec3 a, b;
 
     a.x = d->p[k].x + d->side[k].x * c + (d->up[k].x * s);
@@ -289,8 +290,6 @@ static __forceinline void putPairBand(FxBand *d, int k, float c, float s, unsign
 }
 
 /* two crossed ribbons again, 17 points at a time */
-/* NONMATCHING: two lea in front of the inner loop are exchanged (0x13F84, 0x13F87), the other 169 instructions are the same; differential test: INCOMPLETE with seeds 1, 77 and 5303 (5% executed, nothing different, instruction limit);
-   on 1,000 valid records the same, seven planted mistakes of seven seen */
 void sub_13EB0(Fx *fx)
 {
     FxBand *d = fx->data;
@@ -314,10 +313,7 @@ void sub_13EB0(Fx *fx)
                 s = SINE(angle);
                 sub_18EA0(2, 13, 22, count >> 1);
                 for (i = 0; i < n; i++) {
-                    unsigned int colour = d->colour[first + i];
-                    float wide = d->width[first + i] * c, high = d->width[first + i] * s;
-
-                    putPairBand(d, first + i, wide, high, colour);
+                    putPairBand(d, first + i, c, s, d->colour[first + i]);
                 }
                 sub_459D0();
             }
@@ -772,10 +768,7 @@ void sub_14D60(Fx *fx)
 /* a place that matTransformPoint4 has brought into clip space */
 #define IN_VIEW(p) ((p).x >= 0.0f - (p).w && (p).x <= (p).w && (p).y >= 0.0f - (p).w && (p).y <= (p).w && (p).z >= 0.0f - (p).w && (p).z <= (p).w)
 
-/* turn the four bytes round */
-#define SWAP_ALL(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
-
-/* a line between two places as a flat picture of the same width at both ends */
+/* a line between two places as a flat picture of the same width at both ends. The width is worked in at each corner: as part of dx and dy it gives other registers in both callers */
 static __forceinline void putLine(Vec4 *a, Vec4 *b, float width, unsigned int colour)
 {
     float ka = 1.0f / a->w, kb = 1.0f / b->w;
@@ -792,16 +785,16 @@ static __forceinline void putLine(Vec4 *a, Vec4 *b, float width, unsigned int co
     y0 = (a->y * -dword_7E71C8->halfHeight) + dword_7E71C8->cy;
     x1 = dword_7E71C8->halfWidth * b->x + dword_7E71C8->cx;
     y1 = (b->y * -dword_7E71C8->halfHeight) + dword_7E71C8->cy;
-    dx = (x1 - x0) * width * 0.5f;
-    dy = (y1 - y0) * width * 0.5f;
-    p0.x = x0 + dy;
-    p0.y = y0 - dx;
-    p2.x = x1 + dy;
-    p2.y = y1 - dx;
-    p3.x = x1 - dy;
-    p3.y = y1 + dx;
-    p1.x = x0 - dy;
-    p1.y = y0 + dx;
+    dx = x1 - x0;
+    dy = y1 - y0;
+    p0.x = x0 + dy * width * 0.5f;
+    p0.y = y0 - dx * width * 0.5f;
+    p2.x = x1 + dy * width * 0.5f;
+    p2.y = y1 - dx * width * 0.5f;
+    p1.x = x0 - dy * width * 0.5f;
+    p1.y = y0 + dx * width * 0.5f;
+    p3.x = x1 - dy * width * 0.5f;
+    p3.y = y1 + dx * width * 0.5f;
     sub_18EA0(3, 13, 61, 6);
     pushFloat3(p1.x, p1.y, a->z); PUT_COLOUR(colour); PUT(0.0f); PUT(0.0f);
     pushFloat3(p3.x, p3.y, b->z); PUT_COLOUR(colour); PUT(0.0f); PUT(1.0f);
@@ -813,7 +806,7 @@ static __forceinline void putLine(Vec4 *a, Vec4 *b, float width, unsigned int co
 }
 
 /* lines that fly, all of the same age */
-/* NONMATCHING: float registers of the four corners, 81 of 345 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (nothing executed, instruction limit) */
+/* streaks: a line for each, all of one colour */
 void sub_15C90(Fx *fx, FxLight *light)
 {
     Streaks *d = fx->data;
@@ -823,7 +816,7 @@ void sub_15C90(Fx *fx, FxLight *light)
     unsigned int rgb = look->colour & 0xFFFFFF;
     unsigned int alpha = look->colour >> 24;
     unsigned int level = (unsigned int)(((look->life - fx->unk0C) / look->life) * alpha);
-    unsigned int colour = SWAP_ALL(level << 24 | rgb);
+    unsigned int colour = SWAP_BYTES(level << 24 | rgb);
     Mtx m;
     int i;
 
@@ -845,7 +838,7 @@ void sub_15C90(Fx *fx, FxLight *light)
 }
 
 /* the same, given off one after the other */
-/* NONMATCHING: float registers and slots of the four corners, 61 of 366 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (nothing executed, instruction limit) */
+/* the same with an age for each streak, which gives its alpha */
 void sub_161E0(Fx *fx, FxLight *light)
 {
     FxType *look = &g_fxTypes[fx->subType];
@@ -874,7 +867,7 @@ void sub_161E0(Fx *fx, FxLight *light)
             matTransformPoint4(light, &d->p[i].b, &b);
             if (IN_VIEW(a) && IN_VIEW(b)) {
                 unsigned int level = (unsigned int)((look->life - t) / look->life * alpha);
-                unsigned int colour = SWAP_ALL(level << 24 | rgb);
+                unsigned int colour = SWAP_BYTES(level << 24 | rgb);
 
                 putLine(&a, &b, width, colour);
             }

@@ -347,8 +347,6 @@ void sub_288AB0(Vec3 *pos, Vec3 *dir, int on, int kind)
 }
 
 /* hurts every player who is within 2 of one of the records */
-/* NONMATCHING: ecx is set for the direction a few instructions later than in the original, nothing else differs; other orders of the fields of the hit give the same code.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (368 runs the same, none different, all of the code reached; the rest hit limits) */
 void sub_289120(Prop *prop)
 {
     Boss1 *boss = dword_78B1EC;
@@ -369,12 +367,12 @@ void sub_289120(Prop *prop)
                     hit.unk24 = 21;
                     hit.attacker = prop;
                     hit.target = target;
-                    hit.unk34 = 5.0f;
-                    hit.unk4C = 0.0f;
-                    hit.unk50 = 0.0f;
                     hit.position = &boss->recs[j].pos;
                     hit.unk2C = &up;
                     hit.direction = &up;
+                    hit.unk34 = 5.0f;
+                    hit.unk4C = 0.0f;
+                    hit.unk50 = 0.0f;
                     hit.type = 21;
                     hit.amount = 0.05f;
                     sub_BB6C0(&hit);

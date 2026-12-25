@@ -1151,7 +1151,8 @@ void sub_20AA40(Prop *prop)
     }
 }
 
-/* draw a running bar pattern into the render target, once a tick */
+/* draw a running bar pattern into the render target, once a tick.
+   One x for the edge of the bar and the place of the stripe: nothing in the original shows it but the order of one sum, step + x (0x20AE92) */
 void sub_20AD30(Prop *prop)
 {
     if (dword_7DE318 != dword_75C090->drawn) {

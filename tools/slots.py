@@ -6,6 +6,9 @@ between several checkouts, this is the place to add a lock: take() is held until
 """
 import contextlib
 
+def first(paths):
+    """called with the files that are about to be compiled, before a place is asked for"""
+
 def take(kind):
     pass
 

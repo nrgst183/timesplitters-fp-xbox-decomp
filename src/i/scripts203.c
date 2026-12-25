@@ -1118,15 +1118,24 @@ void sub_204CD0(Prop *prop)
 
 #define SIGN(x) ((x) / absf(x))
 
+/* a vector from its three parts */
+static __inline void setVec(Vec3 *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 /* six glowing threads that hang from the machine, each with a bend; at first they grow. The first four end in a drop.
-   NONMATCHING: registers in the points of a thread, x87 order in the two distances, 18 bytes shorter;
-   the quotients and products are worked out in the order of the original. Constants, calls and offsets are the same as in the original. Differential test INCOMPLETE with seeds 1, 77 and 5303: 0% of the code ran;
-   on made-up valid records 300 runs the same, all of the code (evidence, not a verdict) */
+   NONMATCHING: both distances take y before z in ours; near z is worked out behind far z; xor ebx, ebx (the 0 of the loop) stands behind the
+   call of ftol2, in front of it in the original; registers at the head of the loop; 4 bytes shorter. setVec and way are guesses: the products with
+   the quotient and the stores of the points have the order of the original with them. Differential test INCOMPLETE with seeds 1, 77 and 5303: 0% of
+   the code ran; on made-up valid records 500 runs the same, all of the code (evidence, not a verdict) */
 void sub_204E20(Prop *prop)
 {
     Vec3 points[6] = { { 0.0f, 1.5f, 1.0f }, { 0.0f, 1.4f, 0.1f }, { 0.0f, 1.3f, 1.4f }, { 0.0f, 1.2f, -0.5f }, { 0.0f, 1.1f, 1.8f }, { 0.0f, 0.9f, -1.5f } };
     Vec3 centre, from, mid, to;
-    float part, reach, slope;
+    float part, reach;
     int filter, blend, i;
     unsigned int colour;
 
@@ -1141,19 +1150,12 @@ void sub_204E20(Prop *prop)
     centre.y = prop->centre.y + prop->pos.y;
     centre.z = prop->centre.z + prop->pos.z;
     colour = (unsigned int)(part * 63.0f) & 0xFF | 0x7F7F4F00;
-    slope = -1.0f / (float)tan(76.6f * (3.1415927f / 180.0));
     for (i = 0; i < 6; i++) {
         float low = points[i].y - 1.0f;
 
-        from.x = slope * low + centre.x;
-        from.y = low + centre.y;
-        from.z = points[i].z * 0.3f + centre.z;
-        to.z = points[i].z + centre.z;
-        to.y = centre.y + points[i].y;
-        to.x = from.x;
-        mid.x = from.x;
-        mid.y = to.y;
-        mid.z = (SIGN(points[i].z) * (points[i].y / SINE(70.0f * 0.017453292f))) * COSINE(70.0f * 0.017453292f) + from.z;
+        setVec(&from, (-1.0f / (float)tan(76.6f * (3.1415927f / 180.0))) * low + centre.x, low + centre.y, points[i].z * 0.3f + centre.z);
+        setVec(&to, from.x, centre.y + points[i].y, points[i].z + centre.z);
+        setVec(&mid, from.x, to.y, (SIGN(points[i].z) * (points[i].y / SINE(70.0f * 0.017453292f))) * COSINE(70.0f * 0.017453292f) + from.z);
         if (part < 1.0f) {
             float length = DISTANCE(from, mid);
 
@@ -1162,19 +1164,29 @@ void sub_204E20(Prop *prop)
 
                 sub_204540(&from, &mid, 0.06f, colour, 0.0f);
                 if (length2 + length > reach) {
-                    float k = reach / (length2 + length);
+                    Vec3 way;
+                    float k;
 
-                    to.x = k * (to.x - mid.x) + mid.x;
-                    to.y = k * (to.y - mid.y) + mid.y;
-                    to.z = k * (to.z - mid.z) + mid.z;
+                    way.x = to.x - mid.x;
+                    way.y = to.y - mid.y;
+                    way.z = to.z - mid.z;
+                    k = reach / (length2 + length);
+                    to.x = k * way.x + mid.x;
+                    to.y = k * way.y + mid.y;
+                    to.z = k * way.z + mid.z;
                 }
                 sub_204540(&mid, &to, 0.06f, colour, 0.0f);
             } else {
-                float k = reach / length;
+                Vec3 way;
+                float k;
 
-                mid.x = k * (mid.x - from.x) + from.x;
-                mid.y = k * (mid.y - from.y) + from.y;
-                mid.z = k * (mid.z - from.z) + from.z;
+                way.x = mid.x - from.x;
+                way.y = mid.y - from.y;
+                way.z = mid.z - from.z;
+                k = reach / length;
+                mid.x = k * way.x + from.x;
+                mid.y = k * way.y + from.y;
+                mid.z = k * way.z + from.z;
                 sub_204540(&from, &mid, 0.06f, colour, 0.0f);
             }
         } else {

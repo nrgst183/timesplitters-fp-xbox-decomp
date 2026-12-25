@@ -1692,7 +1692,6 @@ extern int dword_7356E0;            /* the part of a character that a ray hit */
 /* the same for the numbers of the matrices, which are as large in both: the original asks for the format all the same.
    In the shader (register, 0 at -32); 0, 8 and 16: the part before, the one behind, its own */
 #define MATRIX_PLACE(model, extra) ((model)->flags & 0x10 ? *(int *)(extra) * 2 + 64 : *(int *)(extra) * 2 + 64)
-#define NEXT_NUMBER(model, extra) if ((model)->flags & 0x10) (extra) += 16; else (extra) += 16
 
 /* vtxUnpackPos4, inlined */
 static __forceinline void unpackVertex(StripVertex *v, ObjModel *model, void *in)

@@ -2249,9 +2249,8 @@ static int sub_2359A0(int *list)
     return met;
 }
 
-/* watch the actions that run until they are over.
-   NONMATCHING: the original has the end of the loop behind case 10, not behind the last case, and so three more copies of `*ended = 1`;
-   ecx and edx exchanged in case 1. Differential test INCOMPLETE with seeds 1, 77 and 5303: nothing different, 13% of the code ran at most */
+/* watch the actions that run until they are over. Whether an action of kind 10 starts again is asked behind the switch: the original has all later cases
+   behind the ret (0x237AF2), and the register of 0x237AA1 is the one that follows on the last case */
 void sub_237920(void)
 {
     Prop *prop;
@@ -2265,6 +2264,7 @@ void sub_237920(void)
 
             if (!*ended) {
                 ActionDef *def = action->def;
+                int again = 0;
 
                 if (def->kind != 3 && def->unk3C) {
                     prop = propOfId(&action->prop);
@@ -2296,22 +2296,15 @@ void sub_237920(void)
                     }
                     break;
                 }
-                case 10: {
-                    int again = g_roomVisible[action->def->target] && sub_2350A0(action);
-
+                case 10:
+                    again = g_roomVisible[action->def->target] && sub_2350A0(action);
                     action->met1 = 0;
                     action->unk38 = 10.0f;
-                    if (again && def->repeat > 0.0f
-                            && syncRand() * 2.3283064e-10f >= 1.0f - (1.0f / dword_4E8CEC) * action->def->repeat * dword_4E794C) {
-                        action->unk30 = 0;
-                        sub_236070(action);
-                    }
                     break;
-                }
                 case 1: {
                     int text = sub_461C0(action->def->unk10);
-                    int sound = action->sound;
                     int had = action->prop != 0;
+                    int sound = action->sound;
                     int playing = 0;
                     prop = objFromId(&action->prop);
 
@@ -2451,6 +2444,11 @@ void sub_237920(void)
                 case 90:
                     *ended = 1;
                     break;
+                }
+                if (again && def->repeat > 0.0f
+                        && syncRand() * 2.3283064e-10f >= 1.0f - (1.0f / dword_4E8CEC) * action->def->repeat * dword_4E794C) {
+                    action->unk30 = 0;
+                    sub_236070(action);
                 }
             }
         }

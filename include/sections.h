@@ -50,6 +50,9 @@ int  sub_33B650(int *nodes, Vec3 *points, Prop **props, int max);   /* the targe
 char *sub_33C4F0(int which, int section);       /* a text about it, -1: the current one */
 int  sub_33C050(Prop *user);
 void sub_33C670(Prop *prop);
+/* the next three: LevelSetup.tick by kind of game (sub_240590). The first two declared in src/j/mapSetup.c instead: sub_240590 loses its match */
+void sub_33CC90(void);
+void sub_33CCA0(void);
 void sub_33D1B0(void);
 void sub_33F730(void);
 int  sub_33F980(void);                          /* is the current one done? */

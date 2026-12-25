@@ -1537,9 +1537,6 @@ void sub_370C20(ScreenState *screen)
 
 /* textures around an item, 56 bytes; ScreenStyle.frame says which */
 
-/* a colour of a style with its bytes in the other order */
-#define SWAP_BYTES(c) (((((((c) << 8) | (((c) >> 8) & 0xFF)) << 8) | (((c) >> 16) & 0xFF)) << 8) | (((c) >> 24) & 0xFF))
-
 /* clip to a box, or to nothing when it is empty */
 static int sub_36CFD0(int x0, int x1, int y0, int y1)
 {

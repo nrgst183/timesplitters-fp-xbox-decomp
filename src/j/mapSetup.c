@@ -27,7 +27,6 @@
 #define ROOM(count, size) memAlloc(((count) * (size) + 15) & ~15, 1)
 
 int  sub_33EC30(SavedObject *object);
-void sub_33CC90(void), sub_33CCA0(void);
 extern int dword_524F64[][7][7];
 int sub_2F7920(int item), sub_2F7940(int item), sub_2F7790(int item);
 int sub_31DAB0(int i), sub_31BA70(int i), sub_33E6C0(int i);
@@ -411,7 +410,8 @@ static __forceinline char *nextItem(SavedItem *item)
     return (char *)item + ((item->numNodes * 4 + 27) & ~3);
 }
 
-/* counts what the map file holds and allocates the lists for it. The match depends on the order of the includes above: with <math.h> first 4 instructions differ */
+/* counts what the map file holds and allocates the lists for it. The match depends on the order of the includes above (with <math.h> first 4 instructions differ)
+   and on how many names are declared in front of sub_33CC90: data and chunk weigh the same for their two stack places, and only that decides between them */
 void sub_240590(LevelSetup *setup)
 {
     SavedObject *objects[50];
@@ -614,7 +614,8 @@ static __inline float intBits(int value)
     return *(float *)&value;
 }
 
-/* NONMATCHING: 6 instructions, all where the steps of an object are made: base and index are exchanged in four addresses, and the copy of the first node is stored two instructions later.
+/* NONMATCHING: 1 instruction, where the steps of an object are made: the copy of the first node (0x241F2F) is stored six instructions later; two fillers.
+   A pointer of its own for setup->updates, like the other arrays, is a guess: without it base and index are exchanged in four addresses behind it (0x241EB5, 0x241EBF, 0x241FE6, 0x241FF2).
    1,000 own runs on made-up valid records are the same, 1,609 of 1,621 instructions executed */
 void sub_240C50(LevelSetup *setup)
 {
@@ -628,6 +629,7 @@ void sub_240C50(LevelSetup *setup)
     PickupSetup *pickup;
     UnitSetup *unit;
     ChrDef *def;
+    void (**update)(void);
     DoorSetup *door;
     Setup76 *unkAC;
     EditorGroup *group;
@@ -648,6 +650,7 @@ void sub_240C50(LevelSetup *setup)
     pickup = setup->pickups;
     unit = setup->units;
     def = setup->objectives;
+    update = setup->updates;
     rec = setup->recs;
     prop = setup->props;
     unkAC = setup->unkAC;
@@ -661,7 +664,7 @@ void sub_240C50(LevelSetup *setup)
     score = setup->unk14C;
     info = setup->info;
     if (setup->numObjectives > 0)
-        *setup->updates = sub_164010;
+        *update = sub_164010;
 
     data = (char *)g_mapData + 8;
     while (data < (char *)g_mapData + MAP_FILE_SIZE) {

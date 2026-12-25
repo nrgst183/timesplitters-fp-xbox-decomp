@@ -3663,7 +3663,6 @@ void sub_74030(Menu *menu, MenuItem *item, ItemPlace *place)
 }
 
 /* arrows at the right edge: there is more above or below */
-/* NONMATCHING: order in which the two heights and dword_7BA188 are loaded, 7 of 109 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (nothing conclusive) */
 void sub_73E40(Menu *menu, float *box, int up, int down)
 {
     unsigned int colour = ((unsigned int)(menu->alpha * 127.0f) & 0xFF) | 0x7F7F7F00;
@@ -3674,11 +3673,10 @@ void sub_73E40(Menu *menu, float *box, int up, int down)
     int x;
 
     sub_1A010((int)box[0], (int)box[1], (int)(box[2] - 1.0f), (int)(box[3] - 1.0f));
-    r.y0 = menu->unk6C;
-    r.y1 = menu->unk70;
-    r.y0 = r.y0 * dword_7BA188 + menu->unkAC;
-    r.y1 = r.y1 * dword_7BA188 + menu->unkAC;
-    x = (int)(box[2] - 14.0f - 10.0f);
+    r.y0 = menu->unk6C * dword_7BA188 + menu->unkAC;
+    r.x1 = box[2];
+    r.y1 = menu->unk70 * dword_7BA188 + menu->unkAC;
+    x = (int)(r.x1 - 14.0f - 10.0f);
     sub_19D70(1);
     sub_19650(0);
     sub_1ED50(texture);
@@ -3822,21 +3820,22 @@ void sub_727F0(Menu *menu)
 
 /* behind an item: a colour that brightens and darkens. With flag 0x400 or 0x800 of the menu it reaches to the left or the right edge of the screen, with
    lines round it, and the options have a darker part of their own */
-/* NONMATCHING: the height of the picture is multiplied by 16 and stored earlier than in the original, pulse too, and one scratch register differs: 15 of 415 instructions, 7 without registers
-   and places, 1 byte shorter. Differential test INCOMPLETE with seeds 1, 77 and 5303 (nothing executed); on made-up valid records 1,000 runs the same, all of the code (evidence, not a verdict) */
+/* NONMATCHING: the height of the picture is multiplied by 16 and stored earlier than in the original, and one scratch register differs: 12 of 415 instructions, 6 without registers
+   and places, 1 byte shorter. pulse gets the alpha of the menu in each arm: the original multiplies between the test and its jump (0x72C1D) and stores it in the first arm only (0x72C48). Differential test INCOMPLETE with seeds 1, 77 and 5303 (nothing executed); on made-up valid records 1,000 runs the same, all of the code (evidence, not a verdict) */
 void sub_72B70(Menu *menu, MenuItem *item, Rect *r)
 {
     float time = (1.0f / dword_4E8CEC) * dword_7497A8;
     int blank = texGetId(0);
     int width = TEX_WIDTH(blank);
     int height = TEX_HEIGHT(blank);
-    float pulse = ((sineOf(time * 6.2831855f) + 1.0f) * 0.15f + 0.5f) * menu->alpha;
+    float pulse = (sineOf(time * 6.2831855f) + 1.0f) * 0.15f + 0.5f;
 
     if (menu->flags & 0xC00) {
         unsigned int back = menu->colours[29], above = menu->colours[30], below = menu->colours[31];
         float x0, x1, from, to;
         int left, right, clipLeft, clipTop, clipRight, clipBottom;
 
+        pulse *= menu->alpha;
         if (menu->flags & 0x400) {
             x0 = 0.0f;
             x1 = menu->unk214 * dword_7BA038 + dword_7BA180;
@@ -3879,6 +3878,8 @@ void sub_72B70(Menu *menu, MenuItem *item, Rect *r)
         }
     } else {
         int colour = menu->colours[29];
+
+        pulse *= menu->alpha;
         sub_72510((float *)menu, (int)(pulse * menu->alpha * 127.0f));
         sub_19D70(8);
         sub_1EFB0((int)r->x0, (int)r->y0, (int)r->x1, (int)r->y1, colour);
@@ -4350,8 +4351,8 @@ extern char *off_4D8D38[5], *off_4D8D4C[5];                 /* legal texts and n
 extern int dword_4D8D60[5];                                 /* their flags */
 void sub_1B52B0(GameSetup *setup);
 
-/* one tick of the first screens: 1 the choice of a language, 0 and 2 wait for the text of the publisher, 3 loads the menus, 5 is ready */
-/* NONMATCHING, and known to be incomplete: the films of the publisher are missing in state 3, see the comment inside. No differential test holds for it */
+/* one tick of the first screens: 1 the choice of a language, 0 and 2 wait for the text of the publisher, 3 plays the films (the publisher's by language,
+   always the English one outside the region RESTOFWORLD, dword_74CF60; then "frd"), 5 is ready */
 void sub_70410(void)
 {
     sub_45B30(100.0f);
@@ -4398,10 +4399,31 @@ void sub_70410(void)
         return;
     } else if (dword_6F73D8 == 0) {
     } else if (dword_6F73D8 == 3) {
-        /* TODO: missing here (0x705C9 to 0x70606, 0x70626): the original first calls sub_30280 with "eag_e", "eag_f", "eag_i" or "eag_s". When dword_74CF60
-           is 0, a switch on g_language chooses the name; otherwise it is "eag_e". */
-        sub_30280("frd", 0);
-        dword_6F73D8 = 5;
+        if (!dword_74CF60) {
+            switch (g_language) {
+            case 1:
+                sub_30280("eag_f", 0);
+                break;
+            case 3:
+                sub_30280("eag_i", 0);
+                break;
+            case 4:
+                sub_30280("eag_s", 0);
+                break;
+            case 2:
+                sub_30280("eag_e", 0);
+                break;
+            default:
+                sub_30280("eag_e", 0);
+                break;
+            }
+            sub_30280("frd", 0);
+            dword_6F73D8 = 5;
+        } else {
+            sub_30280("eag_e", 0);
+            sub_30280("frd", 0);
+            dword_6F73D8 = 5;
+        }
     }
     if (dword_6F73D8 == 5) {
         dword_6F73DC++;

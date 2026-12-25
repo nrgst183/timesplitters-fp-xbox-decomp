@@ -680,8 +680,16 @@ void sub_ABC30(Prop *p)
     sub_468A0(&p->sound228, &p->pos, d->sound, d->power * 0.016666668f, 30.0f, 1.0f, 0);
 }
 
-/* NONMATCHING: order of the factors in some products at the end. Differential test: INCOMPLETE (instruction limit, 66% reached), no difference found
-   onHit: a prop with a jet is hit, and the jet starts where the shot went in */
+/* a - b. A guess that this was a function: with the three lines written out in 0xABF70 the factors of its last six sums stand in another order;
+   one of the two scalings of dir there as a function gives the same code */
+static __inline void vecSub(Vec3 *out, Vec3 *a, Vec3 *b)
+{
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+/* onHit: a prop with a jet is hit, and the jet starts where the shot went in */
 void sub_ABF70(Damage *hit)
 {
     Prop *p = hit->target;
@@ -696,10 +704,10 @@ void sub_ABF70(Damage *hit)
     sub_167880(body);
     sub_A5CE0(p, 0, 0);
     if (p->health > 0.0f && hit->position && hit->type != 23) {
-        float *c = sub_1679D0(body);
+        Vec3 *c = (Vec3 *)sub_1679D0(body);
         float *m = bodyGet(body)->unk000;
         float force = 0.3f, time = 0.0f;
-        float x, y, z;
+        Vec3 at;
         int kind;
         p->health = 0.0f;
         p->maxHealth = 0.0f;
@@ -749,15 +757,13 @@ void sub_ABF70(Damage *hit)
         d->time = time;
         fxSetConeAngle(d->light, 60.0f);
 noLight:
-        x = hit->position->x - c[0];
-        y = hit->position->y - c[1];
-        z = hit->position->z - c[2];
-        d->offset.x = (m[0] * x + z * m[2]) + y * m[1];
-        d->offset.y = (m[6] * z + m[5] * y) + x * m[4];
-        d->offset.z = (m[10] * z + m[9] * y) + x * m[8];
-        d->dir.x = (m[0] * dir.x + dir.z * m[2]) + dir.y * m[1];
-        d->dir.y = (m[6] * dir.z + m[5] * dir.y) + dir.x * m[4];
-        d->dir.z = (m[10] * dir.z + m[9] * dir.y) + dir.x * m[8];
+        vecSub(&at, hit->position, c);
+        d->offset.x = m[0] * at.x + m[1] * at.y + m[2] * at.z;
+        d->offset.y = m[4] * at.x + m[5] * at.y + m[6] * at.z;
+        d->offset.z = m[8] * at.x + m[9] * at.y + m[10] * at.z;
+        d->dir.x = m[0] * dir.x + m[1] * dir.y + m[2] * dir.z;
+        d->dir.y = m[4] * dir.x + m[5] * dir.y + m[6] * dir.z;
+        d->dir.z = m[8] * dir.x + m[9] * dir.y + m[10] * dir.z;
         sub_A5CE0(p, 4, sub_ABC30);
     } else
         sub_1711D0(hit, 0);

@@ -283,51 +283,43 @@ static __inline void massClear(MassInfo *m)
 }
 
 /* the least values */
-static __inline float massLimit(MassInfo *m, float mass)
+static __inline void massLimit(MassInfo *m, float mass)
 {
     m->realMass = LEAST(mass, 0.5f);
-    return LEAST(m->realMass, 1.0f);
+    m->mass = LEAST(m->realMass, 1.0f);
 }
 
 static __inline void massSphere(MassInfo *m, float density, float r)
 {
-    float mass;
     massClear(m);
     r = LEAST(r, 0.15f);
-    mass = (((density * r) * r) * r) * 4.1887903f;
-    mass = massLimit(m, mass);
-    m->matrix[0] = m->matrix[5] = m->matrix[10] = mass * r * r * 0.4f;
-    m->mass = mass;
+    massLimit(m, (((density * r) * r) * r) * 4.1887903f);
+    m->matrix[0] = m->matrix[5] = m->matrix[10] = m->mass * r * r * 0.4f;
 }
 
 static __inline void massBox(MassInfo *m, float density, float a, float b, float c)
 {
-    float mass;
     massClear(m);
     a = LEAST(a, 0.15f);
     b = LEAST(b, 0.15f);
     c = LEAST(c, 0.15f);
-    mass = ((a * b) * c) * density;
-    mass = massLimit(m, mass);
-    m->matrix[0] = (((c * c) + (b * b)) * mass) * 0.083333336f;
-    m->matrix[5] = (((a * a) + (c * c)) * mass) * 0.083333336f;
-    m->matrix[10] = (((a * a) + (b * b)) * mass) * 0.083333336f;
-    m->mass = mass;
+    massLimit(m, ((a * b) * c) * density);
+    m->matrix[0] = (((c * c) + (b * b)) * m->mass) * 0.083333336f;
+    m->matrix[5] = (((a * a) + (c * c)) * m->mass) * 0.083333336f;
+    m->matrix[10] = (((a * a) + (b * b)) * m->mass) * 0.083333336f;
 }
 
 static __inline void massCapsule(MassInfo *m, float density, float r, float length)
 {
-    float mass, round;
+    float round;
     massClear(m);
     r = LEAST(r, 0.15f);
     length = LEAST(length, 0.15f);
-    mass = (((((length - r * 2.0f) * r) * r) * 3.1415927f) + (((r * r) * r) * 4.1887903f)) * density;
-    mass = massLimit(m, mass);
-    round = (mass * r) * r;
-    m->matrix[0] = (((mass * length) * length) * 0.083333336f) + (round * 0.25f);
+    massLimit(m, (((((length - r * 2.0f) * r) * r) * 3.1415927f) + (((r * r) * r) * 4.1887903f)) * density);
+    round = (m->mass * r) * r;
+    m->matrix[0] = (((m->mass * length) * length) * 0.083333336f) + (round * 0.25f);
     m->matrix[5] = round * 0.5f;
     m->matrix[10] = m->matrix[0];
-    m->mass = mass;
 }
 
 /* the same mass about another point */
@@ -352,7 +344,7 @@ static __inline void massAdd(MassInfo *a, MassInfo *b)
     float mass = b->mass + a->mass;
     int i, j;
     for (i = 0; i < 3; i++)
-        a->centre[i] = (b->centre[i] * b->mass + a->centre[i] * a->mass) / mass;
+        a->centre[i] = ((b->centre[i] * b->mass) + (a->centre[i] * a->mass)) * (1.0f / mass);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 3; j++)
             a->matrix[i * 4 + j] += b->matrix[i * 4 + j];
@@ -2317,8 +2309,7 @@ float sub_16B930(int joint)
 
 /* add the masses of the shapes of a prop, with the origin moved by (x, y, z); shown: only parts that are shown count
    (the fields of MassInfo and the formulas fit a sphere, a box and a capsule with a least size and a least mass)
-   NONMATCHING: 2.0 and 1/12 exchanged between xmm6 and xmm7, 22 instructions, and nothing else; same size.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit; 15, 7 and 6 runs the same, none different, 12, 69 and 13% executed) */
+   The common centre is written with the inverse of the mass and both products in brackets, a guess: only the order of its sums shows it (16BE25, 16BE40) */
 static void sub_16B990(MassInfo *out, Prop *prop, Surface *material, float x, float y, float z, int shown)
 {
     ObjModel *model = prop->obj->model;
@@ -3262,8 +3253,10 @@ static __forceinline void throwPiece(Prop *piece, int body, Vec3 *dir, float for
 
 /* make a prop with a body of its own out of each part of `prop` that is in the mask `parts`, and throw it away from `pos`, in the
    direction `dir`, or both; returns the last one
-   NONMATCHING: 1 instruction, the end of the search for the part (the original compares the number again, ours jumps past it).
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (28, 33 and 35 runs the same, none different, 9 to 10% executed) */
+   The search is a do..while inside its guard: the test in front of it (16EB2F) leaves past the test behind the loop (16EB5F), so both stand in one `if`, and the foot of the loop (16EB5D) falls into
+   that test although it has just answered it. As a plain for loop 189 of
+   587 instructions differ, or 2 with a local for the number (this jump, and j stored once more); `if (j >= ..) continue;` in place of the guard matches as well. The number of parts is loaded once for the three tests (16EB25, kept in a word of the frame), so the loads do not say
+   how often the source names it; that it is written out follows from 16EB5D: with a local for it, or for the model, the compiler leads the foot past the test or stores j once more */
 Prop *sub_16EAB0(Prop *prop, unsigned int parts, char kind, int flags, Vec3 *pos, Vec3 *dir, float force, int a8, int a9, void (*done)(Prop *))
 {
     Vec3 rot = { 0.0f, 0.0f, 0.0f };
@@ -3275,112 +3268,114 @@ Prop *sub_16EAB0(Prop *prop, unsigned int parts, char kind, int flags, Vec3 *pos
     flags |= 0x400000;
     for (i = 0; parts; i++, parts >>= 1) {
         if (parts & 1) {
-            ObjModel *model = prop->obj->model;
             RoomMesh *part;
-            unsigned int j, count = model->numParts;
+            unsigned int j = 0;
 
-            for (j = 0; j < count; j++) {
-                part = modelPart(prop->obj->model, j);
-                if (part->parts == 1 << i)
-                    break;
-            }
-            if (j < count) {
-                float m[16];
-                Vec3 at;
-                int body;
-                Body *b;
+            if (j < prop->obj->model->numParts) {
+                do {
+                    part = modelPart(prop->obj->model, j);
+                    if (part->parts == 1 << i)
+                        break;
+                    j++;
+                } while (j < prop->obj->model->numParts);
+                if (j < prop->obj->model->numParts) {
+                    float m[16];
+                    Vec3 at;
+                    int body;
+                    Body *b;
 
-                piece = sub_A6880(prop->modelNum, &prop->pos, &rot);
-                piece->obj->shownParts = 1 << i;
-                piece->kind = 1;
-                piece->flags |= 0x10;
-                piece->maxHealth = 0.0f;
-                piece->health = 0.0f;
-                if (a8)
-                    body = sub_16C170(piece, 2);
-                else
-                    body = sub_16C170(piece, 1);
-                if (!body) {
-                    propFree(piece);
-                    break;
-                }
-                if (prop->body)
-                    sub_1531D0(m, BODY(prop->body)->unk000);
-                else {
-                    Mtx world;
-                    sub_A14B0(&world, prop, 0, 0);
-                    if ((prop->flags & 0x200000) && (prop->flags & 8))
-                        matMul(m, prop->obj->mtx + part->matrix * 16, &world);
+                    piece = sub_A6880(prop->modelNum, &prop->pos, &rot);
+                    piece->obj->shownParts = 1 << i;
+                    piece->kind = 1;
+                    piece->flags |= 0x10;
+                    piece->maxHealth = 0.0f;
+                    piece->health = 0.0f;
+                    if (a8)
+                        body = sub_16C170(piece, 2);
                     else
-                        sub_1531D0(m, &world);
-                }
-                at.x = part->centre.x;
-                at.y = part->centre.y;
-                at.z = part->centre.z;
-                matTransformPoint(m, &at);
-                at.x = at.x + prop->pos.x;
-                at.y = at.y + prop->pos.y;
-                at.z = at.z + prop->pos.z;
-                piece->body = body;
-                sub_172760(body, piece, kind, -1, flags);
-                {
-                    Body *b = BODY(body);
-                    float t[16], r[16];
+                        body = sub_16C170(piece, 1);
+                    if (!body) {
+                        propFree(piece);
+                        break;
+                    }
+                    if (prop->body)
+                        sub_1531D0(m, BODY(prop->body)->unk000);
+                    else {
+                        Mtx world;
+                        sub_A14B0(&world, prop, 0, 0);
+                        if ((prop->flags & 0x200000) && (prop->flags & 8))
+                            matMul(m, prop->obj->mtx + part->matrix * 16, &world);
+                        else
+                            sub_1531D0(m, &world);
+                    }
+                    at.x = part->centre.x;
+                    at.y = part->centre.y;
+                    at.z = part->centre.z;
+                    matTransformPoint(m, &at);
+                    at.x = at.x + prop->pos.x;
+                    at.y = at.y + prop->pos.y;
+                    at.z = at.z + prop->pos.z;
+                    piece->body = body;
+                    sub_172760(body, piece, kind, -1, flags);
+                    {
+                        Body *b = BODY(body);
+                        float t[16], r[16];
 
-                    sub_1531D0(b->unk000, m);
-                    quatFromMatrix(b->rotation, b->unk000);
-                    sub_1530E0(t, b->unk000);
-                    matMul(r, b->matrix, b->unk000);
-                    matMul(b->unk000 + 16, t, r);
-                }
-                sub_167CA0(body, &at.x);
-                sub_16B790(body, 8, 0xF1);
-                sub_167880(body);
-                b = BODY(body);
-                if (a9)
-                    sub_AE240(piece, 5.0f, a9);
-                if (pos) {
-                    Vec3 v;
-                    float len2, x, y, z;
+                        sub_1531D0(b->unk000, m);
+                        quatFromMatrix(b->rotation, b->unk000);
+                        sub_1530E0(t, b->unk000);
+                        matMul(r, b->matrix, b->unk000);
+                        matMul(b->unk000 + 16, t, r);
+                    }
+                    sub_167CA0(body, &at.x);
+                    sub_16B790(body, 8, 0xF1);
+                    sub_167880(body);
+                    b = BODY(body);
+                    if (a9)
+                        sub_AE240(piece, 5.0f, a9);
+                    if (pos) {
+                        Vec3 v;
+                        float len2, x, y, z;
 
-                    x = b->pos[0] - pos->x;
-                    y = b->pos[1] - pos->y;
-                    z = b->pos[2] - pos->z;
-                    len2 = (x * x) + (y * y) + (z * z);
-                    if (len2 > 0.0f) {
-                        float inv = 1.0f / betterSqrt(len2);
-                        v.x = inv * x;
-                        v.y = inv * y;
-                        v.z = inv * z;
-                        if (dir) {
-                            Vec3 sum;
-                            sum.x = v.x + dir->x;
-                            sum.y = v.y + dir->y;
-                            sum.z = v.z + dir->z;
-                            sum.x += (randomFloat() - 0.5f) * 0.5f;
-                            sum.y += (randomFloat() - 0.5f) * 0.5f;
-                            sum.z += (randomFloat() - 0.5f) * 0.5f;
-                            len2 = (sum.x * sum.x) + (sum.y * sum.y) + (sum.z * sum.z);
-                            if (len2 > 0.0f) {
-                                inv = 1.0f / betterSqrt(len2);
-                                v.x = sum.x * inv;
-                                v.y = sum.y * inv;
-                                v.z = sum.z * inv;
+                        x = b->pos[0] - pos->x;
+                        y = b->pos[1] - pos->y;
+                        z = b->pos[2] - pos->z;
+                        len2 = (x * x) + (y * y) + (z * z);
+                        if (len2 > 0.0f) {
+                            float inv = 1.0f / betterSqrt(len2);
+                            v.x = inv * x;
+                            v.y = inv * y;
+                            v.z = inv * z;
+                            if (dir) {
+                                Vec3 sum;
+                                sum.x = v.x + dir->x;
+                                sum.y = v.y + dir->y;
+                                sum.z = v.z + dir->z;
+                                sum.x += (randomFloat() - 0.5f) * 0.5f;
+                                sum.y += (randomFloat() - 0.5f) * 0.5f;
+                                sum.z += (randomFloat() - 0.5f) * 0.5f;
+                                len2 = (sum.x * sum.x) + (sum.y * sum.y) + (sum.z * sum.z);
+                                if (len2 > 0.0f) {
+                                    inv = 1.0f / betterSqrt(len2);
+                                    v.x = sum.x * inv;
+                                    v.y = sum.y * inv;
+                                    v.z = sum.z * inv;
+                                }
                             }
+                            throwPiece(piece, body, &v, force);
                         }
+                    } else if (dir) {
+                        Vec3 v;
+
+                        v.x = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->x);
+                        v.y = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->y);
+                        v.z = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->z);
+                        NORMALIZE(v.x, v.y, v.z);
                         throwPiece(piece, body, &v, force);
                     }
-                } else if (dir) {
-                    Vec3 v;
-
-                    v.x = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->x);
-                    v.y = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->y);
-                    v.z = (float)((double)((randomFloat() - 0.5f) * 0.5f) + dir->z);
-                    NORMALIZE(v.x, v.y, v.z);
-                    throwPiece(piece, body, &v, force);
+                    if (done)
+                        done(piece);
                 }
-                if (done)
-                    done(piece);
             }
         }
     }

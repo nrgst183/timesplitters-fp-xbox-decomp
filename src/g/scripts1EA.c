@@ -1259,8 +1259,9 @@ static __inline float angleWrap(float a)
 }
 
 /* the gun turret of the silo: aims at a fixed place, fires one missile from each of its twelve tubes and sinks again.
-   NONMATCHING: ebx and edi are exchanged for the point and the yaw, the count of missiles is cleared a little later, and a sum loads the
-   prop's position first. Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
+   NONMATCHING: 14 instructions, 4 without registers: ebx and edi are exchanged for the point and the yaw, and the count of missiles is cleared a little later.
+   The place of the tube is copied and moved in loops over the three axes: seen by the operands of the sums at 0x1F3DD7 and 0x1F3DF6 only.
+   Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
 void sub_1F3400(Prop *prop)
 {
     Mover *data = prop->mover;
@@ -1418,12 +1419,13 @@ void sub_1F3400(Prop *prop)
             } else if (!(syncRand() % 12) && !(data->unk14 < 0.5f)) {
                 Vec3 *tube = partPoints(prop->obj->model, (i + 2) >> 16) + ((i + 2) & 0xFFFF) * 2;
                 struct Projectile *shot;
+                int k;
 
-                at.x = tube->x;
-                at.y = tube->y;
-                at.z = tube->z;
+                for (k = 0; k < 3; k++)
+                    (&at.x)[k] = (&tube->x)[k];
                 matTransformPoint(prop->obj->mtx + 32, &at);
-                vecAdd(&at, &at, &prop->pos);
+                for (k = 0; k < 3; k++)
+                    (&at.x)[k] += (&prop->pos.x)[k];
                 shot = sub_EA9C0(39, &at, &to, 1.0f, prop, 0, 6, 0, prop->roomNum, 0, -1, 0.0f);
                 soundPlayAt(3176, &at);
                 if (shot && aim) {
@@ -4289,12 +4291,13 @@ static __forceinline float limited(float x, float lo, float hi)
 }
 
 /* the helicopter in front of the silo (guess): follows a player, swings and fires from two pods in turn.
-   NONMATCHING: 73 instructions without the places on the stack, 25 without the registers, size exact: the order in which the new speed and place are worked out and stored (the original takes x last).
-   Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
+   NONMATCHING: 19 instructions, size exact: at 1EEF95, 1EF04B and 1EF0A4 a few instructions stand one to three places away; at 1EF1D7 and 1EF1F5 the time and the thrust
+   (z and x) are multiplied the other way round, the same product (only which of two NaNs stays could differ).
+   Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303); 300 runs on made-up valid records the same, 12 of 12 mistakes planted in the damping and the motion seen */
 void sub_1EEBD0(Prop *prop)
 {
     Mtx m;
-    Vec3 pos, down;
+    Vec3 pos, down, goal;
     float thrust, pitch, yaw, roll, nod, turn, tilt, dt, dx, dy, dz;
     int who = 0, i;
 
@@ -4335,24 +4338,32 @@ void sub_1EEBD0(Prop *prop)
     } else if (HANGER.pos.y < 7.0f) {
         vecScaleBy(&HANGER.thrust, 3.0f);
     }
-    dx = g_players[who].unk0B4.x - dword_500094 - HANGER.pos.x;
-    dz = 0.0f - HANGER.pos.z;
-    dy = 10.0f - HANGER.pos.y;
+    goal.x = g_players[who].unk0B4.x - dword_500094;
+    goal.y = 10.0f;
+    goal.z = 0.0f;
+    dx = goal.x - HANGER.pos.x;
+    dy = goal.y - HANGER.pos.y;
+    dz = goal.z - HANGER.pos.z;
     yaw = (float)atan2(g_players[who].unk0B4.x - HANGER.pos.x, g_players[who].unk0B4.z - HANGER.pos.z) * 57.295776f;
-    pitch = (((float *)&m)[10] * dz + ((float *)&m)[9] * dy + ((float *)&m)[8] * dx) * dword_500098;
+    pitch = (((float *)&m)[8] * dx + ((float *)&m)[9] * dy + ((float *)&m)[10] * dz) * dword_500098;
     yaw = limited(yaw, 90.0f - dword_5000B8, dword_5000B8 + 90.0f);
     nod = prop->unk0C0 - pitch;
-    roll = 0.0f - (((float *)&m)[2] * dz + ((float *)&m)[1] * dy + ((float *)&m)[0] * dx) * dword_50009C;
+    roll = 0.0f - (((float *)&m)[0] * dx + ((float *)&m)[1] * dy + ((float *)&m)[2] * dz) * dword_50009C;
     prop->unk0E0 -= (WRAP(nod) * (1.0f / dword_4E8CEC) * dword_4E794C) * dword_5000A0;
     turn = prop->heading - yaw;
     prop->unk0E4 -= WRAP(turn) * (1.0f / dword_4E8CEC) * dword_5000A4 * dword_4E794C;
     tilt = prop->unk0C8 - roll;
     prop->unk0E8 -= WRAP(tilt) * (1.0f / dword_4E8CEC) * dword_5000A8 * dword_4E794C;
     for (i = 0; i < dword_4E7944; i++) {
-        vecSet(&HANGER.speed, HANGER.speed.x * dword_5000AC, HANGER.speed.y * dword_5000AC, HANGER.speed.z * dword_5000AC);
+        float x = HANGER.speed.x * dword_5000AC;
+        float y = HANGER.speed.y * dword_5000AC;
+        float z = HANGER.speed.z * dword_5000AC;
+
+        HANGER.speed.x = x;
+        HANGER.speed.y = y;
+        HANGER.speed.z = z;
     }
-    dt = 1.0f / dword_4E8CEC;
-    dt *= dword_4E794C;
+    dt = (1.0f / dword_4E8CEC) * dword_4E794C;
     vecAddScaled(&HANGER.speed, &HANGER.thrust, dt);
     HANGER.speed.y -= dt * 9.8f;
     vecSet(&HANGER.pos, HANGER.pos.x + dt * HANGER.speed.x, HANGER.pos.y + dt * HANGER.speed.y, HANGER.pos.z + dt * HANGER.speed.z);

@@ -535,8 +535,9 @@ void sub_34F540(Prop *prop)
 }
 
 /* a prop with a body flies to the player, then hangs in front of him on a joint. One of kind 0x40 is taken when it has arrived.
-   NONMATCHING: x of the two differences is loaded before z, in the original last; with it the order of three operands. Differential test, seeds 1, 77, 5303:
-   INCOMPLETE (38, 87 and 5% of the code reached), 360 runs each the same, none different */
+   NONMATCHING: 6 instructions: x of the first difference is loaded before z, in the original last, and x of the last sum begins with the body's place.
+   300 made-up valid records the same, 476 of 478 instructions executed, 50 of 51 planted mistakes seen (not: 0.2 for the distance 0.15 at which it has arrived).
+   Differential test, seeds 1, 77, 5303: INCOMPLETE (38, 87 and 5% of the code reached), 360 runs each the same, none different */
 void sub_34F5B0(Prop *prop)
 {
     Prop *puller;
@@ -609,7 +610,9 @@ void sub_34F5B0(Prop *prop)
         step.y = y;
         step.z = z;
         square = (x * x) + (y * y) + (z * z);
-        along = ((player->unk0C0 * x) + (player->unk0C4 * y)) + (player->unk0C8 * z);
+        along = player->unk0C0 * x;
+        along += player->unk0C4 * y;
+        along += player->unk0C8 * z;
         if (square <= 1.1920929e-7f) {
             step.x = 0.0f;
             step.y = 0.0f;

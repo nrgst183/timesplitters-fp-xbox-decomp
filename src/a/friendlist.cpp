@@ -988,12 +988,8 @@ static inline void setMatch(FriendInfo *f, int *lobby, int *match)
 }
 
 /* the answers of the server; kind: what was asked, 0x4C02D0 */
-/* NONMATCHING: in case 7 two stores stand two instructions early, 4 of 972; differential test: INCOMPLETE with seeds 1, 77 and 5303
-   (62, 62 and 58% executed, nothing different, instruction limit with one seed) */
 void sub_39760(OnlineResult *r, int kind)
 {
-    int a, b;           /* the address of a match, a place or an index */
-
     sub_37270("MessengerCallback", r, strFormat("Messenger Service Error %d", kind));
     switch (kind) {
     case 0:
@@ -1016,9 +1012,11 @@ void sub_39760(OnlineResult *r, int kind)
             FriendInfo *f;
             switch (m.kind()) {
             case 1:
-                f = sub_38520(m.host, &a);
+                f = findFriend(m.host);
                 if (f) {
                     NetAddr where, *own;
+                    int a, b;               /* the address of the match */
+
                     f->flags |= 8;
                     f->unk84 = 0;
                     a = 0;
@@ -1032,17 +1030,17 @@ void sub_39760(OnlineResult *r, int kind)
                 }
                 break;
             case 2:
-                f = sub_38520(m.host, &a);
+                f = findFriend(m.host);
                 if (f)
                     f->flags &= ~8;
                 break;
             case 3:
-                f = sub_38520(m.user, &a);
+                f = findFriend(m.user);
                 if (f)
                     f->flags = (f->flags & ~2) | 0x100;
                 break;
             case 4:
-                f = sub_38520(m.user, &a);
+                f = findFriend(m.user);
                 if (f)
                     f->flags = (f->flags & ~2) | 0x200;
                 break;
@@ -1055,9 +1053,9 @@ void sub_39760(OnlineResult *r, int kind)
             r->sub_3BE4D0();
         } else {
             char name[56];
-            a = 0;
-            while (sub_385D0(byte_68C700, &a, name)) {
-                FriendInfo *f = sub_38520(name, &b);
+            int  index = 0;
+            while (sub_385D0(byte_68C700, &index, name)) {
+                FriendInfo *f = findFriend(name);
                 if (f)
                     f->flags &= ~2;
             }
@@ -1069,9 +1067,9 @@ void sub_39760(OnlineResult *r, int kind)
             r->sub_3BE4D0();
         } else {
             char name[56];
-            a = 0;
-            while (sub_385D0(byte_68C700, &a, name)) {
-                FriendInfo *f = sub_38520(name, &b);
+            int  index = 0;
+            while (sub_385D0(byte_68C700, &index, name)) {
+                FriendInfo *f = findFriend(name);
                 if (f)
                     f->flags |= 2;
             }
@@ -1082,10 +1080,10 @@ void sub_39760(OnlineResult *r, int kind)
             sub_37270("DelRoster", r, "Problem with MESSENGER_TXN_DEL_ROSTER");
             r->sub_3BE4D0();
         } else {
-            a = -1;
-            FriendInfo *f = sub_38520(byte_68C688, &a);
+            int place = -1;
+            FriendInfo *f = sub_38520(byte_68C688, &place);
             if (f && (f->flags & 4)) {
-                sub_38670(a);
+                sub_38670(place);
                 byte_68C688[0] = 0;
             }
         }
@@ -1118,7 +1116,7 @@ void sub_39760(OnlineResult *r, int kind)
             sub_37270("GameInviteResponse", r, "Problem with MESSENGER_TXN_GAME_INVITE_RESPONSE");
             r->sub_3BE4D0();
         } else {
-            FriendInfo *f = sub_38520(byte_68C6C4, &a);
+            FriendInfo *f = findFriend(byte_68C6C4);
             if (f)
                 f->flags &= ~2;
         }
@@ -1198,8 +1196,8 @@ void sub_39760(OnlineResult *r, int kind)
         break;
     case 1: {                   /* what a friend is doing */
         PresenceMessage m(r);
-        int place;
-        FriendInfo *f = sub_38520(m.user, &place);
+        int a, b;                   /* the address of his match */
+        FriendInfo *f = findFriend(m.user);
         if (f) {
             int show, flags;
             f->unk78[0] = m.number;
@@ -1311,10 +1309,10 @@ void sub_39760(OnlineResult *r, int kind)
     }
     case 6: {                   /* the list of friends changes */
         GroupMessage m(r);
-        a = -1;
-        FriendInfo *f = sub_38520(m.user, &a);
+        int place = -1;
+        FriendInfo *f = sub_38520(m.user, &place);
         if (f && m.change() == 2) {
-            sub_38670(a);
+            sub_38670(place);
         } else if (m.change() != 2) {
             if (dword_68DDB0 < MAX_FRIENDS && !f) {
                 char *at;

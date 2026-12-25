@@ -654,7 +654,8 @@ void sub_20E830(Prop *prop)
     }
 }
 
-/* the picture of a monitor, 64 by 64: lines that run up, four kinds of 40 lines each */
+/* the picture of a monitor, 64 by 64: lines that run up, four kinds of 40 lines each.
+   One x for the edge of the bar and the place of the stripe: nothing in the original shows it but the order of one sum, step + x (0x20E996) */
 void sub_20E860(Prop *prop)
 {
     if (prop->obj->shownParts == 1 && dword_7DE318 != dword_75C0A0->drawn) {

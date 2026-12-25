@@ -108,7 +108,7 @@ typedef struct SlotDef {    /* 88 bytes, kinds of slots */
     float unk0C, unk10, unk14, unk18;
     int   unk1C;
     int   texture;          /* 0x20 id for texGetId */
-    unsigned char colour[4];
+    unsigned int colour;    /* 0x24 */
     unsigned char alpha;    /* 0x28 */
     unsigned char unk29;    /* 0x29 */
     unsigned char unk2A;
@@ -852,12 +852,6 @@ static __forceinline void vecAdd(Vec3 *v, Vec3 *a, Vec3 *b)
     v->z = a->z + b->z;
 }
 
-/* the colour of a kind of slot, its bytes from high to low */
-static __inline unsigned int slotColour(int kind)
-{
-    return ((dword_4E89B8[kind].colour[0] << 8 | dword_4E89B8[kind].colour[1]) << 8 | dword_4E89B8[kind].colour[2]) << 8 | dword_4E89B8[kind].colour[3];
-}
-
 #define CORNER(colour, pos, uv, result) \
     dir.x = (pos).x - dword_7B0CC0->unk27C.x; \
     dir.y = (pos).y - dword_7B0CC0->unk27C.y; \
@@ -869,8 +863,7 @@ static __inline unsigned int slotColour(int kind)
     light = MAX(light, 0.0f); \
     result = ((unsigned char)(unsigned int)(((colour >> 16) & 0xFF) * light) << 8 | (unsigned char)(unsigned int)(((colour >> 8) & 0xFF) * light)) << 8 | ((unsigned int)((colour & 0xFF) * light) & 0xFF)
 
-/* draw the slots of all owners, the surface in the box round them, the smoke and the puffs above them, and on two levels some props a second time.
-   NONMATCHING: bytes 2 and 3 of the colour are read through a pointer in the original, 3 instructions; size, constants, calls and jumps are the same. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (0% executed, instruction limit) */
+/* draw the slots of all owners, the surface in the box round them, the smoke and the puffs above them, and on two levels some props a second time. */
 static void sub_184850(void)
 {
     int drawn = 0;
@@ -969,7 +962,7 @@ static void sub_184850(void)
                             break;
                         case 1:
                             if (drawn) {
-                                unsigned int colour = slotColour(dword_7A18A0[i].kind) & 0xFFFFFF;
+                                unsigned int colour = SWAP_BYTES(dword_4E89B8[dword_7A18A0[i].kind].colour) & 0xFFFFFF;
 
                                 sub_1ED60(2);
                                 sub_19650(0);

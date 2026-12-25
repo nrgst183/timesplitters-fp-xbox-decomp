@@ -136,18 +136,21 @@ void sub_AECA0(Prop *p)
 }
 
 /* the lift wants to leave: closes its door first */
-/* NONMATCHING: one load and one multiplication are in the other order; differential test INCOMPLETE (197 runs the same, 3 over the limit) */
+/* the step of the time stands in each arm: the original works it out between the test of the flag and its jump (0xAEDBA to 0xAEDDD); written once in front, one load and one product are in the other order */
 void sub_AEDA0(Prop *p)
 {
     Lift *l = p->lift;
-    float dt = 1.0f / dword_4E8CEC;
-    l->time -= dt * dword_4E794C;
+
     if (l->flags & 0x20) {
+        l->time -= (1.0f / dword_4E8CEC) * dword_4E794C;
         l->flags &= ~0x20;
         sub_B2330(sub_B2350(l->ids[1][0]));
-    } else if (l->time <= 0.0f) {
-        l->time = 0.0f;
-        l->unk0A8 = 0.0f;
+    } else {
+        l->time -= (1.0f / dword_4E8CEC) * dword_4E794C;
+        if (l->time <= 0.0f) {
+            l->time = 0.0f;
+            l->unk0A8 = 0.0f;
+        }
     }
 }
 

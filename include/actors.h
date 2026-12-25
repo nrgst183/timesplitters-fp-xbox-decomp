@@ -148,7 +148,7 @@ typedef struct Prop {
     int   unk2B4;               /* 0x2B4 two bits per view, 0x40000000 ... */
     float unk2B8[8];            /* 0x2B8 planes of the mirrors by number, sub_A14B0 (how many is a guess) */
     struct PropSetup *setup;    /* 0x2D8 level record it was made from (sub_6C740) */
-    float pull;                 /* 0x2DC 0 to 1, how strongly a player pulls it without touching it (guess): h/pull.c */
+    float pull;                 /* 0x2DC 0 to 1, how strongly a player pulls it without touching it: raised and held in these bounds by sub_3508B0, falls by itself; h/pull.c */
     int   unk2E0;
     unsigned int puller;        /* 0x2E4 id of who does, sub_3508B0 */
 } Prop;

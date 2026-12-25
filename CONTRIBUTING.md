@@ -19,11 +19,11 @@ You do not need to know the project, or to have decompiled anything before. You 
 3. Read the comment above the function in `src/`. It starts with `NONMATCHING` and usually says what still differs.
 4. Read [docs/STANDARDS.md](docs/STANDARDS.md) and [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md) before you try variants.
 
-Good first choices are functions whose comment names a missing piece of logic, and functions in an area whose neighbours you have already read. A function that is "only" two exchanged registers away is often the hardest kind. `sub_70410` in `src/b/menu.c` is a small example of missing logic.
+Good first choices are functions whose comment names a missing piece of logic, and functions in an area whose neighbours you have already read. A function that is "only" two exchanged registers away is often the hardest kind.
 
 ## Avoiding duplicate work
 
-- Search the open issues and pull requests for the function's address, written like `0x70410`.
+- Search the open issues and pull requests for the function's address, written like `0x71BE0`.
 - If nobody has it, open an issue with the **Work on a function** template. That is your claim.
 - Claim what you will really work on in the next two weeks, normally one to three functions. If you stop, say so and leave your notes: what you ruled out helps the next person.
 - A claim without news for a month is free again.
@@ -47,9 +47,9 @@ python tools/verify.py                    before the pull request
 If the function matches, that is all. If it does not match but you changed its logic, also run the differential test with all three seeds:
 
 ```
-python tools/difftest.py src/b/menu.c sub_70410 --seed 1
-python tools/difftest.py src/b/menu.c sub_70410 --seed 77
-python tools/difftest.py src/b/menu.c sub_70410 --seed 5303
+python tools/difftest.py src/b/menu.c sub_71BE0 --seed 1
+python tools/difftest.py src/b/menu.c sub_71BE0 --seed 77
+python tools/difftest.py src/b/menu.c sub_71BE0 --seed 5303
 ```
 
 Report the verdicts as they are. `INCOMPLETE` is not a failure on your side, but it is never a pass either. [docs/VERIFICATION.md](docs/VERIFICATION.md) explains each verdict.

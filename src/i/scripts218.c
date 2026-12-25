@@ -157,26 +157,9 @@ static __forceinline void fallingCross(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = a->x * b->y - a->y * b->x;
 }
 
-static __forceinline void fallingWay(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
-
-/* the cross product of a and b */
-static __inline void cross(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = a->x * b->y - a->y * b->x;
-}
-
 #define SINE(a) dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
 #define COSINE(a) dword_7A38A0[((int)((a) * 325.94931f + 0.5f) + 512) & 0x7FF]
 
-/* NONMATCHING: the products of part and other take the factor first in the original (19 instructions without registers); all places on the stack are the same.
-   Differential test INCOMPLETE with seeds 1, 77 and 5303 */
 /* choose a place on the surface, and a way from above to it */
 void sub_2196B0(Falling *thing)
 {
@@ -189,19 +172,31 @@ void sub_2196B0(Falling *thing)
     if (!dword_5078C8[i].joined)
         return;
     if (first) {
-        fallingWay(&along, &dword_5078C8[i + 1].a, &dword_5078C8[i].a);
-        fallingWay(&across, &dword_5078C8[i].b, &dword_5078C8[i].a);
+        along.x = dword_5078C8[i + 1].a.x - dword_5078C8[i].a.x;
+        along.y = dword_5078C8[i + 1].a.y - dword_5078C8[i].a.y;
+        along.z = dword_5078C8[i + 1].a.z - dword_5078C8[i].a.z;
+        across.x = dword_5078C8[i].b.x - dword_5078C8[i].a.x;
+        across.y = dword_5078C8[i].b.y - dword_5078C8[i].a.y;
+        across.z = dword_5078C8[i].b.z - dword_5078C8[i].a.z;
         corner.x = dword_5078C8[i].a.x;
         corner.y = dword_5078C8[i].a.y;
         corner.z = dword_5078C8[i].a.z;
-        cross(&normal, &along, &across);
+        normal.x = along.y * across.z - along.z * across.y;
+        normal.y = along.z * across.x - along.x * across.z;
+        normal.z = along.x * across.y - along.y * across.x;
     } else {
-        fallingWay(&along, &dword_5078C8[i + 1].b, &dword_5078C8[i].b);
-        fallingWay(&across, &dword_5078C8[i + 1].b, &dword_5078C8[i + 1].a);
+        along.x = dword_5078C8[i + 1].b.x - dword_5078C8[i].b.x;
+        along.y = dword_5078C8[i + 1].b.y - dword_5078C8[i].b.y;
+        along.z = dword_5078C8[i + 1].b.z - dword_5078C8[i].b.z;
+        across.x = dword_5078C8[i + 1].b.x - dword_5078C8[i + 1].a.x;
+        across.y = dword_5078C8[i + 1].b.y - dword_5078C8[i + 1].a.y;
+        across.z = dword_5078C8[i + 1].b.z - dword_5078C8[i + 1].a.z;
         corner.x = dword_5078C8[i].b.x;
         corner.y = dword_5078C8[i].b.y;
         corner.z = dword_5078C8[i].b.z;
-        cross(&normal, &along, &across);
+        normal.x = along.y * across.z - along.z * across.y;
+        normal.y = along.z * across.x - along.x * across.z;
+        normal.z = along.x * across.y - along.y * across.x;
     }
     fallingNormalise(&normal);
     if (normal.y < 0.0f) {
@@ -214,18 +209,12 @@ void sub_2196B0(Falling *thing)
         other = randomFloat() * (1.0f - part);
     else
         other = -(randomFloat() * part);
-    along.x *= part;
-    along.y *= part;
-    along.z *= part;
-    at.x = corner.x + along.x;
-    at.y = corner.y + along.y;
-    at.z = corner.z + along.z;
-    across.x *= other;
-    across.y *= other;
-    across.z *= other;
-    at.x += across.x;
-    at.y += across.y;
-    at.z += across.z;
+    at.x = part * along.x + corner.x;
+    at.y = part * along.y + corner.y;
+    at.z = part * along.z + corner.z;
+    at.x += other * across.x;
+    at.y += other * across.y;
+    at.z += other * across.z;
     dz = at.z - dword_7B0CC0->unk27C.z;
     dx = at.x - dword_7B0CC0->unk27C.x;
     square = dx * dx + dz * dz;

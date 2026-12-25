@@ -252,4 +252,5 @@
 | 0x13FF70 | the widths that the names and values of the challenge are to fit in are taken as the smaller of the room and 0, so they are never above 0, and `sub_40A40` ignores such a width: long texts are not narrowed |
 | 0x3544B0 | reads the switch `dword_76B130` before it copies the name of a player (0x354691) and does nothing with it |
 | 0x36A20, 0x36D20 | copy 24 bytes for the number of a player from a local of 8: bytes 8 to 23 in the row of the ranking are what lies behind it on the stack |
+| 0x232270 | an objective of kind 7 (a group of pick-ups) that another machine reports as done: when the list is empty, no pick-up of it fits, or the one that fits has neither of the flags 3, the prop stays 0; the event is raised with it and its flags at address 0x28 are read and written all the same (0x232A51, 0x232A83, 0x232A8A). Read in the original, not seen in a run; whether the game ever gets there is open |
 | 0x26740 | when the first signature of saved content cannot be made (`sub_24F40` fails), it goes on to the second one and copies -1 bytes to address 0 (0x269BA) |

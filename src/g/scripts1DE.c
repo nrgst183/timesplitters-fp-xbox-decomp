@@ -1117,8 +1117,8 @@ int sub_1E2AD0(void)
 }
 
 /* thunder, blasts far away and rain where the player stands (guess), each tick.
-   NONMATCHING: 10 of 653 instructions: pos.y += unk0B4.y loads the other term first, the registers behind it follow. Differential test INCOMPLETE with
-   seeds 1, 77 and 5303 (instruction limit, at most 10% of the code run, no difference); 200 own runs on made-up valid records the same, 100% executed */
+   The place is copied and doubled in loops over the three axes, which the compiler writes out: seen only by the operands of the three sums (0x1E3407,
+   0x1E3418, 0x1E342E: pos first in x and y, the player first in z), which none of the texts tried with three lines gives */
 void sub_1E2B80(void)
 {
     PlacedProp *placed;
@@ -1234,12 +1234,10 @@ void sub_1E2B80(void)
         up.z = 0.0f;
         emitterEnable(dword_75BC04->unk4F8);
         sub_10EB50(dword_75BC04->unk4F8, 1.0f);
-        pos.x = dword_7B0C7C->unk0B4.x;
-        pos.y = dword_7B0C7C->unk0B4.y;
-        pos.z = dword_7B0C7C->unk0B4.z;
-        pos.x += dword_7B0C7C->unk0B4.x;
-        pos.y += dword_7B0C7C->unk0B4.y;
-        pos.z += dword_7B0C7C->unk0B4.z;
+        for (i = 0; i < 3; i++)
+            (&pos.x)[i] = (&dword_7B0C7C->unk0B4.x)[i];
+        for (i = 0; i < 3; i++)
+            (&pos.x)[i] += (&dword_7B0C7C->unk0B4.x)[i];
         pos.x -= dword_7B0C7C->unk158.x;
         pos.y -= dword_7B0C7C->unk158.y;
         pos.z -= dword_7B0C7C->unk158.z;

@@ -722,97 +722,66 @@ void sub_192F0(void)
     }
 }
 
-/* the state of the drawing, one record of 0x17C bytes at 0x55FA00: sub_194D0 clears it as a whole, and in the original no store to a field moves in front of that.
-   The rest of the source still names its fields one by one (unk_55FA00, dword_55FAD0 .. dword_55FB78) */
-typedef struct {
-    Mtx   camera;               /* 0x00 */
-    Mtx   unk40;
-    Mtx   both;                 /* 0x80 the product of the two, sub_19610 */
-    int   texture[4];           /* 0xC0 in each stage, -1 = none */
-    int   changed;              /* 0xD0 1: `both` has to be worked out again */
-    int   width, height;        /* 0xD4 of what is drawn into */
-    int   unkDC, unkE0, unkE4, unkE8;
-    int   unkEC;
-    void *unkF0, *unkF4;
-    int   unkF8, unkFC;
-    unsigned int unk100, unk104;
-    int   unk108, unk10C, unk110, unk114;
-    unsigned int unk118;
-    int   unk11C, unk120;
-    float unk124;
-    int   unk128;
-    char  unk12C[0x20];
-    float unk14C, unk150, unk154, unk158, unk15C;
-    float unk160;
-    int   unk164, unk168;
-    int   keep;                 /* 0x16C 1 while vertices are kept */
-    float *unk170;
-    VtxRecord *kept;            /* 0x174 */
-    int   unk178;
-} DrawState;
-
-#define DRAW_STATE (*(DrawState *)&unk_55FA00)
-
 /* everything at the start. The stores are in the order that gives the original's code; it leaves open where the three colours and unk124 stood */
 void sub_194D0(void)
 {
     int i;
 
     memset(dword_55F998, 0, 100);
-    memset(&DRAW_STATE, 0, sizeof(DrawState));
-    DRAW_STATE.changed = 1;
+    memset(&unk_55FA00, 0, sizeof(DrawState));
+    unk_55FA00.changed = 1;
     for (i = 0; i < 4; i++)
-        DRAW_STATE.texture[i] = -1;
-    DRAW_STATE.unk168 = 0;
-    DRAW_STATE.unk164 = 0;
-    DRAW_STATE.keep = 0;
-    DRAW_STATE.kept = 0;
-    DRAW_STATE.unk178 = -1;
-    DRAW_STATE.unk118 = 0x7F7F7F7F;
-    DRAW_STATE.unk120 = 0;
-    DRAW_STATE.unk11C = 0;
-    DRAW_STATE.unk128 = 0;
-    DRAW_STATE.unk124 = 0.0f;
-    DRAW_STATE.unk14C = 1.0f;
-    DRAW_STATE.unk150 = 1000.0f;
-    DRAW_STATE.unk154 = 0.0f;
-    DRAW_STATE.unk158 = 0.0f;
-    DRAW_STATE.unk15C = 4.0f;
-    DRAW_STATE.unkF8 = -1;
-    DRAW_STATE.unkFC = -1;
-    DRAW_STATE.unk100 = 0x7F7F7F7F;
-    DRAW_STATE.unk104 = 0x7F7F7F7F;
-    DRAW_STATE.unk108 = 1;
-    DRAW_STATE.unk10C = 1;
-    DRAW_STATE.unk110 = 0;
-    DRAW_STATE.width = dword_4E8CF0;
-    DRAW_STATE.height = dword_4E8CF4;
-    DRAW_STATE.unkEC = -1;
-    DRAW_STATE.unkF0 = 0;
-    DRAW_STATE.unkF4 = 0;
-    DRAW_STATE.unkDC = -1;
-    DRAW_STATE.unkE4 = -1;
-    DRAW_STATE.unkE0 = -1;
-    DRAW_STATE.unkE8 = -1;
+        unk_55FA00.texture[i] = -1;
+    unk_55FA00.unk168 = 0;
+    unk_55FA00.unk164 = 0;
+    unk_55FA00.keep = 0;
+    unk_55FA00.kept = 0;
+    unk_55FA00.unk178 = -1;
+    unk_55FA00.unk118 = 0x7F7F7F7F;
+    unk_55FA00.unk120 = 0;
+    unk_55FA00.unk11C = 0;
+    unk_55FA00.unk128 = 0;
+    unk_55FA00.unk124 = 0.0f;
+    unk_55FA00.unk14C = 1.0f;
+    unk_55FA00.unk150 = 1000.0f;
+    unk_55FA00.unk154 = 0.0f;
+    unk_55FA00.unk158 = 0.0f;
+    unk_55FA00.unk15C = 4.0f;
+    unk_55FA00.unkF8 = -1;
+    unk_55FA00.unkFC = -1;
+    unk_55FA00.unk100 = 0x7F7F7F7F;
+    unk_55FA00.unk104 = 0x7F7F7F7F;
+    unk_55FA00.unk108 = 1;
+    unk_55FA00.unk10C = 1;
+    unk_55FA00.unk110 = 0;
+    unk_55FA00.width = dword_4E8CF0;
+    unk_55FA00.height = dword_4E8CF4;
+    unk_55FA00.unkEC = -1;
+    unk_55FA00.unkF0 = 0;
+    unk_55FA00.unkF4 = 0;
+    unk_55FA00.unkDC = -1;
+    unk_55FA00.unkE4 = -1;
+    unk_55FA00.unkE0 = -1;
+    unk_55FA00.unkE8 = -1;
 }
 
 Mtx *sub_19610(void)
 {
-    if (dword_55FAD0) {
-        matMul(&unk_55FA80, &unk_55FA00, &unk_55FA40);
-        dword_55FAD0 = 0;
+    if (unk_55FA00.changed) {
+        matMul(&unk_55FA00.both, &unk_55FA00.camera, &unk_55FA00.unk40);
+        unk_55FA00.changed = 0;
     }
-    return &unk_55FA80;
+    return &unk_55FA00.both;
 }
 
-int  sub_19640(void) { return dword_55FAF8; }
+int  sub_19640(void) { return unk_55FA00.unkF8; }
 
 /* how the depth and the stencil are tested and written, 0 to 13; -1 leaves it. Returns the old number */
 int sub_19650(int mode)
 {
-    int old = dword_55FAF8;
+    int old = unk_55FA00.unkF8;
 
-    if (mode == dword_55FAF8 || mode == -1)
+    if (mode == unk_55FA00.unkF8 || mode == -1)
         return old;
     sub_22FF0();
     stateSet(30, 1);
@@ -946,17 +915,17 @@ int sub_19650(int mode)
         stateSet(2, 1);
         break;
     }
-    dword_55FAF8 = mode;
+    unk_55FA00.unkF8 = mode;
     return old;
 }
 
 /* the same put together: which alpha is let through, compared with twice the value, which depth, and is the depth written? */
 int sub_19B10(int alphaTest, int alpha, int unused1, int unused2, int depthTest, int depthWrite)
 {
-    int old = dword_55FAF8;
+    int old = unk_55FA00.unkF8;
 
     sub_22FF0();
-    dword_55FAF8 = -1;
+    unk_55FA00.unkF8 = -1;
     if (alphaTest) {
         stateSet(3, 1);
         stateSet(2, alpha * 2);
@@ -986,14 +955,14 @@ int sub_19B10(int alphaTest, int alpha, int unused1, int unused2, int depthTest,
 /* how colours are mixed with what is there, 0 to 25. Returns the old number */
 int sub_19D70(int mode)
 {
-    int old = dword_55FAFC;
+    int old = unk_55FA00.unkFC;
 
-    if (mode >= 15 && mode <= 23 && dword_55FB04 != dword_55FB00) {
+    if (mode >= 15 && mode <= 23 && unk_55FA00.unk104 != unk_55FA00.unk100) {
         sub_22FF0();
-        dword_55FB00 = dword_55FB04;
-        stateSet(21, dword_55FB04 << 25);
+        unk_55FA00.unk100 = unk_55FA00.unk104;
+        stateSet(21, unk_55FA00.unk104 << 25);
     }
-    if (mode == dword_55FAFC)
+    if (mode == unk_55FA00.unkFC)
         return old;
     sub_22FF0();
     switch (mode) {
@@ -1014,7 +983,7 @@ int sub_19D70(int mode)
         stateSet(7, 1);
         stateSet(0, 1);
         stateSet(4, 0x8006);
-        dword_55FB00 = 0x7F7F7F7F;
+        unk_55FA00.unk100 = 0x7F7F7F7F;
         stateSet(21, 0xFE000000);
         break;
     case 3:
@@ -1081,22 +1050,22 @@ int sub_19D70(int mode)
         stateSet(4, 0x8006);
         break;
     }
-    dword_55FAFC = mode;
+    unk_55FA00.unkFC = mode;
     return old;
 }
 
 int  sub_19C50(int a, int b) { return sub_19650(b); }
-int  sub_19D30(void) { return dword_55FB10; }
-void sub_19D40(unsigned int a) { dword_55FB04 = a; }
-int  sub_19D50(void) { return dword_55FAFC; }
-int  sub_19D60(void) { return dword_55FB04; }
+int  sub_19D30(void) { return unk_55FA00.unk110; }
+void sub_19D40(unsigned int a) { unk_55FA00.unk104 = a; }
+int  sub_19D50(void) { return unk_55FA00.unkFC; }
+int  sub_19D60(void) { return unk_55FA00.unk104; }
 
 void sub_19FC0(int *a, int *b, int *c, int *d)
 {
-    if (a) *a = dword_55FADC;
-    if (b) *b = dword_55FAE0;
-    if (c) *c = dword_55FAE4;
-    if (d) *d = dword_55FAE8;
+    if (a) *a = unk_55FA00.unkDC;
+    if (b) *b = unk_55FA00.unkE0;
+    if (c) *c = unk_55FA00.unkE4;
+    if (d) *d = unk_55FA00.unkE8;
 }
 
 /* what is NOT written: alpha when any bit of its byte is set, red, green and blue when any other bit is; returns the former setting.
@@ -1119,12 +1088,12 @@ void sub_19C60(int on)
 
 unsigned int sub_19CC0(unsigned int colour)
 {
-    unsigned int old = dword_55FB10;
+    unsigned int old = unk_55FA00.unk110;
     unsigned int alpha = colour & 0xFF000000 ? 0 : 0x1000000;
     unsigned int rest = colour & 0xFFFFFF ? 0 : 0x10101;
-    dword_55FB08 = alpha;
-    dword_55FB0C = rest;
-    dword_55FB10 = colour;
+    unk_55FA00.unk108 = alpha;
+    unk_55FA00.unk10C = rest;
+    unk_55FA00.unk110 = colour;
     sub_22FF0();
     stateSet(5, rest | alpha);
     return old;
@@ -1137,8 +1106,8 @@ void __stdcall D3DDevice_Clear(int count, int *rects, int flags, unsigned int co
    equal it becomes one pixel. */
 void sub_1A010(int left, int top, int right, int bottom)
 {
-    unsigned int height = dword_55FAD8;
-    unsigned int width = dword_55FAD4;
+    unsigned int height = unk_55FA00.height;
+    unsigned int width = unk_55FA00.width;
     ClipRect rect;
     sub_22FF0();
     if (left > right) {
@@ -1161,15 +1130,15 @@ void sub_1A010(int left, int top, int right, int bottom)
         top = 0;
     if ((unsigned int)bottom > height)
         bottom = height;
-    if (left != right && top != bottom && (dword_55FADC != left || dword_55FAE4 != right || dword_55FAE0 != top || dword_55FAE8 != bottom)) {
+    if (left != right && top != bottom && (unk_55FA00.unkDC != left || unk_55FA00.unkE4 != right || unk_55FA00.unkE0 != top || unk_55FA00.unkE8 != bottom)) {
         rect.left = left;
         rect.bottom = bottom;
         rect.top = top;
         rect.right = right;
-dword_55FADC = left;
-dword_55FAE8 = bottom;
-dword_55FAE4 = right;
-dword_55FAE0 = top;
+unk_55FA00.unkDC = left;
+unk_55FA00.unkE8 = bottom;
+unk_55FA00.unkE4 = right;
+unk_55FA00.unkE0 = top;
         D3DDevice_SetScissors(1, 0, (int *)&rect);
     }
 }
@@ -1188,8 +1157,8 @@ void sub_1A0D0(int mask, int left, int top, int right, int bottom, unsigned int 
     bottom += 5;
     rect.left = NOT_NEGATIVE(left);
     rect.top = NOT_NEGATIVE(top);
-    rect.right = LOWER((unsigned int)right, dword_55FAD4);
-    rect.bottom = LOWER((unsigned int)bottom, dword_55FAD8);
+    rect.right = LOWER((unsigned int)right, unk_55FA00.width);
+    rect.bottom = LOWER((unsigned int)bottom, unk_55FA00.height);
     if (mask & 1) {
         flags = 0x10;
         write = 0xFF0000;
@@ -1228,8 +1197,8 @@ void sub_1A260(int left, int top, unsigned int right, unsigned int bottom)
     ClipRect rect;
     rect.left = NOT_NEGATIVE(left);
     rect.top = NOT_NEGATIVE(top);
-    rect.right = LOWER(right, dword_55FAD4);
-    rect.bottom = LOWER(bottom, dword_55FAD8);
+    rect.right = LOWER(right, unk_55FA00.width);
+    rect.bottom = LOWER(bottom, unk_55FA00.height);
     sub_22FF0();
     D3DDevice_Clear(1, (int *)&rect, 3, 0, 1.0f, 0);
 }

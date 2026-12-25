@@ -703,10 +703,7 @@ static void sub_26EA00(Prop *prop, ScriptStep *steps)
 }
 
 /* one tick of a character that patrols. States: 0 begins, 1 walks its steps, 2 has seen somebody and sets off the alarm, 3 is about to, 4 stands on
-   guard, 5 goes to a noise(?), 6 the same slower(?), 7 goes back, 8 turns. Flag 0x400 asks for state 3 or 5.
-   NONMATCHING: 5 instructions of 2,761 differ, constants, calls, stores and their targets are the same: in state 1 the value just put into
-   unkAC8 is read back where the original keeps it in eax. Written out in both branches it stays in eax, but the four loads round it take
-   eax and edx the other way round (9). difftest INCOMPLETE (seeds 1, 77, 5303). */
+   guard, 5 goes to a noise(?), 6 the same slower(?), 7 goes back, 8 turns. Flag 0x400 asks for state 3 or 5. */
 void sub_26EFC0(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -773,9 +770,7 @@ void sub_26EFC0(Prop *prop)
             }
         } else {
             int node = sub_9CC40(steps[chr->step].node);
-            chr->unk684 = node < 0 ? g_players[0].prop->chr->node : node;
-            chr->unk9AC = 0;
-            chr->unk9A8 = 0;
+            SCRIPT_GO_TO(chr, node);
             chr->unkB30 = 2.0f;
             scriptSetState(chr, 1);
         }
@@ -785,9 +780,12 @@ void sub_26EFC0(Prop *prop)
         sub_26E150(prop, steps);
         sub_26EA00(prop, steps);
         if (chr->flags28 & 0x400) {
-            if (chr->unkAC8 < 0)
+            int node = chr->unkAC8;
+            if (node < 0) { /* none yet: that of the first player. Its node put into a local once, only the sum at 27135f adds in another order */
+                node = dword_7A3580[0]->node;
                 chr->unkAC8 = dword_7A3580[0]->node;
-            SCRIPT_GO_TO(chr, chr->unkAC8);
+            }
+            SCRIPT_GO_TO(chr, node);
             chr->unkB30 = 0.0f;
             if (seen)
                 scriptSetState(chr, 3);

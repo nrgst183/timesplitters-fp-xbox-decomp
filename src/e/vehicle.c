@@ -3585,74 +3585,29 @@ void sub_17DA00(Prop *obj, VehicleInput *input)
 #define DEGREES 57.295776f
 #define RADIANS 0.017453292f
 
-static __forceinline float lenSq3(float x, float y, float z)
-{
-    return x * x + y * y + z * z;
+#define NORMALIZE(x, y, z) { \
+    float len2 = (((x) * (x)) + ((y) * (y)) + ((z) * (z))); \
+    if (len2 > 0.0000001f) { \
+        float inv = divSqrt(1.0f, len2); \
+        (x) *= inv; \
+        (y) *= inv; \
+        (z) *= inv; \
+    } \
 }
 
 /* the camera of a rider looks along the player's direction, upright as the vehicle is */
 static __forceinline void viewTurn(Player *player, Vehicle *v)
 {
-    float len;
-
     player->view->unk334.x = player->unk0C0;
     player->view->unk334.y = player->unk0C4;
     player->view->unk334.z = player->unk0C8;
     player->view->unk364.x = v->matrix[4];
     player->view->unk364.y = v->matrix[5];
     player->view->unk364.z = v->matrix[6];
-    player->view->unk370.x = (player->view->unk364.y * player->view->unk334.z) - (player->view->unk364.z * player->view->unk334.y);
-    player->view->unk370.y = player->view->unk364.z * player->view->unk334.x - player->view->unk364.x * player->view->unk334.z;
-    player->view->unk370.z = player->view->unk364.x * player->view->unk334.y - player->view->unk364.y * player->view->unk334.x;
-    len = lenSq3(player->view->unk370.x, player->view->unk370.y, player->view->unk370.z);
-    if (len > 0.0000001f) {
-        float scale = divSqrt(1.0f, len);
-        player->view->unk370.x *= scale;
-        player->view->unk370.y *= scale;
-        player->view->unk370.z *= scale;
-    }
-    player->view->unk364.x = player->view->unk370.z * player->view->unk334.y - player->view->unk370.y * player->view->unk334.z;
-    player->view->unk364.y = player->view->unk370.x * player->view->unk334.z - player->view->unk370.z * player->view->unk334.x;
-    player->view->unk364.z = player->view->unk370.y * player->view->unk334.x - player->view->unk370.x * player->view->unk334.y;
-    len = player->view->unk364.x * player->view->unk364.x + (player->view->unk364.y * player->view->unk364.y) + (player->view->unk364.z * player->view->unk364.z);
-    if (len > 0.0000001f) {
-        float scale = divSqrt(1.0f, len);
-        player->view->unk364.x *= scale;
-        player->view->unk364.y *= scale;
-        player->view->unk364.z *= scale;
-    }
-}
-
-static __forceinline void viewTurnB(Player *player, Vehicle *v)
-{
-    float len;
-
-    player->view->unk334.x = player->unk0C0;
-    player->view->unk334.y = player->unk0C4;
-    player->view->unk334.z = player->unk0C8;
-    player->view->unk364.x = v->matrix[4];
-    player->view->unk364.y = v->matrix[5];
-    player->view->unk364.z = v->matrix[6];
-    player->view->unk370.x = player->view->unk364.y * player->view->unk334.z - player->view->unk364.z * player->view->unk334.y;
-    player->view->unk370.y = player->view->unk364.z * player->view->unk334.x - player->view->unk364.x * player->view->unk334.z;
-    player->view->unk370.z = player->view->unk364.x * player->view->unk334.y - player->view->unk364.y * player->view->unk334.x;
-    len = lenSq3(player->view->unk370.x, player->view->unk370.y, player->view->unk370.z);
-    if (len > 0.0000001f) {
-        float scale = divSqrt(1.0f, len);
-        player->view->unk370.x *= scale;
-        player->view->unk370.y *= scale;
-        player->view->unk370.z *= scale;
-    }
-    player->view->unk364.x = player->view->unk370.z * player->view->unk334.y - player->view->unk370.y * player->view->unk334.z;
-    player->view->unk364.y = player->view->unk370.x * player->view->unk334.z - player->view->unk370.z * player->view->unk334.x;
-    player->view->unk364.z = player->view->unk370.y * player->view->unk334.x - player->view->unk370.x * player->view->unk334.y;
-    len = lenSq3(player->view->unk364.x, player->view->unk364.y, player->view->unk364.z);
-    if (len > 0.0000001f) {
-        float scale = divSqrt(1.0f, len);
-        player->view->unk364.x *= scale;
-        player->view->unk364.y *= scale;
-        player->view->unk364.z *= scale;
-    }
+    CROSS(&player->view->unk370, &player->view->unk364, &player->view->unk334)
+    NORMALIZE(player->view->unk370.x, player->view->unk370.y, player->view->unk370.z)
+    CROSS(&player->view->unk364, &player->view->unk334, &player->view->unk370)
+    NORMALIZE(player->view->unk364.x, player->view->unk364.y, player->view->unk364.z)
 }
 
 /* the eyes of a player at a gun of a vehicle, and the direction */
@@ -3699,7 +3654,8 @@ void sub_17AA20(Prop *obj, Prop *rider)
 #define BONE(prop, bone) (&((Mtx *)(prop)->obj->mtx)[(prop)->obj->bones->bone])
 
 /* put a rider where its seat is, with its animation, and the eyes of its player
-   NONMATCHING: the order of the factors in three products of viewTurnB; constants and calls compared.
+   NONMATCHING: the order of the factors in three products of viewTurn (0x17B752, 0x17B872, 0x17B888: the original has the scale first), the same helper as in
+   0x17AA20, which matches with it; constants and calls compared.
    Differential test: INCOMPLETE with 3 seeds, no difference */
 void sub_17AEE0(Prop *obj, Seat *seat)
 {
@@ -3805,7 +3761,7 @@ void sub_17AEE0(Prop *obj, Seat *seat)
             player->unk0B4.z = rider->pos.z + at.z;
             if (player->view && player->view->unk26C && !*player->view->unk26C) {
                 player->view->flags |= 0x10000;
-                viewTurnB(player, v);
+                viewTurn(player, v);
             }
         }
         at.x = BONE(rider, part[0])->m[3][0];
@@ -4091,41 +4047,46 @@ static __inline void addInput(float *value, float amount)
 }
 
 /* the same for a vehicle with tracks: 1 and 3 are the two sides
-   NONMATCHING: 4 instructions, 2 besides registers: the original multiplies x by matrix[0] in the register of x, ours loads matrix[0] first.
-   Constants and calls compared. Differential test: SAME with seeds 1, 77 and 5303 (98% executed) */
+   look and way are records as in the sister 0x1730E0; body, sign, flags and the second length have names of their own because the operand order of the
+   product with matrix[0] and of the last additions follows the number of variables set before them; which values had names is a guess. */
 static void sub_178EB0(Prop *obj, VehicleInput *input, Vec3 *dir, float speed)
 {
     Vehicle *v = (Vehicle *)obj->data;
-    float *matrix = bodyGet(obj->body)->unk000;
-    float hx = matrix[8], hz = matrix[10];
-    float x, z, len, turn, across, amount, add;
-    int side, other;
     float *wheels = (float *)input;
+    Body *b = bodyGet(obj->body);
+    float *matrix = b->unk000;
+    Vec3 way, look;
+    float len, length, turn, across, sign, amount, add;
+    int side, other, flags;
 
-    if (U8(v, 0x8F8) & 1) {
-        x = 0.0f - dir->x;
-        z = 0.0f - dir->z;
+    way.x = matrix[8];
+    way.z = matrix[10];
+    flags = U8(v, 0x8F8);
+    if (flags & 1) {
+        look.x = 0.0f - dir->x;
+        look.z = 0.0f - dir->z;
     } else {
-        x = dir->x;
-        z = dir->z;
+        look.x = dir->x;
+        look.z = dir->z;
     }
-    len = z * z + x * x;
+    len = look.z * look.z + look.x * look.x;
     if (len > 0.0000001f) {
         float scale = divSqrt(1.0f, len);
-        x = scale * x;
-        z = scale * z;
+        look.x = scale * look.x;
+        look.z = scale * look.z;
     }
-    len = hz * hz + hx * hx;
-    if (len > 0.0000001f) {
-        float scale = divSqrt(1.0f, len);
-        hx = scale * hx;
-        hz = scale * hz;
+    length = way.z * way.z + way.x * way.x;
+    if (length > 0.0000001f) {
+        float scale = divSqrt(1.0f, length);
+        way.x = scale * way.x;
+        way.z = scale * way.z;
     }
-    turn = z * hz + x * hx;
+    turn = look.z * way.z + look.x * way.x;
     turn = clamp(turn, -1.0f, 1.0f);
-    across = matrix[0] * x + matrix[2] * z;
+    across = matrix[2] * look.z + look.x * matrix[0];
+    sign = signOf(across);
     turn = (float)acos(turn);
-    turn = -turn * signOf(across);
+    turn = -turn * sign;
     if (signOf(turn) > 0.0f) {
         side = 1;
         other = 3;
@@ -4199,7 +4160,7 @@ static __forceinline int gunEvent(Prop *obj, Prop *rider, Vehicle *v, Seat *seat
 }
 
 /* a character that drives a vehicle or uses its gun, by the state of its script: what happens next, 0 nothing
-   NONMATCHING: 34 instructions, 24 besides registers: the gear is compared in memory twice in state 5, and the endings with 2 and with the event stand elsewhere; constants and calls compared.
+   NONMATCHING: 32 instructions, 24 besides registers: the gear is compared in memory twice in state 5, and the endings with 2 and with the event stand elsewhere; constants and calls compared.
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (46 to 53% of the code run); on 1,000 made-up valid records the same, all of the code run */
 int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
 {
@@ -4219,9 +4180,9 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
         way = (int *)path;
     dt = 1.0f / dword_4E8CEC;
     dt *= dword_4E794C;
-    seat = &v->seat[chr->unkC0C];
     result = 0;
     event = 0;
+    seat = &v->seat[chr->unkC0C];
     memset(&input, 0, sizeof(input));
     switch (state) {
     case 1:

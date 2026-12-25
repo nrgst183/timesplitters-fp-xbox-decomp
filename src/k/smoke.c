@@ -186,24 +186,29 @@ void sub_2A8E00(Vec3 *offset, float *matrix, int colour, int count)
     }
 }
 
-#define SINE(a)   dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
-#define COSINE(a) dword_7A38A0[((int)((a) * 325.94931f + 0.5f) + 512) & 0x7FF]
+/* the corners of a square that faces the screen, turned by an angle; half: half of its side. See pillars.c.
+   One function is a guess: only so the index is worked out behind the size (0x2A903C, 0x2A904A). s - c stands in two locals because the original
+   copies it into two registers at once, one for corner 1 and one for corner 2 (0x2A9097, 0x2A909A); with one local 109 instructions differ:
+   they are the y of corner 1 and the x of corner 2. That the other coordinates (x0, y0, y2) are shared between two corners is a guess */
+static __forceinline void turnSquare(Vec3 *corners, float *m, float angle, float half)
+{
+    int turn = (int)(angle * 325.94931f + 0.5f);
+    float s = dword_7A38A0[turn & 0x7FF] * half;
+    float c = dword_7A38A0[(turn + 512) & 0x7FF] * half;
+    float x0 = c - s, y0 = c + s, y1 = s - c, x2 = s - c, y2 = 0.0f - s - c;      /* corner 1 has y0 as its x, corner 3 has y2 and x0 */
 
-/* the corners of a square that faces the screen, turned by an angle; see pillars.c */
-#define CORNERS(m, s, c) { \
-    float d = s - c, b = c + s, a = c - s, e = 0.0f - s - c; \
-    corners[0].x = (a * m[0]) + (b * m[1]); \
-    corners[0].y = (a * m[4]) + (b * m[5]); \
-    corners[0].z = (a * m[8]) + (b * m[9]); \
-    corners[1].x = (b * m[0]) + (d * m[1]); \
-    corners[1].y = (b * m[4]) + (d * m[5]); \
-    corners[1].z = (b * m[8]) + (d * m[9]); \
-    corners[2].x = (d * m[0]) + (e * m[1]); \
-    corners[2].y = (d * m[4]) + (e * m[5]); \
-    corners[2].z = (d * m[8]) + (e * m[9]); \
-    corners[3].x = (e * m[0]) + (a * m[1]); \
-    corners[3].y = (e * m[4]) + (a * m[5]); \
-    corners[3].z = (e * m[8]) + (a * m[9]); \
+    corners[0].x = x0 * m[0] + y0 * m[1];
+    corners[0].y = x0 * m[4] + y0 * m[5];
+    corners[0].z = x0 * m[8] + y0 * m[9];
+    corners[1].x = y0 * m[0] + y1 * m[1];
+    corners[1].y = y0 * m[4] + y1 * m[5];
+    corners[1].z = y0 * m[8] + y1 * m[9];
+    corners[2].x = x2 * m[0] + y2 * m[1];
+    corners[2].y = x2 * m[4] + y2 * m[5];
+    corners[2].z = x2 * m[8] + y2 * m[9];
+    corners[3].x = y2 * m[0] + x0 * m[1];
+    corners[3].y = y2 * m[4] + x0 * m[5];
+    corners[3].z = y2 * m[8] + x0 * m[9];
 }
 
 #define DRAW_SQUARE(at) \
@@ -212,8 +217,7 @@ void sub_2A8E00(Vec3 *offset, float *matrix, int colour, int count)
                at.x + corners[2].x, at.y + corners[2].y, at.z + corners[2].z, colour, 0.0f, 0.0f, \
                at.x + corners[3].x, at.y + corners[3].y, at.z + corners[3].z, colour, 0.0f, 1.0f);
 
-/* draws the particles; they grow and fade.
-   NONMATCHING: 95 of 200 instructions: order and registers in the corners; the original keeps two copies of s - c. difftest INCOMPLETE x3 (2% executed) */
+/* draws the particles; they grow and fade. */
 void sub_2A8FC0(float *mtx)
 {
     int i;
@@ -223,11 +227,8 @@ void sub_2A8FC0(float *mtx)
     sub_19650(2);
     sub_1D0B0(146, 0, dword_78B088 * 4, dword_78B094);
     for (i = 0; i < dword_78B088; i++) {
-        float half = (1.0f - dword_78B084[i].life) * 0.5f;
-        float s = SINE(dword_78B084[i].angle) * half;
-        float c = COSINE(dword_78B084[i].angle) * half;
         unsigned int colour;
-        CORNERS(mtx, s, c)
+        turnSquare(corners, mtx, dword_78B084[i].angle, (1.0f - dword_78B084[i].life) * 0.5f);
         colour = ((unsigned int)(dword_78B084[i].life * 127.0f) << 24) | dword_78B084[i].colour;
         DRAW_SQUARE(dword_78B084[i].pos)
     }

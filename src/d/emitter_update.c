@@ -247,8 +247,9 @@ static __inline void vecScale(Vec3 *v, float s)
 }
 
 /* a place in the space where the emitter releases particles
-   NONMATCHING: the order of the factors when x is scaled (types 5 and 6), stack slots, and registers where the place is moved into the circle. The squares are added in the order of the original for every type. difftest SAME with seeds 1, 77 and 5303;
-   600 runs on made-up valid records (types 0 to 6 and 8), 97% of the code executed: none different */
+   NONMATCHING: the order of the factors when x is scaled (types 5 and 6), and order and registers where the place is moved into the circle. That the centre
+   of the circle is an array is a guess: with two single values limit, the centre and the words of types 1 to 4 stand elsewhere on the stack. The squares are added in the order of the original for every type. difftest SAME with seeds 1, 77 and 5303;
+   600 runs on made-up valid records (types 0 to 8), all of the code executed: none different */
 void sub_10C660(Emitter *e, Vec3 *out, Vec3 *origin)
 {
     int type = e->def->unk00;
@@ -286,10 +287,11 @@ void sub_10C660(Emitter *e, Vec3 *out, Vec3 *origin)
                 float size = e->unk98.x;
                 float limit = (e->time / e->length * 4.0f + 1.0f) * e->unk98.x;
                 float r = sub_153BD0();
-                float x = e->unk98.y * size * 2.0f;
-                float z = e->unk98.z * size * 2.0f;
+                float centre[2];
                 float dx, dz, d;
 
+                centre[0] = e->unk98.y * size * 2.0f;
+                centre[1] = e->unk98.z * size * 2.0f;
                 out->x = randomSigned();
                 out->y = 0.0f;
                 out->z = randomSigned();
@@ -297,13 +299,13 @@ void sub_10C660(Emitter *e, Vec3 *out, Vec3 *origin)
                 out->x = out->x * r * size;
                 out->y = 0.0f;
                 out->z = out->z * r * size;
-                dz = out->z - z;
-                dx = out->x - x;
+                dz = out->z - centre[1];
+                dx = out->x - centre[0];
                 d = dx * dx + dz * dz;
                 if (d > limit * limit) {
                     d = (float)sqrt(d);
-                    out->x = dx * (1.0f / d) * limit + x;
-                    out->z = dz * (1.0f / d) * limit + z;
+                    out->x = dx * (1.0f / d) * limit + centre[0];
+                    out->z = dz * (1.0f / d) * limit + centre[1];
                 }
                 sub_111370(out, *(float *)&e->def->unk64[0], *(float *)&e->def->unk64[1], *(float *)&e->def->unk64[2]);
             } else {
@@ -341,7 +343,6 @@ void sub_10C660(Emitter *e, Vec3 *out, Vec3 *origin)
     out->z += origin->z;
 }
 
-/* a new particle at this place */
 /* how long a particle lives: drawn by chance, or on average */
 static __inline float particleLife(EmitterDef *look, int random)
 {
@@ -350,6 +351,7 @@ static __inline float particleLife(EmitterDef *look, int random)
     return look->unk08 * 0.5f + look->unk04;
 }
 
+/* a new particle at this place */
 static void sub_10CC00(Emitter *e, Particle *p, Vec3 *origin)
 {
     ParticleDef *def = e->def;

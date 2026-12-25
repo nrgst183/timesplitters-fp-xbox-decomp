@@ -47,7 +47,6 @@ void  vtxPackNormal(float *in, ObjModel *model, int *out);
 void  sub_12BE0(float *out, ObjModel *model, void *in);
 void  sub_12CB0(float *in, ObjModel *model, unsigned int *out);
 void *sub_624C0(char *name, int);
-int   sub_18380(int file);
 void  sub_637E0(int id, int arg, int *out);
 void  sub_22110(float *colour, int count, float *in);
 void  sub_127830(int *flag);
@@ -1240,11 +1239,8 @@ static __inline int whichMatrix(ObjModel *model, char *number)
 
 /* the vertices of a part and all that hangs on it go from the space of the model into that of the part (or of the part whose matrix moves them), and its box is worked out.
    origin: of the packed positions; matrix: where the part is, 0 = its own.
-   NONMATCHING: 46 of 1,023 instructions: in the loops of the parts with three matrices `model` and `cmd` (with what follows it in its register) have ebx and edi
-   exchanged; size, stack places and everything else the same. With the step of `numbers` written in both arms of the test on `tangents` every byte agrees, but the
-   original has that step once, behind the branch: evidence for the rest of the text only. Stores, tested bits and arguments compared; differential test, seeds
-   1, 77 and 5303: INCOMPLETE (instruction limit, at most 13% executed). 200 own runs on made-up valid records are the same, 1,020 of 1,023 instructions executed;
-   390 of 406 planted mistakes seen */
+   The step of `numbers` asks for the format although it is 16 in both, as in sub_D9760, where the original still has the test. Here nothing of it can be seen, so it is a guess: with a plain += 16
+   `model` and `cmd` have each other's registers in the loops of the parts with three matrices (46 instructions) */
 static void sub_903D0(ObjInst *obj, RoomMesh *part, Vec3 *origin, void *matrix)
 {
     Vec3 box[2];
@@ -1325,8 +1321,9 @@ static void sub_903D0(ObjInst *obj, RoomMesh *part, Vec3 *origin, void *matrix)
                         sub_12CB0(&tangent[0].x, model, (unsigned int *)tangents);
                         NEXT_TANGENTS(model, tangents);
                     }
-                    if (numbers)
-                        numbers += 16;
+                    if (numbers) {
+                        NEXT_NUMBER(model, numbers);
+                    }
                 }
             }
         } else {

@@ -158,11 +158,11 @@ static __inline float lengthOf(float x, float y, float z)
 /* take out the part along the normal */
 static __inline void alongFace(Vec3 *v, float x, float y, float z, Vec3 *normal)
 {
-    float along = 0.0f - ((x * normal->x + y * normal->y) + z * normal->z);     /* in the original's order: it goes into the speed */
+    float along = (x * normal->x + y * normal->y) + z * normal->z;     /* in the original's order: it goes into the speed */
 
-    v->x = along * normal->x + x;
-    v->y = along * normal->y + y;
-    v->z = along * normal->z + z;
+    v->x = (0.0f - along) * normal->x + x;
+    v->y = (0.0f - along) * normal->y + y;
+    v->z = (0.0f - along) * normal->z + z;
 }
 
 /* a ball that turns and throws sparks at the walls around it; two switches decide which way.
@@ -267,10 +267,10 @@ void sub_2007D0(Prop *prop)
                     x = s->velocity.x;
                     y = s->velocity.y;
                     z = randomSigned();
-                    along = 0.0f - (x * s->normal.x + y * s->normal.y + z * s->normal.z);       /* the compiler adds y and z first, as in the original */
-                    s->velocity.x = along * s->normal.x + x;
-                    s->velocity.y = along * s->normal.y + y;
-                    s->velocity.z = along * s->normal.z + z;
+                    along = x * s->normal.x + y * s->normal.y + z * s->normal.z;       /* the compiler adds y and z first, as in the original */
+                    s->velocity.x = (0.0f - along) * s->normal.x + x;
+                    s->velocity.y = (0.0f - along) * s->normal.y + y;
+                    s->velocity.z = (0.0f - along) * s->normal.z + z;
                 }
             } else {
                 Vec3 at, push;

@@ -666,17 +666,9 @@ int sub_211240(Vec3 *pos, Vec3 *out, int *piece, int index)
     return 0;
 }
 
-static __inline void addTo(Vec3 *v, Vec3 *d)
-{
-    v->x += d->x;
-    v->y += d->y;
-    v->z += d->z;
-}
-
 /* what the nearest belt does to a thing at pos: push for this tick, its direction as angles, the nearest point on it, the room of that piece and
    the seconds since its start. Belt 1 is left out. 0, room 524 and FLT_MAX when the thing is not near one.
-   NONMATCHING: the sum of the points is addressed from z, in the original from y; all else is the same. Differential test
-   INCOMPLETE with seeds 1, 77 and 5303: nothing different, 42% of the code ran */
+   Each part of the middle of a belt is divided in its own line: with one local for 1 / count the additions in the loop in front take their operands the other way round (0x2114D0) */
 void sub_2113E0(Vec3 *pos, Vec3 *push, Vec3 *angles, Vec3 *place, int *room, float *seconds)
 {
     float best = FLT_MAX;
@@ -692,15 +684,16 @@ void sub_2113E0(Vec3 *pos, Vec3 *push, Vec3 *angles, Vec3 *place, int *room, flo
         sum.y = 0.0f;
         sum.z = 0.0f;
         if (i != 1) {
-            float share, dist;
+            float dist;
 
             for (j = 0; j < belt->count; j++) {
-                addTo(&sum, &belt->points[j]);
+                sum.x += belt->points[j].x;
+                sum.y += belt->points[j].y;
+                sum.z += belt->points[j].z;
             }
-            share = 1.0f / belt->count;
-            sum.x = share * sum.x;
-            sum.y = share * sum.y;
-            sum.z = share * sum.z;
+            sum.x /= belt->count;
+            sum.y /= belt->count;
+            sum.z /= belt->count;
             dist = (sum.x - pos->x) * (sum.x - pos->x) + (sum.y - pos->y) * (sum.y - pos->y) + (sum.z - pos->z) * (sum.z - pos->z);
             if (dist < best) {
                 best = dist;

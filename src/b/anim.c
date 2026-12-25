@@ -343,24 +343,23 @@ void sub_55D90(Camera *camera, int x0, int y0, int x1, int y1)
 }
 
 /* use a view of the whole screen */
-/* NONMATCHING: ecx and edx are swapped in some copies; differential test: SAME */
 void sub_55F50(void)
 {
     dword_7E7180.x0 = dword_7E71E0;
-    dword_7E7180.width = dword_7E71EC;
-    dword_7E7180.cx = dword_7E71E4;
-    dword_7E7180.scaleX = (float)dword_7E71EC / (float)dword_7E71EC;
-    dword_7E7180.y1 = dword_7E71E8;
     dword_7E7180.x1 = dword_7E71D4;
-    dword_7E7180.y0 = dword_7E71CC;
-    dword_7E7180.scaleY = (float)dword_7E71C4 / (float)dword_7E71C4;
+    dword_7E7180.cx = dword_7E71E4;
+    dword_7E7180.width = dword_7E71EC;
     dword_7E7180.halfWidth = dword_7E71DC;
-    dword_7E7180.cy = dword_7E71D8;
-    dword_7E7180.unk3C = dword_4D1920 + 8355841.0f;
+    dword_7E7180.scaleX = (float)dword_7E71EC / (float)dword_7E71EC;
     dword_7E7180.smallX = 0;
+    dword_7E7180.y0 = dword_7E71CC;
+    dword_7E7180.y1 = dword_7E71E8;
+    dword_7E7180.cy = dword_7E71D8;
     dword_7E7180.height = dword_7E71C4;
     dword_7E7180.halfHeight = dword_7E71D0;
+    dword_7E7180.scaleY = (float)dword_7E71C4 / (float)dword_7E71C4;
     dword_7E7180.smallY = 0;
+    dword_7E7180.unk3C = dword_4D1920 + 8355841.0f;
     dword_7E7180.unk38 = 0.0f - (dword_4D1920 + 8355841.0f);
     dword_7E7180.unk40 = 256.0f;
     dword_7E71C8 = &dword_7E7180;
@@ -499,18 +498,17 @@ void sub_58340(ObjInst *obj, Mtx *mtx, int part, int parent)
 }
 
 /* parts of kind 2 lie between two others; whole: with full weight */
-/* NONMATCHING: registers around the call; differential test: INCOMPLETE (instruction limit in every run) */
 void sub_583E0(ObjInst *obj, int part, int whole)
 {
     RoomMesh *parts = (RoomMesh *)obj->model - obj->model->numParts;
     RoomMesh *mesh = &parts[part];
     if (mesh->unk48 == 2) {
-        int child = parts[mesh->child].matrix;
+        RoomMesh *child = &parts[mesh->child];
         if (whole)
-            matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child],
+            matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child->matrix],
                        &((Mtx *)obj->mtx)[mesh->matrix], 1.0f);
         else
-            matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child],
+            matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child->matrix],
                        &((Mtx *)obj->mtx)[mesh->matrix], mesh->weight);
     }
     if (mesh->child >= 0 && mesh->unk48 != 3)

@@ -67,9 +67,9 @@ ASSERT_SIZE(WeaponSet, 164);
 /* a bot set of the rules screen, 160 bytes, by GameSettings.weaponSet: one entry for each BotSlot */
 typedef struct BotRow {
     int   on[10];
-    int   strength[10];         /* 0x28 (guess) */
+    int   strength[10];         /* 0x28 one of five steps, 0 to 4 (sub_2C1130), not kept while the handicap sets it; the word is a guess */
     int   team[10];             /* 0x50 */
-    int   variant[10];          /* 0x78 (guess) */
+    int   variant[10];          /* 0x78 of the character, which stands in weaponSets (sub_2BFFD0) (guess) */
 } BotRow;
 ASSERT_SIZE(BotRow, 160);
 

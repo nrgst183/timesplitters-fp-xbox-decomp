@@ -1709,8 +1709,8 @@ static __inline int gunCanDrop(HeldGun *gun)
     return gun->weapon != -1 && !(sub_12F50(gun->weapon) & 0x10);
 }
 
-/* NONMATCHING: 6 instructions of 771 and registers (item and gun are in each other's) and stack places; constants, calls and field offsets are the same. differential test: INCOMPLETE with
-   seeds 1, 77 and 5303 (359, 356 and 360 runs the same, none different, 7 to 24% executed).
+/* NONMATCHING: 4 instructions of 771 and registers (item and gun are in each other's) and stack places; constants, calls and field offsets are the same. differential test: INCOMPLETE with
+   seeds 1, 77 and 5303 (359, 356 and 360 runs the same, none different, 7 to 24% executed); on made-up records 282 of 300 runs the same, 18 broken off on both sides (99% executed; evidence, not a verdict).
    A character loses a gun (gun), or a pick-up leaves the one that carried it (gun 0): it falls to a path node, or as a body in story mode */
 void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
 {
@@ -1862,7 +1862,7 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         if (owner->obj->partPoints && dword_4E7944) {
             int hand = (gun == &chr->gun[0]) * 4 + 8;
             float speed;
-            Vec3 v, r;
+            Vec3 v, r, twist;
             v.x = m[12] - owner->obj->partPoints->pos[hand].x;
             v.y = m[13] - owner->obj->partPoints->pos[hand].y;
             v.z = m[14] - owner->obj->partPoints->pos[hand].z;
@@ -1875,9 +1875,10 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
             r.x = centre.x - at.x;
             r.y = centre.y - at.y;
             r.z = centre.z - at.z;
-            spin.x += (r.y * vel.z) - (r.z * vel.y);
-            spin.y += (r.z * vel.x) - (r.x * vel.z);
-            spin.z += (r.x * vel.y) - (r.y * vel.x);
+            CROSS(&twist, &r, &vel);
+            spin.x += twist.x;
+            spin.y += twist.y;
+            spin.z += twist.z;
         }
         sub_167CE0(body, &vel);
         sub_167C00(body, &spin.x);

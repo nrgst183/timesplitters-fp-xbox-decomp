@@ -20,7 +20,11 @@ argument (output parameters). A result that cannot be observed is no result: whe
 --ints limits integer parameters to a range (say, a length), which is then part of what was tested.
 --record adds a passing function to config/equivalent.csv (at least 50 conclusive runs, 90% of the original's code executed).
 """
-import csv, functools, itertools, json, os, random, re, struct, sys, time
+import csv, functools, itertools, json, os, random, re, struct, sys, time, traceback
+def unexpected(kind, e, tb):
+    """a failure nobody foresaw compared nothing. Python ends with 1 then, which means DIFFERENT here"""
+    traceback.print_exception(kind, e, tb); print(f"INCOMPLETE: NOT PROCESSED: the tester broke off: {kind.__name__}: {e}"); sys.exit(2)
+if __name__ == "__main__": sys.excepthook = unexpected                         # in front of the other imports: one that fails is such a failure too
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check as C, analyze as A, callconv as K
 import capstone, codemap
@@ -116,6 +120,7 @@ def one_store(code):
     """is the block one instruction, and no repeated one: `rep stosd` comes back to itself for every step"""
     i = next(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm_lite(code, 0), (0, 0, "rep")); return i[1] == len(code) and not i[2].startswith("rep")
 NAN = lambda v: (v & 0x7FFFFFFF) > 0x7F800000
+OWN_CODE = "made-up code changed itself"
 class Machine:
     ours_first = True                                                        # False only in tools/test_defects.py: for a test of the emulator's defect
     def nans(self, mu, at, size, op):
@@ -142,7 +147,7 @@ class Machine:
             while k + 1 < len(run) and run[k + 1] == run[k] + 4096: k += 1
             regions.append((run[i], run[k] + 4096 - run[i])); mu.mem_map(run[i], run[k] + 4096 - run[i]); mu.mem_write(run[i], b"".join(bytes(image[p]) for p in run[i:k + 1])); i = k + 1
         for a, e in tails: mu.mem_write(a, self.fill(a & ~4095)[a & 4095:][:e - a])
-        self.pages = set(run); self.top = len(run) + 600; self.ours_first or mu.mem_map(NEW, 0x1000000); mu.mem_map(STACK, 0x100000); mu.mem_map(STOP, 4096)
+        self.pages = set(run); self.image = frozenset(run); self.top = len(run) + 600; self.ours_first or mu.mem_map(NEW, 0x1000000); mu.mem_map(STACK, 0x100000); mu.mem_map(STOP, 4096)
         for a, b in extra: mu.mem_write(a, b)
         for a, h in self.case.get("memory", []): self.need(int(a, 16), len(h) // 2); mu.mem_write(int(a, 16), bytes.fromhex(h))
         self.first = {a: bytes(mu.mem_read(a, n)) for a, n in regions} | {p: bytes(mu.mem_read(p, 4096)) for p in self.pages.difference(run)}     # what memory holds before the call
@@ -161,16 +166,20 @@ class Machine:
         if hasattr(self, "reads"): self.reads.update(range(a, a + size))
         return True                              # any address is as good as another: both sides see the same memory
     def wrote(self, mu, access, a, size, value, _):
-        self.store = mu.reg_read(X.UC_X86_REG_EIP)
+        self.store = mu.reg_read(X.UC_X86_REG_EIP); self.into = a, a + size
         if not STACK <= a < STACK + 0x100000:
             for i in range(size): self.writes[a + i] = (value >> (8 * i)) & 255
+    def invented(self, a):
+        """is this address in a page that was made when it was touched: not in the image, not our code, not the stack"""
+        return a & ~4095 in self.pages and a & ~4095 not in self.image
     def blocks(self, mu, a, size, span):
         """When the memory of our code was mapped behind smaller pieces, the emulator took a store into the k-th page mapped later for one into page k of our code. If its place in the page lay in the running block,
         it ran the store again as a block of its own (now and then an `add [x], y` added twice), and if it was unaligned it called the hooks of reads and writes no more for the rest of the run. Then an extra store of ours, or a missing one that left memory
         as it was, looked the same, and one into the memory of our own code was a false difference (0x368A10). With our code mapped first it does not happen (measured, the cause inside the emulator is not
-        known). If it ever does, the run says nothing: the sign is the block that holds only the store that was just made."""
+        known). If it ever does, the run says nothing: the sign is the block that holds only the store that was just made.
+        The same sign comes, rightly, when code really stores into its own running block. Made-up bytes behind a made-up pointer do that (page 0; 0xA6530, 0x21E6D0): OWN_CODE. Such a run says nothing either, but is no limit."""
         b, e = self.block; self.block = a, a + size
-        if a == self.store and b <= a and a + size <= e and one_store(bytes(mu.mem_read(a, size))): self.lost = True; self.end = "silent hook"; mu.emu_stop()
+        if a == self.store and b <= a and a + size <= e and one_store(bytes(mu.mem_read(a, size))): self.lost = True; self.end = OWN_CODE if self.invented(a) and self.into[0] < e and b < self.into[1] else "silent hook"; mu.emu_stop()
         if span[0] <= a < span[1]: self.seen.update(range(a, a + size))
     def written(self):
         """Every byte written, with its last value, from memory and not only from the hook; and those of them that held the same value before."""
@@ -340,7 +349,7 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
             if "time limit" not in (o["end"], n["end"]): break
         if only: given = dict(regs=regs, args=args); [reads.update((x, m.first[x & ~4095][x & 4095] if x & ~4095 in m.first else None) for x in m.reads) for m in (b, a)]
         if o["end"] or n["end"]:
-            if (o["end"] is None) != (n["end"] is None) and not LIMITS & {o["end"], n["end"]}: bad.append((i, [f"ours ends with {n['end']}, original with {o['end']}"]))
+            if apart_ends(o["end"], n["end"]): bad.append((i, [f"ours ends with {n['end']}, original with {o['end']}"]))
             else: inconclusive += 1; w = next((e for e in (o["end"], n["end"]) if e in LIMITS), o["end"] or n["end"]); why[w] = why.get(w, 0) + 1
             if sum(why.get(k, 0) for k in LIMITS) >= 8: break               # the verdict can no longer be SAME
             continue
@@ -351,6 +360,9 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
         if d: bad.append((i, d))
     return dict(address=va, ok=ok, bad=bad, inconclusive=inconclusive, why=why, covered=len([x for x in seen if va <= x < va + size]) / size, ours=len([x for x in mine if new <= x < new + len(body)]) / len(body), body=body, compared=places, ordinary=usual, alike=other, reads=reads, given=given, outcome=outcome, put=put if ret[0] != "void" else None, unseen=unseen(ret[0], places, put, static), pair=pair, apart=apart, kinds=kinds, regs=(theirs[0], own[0]))
 
+def apart_ends(x, y):
+    """one side ended, the other broke off: a difference, unless one stood at a limit. That made-up code changed itself on one side only is one too, however the other ended"""
+    return not LIMITS & {x, y} and ((x is None) != (y is None) or (x == OWN_CODE) != (y == OWN_CODE))
 LIMITS = {"instruction limit", "time limit", "memory limit", "silent hook"}
 def verdict(r, need=50):
     if r["bad"]: return "DIFFERENT", ""
@@ -479,9 +491,10 @@ def main():
     code = {"SAME": 0, "DIFFERENT": 1, "INCOMPLETE": 2}[verdict(r)[0]]
     return code or (1 if y and y["bad"] else 2 if y and with_nans(y) else 0)
 if __name__ == "__main__":
-    C.slots.take("many" if "--partials" in sys.argv or "--selftest" in sys.argv else "test")
-    try: rc = main()
-    except SystemExit as e:
-        if not isinstance(e.code, str): raise
+    try:
+        C.count_first([os.path.abspath(x) for x in sys.argv[1:] if x.endswith((".c", ".cpp")) and os.path.isfile(x)])
+        C.slots.take("many" if "--partials" in sys.argv or "--selftest" in sys.argv else "test"); rc = main()
+    except SystemExit as e:                                                  # main() returns its verdict: whoever exits is a helper that could not go on, and its 0 or 1 is no verdict
+        if e.code not in (None, 0, 1) and not isinstance(e.code, str): raise
         print(f"INCOMPLETE: NOT PROCESSED: {e.code}"); rc = 2                      # nothing was compared: neither the same nor different
     sys.exit(rc)

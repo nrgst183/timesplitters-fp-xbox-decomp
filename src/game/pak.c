@@ -212,7 +212,7 @@ void *pakGetLoadedFile(char *name, int slot)
 
     if (g_numPaks) {
         entry = pakFindEntry(crc32String(name), slot);
-        if (entry && g_pakCurrent->data && entry->unk0C == 0 && (entry->offset & 0xF) == 0)
+        if (entry && g_pakCurrent->data && entry->packedSize == 0 && (entry->offset & 0xF) == 0)
             return g_pakCurrent->data + entry->offset;
     }
     return 0;
@@ -442,7 +442,7 @@ void *pakGetFile(char *name, int *outSize)
         entry = pakLookup(name);
         if (pakMissing(entry))
             return 0;
-        if (entry->unk0C || (entry->offset & 0xF))
+        if (entry->packedSize || (entry->offset & 0xF))
             return 0;
         pak = g_pakCurrent;
         if (outSize)
@@ -459,7 +459,7 @@ int pakFileSize(char *name)
     if (g_numPaks) {
         entry = pakLookup(name);
         if (entry)
-            return entry->size + (entry->unk0C ? 0x100 : 0);
+            return entry->size + (entry->packedSize ? 0x100 : 0);
     }
     return fileGetSize(name);
 }
@@ -472,12 +472,12 @@ int pakFileRead(char *name, void *dst, int size)
         entry = pakLookup(name);
         if (entry) {
             fileSeek(g_pakCurrent->file, entry->offset, 1);
-            if (entry->unk0C == 0)
+            if (entry->packedSize == 0)
                 return fileRead(g_pakCurrent->file, dst, size);
             else {
-                char *packed = (char *)((unsigned int)((char *)dst - entry->unk0C + size) & ~0x1F);
-                fileRead(g_pakCurrent->file, packed, entry->unk0C);
-                return sub_35DE70(packed, entry->unk0C, dst);
+                char *packed = (char *)((unsigned int)((char *)dst - entry->packedSize + size) & ~0x1F);
+                fileRead(g_pakCurrent->file, packed, entry->packedSize);
+                return sub_35DE70(packed, entry->packedSize, dst);
             }
         }
     }

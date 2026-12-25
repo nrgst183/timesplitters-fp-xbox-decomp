@@ -4736,14 +4736,14 @@ void sub_3278D0(Menu *menu)
     sub_773B0(menu, page);
 }
 
-/* the settings of one user of the script.
-   NONMATCHING: 3 of 238 instructions, the original reads unk08[1] before unk08[0]. Constants, calls and stores compared.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (no conclusive run, instruction limit) */
+/* the settings of one user of the script. first and second: the two flags are bound to a line of the menu each and read again for the count. That they have
+   names is a guess: written as user->unk08[0] and [1] at both places the original's order of the two loads for the sum does not come */
 void sub_327A70(Menu *menu)
 {
     EditorUser *user = &dword_7844A8->user[dword_7844A8->mission][dword_76306C - 2];
     char *text;
     int count;
+    int *first, *second;
 
     dword_7844A8->unk11484 = 0;
     sprintf((char *)dword_7844A8, sub_3D7B0(2888), sub_3D7B0(userText(dword_76306C)));
@@ -4759,12 +4759,14 @@ void sub_327A70(Menu *menu)
     sub_79D60(text, -1, 0x800, 0.0f, 0, 0);
     sub_7D4F0(0, 0.0f);
     sub_716D0(269);
-    menuBindBool(&user->unk08[0]);
+    first = &user->unk08[0];
+    menuBindBool(first);
     text = sub_3D7B0(2890);
     sub_79D60(text, -1, 0x800, 0.0f, 0, 0);
     sub_7D4F0(0, 0.0f);
     sub_716D0(270);
-    menuBindBool(&user->unk08[1]);
+    second = &user->unk08[1];
+    menuBindBool(second);
     sub_784A0(2.0f);
     {
         char *off = sub_3D7B0(2891);
@@ -4777,7 +4779,7 @@ void sub_327A70(Menu *menu)
         menuAddOption((int)off);
     }
     menuBindBool(&user->unk08[2]);
-    count += (user->unk08[0] != 0) + (user->unk08[1] != 0);
+    count += (*first != 0) + (*second != 0);
     sub_71C70(sub_71630(), count <= 1);
     sub_79D60(sub_3D7B0(2910), -1, 0, 0.0f, sub_361710, 0);
     sub_71C70(sub_71630(), count == 0);

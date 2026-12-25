@@ -1,6 +1,7 @@
 #include <math.h>
 #include <string.h>
 #include "maths.h"
+#include "angles.h"
 #include "draw.h"
 #include "prims.h"
 #include "drawcalls.h"
@@ -55,24 +56,6 @@ int mathRandomExcept(int lo, int hi, int except)
     return localRand() % (hi - lo + 1) + lo;
 }
 
-static __forceinline float signOf(float a)
-{
-    int i = (*(int *)&a & 0x80000000) | 0x3F800000;
-    return *(float *)&i;
-}
-
-static __forceinline float absOf(float a)
-{
-    int i = *(int *)&a & 0x7FFFFFFF;
-    return *(float *)&i;
-}
-
-/* 1 with the sign of a */
-float mathSign(float a)
-{
-    return signOf(a);
-}
-
 static __forceinline float sqrtGuess(float a)
 {
     int i = (*(int *)&a >> 1) + 0x1FC00000;
@@ -125,16 +108,6 @@ float mathStepClamped(float a, float b, float t, float lo, float hi)
 {
     float x = (b - a) * t + a;
     return MAX(lo, MIN(x, hi));
-}
-
-/* signed distance from a to b on a circular range lo..hi, taking the short way round */
-float mathWrapDiff(float a, float b, float lo, float hi)
-{
-    float range = hi - lo;
-    float direct = b - a;
-    float up = b - (range + a);
-    float down = b - (a - range);
-    return absOf(direct) < absOf(up) ? (absOf(direct) < absOf(down) ? direct : down) : (absOf(up) < absOf(down) ? up : down);
 }
 
 float mathWrapLerp(float a, float b, float t, float lo, float hi)

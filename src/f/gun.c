@@ -2817,18 +2817,14 @@ static __inline void turnAside(Vec3 *out, Vec3 *dir, Vec3 *side, float angle)
 
 /* a character without a player shoots at chr->unkB88 with the gun in one hand; returns 0 when it does not. When it and its target are out of
    sight of every player only the damage is worked out */
-/* NONMATCHING: only the stack place of `pos`: last of the vectors in the original, in front of flatWay here; every other slot is moved by its 12 bytes. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360 runs each the same, 2% of the code executed) */
 int sub_1BB5C0(Prop *prop, int hand, int mode, int looped)
 {
     Chr *chr = prop->chr;
     HeldGun *held = &chr->gun[0];
-    Vec3 dir, shot, way, at, flatWay, flatDir, pos;
+    Vec3 dir, way, at;
     WeaponDef *def;
     WeaponMode *m;
-    Prop *target;
-    int ammo, rounds, i;
-    unsigned int clip;
-    float dist;
+    int i;
     if (hand)
         held = &chr->gun[1];
     if (!chr->target || !prop->roomNum || dword_4E7944 < 1 || held->weapon == -1)
@@ -2914,106 +2910,115 @@ int sub_1BB5C0(Prop *prop, int hand, int mode, int looped)
         held->muzzle.y += dir.y * 0.1f;
         held->muzzle.z += dir.z * 0.1f;
     }
-    ammo = def->ammo;
-    clip = def->clipSize;
-    if (looped == 1)
-        rounds = m->rounds2;
-    else
-        rounds = m->rounds;
+    /* a block of its own: the place of pos on the stack shows that it begins behind the arm above and in front of `target`; which of the other locals belong to it is a guess */
     {
-        float az = prop->pos.z - chr->target->pos.z, ay = prop->pos.y - chr->target->pos.y, ax = prop->pos.x - chr->target->pos.x;
-        dist = ax * ax + (ay * ay) + (az * az);
-    }
-    flatDir.x = dir.x;
-    flatDir.y = 0.0f;
-    flatDir.z = dir.z;
-    flatWay.x = way.x;
-    flatWay.y = 0.0f;
-    flatWay.z = way.z;
-    normalise(&flatDir);
-    normalise(&flatWay);
-    target = chr->target;
-    if (target == prop && sub_17510(chr, 0x80000)) {
-        chr->unkB7C.x = dir.x;
-        chr->unkB7C.y = dir.y;
-        chr->unkB7C.z = dir.z;
-    } else if (chr->flags2C & 0x400) {
-        if (target && flatWay.x * flatDir.x + flatWay.y * flatDir.y + flatWay.z * flatDir.z > 0.965f) {
+        Vec3 shot, flatWay, flatDir, pos;
+        Prop *target;
+        int ammo, rounds;
+        unsigned int clip;
+        float dist;
+
+        ammo = def->ammo;
+        clip = def->clipSize;
+        if (looped == 1)
+            rounds = m->rounds2;
+        else
+            rounds = m->rounds;
+        {
+            float az = prop->pos.z - chr->target->pos.z, ay = prop->pos.y - chr->target->pos.y, ax = prop->pos.x - chr->target->pos.x;
+            dist = ax * ax + (ay * ay) + (az * az);
+        }
+        flatDir.x = dir.x;
+        flatDir.y = 0.0f;
+        flatDir.z = dir.z;
+        flatWay.x = way.x;
+        flatWay.y = 0.0f;
+        flatWay.z = way.z;
+        normalise(&flatDir);
+        normalise(&flatWay);
+        target = chr->target;
+        if (target == prop && sub_17510(chr, 0x80000)) {
+            chr->unkB7C.x = dir.x;
+            chr->unkB7C.y = dir.y;
+            chr->unkB7C.z = dir.z;
+        } else if (chr->flags2C & 0x400) {
+            if (target && flatWay.x * flatDir.x + flatWay.y * flatDir.y + flatWay.z * flatDir.z > 0.965f) {
+                chr->unkB7C.x = way.x;
+                chr->unkB7C.y = way.y;
+                chr->unkB7C.z = way.z;
+            } else {
+                chr->unkB7C.x = dir.x;
+                chr->unkB7C.y = dir.y;
+                chr->unkB7C.z = dir.z;
+            }
+        } else if (flatWay.x * flatDir.x + flatWay.y * flatDir.y + flatWay.z * flatDir.z > 0.965f || dist < 6.25f) {
             chr->unkB7C.x = way.x;
             chr->unkB7C.y = way.y;
             chr->unkB7C.z = way.z;
+        } else if (damageTypeGetFlags(m->unk04) & 0xE00) {
+            chr->unkB7C.x = dir.x;
+            chr->unkB7C.y = dir.y;
+            chr->unkB7C.z = dir.z;
         } else {
+            if (!sub_174E0(chr, 1))
+                return 0;
             chr->unkB7C.x = dir.x;
             chr->unkB7C.y = dir.y;
             chr->unkB7C.z = dir.z;
         }
-    } else if (flatWay.x * flatDir.x + flatWay.y * flatDir.y + flatWay.z * flatDir.z > 0.965f || dist < 6.25f) {
-        chr->unkB7C.x = way.x;
-        chr->unkB7C.y = way.y;
-        chr->unkB7C.z = way.z;
-    } else if (damageTypeGetFlags(m->unk04) & 0xE00) {
-        chr->unkB7C.x = dir.x;
-        chr->unkB7C.y = dir.y;
-        chr->unkB7C.z = dir.z;
-    } else {
-        if (!sub_174E0(chr, 1))
-            return 0;
-        chr->unkB7C.x = dir.x;
-        chr->unkB7C.y = dir.y;
-        chr->unkB7C.z = dir.z;
-    }
-    dir.x = chr->unkB7C.x;
-    dir.y = chr->unkB7C.y;
-    dir.z = chr->unkB7C.z;
-    if (mode == 1 && def->ammo2 && def->ammo2 != def->ammo) {
-        ammo = def->ammo2;
-        clip = def->clipSize2;
-    }
-    if (byte_7DE455 != 10 || (clip != 0 && clip != 1))
-        sub_1B6790(chr, held, ammo, rounds, clip);
-    for (i = 0; i < m->unk08; i++) {
-        if (chr->flags2C & 0x20000000) {
-            shot.x = dir.x;
-            shot.y = dir.y;
-            shot.z = dir.z;
-        } else {
-            if (chr->unk9FC != 0.0f) {
-                Vec3 side;
-                if (chr->unkAF4 > 1600.0f && dword_4ECA78[chr->gun[1].weapon].kind == 1 && absFloat(chr->unk9FC) < 0.01f && chr->unkAF4 < 40000.0f
-                    && byte_7DE455 != 10 && byte_7DE457) {
-                    CROSS_UP(&side, &dir);
-                    normalise(&side);
-                    shot.x = dir.x;
-                    shot.y = dir.y;
-                    shot.z = dir.z;
-                } else {
-                    CROSS_UP(&side, &dir);
-                    normalise(&side);
-                    turnAside(&shot, &dir, &side, chr->unk9FC);
-                }
-            } else {
+        dir.x = chr->unkB7C.x;
+        dir.y = chr->unkB7C.y;
+        dir.z = chr->unkB7C.z;
+        if (mode == 1 && def->ammo2 && def->ammo2 != def->ammo) {
+            ammo = def->ammo2;
+            clip = def->clipSize2;
+        }
+        if (byte_7DE455 != 10 || (clip != 0 && clip != 1))
+            sub_1B6790(chr, held, ammo, rounds, clip);
+        for (i = 0; i < m->unk08; i++) {
+            if (chr->flags2C & 0x20000000) {
                 shot.x = dir.x;
                 shot.y = dir.y;
                 shot.z = dir.z;
+            } else {
+                if (chr->unk9FC != 0.0f) {
+                    Vec3 side;
+                    if (chr->unkAF4 > 1600.0f && dword_4ECA78[chr->gun[1].weapon].kind == 1 && absFloat(chr->unk9FC) < 0.01f && chr->unkAF4 < 40000.0f
+                        && byte_7DE455 != 10 && byte_7DE457) {
+                        CROSS_UP(&side, &dir);
+                        normalise(&side);
+                        shot.x = dir.x;
+                        shot.y = dir.y;
+                        shot.z = dir.z;
+                    } else {
+                        CROSS_UP(&side, &dir);
+                        normalise(&side);
+                        turnAside(&shot, &dir, &side, chr->unk9FC);
+                    }
+                } else {
+                    shot.x = dir.x;
+                    shot.y = dir.y;
+                    shot.z = dir.z;
+                }
+                shot.x += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
+                shot.y += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
+                shot.z += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
             }
-            shot.x += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
-            shot.y += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
-            shot.z += (syncRand() * 2.3283064e-10f) * m->unk20 - m->unk20 * 0.5f;
-        }
-        normalise(&shot);
-        if (sub_DC250(weaponMode(def, mode)->unk04)) {
-            Vec3 ahead;
+            normalise(&shot);
+            if (sub_DC250(weaponMode(def, mode)->unk04)) {
+                Vec3 ahead;
 
-            ahead.x = shot.x * 4.0f;
-            ahead.y = shot.y * 4.0f;
-            ahead.z = shot.z * 4.0f;
-            if (sub_88C60(prop->roomNum, &held->muzzle, &ahead, 0, 0, 0, 0, 0x2000058, 1, 0))
-                return 0;
+                ahead.x = shot.x * 4.0f;
+                ahead.y = shot.y * 4.0f;
+                ahead.z = shot.z * 4.0f;
+                if (sub_88C60(prop->roomNum, &held->muzzle, &ahead, 0, 0, 0, 0, 0x2000058, 1, 0))
+                    return 0;
+            }
+            sub_1B7680(prop, held, 0, mode, &held->muzzle, &held->muzzle, &held->muzzle, &shot, &shot, &shot, 2, chr, 0);
         }
-        sub_1B7680(prop, held, 0, mode, &held->muzzle, &held->muzzle, &held->muzzle, &shot, &shot, &shot, 2, chr, 0);
+        sub_1B8530(held, &pos, 1);
+        sub_1B6FF0(held, mode, &pos, looped);
     }
-    sub_1B8530(held, &pos, 1);
-    sub_1B6FF0(held, mode, &pos, looped);
     statAdd(8, chr->index, (float)m->unk08);
     if (chrFadeAlpha(&chr->fx) != 1.0f && held->weapon != 10)
         return 1;

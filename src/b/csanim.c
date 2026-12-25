@@ -182,17 +182,15 @@ char *sub_60410(int frame, int track)
     return result;
 }
 
-/* matrices of a part, its children and the parts after it: from relative to the parent to absolute */
-/* NONMATCHING: eax and ecx are swapped */
+/* matrices of a part, all below it and those after it on the same level: from relative to the parent to absolute */
 void sub_604D0(char **model, Mtx *mtx, int part)
 {
-    do {
-        if (FIELD(BoneLink *, *model, 0x14)[part].parent >= 0)
-            matMul(&mtx[part], &mtx[part], &mtx[FIELD(BoneLink *, *model, 0x14)[part].parent]);
-        if (FIELD(BoneLink *, *model, 0x14)[part].child >= 0)
-            sub_604D0(model, mtx, FIELD(BoneLink *, *model, 0x14)[part].child);
-        part = FIELD(BoneLink *, *model, 0x14)[part].next;
-    } while (part >= 0);
+    if (FIELD(BoneLink *, *model, 0x14)[part].parent >= 0)
+        matMul(&mtx[part], &mtx[part], &mtx[FIELD(BoneLink *, *model, 0x14)[part].parent]);
+    if (FIELD(BoneLink *, *model, 0x14)[part].child >= 0)
+        sub_604D0(model, mtx, FIELD(BoneLink *, *model, 0x14)[part].child);
+    if (FIELD(BoneLink *, *model, 0x14)[part].next >= 0)
+        sub_604D0(model, mtx, FIELD(BoneLink *, *model, 0x14)[part].next);
 }
 
 /* frame of an actor's animation from the time of the cut-scene; negative ones are wrapped */

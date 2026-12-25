@@ -308,4 +308,6 @@ int sub_968C0(ObjInst *o, int part, int pass, int kind, int *count, int *count2,
 void sub_18FDC0(ObjModel *model, short kind, short how, int need, int without);
 /* the matrix number of a position has the same record in both formats of vtxUnpackPos4, and the original asks all the same (0x903D0, chr.c) */
 #define MATRIX_NUMBER(model, extra) ((model)->flags & 0x10 ? *(int *)(extra) : *(int *)(extra))
+/* the step to the next number, as far in both; what is left of the question stands in 0xD9760 (D9CBA, D9D21, D9DFE: a test without a jump) */
+#define NEXT_NUMBER(model, extra) if ((model)->flags & 0x10) (extra) += 16; else (extra) += 16
 #endif

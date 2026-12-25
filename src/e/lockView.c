@@ -131,8 +131,8 @@ static void sub_145CE0(int x0, int y0, int x1, int y1, unsigned int colour, unsi
               u0, v0, u1, v0, u0, v1, u1, v1, left, right, left, right)
 
 /* x, y: where the view aims. The black square behind the map does not add the upper edge of the view to its lower one, as in the original.
-   NONMATCHING: 47 instructions besides registers and stack slots, nearly all in the second ruler: x1 - x0 has the register that the original gives to tall * 16; in the ring the place of a shift and of one load. Differential test, seeds 1, 77, 5303: INCOMPLETE, 0% of the code reached.
-   Own runs with valid records (no verdict): 600 runs, all calls and their arguments the same, 97% run; the rest corrects unsigned numbers above 2^31 */
+   The products of the two rulers are shifts, as in the pictures above and below: with `tall * 16` the length of the ruler takes the register of tall << 4 and 47 instructions differ. SHADED_RECT is a guess,
+   the four calls written out gave the same code when the products still were `* 16` */
 void sub_145E40(int unused, float x, float y)
 {
     Prop *prop = lockedProp();
@@ -240,9 +240,9 @@ void sub_145E40(int unused, float x, float y)
 
         sub_1ED50(texGetId(298));
         tall = g_texTable->info[texGetId(298)].height;
-        u = (turn % g_texTable->info[texGetId(298)].width) * 16;
-        SHADED_RECT(x0, y0, (x0 + x1) / 2, y1, u, 0, u + (x1 - x0) * 4, tall * 16, 0x4A4736, 0x7F4A4736);
-        SHADED_RECT((x0 + x1) / 2, y0, x1, y1, u + (x1 - x0) * 4, 0, u + (x1 - x0) * 8, tall * 16, 0x7F4A4736, 0x4A4736);
+        u = (turn % g_texTable->info[texGetId(298)].width) << 4;
+        SHADED_RECT(x0, y0, (x0 + x1) / 2, y1, u, 0, u + ((x1 - x0) << 2), tall << 4, 0x4A4736, 0x7F4A4736);
+        SHADED_RECT((x0 + x1) / 2, y0, x1, y1, u + ((x1 - x0) << 2), 0, u + ((x1 - x0) << 3), tall << 4, 0x7F4A4736, 0x4A4736);
     }
     {
         int turn, u;
@@ -255,9 +255,9 @@ void sub_145E40(int unused, float x, float y)
 
         sub_1ED50(texGetId(299));
         tall = g_texTable->info[texGetId(299)].height;
-        u = (turn % g_texTable->info[texGetId(299)].width) * 16;
-        SHADED_RECT(x0, y0, (x0 + x1) / 2, y1, u, 0, u + (x1 - x0) * 8, tall * 16, 0x4A4736, 0x7F4A4736);
-        SHADED_RECT((x0 + x1) / 2, y0, x1, y1, u + (x1 - x0) * 8, 0, u + (x1 - x0) * 16, tall * 16, 0x7F4A4736, 0x4A4736);
+        u = (turn % g_texTable->info[texGetId(299)].width) << 4;
+        SHADED_RECT(x0, y0, (x0 + x1) / 2, y1, u, 0, u + ((x1 - x0) << 3), tall << 4, 0x4A4736, 0x7F4A4736);
+        SHADED_RECT((x0 + x1) / 2, y0, x1, y1, u + ((x1 - x0) << 3), 0, u + ((x1 - x0) << 4), tall << 4, 0x7F4A4736, 0x4A4736);
     }
 
     /* a ring in the middle of the view, one round the lens, lines over everything */

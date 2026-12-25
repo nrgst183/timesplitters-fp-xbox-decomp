@@ -21,15 +21,15 @@ void __stdcall D3DDevice_DrawIndexedVertices(int type, int count, int indices);
 
 void sub_1C5D0(Mtx *m)
 {
-    unk_55FA40 = *m;
-    dword_55FAD0 = 1;
+    unk_55FA00.unk40 = *m;
+    unk_55FA00.changed = 1;
     sub_22520(m, 0);
 }
 
 void sub_1C6F0(Mtx *m)
 {
-    unk_55FA00 = *m;
-    dword_55FAD0 = 1;
+    unk_55FA00.camera = *m;
+    unk_55FA00.changed = 1;
     sub_22520(m, 1);
 }
 
@@ -44,31 +44,30 @@ int sub_1CD60(int value)
     return old;
 }
 
-extern int dword_55FB14;
 
-int sub_1E5B0(int v) { int old = dword_55FB28; dword_55FB28 = v; return old; }
+int sub_1E5B0(int v) { int old = unk_55FA00.unk128; unk_55FA00.unk128 = v; return old; }
 
 unsigned char sub_1E630(unsigned char v)
 {
     int old;
     sub_22FF0();
-    old = dword_55FB1C;
-    dword_55FB1C = v;
+    old = unk_55FA00.unk11C;
+    unk_55FA00.unk11C = v;
     return old;
 }
 
-int sub_1E650(int v) { int old = dword_55FB20; dword_55FB20 = v; return old; }
-float sub_1E660(float v) { float old = dword_55FB24; dword_55FB24 = v; return old; }
-void sub_1E680(unsigned int v) { dword_55FB18 = v; }
+int sub_1E650(int v) { int old = unk_55FA00.unk120; unk_55FA00.unk120 = v; return old; }
+float sub_1E660(float v) { float old = unk_55FA00.unk124; unk_55FA00.unk124 = v; return old; }
+void sub_1E680(unsigned int v) { unk_55FA00.unk118 = v; }
 
 void sub_1E690(int v)
 {
-    if (v != dword_55FB14)
+    if (v != unk_55FA00.unk114)
         sub_22FF0();
-    dword_55FB14 = v;
+    unk_55FA00.unk114 = v;
 }
 
-int sub_1E6B0(void) { return dword_55FB14; }
+int sub_1E6B0(void) { return unk_55FA00.unk114; }
 
 int texGetWidth(int texture)
 {
@@ -231,7 +230,7 @@ void sub_1C600(void)
 {
     int i;
     for (i = 0; i < 4; i++)
-        dword_55FAC0[i] = -1;
+        unk_55FA00.texture[i] = -1;
 }
 
 
@@ -256,11 +255,11 @@ void sub_1C620(int texture, int b, int c, int d, int e)
             dword_55FB7C[0] = &unk_563120[sub_22950()];
             break;
         }
-        dword_55FAC0[0] = texture;
-    } else if (texture != dword_55FAC0[0]) {
+        unk_55FA00.texture[0] = texture;
+    } else if (texture != unk_55FA00.texture[0]) {
         sub_22FF0();
         dword_55FB7C[0] = 0;
-        dword_55FAC0[0] = -1;
+        unk_55FA00.texture[0] = -1;
     }
 }
 
@@ -268,10 +267,10 @@ void sub_1C720(int texture)
 {
     if (texture < 0 || texture >= g_texTable->count || texture <= g_texTable->unk08)
         sub_1C620(texture, -1, -1, 0, 0);
-    else if (texture != dword_55FAC0[0]) {
+    else if (texture != unk_55FA00.texture[0]) {
         sub_22FF0();
         dword_55FB7C[0] = &g_texTable->info[texture];
-        dword_55FAC0[0] = texture;
+        unk_55FA00.texture[0] = texture;
     }
 }
 
@@ -279,13 +278,13 @@ void sub_1C780(int stage, int texture)
 {
     if (texture < 0 || texture >= g_texTable->count || texture <= g_texTable->unk08)
         texture = -1;
-    if (texture != dword_55FAC0[stage]) {
+    if (texture != unk_55FA00.texture[stage]) {
         sub_22FF0();
         if (texture != -1)
             dword_55FB7C[stage] = &g_texTable->info[texture];
         else
             dword_55FB7C[stage] = 0;
-        dword_55FAC0[stage] = texture;
+        unk_55FA00.texture[stage] = texture;
     }
 }
 
@@ -712,12 +711,12 @@ int sub_1CD90(int kind, int format, int effect, int count, int texture)
         }
         break;
     }
-    if (dword_55FB6C) {
-        dword_55FB74->format = vertex;
-        dword_55FB74->state = state;
-        dword_55FB74->primitive = primitive;
-        dword_55FB74->unk14 = kind;
-        dword_55FB74->texture = texture;
+    if (unk_55FA00.keep) {
+        unk_55FA00.kept->format = vertex;
+        unk_55FA00.kept->state = state;
+        unk_55FA00.kept->primitive = primitive;
+        unk_55FA00.kept->unk14 = kind;
+        unk_55FA00.kept->texture = texture;
         return 1;
     }
     sub_1C720(texture);
@@ -804,12 +803,12 @@ int sub_1D0B0(int format, int effect, int count, int texture)
         case 6: state = 0x400016; break;
         }
     }
-    if (dword_55FB6C) {
-        dword_55FB74->format = vertex;
-        dword_55FB74->state = state;
-        dword_55FB74->primitive = 6;
-        dword_55FB74->unk14 = 5;
-        dword_55FB74->texture = texture;
+    if (unk_55FA00.keep) {
+        unk_55FA00.kept->format = vertex;
+        unk_55FA00.kept->state = state;
+        unk_55FA00.kept->primitive = 6;
+        unk_55FA00.kept->unk14 = 5;
+        unk_55FA00.kept->texture = texture;
         return 1;
     }
     sub_1C720(texture);
@@ -828,19 +827,17 @@ int sub_1D0B0(int format, int effect, int count, int texture)
 
 void sub_1D380(void)
 {
-    if (dword_55FB64 || dword_55FB68) {
-        if (!dword_55FB6C) {
+    if (unk_55FA00.unk164 || unk_55FA00.unk168) {
+        if (!unk_55FA00.keep) {
             sub_2A320();
             sub_2A2D0(-1);
         }
-    } else if (!dword_55FB6C)
+    } else if (!unk_55FA00.keep)
         sub_459D0();
-    dword_55FB64 = 0;
-    dword_55FB68 = 0;
+    unk_55FA00.unk164 = 0;
+    unk_55FA00.unk168 = 0;
 }
 
-extern Vec4  dword_55FB2C, dword_55FB3C;
-extern float dword_55FB4C, dword_55FB50, dword_55FB54, dword_55FB58, dword_55FB5C, dword_55FB60;
 extern int dword_66540C, dword_665410, dword_665448;
 
 static __inline void setVec4(Vec4 *v, float x, float y, float z, float w)
@@ -857,7 +854,7 @@ int sub_1D3E0(int a, int texture, float width, float height, float c, float d, i
     int primitive, unk14;
     int vertex = 1;
     int state = 0x10;
-    if (dword_55FB20) {
+    if (unk_55FA00.unk120) {
         primitive = 5;
         unk14 = 0;
     } else {
@@ -866,39 +863,39 @@ int sub_1D3E0(int a, int texture, float width, float height, float c, float d, i
         vertex = 0x15;
         state = 0x54;
     }
-    if (dword_55FB1C != 1) {
+    if (unk_55FA00.unk11C != 1) {
         vertex |= 8;
         state |= 2;
     }
-    dword_55FB4C = width;
-    dword_55FB50 = height;
-    dword_55FB54 = c;
-    dword_55FB68 = 1;
-    dword_55FB58 = d;
-    if (dword_55FB6C) {
-        dword_55FB74->format = vertex;
-        dword_55FB74->state = state;
-        dword_55FB74->primitive = primitive;
-        dword_55FB74->unk14 = unk14;
-        dword_55FB74->texture = texture;
+    unk_55FA00.unk14C = width;
+    unk_55FA00.unk150 = height;
+    unk_55FA00.unk154 = c;
+    unk_55FA00.unk168 = 1;
+    unk_55FA00.unk158 = d;
+    if (unk_55FA00.keep) {
+        unk_55FA00.kept->format = vertex;
+        unk_55FA00.kept->state = state;
+        unk_55FA00.kept->primitive = primitive;
+        unk_55FA00.kept->unk14 = unk14;
+        unk_55FA00.kept->texture = texture;
         return 1;
     }
     sub_22FF0();
     dword_6652E0[0] = texture;
-    setVec4(&dword_665308, dword_55FB4C, dword_55FB50, dword_7B0CC0->mtx204[10] * dword_55FB54, dword_7E71C8->unk40 * dword_55FB58);
-    dword_665318.x = dword_55FB2C.x;
-    dword_665318.y = dword_55FB2C.y;
-    dword_665318.z = dword_55FB2C.z;
-    dword_665318.w = dword_55FB2C.w;
-    dword_665328.x = dword_55FB3C.x;
-    dword_665328.y = dword_55FB3C.y;
-    dword_665328.z = dword_55FB3C.z;
-    dword_665328.w = dword_55FB3C.w;
-    dword_665448 = dword_55FB18;
-    dword_665408 = dword_55FB28;
-    dword_66540C = dword_55FB1C == 1;
-    dword_665410 = dword_55FB20;
-    dword_665478 = dword_55FB24;
+    setVec4(&dword_665308, unk_55FA00.unk14C, unk_55FA00.unk150, dword_7B0CC0->mtx204[10] * unk_55FA00.unk154, dword_7E71C8->unk40 * unk_55FA00.unk158);
+    dword_665318.x = unk_55FA00.unk12C.x;
+    dword_665318.y = unk_55FA00.unk12C.y;
+    dword_665318.z = unk_55FA00.unk12C.z;
+    dword_665318.w = unk_55FA00.unk12C.w;
+    dword_665328.x = unk_55FA00.unk13C.x;
+    dword_665328.y = unk_55FA00.unk13C.y;
+    dword_665328.z = unk_55FA00.unk13C.z;
+    dword_665328.w = unk_55FA00.unk13C.w;
+    dword_665448 = unk_55FA00.unk118;
+    dword_665408 = unk_55FA00.unk128;
+    dword_66540C = unk_55FA00.unk11C == 1;
+    dword_665410 = unk_55FA00.unk120;
+    dword_665478 = unk_55FA00.unk124;
     sub_2A2D0(46);
     sub_2A310(0);
     return 1;
@@ -909,35 +906,35 @@ int sub_1DB90(int a, int texture, float width, float length)
 {
     int vertex = 5;
     int state = 0x3C;
-    dword_55FB60 = length;
-    dword_55FB64 = 1;
-    dword_55FB5C = width;
-    if (dword_55FB1C != 1) {
+    unk_55FA00.unk160 = length;
+    unk_55FA00.unk164 = 1;
+    unk_55FA00.unk15C = width;
+    if (unk_55FA00.unk11C != 1) {
         vertex = 0xD;
         state = 0x3E;
     }
-    if (dword_55FB6C) {
-        dword_55FB74->format = vertex;
-        dword_55FB74->state = state;
-        dword_55FB74->primitive = 6;
-        dword_55FB74->unk14 = 7;
-        dword_55FB74->texture = texture;
+    if (unk_55FA00.keep) {
+        unk_55FA00.kept->format = vertex;
+        unk_55FA00.kept->state = state;
+        unk_55FA00.kept->primitive = 6;
+        unk_55FA00.kept->unk14 = 7;
+        unk_55FA00.kept->texture = texture;
         return 1;
     }
     sub_22FF0();
     dword_6652E0[0] = texture;
-    setVec4(&dword_665308, 0.0f, 0.0f, 0.0f, dword_7E71C8->unk40 * dword_55FB60);
-    dword_665318.x = dword_55FB2C.x;
-    dword_665318.y = dword_55FB2C.y;
-    dword_665318.z = dword_55FB2C.z;
-    dword_665318.w = dword_55FB2C.w;
-    dword_665328.x = dword_55FB3C.x;
-    dword_665328.y = dword_55FB3C.y;
-    dword_665328.z = dword_55FB3C.z;
-    dword_665328.w = dword_55FB3C.w;
-    dword_665408 = dword_55FB28;
-    dword_665448 = dword_55FB18;
-    dword_66540C = dword_55FB1C == 1;
+    setVec4(&dword_665308, 0.0f, 0.0f, 0.0f, dword_7E71C8->unk40 * unk_55FA00.unk160);
+    dword_665318.x = unk_55FA00.unk12C.x;
+    dword_665318.y = unk_55FA00.unk12C.y;
+    dword_665318.z = unk_55FA00.unk12C.z;
+    dword_665318.w = unk_55FA00.unk12C.w;
+    dword_665328.x = unk_55FA00.unk13C.x;
+    dword_665328.y = unk_55FA00.unk13C.y;
+    dword_665328.z = unk_55FA00.unk13C.z;
+    dword_665328.w = unk_55FA00.unk13C.w;
+    dword_665408 = unk_55FA00.unk128;
+    dword_665448 = unk_55FA00.unk118;
+    dword_66540C = unk_55FA00.unk11C == 1;
     sub_2A2D0(47);
     sub_2A310(0);
     return 1;
@@ -946,12 +943,12 @@ int sub_1DB90(int a, int texture, float width, float length)
 /* a particle: one point where the card makes the square, otherwise its corners with their numbers */
 void sub_1D5F0(float x, float y, float z, unsigned int colour, float size, float angle, float unused)
 {
-    if (dword_55FB20) {
-        if (!dword_55FB6C)
+    if (unk_55FA00.unk120) {
+        if (!unk_55FA00.keep)
             sub_18EA0(5, 9, 18, 1);
         PUT(x); PUT(y); PUT(z); PUT_COLOUR(colour);
     } else {
-        if (!dword_55FB6C)
+        if (!unk_55FA00.keep)
             sub_18EA0(6, 29, 86, 4);
         PUT_COLOUR(-68); PUT(x); PUT(y); PUT(z); PUT_COLOUR(colour); PUT(angle - 1.5707964f); PUT(size);
         PUT_COLOUR(-67); PUT(x); PUT(y); PUT(z); PUT_COLOUR(colour); PUT(angle - 1.5707964f); PUT(size);
@@ -961,19 +958,19 @@ void sub_1D5F0(float x, float y, float z, unsigned int colour, float size, float
         dword_6B7AB4 += 2;
         dword_6B7AB8 += 2;
     }
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_459D0();
 }
 
 /* the same without a colour: one point where the card makes the square, otherwise its corners with their numbers */
 void sub_1D900(float x, float y, float z, float size, float angle)
 {
-    if (dword_55FB20) {
-        if (!dword_55FB6C)
+    if (unk_55FA00.unk120) {
+        if (!unk_55FA00.keep)
             sub_18EA0(5, 1, 16, 1);
         PUT(x); PUT(y); PUT(z);
     } else {
-        if (!dword_55FB6C)
+        if (!unk_55FA00.keep)
             sub_18EA0(6, 21, 84, 4);
         PUT_COLOUR(-68); PUT(x); PUT(y); PUT(z); PUT(angle - 1.5707964f); PUT(size);
         PUT_COLOUR(-67); PUT(x); PUT(y); PUT(z); PUT(angle - 1.5707964f); PUT(size);
@@ -983,11 +980,10 @@ void sub_1D900(float x, float y, float z, float size, float angle)
         dword_6B7AB4 += 2;
         dword_6B7AB8 += 2;
     }
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_459D0();
 }
 
-extern Mtx unk_55FA00;                  /* the camera */
 
 /* a streak from one point to another that faces us */
 void sub_1DD30(float x0, float y0, float z0, float x1, float y1, float z1, unsigned int colour)
@@ -1001,13 +997,13 @@ void sub_1DD30(float x0, float y0, float z0, float x1, float y1, float z1, unsig
     b.x = 0.0f;
     b.y = 1.0f;
     b.z = 0.0f;
-    matInvRotateVec(unk_55FA00.m[0], &a.x);
-    matInvRotateVec(unk_55FA00.m[0], &b.x);
+    matInvRotateVec(unk_55FA00.camera.m[0], &a.x);
+    matInvRotateVec(unk_55FA00.camera.m[0], &b.x);
     dx = x1 - x0;
     dy = y1 - y0;
     dz = z1 - z0;
-    s = (dx * a.x + dy * a.y + dz * a.z) * dword_55FB5C;
-    t = (dx * b.x + dy * b.y + dz * b.z) * dword_55FB5C;
+    s = (dx * a.x + dy * a.y + dz * a.z) * unk_55FA00.unk15C;
+    t = (dx * b.x + dy * b.y + dz * b.z) * unk_55FA00.unk15C;
     a.x *= t;
     a.y *= t;
     a.z *= t;
@@ -1038,13 +1034,13 @@ void sub_1DD30(float x0, float y0, float z0, float x1, float y1, float z1, unsig
     p[3].x -= b.x;
     p[3].y -= b.y;
     p[3].z -= b.z;
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_18EA0(6, 13, 61, 4);
     PUT(p[0].x); PUT(p[0].y); PUT(p[0].z); PUT_COLOUR(colour); PUT(0.0f); PUT(1.0f);
     PUT(p[1].x); PUT(p[1].y); PUT(p[1].z); PUT_COLOUR(colour); PUT(1.0f); PUT(1.0f);
     PUT(p[2].x); PUT(p[2].y); PUT(p[2].z); PUT_COLOUR(colour); PUT(1.0f); PUT(0.0f);
     PUT(p[3].x); PUT(p[3].y); PUT(p[3].z); PUT_COLOUR(colour); PUT(0.0f); PUT(0.0f);
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_459D0();
     dword_6B7AB0 += 2;
     dword_6B7AB4++;
@@ -1063,13 +1059,13 @@ void sub_1E1A0(float x0, float y0, float z0, float x1, float y1, float z1)
     b.x = 0.0f;
     b.y = 1.0f;
     b.z = 0.0f;
-    matInvRotateVec(unk_55FA00.m[0], &a.x);
-    matInvRotateVec(unk_55FA00.m[0], &b.x);
+    matInvRotateVec(unk_55FA00.camera.m[0], &a.x);
+    matInvRotateVec(unk_55FA00.camera.m[0], &b.x);
     dx = x1 - x0;
     dy = y1 - y0;
     dz = z1 - z0;
-    s = (dx * a.x + dy * a.y + dz * a.z) * dword_55FB5C;
-    t = (dx * b.x + dy * b.y + dz * b.z) * dword_55FB5C;
+    s = (dx * a.x + dy * a.y + dz * a.z) * unk_55FA00.unk15C;
+    t = (dx * b.x + dy * b.y + dz * b.z) * unk_55FA00.unk15C;
     a.x *= t;
     a.y *= t;
     a.z *= t;
@@ -1100,13 +1096,13 @@ void sub_1E1A0(float x0, float y0, float z0, float x1, float y1, float z1)
     p[3].x -= b.x;
     p[3].y -= b.y;
     p[3].z -= b.z;
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_18EA0(6, 5, 61, 4);
     PUT(p[0].x); PUT(p[0].y); PUT(p[0].z); PUT(0.0f); PUT(1.0f);
     PUT(p[1].x); PUT(p[1].y); PUT(p[1].z); PUT(1.0f); PUT(1.0f);
     PUT(p[2].x); PUT(p[2].y); PUT(p[2].z); PUT(1.0f); PUT(0.0f);
     PUT(p[3].x); PUT(p[3].y); PUT(p[3].z); PUT(0.0f); PUT(0.0f);
-    if (!dword_55FB6C)
+    if (!unk_55FA00.keep)
         sub_459D0();
     dword_6B7AB0 += 2;
     dword_6B7AB4++;
@@ -1115,14 +1111,14 @@ void sub_1E1A0(float x0, float y0, float z0, float x1, float y1, float z1)
 
 void sub_1E5C0(Vec3 *v)
 {
-    dword_55FB2C.x = v[0].x;
-    dword_55FB2C.y = v[0].y;
-    dword_55FB2C.z = v[0].z;
-    dword_55FB2C.w = 1.0f;
-    dword_55FB3C.x = v[1].x;
-    dword_55FB3C.y = v[1].y;
-    dword_55FB3C.z = v[1].z;
-    dword_55FB3C.w = 1.0f;
+    unk_55FA00.unk12C.x = v[0].x;
+    unk_55FA00.unk12C.y = v[0].y;
+    unk_55FA00.unk12C.z = v[0].z;
+    unk_55FA00.unk12C.w = 1.0f;
+    unk_55FA00.unk13C.x = v[1].x;
+    unk_55FA00.unk13C.y = v[1].y;
+    unk_55FA00.unk13C.z = v[1].z;
+    unk_55FA00.unk13C.w = 1.0f;
 }
 
 /* keep the vertices that follow. where: 0 memory of this frame, 1 and 2 kinds of memAlloc */
@@ -1136,10 +1132,10 @@ void sub_1E6C0(int *record, int where)
     r->primitive = 0;
     r->unk14 = -1;
     r->texture = -1;
-    dword_55FB74 = r;
-    dword_55FB78 = where;
-    dword_55FB6C = 1;
-    dword_55FB70 = g_vtxOut;
+    unk_55FA00.kept = r;
+    unk_55FA00.unk178 = where;
+    unk_55FA00.keep = 1;
+    unk_55FA00.unk170 = g_vtxOut;
     g_vtxOut = r->data;
 }
 
@@ -1293,7 +1289,6 @@ TexInfo *sub_1ECE0(int texture)
 
 void sub_1ED50(int texture) { sub_1C720(texture); }
 
-extern void *dword_55FAF0, *dword_55FAF4;       /* the screen and its depth buffer, while something else is the target */
 void  __stdcall D3DDevice_SetRenderTarget(void *target, void *depth);
 void *__stdcall D3DDevice_GetRenderTarget2(void);
 void *__stdcall D3DDevice_GetDepthStencilSurface2(void);
@@ -1305,27 +1300,27 @@ void sub_1EDE0(int target, int unused)
     if (target >= 0) {
         TexInfo *t;
         void *surface;
-        if (dword_55FAEC == -1) {
-            dword_55FAF0 = D3DDevice_GetRenderTarget2();
-            dword_55FAF4 = D3DDevice_GetDepthStencilSurface2();
+        if (unk_55FA00.unkEC == -1) {
+            unk_55FA00.unkF0 = D3DDevice_GetRenderTarget2();
+            unk_55FA00.unkF4 = D3DDevice_GetDepthStencilSurface2();
         }
         t = &g_texTable->info[target];
         surface = D3DTexture_GetSurfaceLevel2(t, 0);
         if (t->unk24 <= dword_4E8CF0 && t->unk28 <= dword_4E8CF4)
-            D3DDevice_SetRenderTarget(surface, dword_55FAF4);
+            D3DDevice_SetRenderTarget(surface, unk_55FA00.unkF4);
         else
             D3DDevice_SetRenderTarget(surface, 0);
         D3DResource_Release(surface);
-        dword_55FAD4 = t->unk24;
-        dword_55FAD8 = t->unk28;
-        sub_1A010(0, 0, dword_55FAD4, dword_55FAD8);
-        dword_55FAEC = target;
+        unk_55FA00.width = t->unk24;
+        unk_55FA00.height = t->unk28;
+        sub_1A010(0, 0, unk_55FA00.width, unk_55FA00.height);
+        unk_55FA00.unkEC = target;
     } else if (target < -1) {
         TexInfo *t;
         void *surface;
-        if (dword_55FAEC == -1) {
-            dword_55FAF0 = D3DDevice_GetRenderTarget2();
-            dword_55FAF4 = D3DDevice_GetDepthStencilSurface2();
+        if (unk_55FA00.unkEC == -1) {
+            unk_55FA00.unkF0 = D3DDevice_GetRenderTarget2();
+            unk_55FA00.unkF4 = D3DDevice_GetDepthStencilSurface2();
         }
         switch (target) {
         case -2:
@@ -1342,22 +1337,22 @@ void sub_1EDE0(int target, int unused)
             break;                      /* t is not set in the original either */
         }
         surface = D3DTexture_GetSurfaceLevel2(t, 0);
-        D3DDevice_SetRenderTarget(surface, dword_55FAF4);
+        D3DDevice_SetRenderTarget(surface, unk_55FA00.unkF4);
         D3DResource_Release(surface);
-        dword_55FAD4 = dword_4E8CF0;
-        dword_55FAD8 = dword_4E8CF4;
-        sub_1A010(0, 0, dword_55FAD4, dword_55FAD8);
-        dword_55FAEC = target;
-    } else if (dword_55FAEC != -1) {
-        D3DDevice_SetRenderTarget(dword_55FAF0, dword_55FAF4);
-        dword_55FAD4 = dword_4E8CF0;
-        dword_55FAD8 = dword_4E8CF4;
-        sub_1A010(0, 0, dword_55FAD4, dword_55FAD8);
-        if (dword_55FAF0)
-            D3DResource_Release(dword_55FAF0);
-        if (dword_55FAF4)
-            D3DResource_Release(dword_55FAF4);
-        dword_55FAEC = -1;
+        unk_55FA00.width = dword_4E8CF0;
+        unk_55FA00.height = dword_4E8CF4;
+        sub_1A010(0, 0, unk_55FA00.width, unk_55FA00.height);
+        unk_55FA00.unkEC = target;
+    } else if (unk_55FA00.unkEC != -1) {
+        D3DDevice_SetRenderTarget(unk_55FA00.unkF0, unk_55FA00.unkF4);
+        unk_55FA00.width = dword_4E8CF0;
+        unk_55FA00.height = dword_4E8CF4;
+        sub_1A010(0, 0, unk_55FA00.width, unk_55FA00.height);
+        if (unk_55FA00.unkF0)
+            D3DResource_Release(unk_55FA00.unkF0);
+        if (unk_55FA00.unkF4)
+            D3DResource_Release(unk_55FA00.unkF4);
+        unk_55FA00.unkEC = -1;
     }
 }
 
@@ -1512,7 +1507,7 @@ void sub_1FFE0(int *record)
     int size = (char *)g_vtxOut - data;
     void *copy;
     r->size = size;
-    switch (dword_55FB78) {
+    switch (unk_55FA00.unk178) {
     case 0: copy = dbAlloc(size); break;
     case 1: copy = memAlloc(size, 1); break;
     case 2: copy = memAlloc(size, 2); break;
@@ -1520,9 +1515,9 @@ void sub_1FFE0(int *record)
     }
     r->data = copy;
     sub_245C0(copy, data, size);
-    g_vtxOut = dword_55FB70;
-    dword_55FB70 = 0;
-    dword_55FB6C = 0;
+    g_vtxOut = unk_55FA00.unk170;
+    unk_55FA00.unk170 = 0;
+    unk_55FA00.keep = 0;
     memFree(data);
 }
 
@@ -1535,7 +1530,7 @@ void sub_20060(int *record)
     switch (r->unk14) {
     case 0:
     case 6:
-        sub_1D3E0(count, r->texture, dword_55FB4C, dword_55FB50, dword_55FB54, dword_55FB58, 0, 1);
+        sub_1D3E0(count, r->texture, unk_55FA00.unk14C, unk_55FA00.unk150, unk_55FA00.unk154, unk_55FA00.unk158, 0, 1);
         sub_18EA0(r->primitive, r->format, r->state, count);
         sub_245C0(g_vtxOut, r->data, r->size);
         g_vtxOut = (float *)((char *)g_vtxOut + r->size);
@@ -1543,7 +1538,7 @@ void sub_20060(int *record)
         sub_1D380();
         break;
     case 7:
-        sub_1DB90(count, r->texture, dword_55FB5C, dword_55FB60);
+        sub_1DB90(count, r->texture, unk_55FA00.unk15C, unk_55FA00.unk160);
         sub_18EA0(r->primitive, r->format, r->state, count);
         sub_245C0(g_vtxOut, r->data, r->size);
         g_vtxOut = (float *)((char *)g_vtxOut + r->size);
@@ -1592,12 +1587,12 @@ void sub_204F0(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1, i
     c = swapBytes(colour);
     sub_2A2D0(18);
     sub_2A310(0);
-    dword_6652E0[0] = dword_55FAC0[0];
+    dword_6652E0[0] = unk_55FA00.texture[0];
     dword_665478 = (float)width;
-    u0 *= texGetWidth(dword_55FAC0[0]);
-    u1 *= texGetWidth(dword_55FAC0[0]);
-    v0 *= texGetHeight(dword_55FAC0[0]);
-    v1 *= texGetHeight(dword_55FAC0[0]);
+    u0 *= texGetWidth(unk_55FA00.texture[0]);
+    u1 *= texGetWidth(unk_55FA00.texture[0]);
+    v0 *= texGetHeight(unk_55FA00.texture[0]);
+    v1 *= texGetHeight(unk_55FA00.texture[0]);
     sub_1F7B0((float)(x0 - half), (float)(y0 - half), (float)(x1 - half), (float)(y1 - half), z, u0, v0, u1, v1, c, c, c, c);
     sub_1F7B0((float)(x0 - half), (float)(y0 + half), (float)(x1 - half), (float)(y1 + half), z, u0, v0, u1, v1, c, c, c, c);
     sub_1F7B0((float)(x0 + half), (float)(y0 - half), (float)(x1 + half), (float)(y1 - half), z, u0, v0, u1, v1, c, c, c, c);
@@ -1614,10 +1609,10 @@ void sub_20760(int texture, int target, int u0, int v0, int u1, int v1, int x0, 
 /* sub_201A0 that draws only inside its rectangle */
 void sub_20770(int texture, int target, int u0, int v0, int u1, int v1, int x0, int y0, int x1, int y1, int unused, unsigned int colour)
 {
-    int left = dword_55FADC;
-    int top = dword_55FAE0;
-    int right = dword_55FAE4;
-    int bottom = dword_55FAE8;
+    int left = unk_55FA00.unkDC;
+    int top = unk_55FA00.unkE0;
+    int right = unk_55FA00.unkE4;
+    int bottom = unk_55FA00.unkE8;
 
     sub_1A010(x0, y0, x1, y1);
     sub_201A0(texture, target, u0, v0, u1, v1, x0, y0, x1, y1, unused, colour);

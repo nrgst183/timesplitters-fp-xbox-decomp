@@ -38,27 +38,36 @@ static void sub_48590(Vec3 *normal, Vec3 *u, Vec3 *point, Vec3 *centre, Vec3 *v)
     }
 }
 
-/* is t between the two ends, whichever comes first? */
-#define BETWEEN(t, end0, end1) ((end1) >= (end0) ? (t) >= (end0) && (t) <= (end1) : (t) >= (end1) && (t) <= (end0))
+/* one more point on the side, at t. A macro is a guess: the original has the step in each arm (48E53, 48F07, 48F58: the last test of the first arm jumps into the second one's; with one test for both
+   the parameter dir comes in a register and 183 instructions differ) */
+#define HIT_SIDE(t) { \
+    times[n] = (t) * scale; \
+    points[n].x = times[n] * dir->x + from->x; \
+    points[n].y = times[n] * dir->y + from->y; \
+    points[n].z = times[n] * dir->z + from->z; \
+    sub_48590(&normals[n], &u, &points[n], centre, &v); \
+    n++; \
+}
 
 /* where a line meets a cylinder: up to two points, their distances along dir and the directions of the surface there; returns how many.
-   NONMATCHING: 276 instructions (87 without slots and registers): ours takes dir in ecx, the original on the stack; registers and slots follow. difftest.py says DIFFERENT for that reason; with the same logical arguments
-   the present text is the same in 1,000 own runs on made-up valid records (all 565 instructions, 105 of 107 planted mistakes seen): a check with scratch tools, no verdict */
+   NONMATCHING: 12 instructions, none besides stack words and registers: inside, root and the pointer to a point lie in the word of length instead of that of radiusSquare, and `from` is read
+   back last behind the first call (48ED0). Orders of all sums and products are the original's. c in two steps is seen by what it does: in one line it is carried into the product and the y
+   of the points n takes dir first (48D71, 48E82, 48F84). Differential test: SAME with seeds 1, 77 and 5303 (98% executed); 400 valid records the same (all of the code) */
 static int sub_486C0(Vec3 *from, Vec3 *dir, Vec3 *axis, Vec3 *centre, float radiusSquare, float length, float *times, Vec3 *points, Vec3 *normals)
 {
     float scale = 0.0f, half = length * 0.5f;
     Vec3 w, v, u, way, d, at;
-    float square, inverse, t0, t1, a, b, inside;
+    float square, inverse, t0, t1, a, b, c, inside, root;
     int n;
 
     w.x = axis->x;
     w.y = axis->y;
     w.z = axis->z;
     sub_1512B0((Vec4 *)&u, (Vec4 *)&v, (Vec4 *)&w, 0);
-    way.x = dir->x * u.x + (dir->y * u.y + dir->z * u.z);
-    way.y = dir->x * v.x + (dir->y * v.y + dir->z * v.z);
-    way.z = dir->x * w.x + (dir->y * w.y + dir->z * w.z);
-    square = way.x * way.x + way.y * way.y + way.z * way.z;
+    way.x = DOT_XYZ(*dir, u);
+    way.y = DOT_XYZ(*dir, v);
+    way.z = DOT_XYZ(*dir, w);
+    square = DOT_XYZ(way, way);
     if (square > 0.000001f) {
         scale = 1.0f / (float)sqrt(square);
         way.x *= scale;
@@ -68,9 +77,9 @@ static int sub_486C0(Vec3 *from, Vec3 *dir, Vec3 *axis, Vec3 *centre, float radi
     d.x = from->x - centre->x;
     d.y = from->y - centre->y;
     d.z = from->z - centre->z;
-    at.x = d.x * u.x + d.y * u.y + d.z * u.z;
-    at.y = d.x * v.x + d.y * v.y + d.z * v.z;
-    at.z = d.x * w.x + d.y * w.y + d.z * w.z;
+    at.x = DOT_XYZ(d, u);
+    at.y = DOT_XYZ(d, v);
+    at.z = DOT_XYZ(d, w);
     if (absf(way.z) >= 0.999999f) {
         /* along the axis: only the two ends */
         if (at.x * at.x + at.y * at.y <= radiusSquare) {
@@ -98,11 +107,13 @@ static int sub_486C0(Vec3 *from, Vec3 *dir, Vec3 *axis, Vec3 *centre, float radi
             return 0;
         a = way.x * way.x + way.y * way.y;
         b = at.x * way.x + at.y * way.y;
-        inside = b * b - (at.x * at.x + at.y * at.y - radiusSquare) * a;
+        c = at.x * at.x + at.y * at.y;
+        c -= radiusSquare;
+        inside = b * b - c * a;
         if (inside < 0.0f)
             return 0;
         if (inside > 0.0f) {
-            float root = (float)sqrt(inside);
+            root = (float)sqrt(inside);
             times[0] = (-b - root) * (scale / a);
             times[1] = (root - b) * (scale / a);
             points[0].x = times[0] * dir->x + from->x;
@@ -145,53 +156,53 @@ static int sub_486C0(Vec3 *from, Vec3 *dir, Vec3 *axis, Vec3 *centre, float radi
         points[n].y = times[n] * dir->y + from->y;
         points[n].z = times[n] * dir->z + from->z;
         n++;
-        if (n == 2)
-            return 2;
     }
+    if (n == 2)
+        return 2;
     a = way.x * way.x + way.y * way.y;
     b = at.x * way.x + at.y * way.y;
-    inside = b * b - (at.x * at.x + at.y * at.y - radiusSquare) * a;
+    c = at.x * at.x + at.y * at.y;
+    c -= radiusSquare;
+    inside = b * b - c * a;
     if (inside < 0.0f)
         return 0;
     if (inside > 0.0f) {
-        float root = (float)sqrt(inside);
-        float t = (-b - root) * (1.0f / a);
-        if (BETWEEN(t, t0, t1)) {
-            times[n] = t * scale;
-            points[n].x = times[n] * dir->x + from->x;
-            points[n].y = times[n] * dir->y + from->y;
-            points[n].z = times[n] * dir->z + from->z;
-            sub_48590(&normals[n], &u, &points[n], centre, &v);
-            n++;
+        float t;
+
+        root = (float)sqrt(inside);
+        inverse = 1.0f / a;     /* the word of 1 / way.z in the original (48E2D) */
+        t = (-b - root) * inverse;
+        if (t1 >= t0) {
+            if (t >= t0 && t <= t1)
+                HIT_SIDE(t)
+        } else {
+            if (t >= t1 && t <= t0)
+                HIT_SIDE(t)
         }
         if (n == 2)
             return 2;
-        t = (root - b) * (1.0f / a);
-        if (BETWEEN(t, t0, t1)) {
-            times[n] = t * scale;
-            points[n].x = times[n] * dir->x + from->x;
-            points[n].y = times[n] * dir->y + from->y;
-            points[n].z = times[n] * dir->z + from->z;
-            sub_48590(&normals[n], &u, &points[n], centre, &v);
-            n++;
+        t = (root - b) * inverse;
+        if (t1 >= t0) {
+            if (t >= t0 && t <= t1)
+                HIT_SIDE(t)
+        } else {
+            if (t >= t1 && t <= t0)
+                HIT_SIDE(t)
         }
     } else {
         float t = -(b / a);
-        if (BETWEEN(t, t0, t1)) {
-            times[n] = t * scale;
-            points[n].x = times[n] * dir->x + from->x;
-            points[n].y = times[n] * dir->y + from->y;
-            points[n].z = times[n] * dir->z + from->z;
-            sub_48590(&normals[n], &u, &points[n], centre, &v);
-            n++;
+        if (t1 >= t0) {
+            if (t >= t0 && t <= t1)
+                HIT_SIDE(t)
+        } else {
+            if (t >= t1 && t <= t0)
+                HIT_SIDE(t)
         }
     }
     return n;
 }
 
-/* the first point ahead where a line meets the cylinder between a and b, and the direction of the surface there.
-   NONMATCHING: only the call of sub_486C0, which takes dir on the stack in the original and in ecx here (4 instructions; registers follow from it). Differential test: INCOMPLETE (81% executed, its callee takes other registers), 200 runs the same
-   with seeds 1, 77 and 5303 */
+/* the first point ahead where a line meets the cylinder between a and b, and the direction of the surface there */
 int sub_48FE0(Vec3 *from, Vec3 *dir, Vec3 *a, Vec3 *b, float radiusSquare, Vec3 *point, Vec3 *normal)
 {
     float times[2] = { 1.0f, 1.0f };
