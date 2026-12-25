@@ -1,6 +1,7 @@
 """Compile src/ with the XDK compiler and compare each function with the original XBE.
 
 usage: python tools/check.py [-v] [-q] [--json FILE] [path/to/file.c ...] [function ...]
+       python tools/check.py [-v] [-q] [--json FILE] --all      everything in src/; without a name and without --all nothing is done (exit code 2)
 
 Every relocation is resolved to an original address and patched in, so a MATCH means every byte equals
 the original, call targets and data addresses included. Names come from config/symbols.txt and
@@ -398,10 +399,16 @@ def data_check(objects, addr, read):
             if bad: out.append((rel, f"{va:#x} {name.lstrip('_')} ({len(body)} bytes): {bad}"))
     return out, checked
 
+def asked(a, doc, options, full=True):
+    """the exit code when these arguments start nothing: the usage was asked for, an option is unknown, or (full) nothing is named and --all is not there. None: go on. Comes before anything is counted or compiled"""
+    if "--help" in a or "-h" in a: print(doc); print("NOT PROCESSED: only the usage was asked for"); return 0
+    odd = [x for x in a if x.startswith("-") and x not in options]; named = [x for x in a if not x.startswith("-")]
+    if odd: print(f"NOT PROCESSED: unknown or unfinished option: {' '.join(odd)}; --help tells the usage"); return 2
+    if full and bool(named) == ("--all" in a): print("NOT PROCESSED: " + ("--all and a name exclude each other" if named else "nothing is named; the full run is --all, --help tells the usage")); return 2
 def main():
     args = sys.argv[1:]; verbose = "-v" in args; quiet = "-q" in args; out = None
     if "--json" in args: i = args.index("--json"); out = args[i + 1]; del args[i:i + 2]
-    args = [a for a in args if a not in ("-v", "-q")]
+    args = [a for a in args if a not in ("-v", "-q", "--all")]
     only = [os.path.abspath(a).lower() for a in args if a.endswith((".c", ".cpp"))]; want = [a for a in args if not a.endswith((".c", ".cpp"))]
     paths = sources(only); rows, problems = check_all(paths, want); have = {os.path.abspath(p).lower() for p in paths}
     lost = [f"no such source file: {a}" for a in args if a.endswith((".c", ".cpp")) and os.path.abspath(a).lower() not in have] + [f"no such function there: {n}" for n in want if n not in {r["name"] for r in rows}]
@@ -422,4 +429,6 @@ def main():
     if lost: print(f"INCOMPLETE: NOT PROCESSED, {len(lost)} of {len(args)} asked for: " + "; ".join(lost)); return 2
     return 1 if ok != len(rows) or any(k != "WARNING" for k, _, _ in problems) else 0
 if __name__ == "__main__":
+    a = sys.argv[1:]; k = a.index("--json") if "--json" in a[:-1] else len(a); end = asked(a[:k] + a[k + 2:], __doc__, ("-v", "-q", "--all"))
+    if end is not None: sys.exit(end)
     count_first(sources([os.path.abspath(a).lower() for a in sys.argv[1:] if a.endswith((".c", ".cpp"))])); slots.take("check"); sys.exit(main())

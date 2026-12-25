@@ -884,7 +884,7 @@ void sub_3133E0(Menu *menu)
     sub_716D0(54);
     for (i = 0; i < 4; i++)
         menuAddOptionValue((int)sub_3D7B0(dword_52D1A8[i].text), dword_52D1A8[i].value);
-    menuBindValue(&dword_7844A8->unk00224);
+    menuBindValue(&dword_7844A8->weather);
     sub_783D0();
 
     sub_79DE0(sub_3D7B0(2758), -1, 0x800, 0, 0);

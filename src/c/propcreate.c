@@ -145,8 +145,8 @@ void sub_9EB60(Prop *p, Vec3 *half, Vec3 *centre)
                         m = objGetMatrix(obj, parts[part->child].matrix);
                     break;
                 case 2:
-                    if (part->unk4A >= 0)
-                        m = objGetMatrix(obj, parts[part->unk4A].matrix);
+                    if (part->parent >= 0)
+                        m = objGetMatrix(obj, parts[part->parent].matrix);
                     break;
                 }
             }
@@ -252,7 +252,7 @@ void sub_9F900(Prop *dst, Prop *src)
     dst->unk032 = src->unk032;
     memcpy(&dst->unk2B4, &src->unk2B4, 36);
     for (i = 0; i < 9; i++)
-        dst->unk234[i] = src->unk234[i];
+        dst->closestLight[i] = src->closestLight[i];
     dst->obj->shownParts = src->obj->shownParts;
     sub_9F850(dst, src);
 }

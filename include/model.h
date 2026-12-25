@@ -157,13 +157,13 @@ typedef struct Bones {          /* size unknown; indices of special parts */
     union {                     /* 0x0C */
         int   part[19];         /* numbers of special parts, sub_9F5A0 */
         struct {
-            int   unk0C[3];
-            int   unk18;        /* 0x18 */
+            int   unk0C[3];     /* 0x0C base, spine, chest: the first three parts (sub_8FB20); spine and chest are guesses */
+            int   neck;         /* 0x18 */
             int   unk1C[4];
-            int   hand[2];      /* 0x2C matrix of each hand(?), sub_1BB2F0 */
+            int   hand[2];      /* 0x2C matrix of each hand, sub_1BB2F0; which one is left is not shown */
             int   unk34[7];
             int   unk50;        /* 0x50 */
-            int   unk54;
+            int   head;         /* 0x54 the hat hangs on it, sub_C30A0. Names: TS2 demo (A), sub_8FB20 */
         };
     };
     int   jaw;                  /* 0x58 */

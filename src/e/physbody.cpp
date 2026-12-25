@@ -3962,7 +3962,7 @@ void sub_1719E0(void)
             prop = sub_1656B0(b->unk1E4);
             if (prop) {
                 prop->flags018 |= 0x40;
-                if ((S32(prop, 0x0C) | prop->room) & 0xFFFF)
+                if ((prop->unk00C | prop->room) & 0xFFFF)
                     b->unk1BC = dword_7DE318;
                 sub_2572A0(prop, 1);
                 if (!(b->flags & 0x10000)) {

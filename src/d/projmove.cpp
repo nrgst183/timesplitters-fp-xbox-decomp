@@ -394,7 +394,7 @@ void sub_E8ED0(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out)
     if (found)
         sub_8CC20(near5, pos, room, 3, 0);
     for (i = 0; i < 3; i++)
-        o->prop->unk234[i + 3] = near5[i]->light;
+        o->prop->closestLight[i + 3] = near5[i]->light;
     for (i = 0; i < 3; i++) {
         if (near5[i]->light >= 0) {
             Projectile *p = &g_projectiles[near5[i]->light];
@@ -1869,9 +1869,9 @@ static void sub_E91F0(Projectile *p)
                     if (chr->prop->roomNum == rooms[j])
                         near = 1;
                 if (near) {
-                    float x = chr->unkBB4.x - p->unk01C.x;
-                    float y = chr->unkBB4.y - p->unk01C.y;
-                    float z = chr->unkBB4.z - p->unk01C.z;
+                    float x = chr->neckPos.x - p->unk01C.x;
+                    float y = chr->neckPos.y - p->unk01C.y;
+                    float z = chr->neckPos.z - p->unk01C.z;
                     float square = z * z + y * y + x * x;
 
                     if (square < (hostile ? 900.0f : 225.0f)) {
@@ -3450,8 +3450,8 @@ void sub_F6600(Projectile *p)
 }
 
 #define ALONG (&FIELD(Vec3, p, 0x64))       /* the way it flies, a length for one tick (guess) */
-#define SIDE (&FIELD(Vec3, p, 0x1C4))       /* two directions across it, sub_E0F30 */
-#define UP (&FIELD(Vec3, p, 0x1D0))
+#define SIDE (&p->side)       /* two directions across it, sub_E0F30 */
+#define UP (&p->up)
 
 static __forceinline void cross(Vec3 *out, Vec3 *a, Vec3 *b)
 {
@@ -4017,14 +4017,14 @@ static void sub_E81B0(Projectile *p)
         for (i = 0; i < dword_7B54E0[rooms[j]]; i++) {
             Prop *prop = dword_7B5F00[rooms[j]][i];
 
-            if (prop && !(prop->flags & 0x80000000) && prop != FIELD(Prop *, p, 0x10C)
-                && !(prop->kind == 8 && prop->chr && sub_D6D00(FIELD(short, prop->chr, 0x4A)))) {
+            if (prop && !(prop->flags & 0x80000000) && prop != p->unk10C
+                && !(prop->kind == 8 && prop->chr && sub_D6D00(prop->chr->unk04A))) {
                 Vec3 at;
                 float dx, dz, square;
 
-                at.x = FIELD(Vec3, prop, 0x1A8).x + prop->pos.x;
-                at.y = FIELD(Vec3, prop, 0x1A8).y + prop->pos.y;
-                at.z = FIELD(Vec3, prop, 0x1A8).z + prop->pos.z;
+                at.x = prop->centre.x + prop->pos.x;
+                at.y = prop->centre.y + prop->pos.y;
+                at.z = prop->centre.z + prop->pos.z;
                 dz = at.z - p->unk01C.z;
                 dx = at.x - p->unk01C.x;
                 square = dx * dx + dz * dz;
@@ -4775,7 +4775,7 @@ void sub_F2B80(Projectile *p)
 
                 if (p->prop)
                     p->prop->unk0D0 *= part;
-                S32(p, 0x198)++;
+                p->bounces++;
                 along = (p->way.x * normal.x) + (p->way.z * normal.z) + (p->way.y * normal.y);
                 p->way.x = (along * -2.0f) * normal.x + p->way.x;
                 p->way.y = (along * -2.0f) * normal.y + p->way.y;
@@ -4788,7 +4788,7 @@ void sub_F2B80(Projectile *p)
                     p->way.y *= inv;
                     p->way.z *= inv;
                 }
-                switch (S32(p, 0x198)) {
+                switch (p->bounces) {
                 case 1:
                     sub_217B0(3380, &p->unk01C);
                     break;
@@ -4868,7 +4868,7 @@ void sub_F2B80(Projectile *p)
             fxSetPos(*fx, &p->unk01C);
         }
     }
-    if (p->type == 13 && hit && S32(p, 0x198) == 1) {
+    if (p->type == 13 && hit && p->bounces == 1) {
         Prop *prop = p->unk108;
         Chr *chr = p->target;
         int room, flags, by, a;
@@ -4890,7 +4890,7 @@ void sub_F2B80(Projectile *p)
         seconds = p->unk088;
         room = p->room;
         flags = p->flags;
-        a = S32(p, 8);
+        a = p->gun;
         by = p->unk100;
         if (hit->kind == 8) {
             sub_F2AB0(p, hit, &at, &normal);
@@ -4899,12 +4899,12 @@ void sub_F2B80(Projectile *p)
         }
         made = sub_EA9C0(13, &start, &v, seconds, prop, chr, by, 0, room, flags, a, 0.0f);
         if (made) {
-            S32(made, 0x198) = 1;
+            made->bounces = 1;
             made->first = 0;
         }
         made = sub_EA9C0(13, &start, &d, seconds, prop, chr, by, 0, room, flags, a, 0.0f);
         if (made) {
-            S32(made, 0x198) = 1;
+            made->bounces = 1;
             made->first = 0;
         }
     }
@@ -5382,8 +5382,8 @@ void sub_EAD10(Projectile *p)
                 p->owner = hit;
                 hit->flags |= 0x10000;
                 p->part = parts[sub_D6A80()].matrix;
-                if (p->part < 0 && parts[sub_D6A80()].unk4A >= 0)
-                    p->part = parts[parts[sub_D6A80()].unk4A].matrix;
+                if (p->part < 0 && parts[sub_D6A80()].parent >= 0)
+                    p->part = parts[parts[sub_D6A80()].parent].matrix;
                 if (p->part < 0 && parts[sub_D6A80()].child >= 0)
                     p->part = parts[parts[sub_D6A80()].child].matrix;
                 if (!(hit->flags & 0x200000))
@@ -6032,8 +6032,8 @@ done:
                     i = sub_D6A80();
                     p->part = parts[i].matrix;
                     p->owner->flags |= 0x10000;
-                    if (p->part < 0 && parts[sub_D6A80()].unk4A >= 0)
-                        p->part = parts[parts[sub_D6A80()].unk4A].matrix;
+                    if (p->part < 0 && parts[sub_D6A80()].parent >= 0)
+                        p->part = parts[parts[sub_D6A80()].parent].matrix;
                     if (p->part < 0 && parts[sub_D6A80()].child >= 0)
                         p->part = parts[parts[sub_D6A80()].child].matrix;
                     if (!(hit->flags & 0x200000))
@@ -6234,7 +6234,7 @@ float sub_E1FA0(Projectile *p, Vec3 *out)
         to.y = p->goal->centre.y + p->goal->pos.y;
         to.z = p->goal->centre.z + p->goal->pos.z;
         if (p->goal->kind == 8)
-            to.y = p->goal->chr->unkBB4.y - 0.2f;
+            to.y = p->goal->chr->neckPos.y - 0.2f;
         p->unk1AC = 10;
         out->x = to.x - p->unk01C.x;
         out->y = to.y - p->unk01C.y;
@@ -6958,10 +6958,10 @@ static __forceinline void vecAdd(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = a->z + b->z;
 }
 
-/* the ball of light at the muzzle of a gun that charges, and fifty sparks that fly to its middle: the draw function of a prop */
-/* NONMATCHING: 1 of 850 instructions: the pointer to the camera is loaded three instructions too early (0xE6109). The pull is written out in the three lines of the speed:
-   as a variable the compiler works out the two quotients in the other order;
-   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). 300 runs on made-up valid records, 99% of the code executed: none different */
+#define PER_SECOND(x) ((1.0f / dword_4E8CEC) * (x))
+
+/* the ball of light at the muzzle of a gun that charges, and fifty sparks that fly to its middle: the draw function of a prop.
+   That it uses WRAP_ANGLE, with these brackets, and RADIANS is a guess: with WRAP_ANGLE bracketed as d/hud.c once had it the load at 0xE6109 stands elsewhere */
 void sub_E5E60(Prop *prop)
 {
     int blend = sub_19650(2);
@@ -6995,10 +6995,10 @@ void sub_E5E60(Prop *prop)
 
         sub_2446F0(prop, &pos);
         pitch = prop->unk0C0 + unit->unk1C;
-        pitch = pitch - (float)floor((pitch - -180.0f) * 0.0027777778f) * 360.0f;
+        pitch = WRAP_ANGLE(pitch);
         yaw = prop->heading + unit->unk24;
-        yaw = yaw - (float)floor((yaw - -180.0f) * 0.0027777778f) * 360.0f;
-        angle = SINE_INDEX(1.5707964f - yaw * 0.017453292f);
+        yaw = WRAP_ANGLE(yaw);
+        angle = SINE_INDEX(1.5707964f - RADIANS(yaw));
         dir.x = dword_7A38A0[(angle + 512) & 0x7FF];
         dir.y = 0.0f;
         dir.z = dword_7A38A0[angle & 0x7FF];
@@ -7040,12 +7040,12 @@ void sub_E5E60(Prop *prop)
             if (!(square > 0.2f))
                 square = 0.2f;
             force = 1.0f / square;
-            spark->speed.x += spark->pos.x * (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f);
-            spark->speed.y += (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f) * spark->pos.y;
-            spark->speed.z += spark->pos.z * (((1.0f / dword_4E8CEC) * force) * dword_4E794C * -100.0f);
-            spark->pos.x += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.x;
-            spark->pos.y += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.y;
-            spark->pos.z += ((1.0f / dword_4E8CEC) * dword_4E794C) * spark->speed.z;
+            spark->speed.x += spark->pos.x * (PER_SECOND(force) * dword_4E794C * -100.0f);
+            spark->speed.y += (PER_SECOND(force) * dword_4E794C * -100.0f) * spark->pos.y;
+            spark->speed.z += spark->pos.z * (PER_SECOND(force) * dword_4E794C * -100.0f);
+            spark->pos.x += PER_SECOND(dword_4E794C) * spark->speed.x;
+            spark->pos.y += PER_SECOND(dword_4E794C) * spark->speed.y;
+            spark->pos.z += PER_SECOND(dword_4E794C) * spark->speed.z;
             sub_2446F0(prop, &pos);
             at.x = spark->pos.x + pos.x;
             at.y = spark->pos.y + pos.y;

@@ -192,7 +192,7 @@ void sub_2102D0(Prop *prop)
         case 'HGZ1':
             vecCopy(&pos, sub_877C0(19, 0));
             pos.y -= 0.5f;
-            sub_352120(prop, 'sc1j', 1, prop->obj->bones->unk18, &pos);
+            sub_352120(prop, 'sc1j', 1, prop->obj->bones->neck, &pos);
             break;
         case 'HGZ2':
             vecCopy(&pos, sub_877C0(19, 1));
@@ -981,7 +981,7 @@ void sub_212060(void)
         playerSetState(player, 2);
         chr->unkC04 = 0;
         sub_A5CE0(control, 3, 0);
-        chr->unkBFC = sub_C3E60((Vec3 *)&player->unk0A8, player->unk080, dword_53A3C8[chr->type48].unk24,
+        chr->floorHeight = sub_C3E60((Vec3 *)&player->unk0A8, player->height, dword_53A3C8[chr->type48].unk24,
                                     &chr->unkC00, 0, 1);
         control->state = 0;
     }

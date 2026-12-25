@@ -90,9 +90,8 @@ void sub_34C0D0(int *target, int kind)
 /* draws the picture into a part of the target: a wave that goes up through it, the colour behind it, four bars that roll down, lines,
    and while it starts the specks from (fromX, fromY).
    The original takes x + height for the lower edge, in the picture behind the wave, the coloured one and the lines: right only where x is y.
-   NONMATCHING: the edges of the bars are turned to float inside the loop over the bars in the original, before it in ours. A counted loop
-   (`for (j = 0; j < times; j++)`) puts them inside, but costs a register and 4 bytes of frame; 35 forms. Differential test INCOMPLETE (9, 3, 7 runs the same with seeds 1, 77, 5303, none different, 1% executed);
-   on made-up valid records 400 runs the same, 99% of the code (evidence, not a verdict) */
+   The middle of the picture is written out: the original works it out as arguments are, y before x. As two locals in each case
+   (int midX, midY) it takes the registers of width, height and fromX, and the function differs from its head on. */
 void sub_34C0F0(int x, int y, int width, int height, int fromX, int fromY, unsigned int colour)
 {
     int filter, blend, texture, texWidth, texHeight, barColour, i;
@@ -135,18 +134,18 @@ void sub_34C0F0(int x, int y, int width, int height, int fromX, int fromY, unsig
     barColour = ((int)(sub_153BD0() * 10.0f) & 0xFF) | 0x7F7F4600;
     for (i = 0; i < 4; i++) {
         float top = i * 0.25f + roll, bottom = top + 0.075f;
-        int times = 1;
+        int times = 1, j;
 
         if (top > 1.0f) {
             top -= 1.0f;
             bottom -= 1.0f;
         } else if (bottom > 1.0f)
             times = 2;
-        do {
+        for (j = 0; j < times; j++) {
             sub_1A2E0((float)x, height * top + y, (float)(x + width), height * bottom + y, barColour);
             top -= 1.0f;
             bottom -= 1.0f;
-        } while (--times);
+        }
     }
     texture = texGetId(291);
     texWidth = g_texTable->info[texture].width * 16;
@@ -156,7 +155,6 @@ void sub_34C0F0(int x, int y, int width, int height, int fromX, int fromY, unsig
     sub_1F090(x, y, x + width, x + height, 0, (int)(texHeight * scroll * 16.0f), (int)(texWidth * 32.0f), (int)((scroll + 1.0f) * texHeight * 16.0f), 0x7F64640A);
     if (dword_7676B8 == 2 || dword_7676B8 == 3) {
         int frame = (dword_7676B8 == 3 ? 0 : 0x7F) | 0x7F7F7F00;
-        int midX, midY;
 
         sub_1ED60(3);
         texture = texGetId(662);
@@ -165,15 +163,12 @@ void sub_34C0F0(int x, int y, int width, int height, int fromX, int fromY, unsig
         sub_1ED50(texture);
         sub_1A010(0, 0, dword_4E8CF0, dword_4E8CF4);
         sub_19D70(14);
-        midX = x + (width >> 1);
-        midY = y + (height >> 1);
-        sub_1F090(x, y, midX, midY, 0, 0, texWidth, texHeight, frame);
-        sub_1F090(midX, y, x + width, midY, texWidth, 0, 0, texHeight, frame);
-        sub_1F090(x, midY, midX, y + height, 0, texHeight, texWidth, 0, frame);
-        sub_1F090(midX, midY, x + width, y + height, texWidth, texHeight, 0, 0, frame);
+        sub_1F090(x, y, x + (width >> 1), y + (height >> 1), 0, 0, texWidth, texHeight, frame);
+        sub_1F090(x + (width >> 1), y, x + width, y + (height >> 1), texWidth, 0, 0, texHeight, frame);
+        sub_1F090(x, y + (height >> 1), x + (width >> 1), y + height, 0, texHeight, texWidth, 0, frame);
+        sub_1F090(x + (width >> 1), y + (height >> 1), x + width, y + height, texWidth, texHeight, 0, 0, frame);
     } else if (dword_7676B8 == 1) {
         float halfWidth = width * (1.0f / 12.0f), halfHeight = height * (1.0f / 12.0f);
-        int midX, midY;
 
         texture = texGetId(655);
         texWidth = g_texTable->info[texture].width * 16;
@@ -198,12 +193,10 @@ void sub_34C0F0(int x, int y, int width, int height, int fromX, int fromY, unsig
         texWidth = g_texTable->info[texture].width * 16;
         texHeight = g_texTable->info[texture].height * 16;
         sub_1ED50(texture);
-        midY = fromY + (height >> 1);
-        midX = fromX + (width >> 1);
-        sub_1F090(fromX, fromY, midX, midY, 0, 0, texWidth, texHeight, 0x7F7F7F87);
-        sub_1F090(midX, fromY, fromX + width, midY, texWidth, 0, 0, texHeight, 0x7F7F7F87);
-        sub_1F090(fromX, midY, midX, fromY + height, 0, texHeight, texWidth, 0, 0x7F7F7F87);
-        sub_1F090(midX, midY, fromX + width, fromY + height, texWidth, texHeight, 0, 0, 0x7F7F7F87);
+        sub_1F090(fromX, fromY, fromX + (width >> 1), fromY + (height >> 1), 0, 0, texWidth, texHeight, 0x7F7F7F87);
+        sub_1F090(fromX + (width >> 1), fromY, fromX + width, fromY + (height >> 1), texWidth, 0, 0, texHeight, 0x7F7F7F87);
+        sub_1F090(fromX, fromY + (height >> 1), fromX + (width >> 1), fromY + height, 0, texHeight, texWidth, 0, 0x7F7F7F87);
+        sub_1F090(fromX + (width >> 1), fromY + (height >> 1), fromX + width, fromY + height, texWidth, texHeight, 0, 0, 0x7F7F7F87);
         sub_1A010(0, 0, dword_4E8CF0, dword_4E8CF4);
         sub_19D70(14);
         sub_1FFA0(-6, 2, -6, 2, x, y, x + width, y + height, fromX, fromY);

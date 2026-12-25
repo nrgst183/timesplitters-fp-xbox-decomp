@@ -572,7 +572,7 @@ int sub_2778A0(Prop *prop, int event)
     case 1:
         chr = prop->chr;
         if (dword_74C36C->chrs[chr->setup].flags & 0x100000) {
-            prop->pos.y = chr->unkBFC = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+            prop->pos.y = chr->floorHeight = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
             prop->roomNum = sub_C3C50(&prop->pos, 0.1f, 0.1f);
             chr->node = sub_9BCF0(&prop->pos, 0.0f);
             chr->setup++;
@@ -881,7 +881,7 @@ static int sub_2772B0(Prop *prop)
             askState(chr, 13);
     } else
         dword_78B26C = 0;
-    if ((chr->unkC1C && chr->unkC20 < g_numPlayers) || (leader->unkC1C && leader->unkC20 == chr->index)) {
+    if ((chr->moveHitChr && chr->lastChrHit < g_numPlayers) || (leader->moveHitChr && leader->lastChrHit == chr->index)) {
         turn = sub_2661F0(&prop->pos, (Vec3 *)&g_players[0].unk0A8, prop->heading);
         chr->unkB34 = 0.0f;
         dword_78B26C = 1;
@@ -1836,7 +1836,7 @@ void sub_2784D0(Prop *prop)
                 if (ground == -3.4028235e38f)
                     sub_277D90(prop, 0.0f);
                 else if (!(floatAbs(prop->pos.y - ground) < 0.1f)) {
-                    chr->unkBFC = ground;
+                    chr->floorHeight = ground;
                     prop->pos.y = ground;
                     prop->roomNum = sub_C3C50(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24);
                     sub_277D90(prop, 0.0f);
@@ -1944,7 +1944,7 @@ void sub_2784D0(Prop *prop)
         }
         break;
     case 17: {
-        ScriptStep *steps = dword_74C36C->stepLists[chr->unk9DC].steps;
+        RouteStep *steps = dword_74C36C->patrolRoutes[chr->unk9DC].steps;
         if (steps[chr->step].kind == 18) {
             chr->setup++;
             scriptSetState(chr, 1);

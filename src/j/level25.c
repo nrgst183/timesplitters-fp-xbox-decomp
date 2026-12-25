@@ -105,7 +105,7 @@ static __inline float between(float x, float lo, float hi)
 static void sub_258A20(Prop *prop, float *stick)
 {
     Unit *unit = prop->unit;
-    float zoom = dword_7B0CC0 ? dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0) : 1.0f;
+    float zoom = dword_7B0CC0 ? dword_7B0CC0->fov / viewGetFov(dword_7B0CC0) : 1.0f;
     float y = stick[1], x = stick[0];
 
     if (unit->flags & 0x1000000) {
@@ -223,7 +223,7 @@ void sub_259930(void)
             Mtx place, head;
 
             sub_1534E0(&place, target->prop->pos.x, target->prop->pos.y, target->prop->pos.z, target->prop->heading * 0.017453292f);
-            matMul(&head, target->prop->obj->mtx + target->prop->obj->bones->unk18 * 16, &place);
+            matMul(&head, target->prop->obj->mtx + target->prop->obj->bones->neck * 16, &place);
             x = head.m[3][0];
             if (dword_4FA128[self->unk094].flags & 0x40)
                 y = head.m[3][1];
@@ -265,9 +265,9 @@ void sub_259930(void)
 void sub_259DF0(void)
 {
     if (dword_7B0CC0) {
-        dword_7B0CC0->unk38C = dword_7B0CC0->unk388;
-        dword_7B0CC0->unk384 = dword_7B0CC0->unk388;
-        dword_7B0CC0->unk388 = viewGetFov(dword_7B0CC0);
+        dword_7B0CC0->zoomFov = dword_7B0CC0->wantedFov;
+        dword_7B0CC0->fov = dword_7B0CC0->wantedFov;
+        dword_7B0CC0->wantedFov = viewGetFov(dword_7B0CC0);
     }
     dword_7B0C7C->flags &= ~0x20;
     dword_7B0C7C->flags &= ~0x40;
@@ -330,10 +330,10 @@ void sub_25A0C0(void)
         float level, ahead, up, side;
         Vec3 vertical;
 
-        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * 0.017453292f);
-        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * 0.017453292f);
-        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * 0.017453292f);
-        side = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * 0.017453292f);
+        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * 0.017453292f);
+        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * 0.017453292f);
+        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * 0.017453292f);
+        side = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * 0.017453292f);
         dword_7B0C7C->unk0C0 = side * level;
         dword_7B0C7C->unk0C4 = up;
         dword_7B0C7C->unk0C8 = level * ahead;
@@ -351,8 +351,8 @@ void sub_25A0C0(void)
 static void sub_25A490(void)
 {
     if (dword_7B0C7C->flags & 0x40) {
-        float before = dword_7B0CC0->unk384;
-        float change = before - dword_7B0CC0->unk384;
+        float before = dword_7B0CC0->fov;
+        float change = before - dword_7B0CC0->fov;
 
         if (change < 0.0f)
             change = 0.0f - change;
@@ -399,9 +399,9 @@ void sub_25B3E0(Prop *prop, Prop *other, float speed, float along, Vec3 *normal,
         to.z = player->place.z + back.z;
         shown = other->flags & 0x60;
         other->flags &= ~shown;
-        sub_C5A50(player->num, &player->place, &to, player->unk08C + player->unk094, player->unk0A0, 0, hits, 1, 0);
+        sub_C5A50(player->num, &player->place, &to, player->eyeDist + player->wantedEyeHeight, player->unk0A0, 0, hits, 1, 0);
         other->flags |= shown;
-        prop->unk0C4 = player->unk100;
+        prop->unk0C4 = player->yaw;
         player->place.x = to.x;
         player->place.y = to.y;
         player->place.z = to.z;
@@ -456,22 +456,22 @@ void sub_25B770(int (*test)(int, Prop *), int (*near2d)(int, Prop *, float, floa
 static void sub_25D270(Prop *prop, float *stick)
 {
     Unit *unit = prop->unit;
-    float zoom = dword_7B0CC0 ? dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0) : 1.0f;
+    float zoom = dword_7B0CC0 ? dword_7B0CC0->fov / viewGetFov(dword_7B0CC0) : 1.0f;
 
     dword_7B0C7C->unkF80 += (1.0f - dword_7B0C7C->unkF80) * 0.3f;
-    dword_7B0C7C->unk100 += dword_7B0C7C->unkF80 * dword_7B0CB8 / dword_4E8CEC * stick[0] * dword_4E794C * zoom;
-    dword_7B0C7C->unk104 += (dword_7B0C7C->unkF80 * dword_7B0CBC) / dword_4E8CEC * stick[1] * dword_4E794C * zoom;
-    dword_7B0C7C->unk100 -= prop->heading;
-    dword_7B0C7C->unk100 = wrapped(dword_7B0C7C->unk100);
-    dword_7B0C7C->unk104 = wrapped(dword_7B0C7C->unk104);
+    dword_7B0C7C->yaw += dword_7B0C7C->unkF80 * dword_7B0CB8 / dword_4E8CEC * stick[0] * dword_4E794C * zoom;
+    dword_7B0C7C->pitch += (dword_7B0C7C->unkF80 * dword_7B0CBC) / dword_4E8CEC * stick[1] * dword_4E794C * zoom;
+    dword_7B0C7C->yaw -= prop->heading;
+    dword_7B0C7C->yaw = wrapped(dword_7B0C7C->yaw);
+    dword_7B0C7C->pitch = wrapped(dword_7B0C7C->pitch);
     if (unit->unk34 != unit->unk38)
-        dword_7B0C7C->unk104 = between(dword_7B0C7C->unk104, unit->unk34, unit->unk38);
+        dword_7B0C7C->pitch = between(dword_7B0C7C->pitch, unit->unk34, unit->unk38);
     else
-        dword_7B0C7C->unk104 = between(dword_7B0C7C->unk104, -180.0f, 180.0f);
+        dword_7B0C7C->pitch = between(dword_7B0C7C->pitch, -180.0f, 180.0f);
     if (unit->unk3C != unit->unk40)
-        dword_7B0C7C->unk100 = between(dword_7B0C7C->unk100, unit->unk3C, unit->unk40);
-    dword_7B0C7C->unk100 = prop->heading + dword_7B0C7C->unk100;
-    dword_7B0C7C->unk100 = wrapped(dword_7B0C7C->unk100);
+        dword_7B0C7C->yaw = between(dword_7B0C7C->yaw, unit->unk3C, unit->unk40);
+    dword_7B0C7C->yaw = prop->heading + dword_7B0C7C->yaw;
+    dword_7B0C7C->yaw = wrapped(dword_7B0C7C->yaw);
 }
 
 #define FREE_VIEW (dword_7B0CC0 && dword_7B0CC0->unk26C && *dword_7B0CC0->unk26C == 24 && dword_7B0C7C->state != 0x400 && dword_7B0C7C->state != 0x200)
@@ -567,7 +567,7 @@ void sub_25D520(float *turn, float *stick, float *more)
     } else if (dword_7B0C7C->state != 0x20 && dword_7B0C7C->state != 0x100) {
         float rate = 1.0f;
         if (((unsigned char)dword_7B0C7C->flags & 0x80) || FREE_VIEW) {
-            float zoom = dword_7B0CC0 ? dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0) : 1.0f;
+            float zoom = dword_7B0CC0 ? dword_7B0CC0->fov / viewGetFov(dword_7B0CC0) : 1.0f;
             if (dword_7B0C7C->unkF7C)
                 rate = dword_7B0C7C->settings->unk74 == 2 ? 0.65f : 0.65f;      /* the same for both, as in the original */
             if (dword_7B0C7C->unkF5C) {
@@ -575,22 +575,22 @@ void sub_25D520(float *turn, float *stick, float *more)
                 rate = 1.0f;
             }
             dword_7B0C7C->unkF80 += (rate - dword_7B0C7C->unkF80) * 0.3f;
-            dword_7B0C7C->unk100 += dword_7B0C7C->unkF80 * dword_7B0CB8 / dword_4E8CEC * more[0] * dword_4E794C * zoom;
+            dword_7B0C7C->yaw += dword_7B0C7C->unkF80 * dword_7B0CB8 / dword_4E8CEC * more[0] * dword_4E794C * zoom;
             if (dword_7B0C7C->pitchReturn == 2 && (dword_7B0C7C->settings->flags & 8)) {
-                dword_7B0C7C->unk104 -= dword_7B0C7C->unk104 * dword_4E794C * 0.05f;
-                if (absFloat(dword_7B0C7C->unk104) < 0.5f)
+                dword_7B0C7C->pitch -= dword_7B0C7C->pitch * dword_4E794C * 0.05f;
+                if (absFloat(dword_7B0C7C->pitch) < 0.5f)
                     dword_7B0C7C->pitchReturn = 1;
             } else
-                dword_7B0C7C->unk104 += (1.0f - (1.0f - dword_7B0C7C->unkF80) * 0.5f) * dword_7B0CBC / dword_4E8CEC * dword_4E794C * zoom * more[1];
-            while (dword_7B0C7C->unk100 < 0.0f)
-                dword_7B0C7C->unk100 += 360.0f;
-            while (dword_7B0C7C->unk100 >= 360.0f)
-                dword_7B0C7C->unk100 -= 360.0f;
+                dword_7B0C7C->pitch += (1.0f - (1.0f - dword_7B0C7C->unkF80) * 0.5f) * dword_7B0CBC / dword_4E8CEC * dword_4E794C * zoom * more[1];
+            while (dword_7B0C7C->yaw < 0.0f)
+                dword_7B0C7C->yaw += 360.0f;
+            while (dword_7B0C7C->yaw >= 360.0f)
+                dword_7B0C7C->yaw -= 360.0f;
         }
-        if (dword_7B0C7C->unk104 < 0.0f - dword_7B0C80)
-            dword_7B0C7C->unk104 = 0.0f - dword_7B0C80;
-        if (dword_7B0C7C->unk104 > dword_7B0C80)
-            dword_7B0C7C->unk104 = dword_7B0C80;
+        if (dword_7B0C7C->pitch < 0.0f - dword_7B0C80)
+            dword_7B0C7C->pitch = 0.0f - dword_7B0C80;
+        if (dword_7B0C7C->pitch > dword_7B0C80)
+            dword_7B0C7C->pitch = dword_7B0C80;
     }
     if (dword_7B0C7C->state != 0x80 && dword_7B0C7C->state != 0x40 && dword_7B0C7C->state != 0x400
         && dword_7B0C7C->state != 0x200 && (dword_7B0C7C->flags & 0x10)) {
@@ -804,13 +804,13 @@ void sub_25E400(float *stick, float climb)
         dword_7B0C7C->unkFF8 = 0;
         sub_1B6650(chr);
     }
-    dword_7B0C7C->unk100 = prop->heading;
-    dword_7B0C7C->unk104 = 0.0f;
+    dword_7B0C7C->yaw = prop->heading;
+    dword_7B0C7C->pitch = 0.0f;
     dword_7B0C7C->place.x = prop->pos.x;
     dword_7B0C7C->place.y = prop->pos.y;
     dword_7B0C7C->place.z = prop->pos.z;
-    eyes.x = prop->obj->mtx[prop->obj->bones->unk54 * 16 + 12];
-    eyes.y = prop->obj->mtx[prop->obj->bones->unk54 * 16 + 13];
+    eyes.x = prop->obj->mtx[prop->obj->bones->head * 16 + 12];
+    eyes.y = prop->obj->mtx[prop->obj->bones->head * 16 + 13];
     eyes.z = 0.0f;
     sub_153440(&turn, prop->heading * 0.017453292f);
     matTransformPoint(&turn, &eyes);
@@ -850,8 +850,8 @@ void sub_25E650(void)
     if (dword_7B0CC0) {
         if (dword_7B0C7C->flags ^ before) {
             if (dword_7B0C7C->flags & 0x20) {
-                dword_7B0CC0->unk388 = dword_7B0CC0->unk38C;
-                dword_7B0CC0->unk384 = dword_7B0CC0->unk390;
+                dword_7B0CC0->wantedFov = dword_7B0CC0->zoomFov;
+                dword_7B0CC0->fov = dword_7B0CC0->widestFov;
                 if (keep)
                     dword_7B0C7C->flags |= 0x40;
             } else {
@@ -861,29 +861,29 @@ void sub_25E650(void)
         if (dword_7B0C7C->flags & 0x20) {
             statAdd(58, chr->index, (1.0f / dword_4E8CEC) * dword_4E794C);
             if (sub_42760(dword_7B0C7C->num) & dword_7B0C7C->controls.button[6])
-                dword_7B0CC0->unk388 -= (60.0f / dword_4E8CEC) * dword_4E794C;
+                dword_7B0CC0->wantedFov -= (60.0f / dword_4E8CEC) * dword_4E794C;
             if (sub_42760(dword_7B0C7C->num) & dword_7B0C7C->controls.button[7])
-                dword_7B0CC0->unk388 += (60.0f / dword_4E8CEC) * dword_4E794C;
-            if (dword_7B0CC0->unk388 < dword_7B0CC0->unk394)
-                dword_7B0CC0->unk388 = dword_7B0CC0->unk394;
-            if (dword_7B0CC0->unk388 > dword_7B0CC0->unk390)
-                dword_7B0CC0->unk388 = dword_7B0CC0->unk390;
-        } else if (keep && (dword_7B0C7C->flags & 0x40) && dword_7B0CC0->unk384 == dword_7B0CC0->unk388) {
-            dword_7B0CC0->unk388 = viewGetFov(dword_7B0CC0);
-            dword_7B0CC0->unk384 = dword_7B0CC0->unk388;
+                dword_7B0CC0->wantedFov += (60.0f / dword_4E8CEC) * dword_4E794C;
+            if (dword_7B0CC0->wantedFov < dword_7B0CC0->narrowestFov)
+                dword_7B0CC0->wantedFov = dword_7B0CC0->narrowestFov;
+            if (dword_7B0CC0->wantedFov > dword_7B0CC0->widestFov)
+                dword_7B0CC0->wantedFov = dword_7B0CC0->widestFov;
+        } else if (keep && (dword_7B0C7C->flags & 0x40) && dword_7B0CC0->fov == dword_7B0CC0->wantedFov) {
+            dword_7B0CC0->wantedFov = viewGetFov(dword_7B0CC0);
+            dword_7B0CC0->fov = dword_7B0CC0->wantedFov;
             dword_7B0C7C->flags &= ~0x40;
         }
     }
     if (dword_7B0CC0) {
-        if (dword_7B0CC0->unk218 != 27 && dword_7B0CC0->unk218 != 30 && dword_7B0CC0->unk388 != dword_7B0CC0->unk384) {
-            float step = dword_7B0CC0->unk388 - dword_7B0CC0->unk384;
+        if (dword_7B0CC0->unk218 != 27 && dword_7B0CC0->unk218 != 30 && dword_7B0CC0->wantedFov != dword_7B0CC0->fov) {
+            float step = dword_7B0CC0->wantedFov - dword_7B0CC0->fov;
             float most = (120.0f / dword_4E8CEC) * dword_4E794C;
 
             if (step > most)
                 step = most;
             if (step < 0.0f - most)
                 step = 0.0f - most;
-            dword_7B0CC0->unk384 += step;
+            dword_7B0CC0->fov += step;
         }
         dword_7B0CC0->flags &= ~0x80;
         if (dword_7B0C7C->flags & 0x40)

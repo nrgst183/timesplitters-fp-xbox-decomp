@@ -115,12 +115,12 @@ void sub_25F720(void)
 
 void sub_25FA50(int i, int event, Prop *link)
 {
-    LevelSlot *s = &dword_78B2E0[i];
+    AlarmState *s = &dword_78B2E0[i];
     switch (event) {
     case 1:
         if (s->state != 1 && s->state != 2) {
             sub_349E20(2);
-            s->unk18 = 0;
+            s->time = 0;
             s->prop = link;
             s->state = 1;
             sub_267FF0(1, s, 0);
@@ -145,7 +145,7 @@ void sub_25FAF0(int mask)
 {
     int i;
     for (i = 0; i < dword_78B520; i++)
-        if (dword_78B2E0[i].state != 1 && (dword_78B2E0[i].unk08 & mask))
+        if (dword_78B2E0[i].state != 1 && (dword_78B2E0[i].setOffBy & mask))
             sub_25FA50(i, 1, 0);
 }
 
@@ -155,11 +155,11 @@ void sub_2664D0(void)
     int on = dword_75F5E0;
     int i;
     for (i = 0; i < dword_78B520; i++) {
-        LevelSlot *slot = &dword_78B2E0[i];
-        slot->unk18 += (1.0f / dword_4E8CEC) * dword_4E794C;
+        AlarmState *slot = &dword_78B2E0[i];
+        slot->time += (1.0f / dword_4E8CEC) * dword_4E794C;
         switch (slot->state) {
         case 1:
-            if (absFloat(-1.0f - slot->seconds) < 0.001f || !(slot->unk18 >= slot->seconds))
+            if (absFloat(-1.0f - slot->seconds) < 0.001f || !(slot->time >= slot->seconds))
                 on = 1;
             else
                 sub_25FA50(i, 0, 0);

@@ -13,6 +13,7 @@
 #include "cpu.h"
 #include "effects.h"
 #include "model.h"
+#include "vertexread.h"
 #include "drawcalls.h"
 #include "worldcalls.h"
 
@@ -311,7 +312,7 @@ void sub_112EA0(int room, unsigned short list)
             float *last = 0;
 
             matPerspective(&matrix, ((float)dword_4E8CF4 / dword_4C045C) / ((float)dword_4E8CF0 / dword_4C0458) * dword_7E71C8->width / dword_7E71C8->height,
-                dword_7B0CC0->unk384 * 0.017453292f, dword_4DCB08 * 1.005f, dword_4DCB0C * 1.005f);
+                dword_7B0CC0->fov * 0.017453292f, dword_4DCB08 * 1.005f, dword_4DCB0C * 1.005f);
             sub_1C5D0(&matrix);
             sub_19650(11);
             for (t = *head; t; t = t->next) {
@@ -466,7 +467,8 @@ void sub_112A20(Tracked *t, float a)
 
 /* add a face to the places of a mark when it looks the same way and is not among them
    NONMATCHING: the parameters are loaded in another order (the original: partNum, faceNum, obj) and the loop is aligned; the order of the
-   parameters of the static makes no difference (35 tried), nor do helpers for the part. Differential test not run */
+   parameters of the static makes no difference (35 tried), nor do helpers for the part.
+   Differential test INCOMPLETE: 236, 215 and 233 runs the same with the seeds 1, 77 and 5303, none different, 95%, 8 runs at the limit; on valid records 600 of 600 the same, all instructions */
 static void sub_112A40(Vec3 *pos, MarkPlace *list, int *count, ObjInst *obj, int partNum, int faceNum, Vec3 *normal)
 {
     RoomModel *model = (RoomModel *)obj->model;
@@ -545,8 +547,8 @@ void sub_113070(Prop *prop, Vec3 *pos, Vec3 *normal)
         sub_D9760(prop, &from, &dir, 0, 1, &p, &n, 0);
         m = parts[sub_D6A80()].matrix;
         if (m < 0) {
-            if (parts[sub_D6A80()].unk4A >= 0)
-                m = parts[parts[sub_D6A80()].unk4A].matrix;
+            if (parts[sub_D6A80()].parent >= 0)
+                m = parts[parts[sub_D6A80()].parent].matrix;
             if (m < 0 && parts[sub_D6A80()].child >= 0)
                 m = parts[parts[sub_D6A80()].child].matrix;
         }
@@ -669,6 +671,8 @@ void sub_1133F0(void)
     sub_19650(blend);
 }
 
+/* does what sub_12D80 does (vertexread.h), with floats in the arm that is not packed: with the whole-number copies of that body written in below, the corners a and d
+   go into memory, in the original they stay in registers. Whether both were one function is open */
 static __inline void readVertex(Vec3 *out, void *points, Vec3 *origin, int packed, int index)
 {
     if (packed) {
@@ -715,7 +719,7 @@ static __inline void cutLine(Vec3 *out, Vec3 *a, Vec3 *b, Vec3 *p, Vec3 *normal)
     out->z = t * d.z + a->z;
 }
 
-#define NEXT_POINT() if (numOut < 7) { numOut++; out++; }
+#define NEXT_POINT() if (numOut < 7) numOut++;
 #define ADD_SIDE() if (sides && first && numSides < 8) { sides[numSides][0] = i; sides[numSides][1] = next; numSides++; first = 0; }
 
 static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
@@ -725,16 +729,18 @@ static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
     out->z = (a->x * b->y) - (a->y * b->x);
 }
 
-/* NONMATCHING: 114 of 696 instructions, 21 without registers and stack places, frame exact, 28 bytes more: the original clears numOut in front of the first isInside and
-   walks its pointer to the next point only in the inner loop, which looks like to[numOut] without a variable out (so written 15 are left, but two products turn).
+/* NONMATCHING: 2 of 696 instructions (the operands of p->z * plane.z in the last loop are turned), registers and stack places right, frame exact, 1 byte less.
+   uEdge and vEdge are arrays by the frame: v0, v1 and u0, u1 lie side by side at 60 and 80. The next point is to[numOut] each time, without a pointer of its own (113a3d reads to
+   behind the test of the loop). Guesses, no code shows them: the pointer corner (without it 113b06 and 113ebb turn) and the brackets round the products of d (without them 113ebf)
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (94, 98 and 86 runs the same, none different, 97 to 100% of the code run)
    cut a mark to the shape of a face, 0 when nothing is left. sides: the sides of the face that it goes over */
 static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3 *origin, int packed, signed char *index, int n, CutSide *sides)
 {
     Vec3 buffer1[9], buffer2[9];
-    Vec3 u0, u1, v0, v1;
+    Vec3 uEdge[2], vEdge[2];
     Vec3 plane;
     Vec3 *from = buffer1, *to = buffer2;
+    Vec3 *corner = t->points;
     int count = 4;
     int numSides = 0;
     int i, j;
@@ -763,7 +769,7 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
             plane.y = scale * plane.y;
             plane.z = scale * plane.z;
         }
-        dist = (plane.z * a.z) + (plane.y * a.y) + (plane.x * a.x);
+        dist = (plane.x * a.x) + (plane.y * a.y) + (plane.z * a.z);
     } else {
         Vec3 b;
 
@@ -773,17 +779,17 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
         plane.z = normal->z;
         dist = vecDot(&b, &plane);
     }
-    from[0].x = t->points[0].x; from[0].y = t->points[0].y; from[0].z = t->points[0].z;
-    from[1].x = t->points[1].x; from[1].y = t->points[1].y; from[1].z = t->points[1].z;
-    from[2].x = t->points[2].x; from[2].y = t->points[2].y; from[2].z = t->points[2].z;
-    from[3].x = t->points[3].x; from[3].y = t->points[3].y; from[3].z = t->points[3].z;
+    from[0].x = corner[0].x; from[0].y = corner[0].y; from[0].z = corner[0].z;
+    from[1].x = corner[1].x; from[1].y = corner[1].y; from[1].z = corner[1].z;
+    from[2].x = corner[2].x; from[2].y = corner[2].y; from[2].z = corner[2].z;
+    from[3].x = corner[3].x; from[3].y = corner[3].y; from[3].z = corner[3].z;
     for (i = 0; i < n; i++) {
         int next = (i + 1) % n;
         int first = 1;
-        int numOut = 0;
+        int numOut;
         int inside, wasInside;
         Vec3 a, side, d;
-        Vec3 *out, *last;
+        Vec3 *last;
         float len;
 
         readVertex(&a, points, origin, packed, index[i]);
@@ -801,7 +807,7 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
             side.y = scale * side.y;
             side.z = scale * side.z;
         }
-        out = to;
+        numOut = 0;
         last = &from[count - 1];
         wasInside = isInside(last, &a, &side);
         for (j = 0; j < count; j++) {
@@ -810,21 +816,21 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
             inside = isInside(p, &a, &side);
             if (wasInside) {
                 if (inside) {
-                    Vec3 *o = out;
+                    Vec3 *o = &to[numOut];
                     NEXT_POINT()
                     o->x = p->x;
                     o->y = p->y;
                     o->z = p->z;
                 } else {
-                    cutLine(out, last, p, &a, &side);
+                    cutLine(&to[numOut], last, p, &a, &side);
                     NEXT_POINT()
                     ADD_SIDE()
                 }
             } else if (inside) {
-                Vec3 *o = out;
+                Vec3 *o = &to[numOut];
                 NEXT_POINT()
                 cutLine(o, last, p, &a, &side);
-                o = out;
+                o = &to[numOut];
                 NEXT_POINT()
                 o->x = p->x;
                     o->y = p->y;
@@ -838,10 +844,10 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
         from = from == buffer1 ? buffer2 : buffer1;
         to = to == buffer1 ? buffer2 : buffer1;
     }
-    u0.x = t->points[(u + 3) % 4].x; u0.y = t->points[(u + 3) % 4].y; u0.z = t->points[(u + 3) % 4].z;
-    u1.x = t->points[u].x; u1.y = t->points[u].y; u1.z = t->points[u].z;
-    v0.x = t->points[(v + 3) % 4].x; v0.y = t->points[(v + 3) % 4].y; v0.z = t->points[(v + 3) % 4].z;
-    v1.x = t->points[v].x; v1.y = t->points[v].y; v1.z = t->points[v].z;
+    uEdge[0].x = corner[(u + 3) % 4].x; uEdge[0].y = corner[(u + 3) % 4].y; uEdge[0].z = corner[(u + 3) % 4].z;
+    uEdge[1].x = corner[u].x; uEdge[1].y = corner[u].y; uEdge[1].z = corner[u].z;
+    vEdge[0].x = corner[(v + 3) % 4].x; vEdge[0].y = corner[(v + 3) % 4].y; vEdge[0].z = corner[(v + 3) % 4].z;
+    vEdge[1].x = corner[v].x; vEdge[1].y = corner[v].y; vEdge[1].z = corner[v].z;
     for (i = 0; i < count; i++) {
         Vec3 *p;
         float d, f;
@@ -850,22 +856,22 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
             p = &from[((unsigned int)i >> 1) + 1];
         else
             p = &from[(int)(count - ((unsigned int)i >> 1)) % count];
-        d = ((p->x * plane.x + p->y * plane.y) + p->z * plane.z) - dist;
+        d = (p->x * plane.x) + (p->y * plane.y) + (p->z * plane.z) - dist;
         p->x -= d * plane.x;
         p->y -= d * plane.y;
         p->z -= d * plane.z;
         if (packed) {
-            t->points[i].x = p->x - origin->x;
-            t->points[i].y = p->y - origin->y;
-            t->points[i].z = p->z - origin->z;
+            corner[i].x = p->x - origin->x;
+            corner[i].y = p->y - origin->y;
+            corner[i].z = p->z - origin->z;
         } else {
-            t->points[i].x = p->x;
-            t->points[i].y = p->y;
-            t->points[i].z = p->z;
+            corner[i].x = p->x;
+            corner[i].y = p->y;
+            corner[i].z = p->z;
         }
-        sub_49370(p, &u0, &u1, 0, &f);
+        sub_49370(p, &uEdge[0], &uEdge[1], 0, &f);
         t->uv[i][0] = (int)(f * 16384.0f);
-        sub_49370(p, &v0, &v1, 0, &f);
+        sub_49370(p, &vEdge[0], &vEdge[1], 0, &f);
         t->uv[i][1] = (int)(f * 16384.0f);
     }
     t->numPoints = count;
@@ -1176,9 +1182,8 @@ static __inline void randomTurn(int *u, int *v)
         *v = (localRand() & 1) * 2;
 }
 
-/* a mark on a pane of glass, whose corners are given in the world
-   NONMATCHING: ours keeps u in a register, and loads the model again for each corner. Differential test INCOMPLETE with seeds 1, 77, 5303
-   (instruction limit; no run differs) */
+/* a mark on a pane of glass, whose corners are given in the world. It matches only while this file sees the body of sub_12D80 (vertexread.h): then the compiler knows that
+   the address of points does not get out */
 Tracked *sub_115070(int kind, Prop *prop, int matrix, Vec3 *pos, Vec3 *normal, PaneVertex *corners, int numCorners)
 {
     int room = markRoom(prop);
@@ -1216,10 +1221,10 @@ Tracked *sub_115070(int kind, Prop *prop, int matrix, Vec3 *pos, Vec3 *normal, P
         m.flags = 0;
         m.texture = texture;
         m.unk0C = 1;
+        m.angle = angle;
         m.size = size;
         m.colour = colour;
         m.unk18 = 0.0f;
-        m.angle = angle;
         m.hit.part = 0;
         t = sub_114290(&m, u, v, prop, matrix, room, &p, normal, points, 0, 0, index, numCorners, 0, 0);
     }
@@ -1402,7 +1407,7 @@ void sub_115A40(void)
             int blend;
 
             matPerspective(&matrix, ((float)dword_4E8CF4 / dword_4C045C) / ((float)dword_4E8CF0 / dword_4C0458) * dword_7E71C8->width / dword_7E71C8->height,
-                dword_7B0CC0->unk384 * 0.017453292f, dword_4DCB08 * 1.005f, dword_4DCB0C * 1.005f);
+                dword_7B0CC0->fov * 0.017453292f, dword_4DCB08 * 1.005f, dword_4DCB0C * 1.005f);
             sub_1C5D0(&matrix);
             blend = sub_19650(11);
             for (t = dword_73C350[0][dword_73D95C]; t; t = t->next) {

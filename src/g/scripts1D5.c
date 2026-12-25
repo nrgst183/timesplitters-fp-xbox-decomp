@@ -45,8 +45,7 @@ typedef struct ShoreState {
     Vec3  from, to;             /* 0x08 a line, sub_1D5EF0 */
     int   state;                /* 0x20 0, 1 and 2 */
     float unk24;                /* 0x24 0-1 */
-    int   effect;               /* 0x28 handle, sub_1DD420 */
-    char  pad2C[0x10];
+    Emitter *effects[5];        /* 0x28 sub_1DD420 */
     int   wormsDone;            /* 0x3C worms that were killed, 5 end the task */
     int   sound;                /* 0x40 handle */
     float volume;               /* 0x44 */
@@ -2221,6 +2220,16 @@ static __forceinline float length3(float x, float y, float z)
     return ((float)sqrt(x * x + y * y + z * z));
 }
 
+static __forceinline float square(float x)
+{
+    return x * x;
+}
+
+static __forceinline float flatSquared(float x, float z)
+{
+    return x * x + z * z;
+}
+
 static __forceinline float flatDistance(Vec3 *a, Vec3 *b)
 {
     float z = a->z - b->z, x = a->x - b->x;
@@ -2255,9 +2264,9 @@ static int sub_1D2160(Worm *worm)
 
                 d.x = worm->pos.x - g_players[i].unk0A8;
                 d.z = worm->pos.z - g_players[i].unk0B0;
-                ahead.x = sineOf(DEG(g_players[i].unk100));
+                ahead.x = sineOf(DEG(g_players[i].yaw));
                 ahead.y = 0.0f;
-                ahead.z = cosineOf(DEG(g_players[i].unk100));
+                ahead.z = cosineOf(DEG(g_players[i].yaw));
                 dot = ahead.x * d.x + ahead.z * d.z;
                 if (dot > 0.0f && dot / vecLengthFlat(&d) > 0.9f)
                     return 1;
@@ -2453,8 +2462,8 @@ void sub_1DA990(void)
 
 /* the five worms: they swim along a round of path nodes, go after the players, come out of the water and bite.
    Worm.state: 0 to a player, 1 to 3 along the nodes, 4 dead, 5 it dives, 6 it comes back, 7 it waits, 8 to 16 out of the water; the meanings are guesses from the code.
-   NONMATCHING: 33 instructions, 9 without registers: the load of dir.z before atan2 and the registers of the distance between two worms.
-   The same size, constants, calls and orders of sums. Differential test INCOMPLETE with seeds 1, 77 and 5303: nearly nothing is executed */
+   How the distance between two worms is split up (flatSquared and square) is a guess: the original shows the order in which the values are made, not the names.
+   Without the two helpers 6 instructions differ, and more in registers only; with normalize() in place of the normalising written out three more (1DB61F, 1DB624, 1DB630). The file's DIST_SQ in this text is no match either */
 void sub_1DAAB0(void)
 {
     float min[3] = { -77.2f, -3.4028235e38f, -6.0f };
@@ -2498,7 +2507,7 @@ void sub_1DAAB0(void)
         if (!dword_78FAE0[i] || !dword_78FAE0[i]->obj || dword_78FAE0[i]->flags & 0x80000000)
             continue;
         for (k = 0; k < g_numPlayers; k++) {
-            float dist = SQ_(g_players[k].unk0A8 - worm->pos.x) + SQ_(g_players[k].unk0AC - worm->pos.y) + SQ_(g_players[k].unk0B0 - worm->pos.z);
+            float dist = DISTSQ(PLAYER_POS(k), &worm->pos);
 
             if (dist < best) {
                 best = dist;
@@ -2574,7 +2583,7 @@ void sub_1DAAB0(void)
                 int near = sub_9BCF0(&worm->pos, 0.0f);
                 Vec3 *target;
                 Vec3 dir;
-                float angle, limit;
+                float angle, limit, lenSq;
                 int next;
 
                 if ((near != worm->node && DIST_SQ(pathGetNode(near)->pos, worm->pos) < 1.5f) || worm->prevNode == -1
@@ -2637,7 +2646,14 @@ void sub_1DAAB0(void)
                 dir.y = target->y - worm->pos.y;
                 dir.z = target->z - worm->pos.z;
                 angle = (float)atan2(dir.x, dir.z);
-                normalize(&dir);
+                lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                if (lenSq > 0.0000001f) {
+                    float s = divSqrt(1.0f, lenSq);
+
+                    dir.x *= s;
+                    dir.y *= s;
+                    dir.z *= s;
+                }
                 limit = SECONDS * 2.5132742f;
                 if (wrapPi(worm->heading - angle) > limit)
                     worm->heading -= limit;
@@ -2714,15 +2730,17 @@ void sub_1DAAB0(void)
                 Vec3 d;
                 float dist;
 
-                d.x = dword_75B4B4[i].pos.x - dword_75B4B4[k].pos.x;
-                d.y = dword_75B4B4[i].pos.y - dword_75B4B4[k].pos.y;
-                d.z = dword_75B4B4[i].pos.z - dword_75B4B4[k].pos.z;
-                dist = SQ_(dword_75B4B4[i].pos.x - dword_75B4B4[k].pos.x) + SQ(dword_75B4B4[i].pos.y - dword_75B4B4[k].pos.y)
-                    + SQ_(dword_75B4B4[i].pos.z - dword_75B4B4[k].pos.z);
+                dist = flatSquared(dword_75B4B4[i].pos.x - dword_75B4B4[k].pos.x, dword_75B4B4[i].pos.z - dword_75B4B4[k].pos.z)
+                    + square(dword_75B4B4[i].pos.y - dword_75B4B4[k].pos.y);
                 if (dist < 4.0f) {
-                    float a = 4.0f, b = 4.0f;
-                    float len = (float)sqrt(dist);
+                    float a, b;
+                    float len;
 
+                    d.x = dword_75B4B4[i].pos.x - dword_75B4B4[k].pos.x;
+                    d.z = dword_75B4B4[i].pos.z - dword_75B4B4[k].pos.z;
+                    a = 4.0f;
+                    b = 4.0f;
+                    len = (float)sqrt(dist);
                     d.x = (1.0f / len) * d.x;
                     d.y = 0.0f;
                     d.z = (1.0f / len) * d.z;
@@ -2731,8 +2749,8 @@ void sub_1DAAB0(void)
                         a = 0.0f;
                         dword_75B4B4[k].heading += 0.7853982f;
                     } else if (dword_75B4B4[k].state >= 8) {
-                        a = 8.0f;
                         b = 0.0f;
+                        a = 8.0f;
                         dword_75B4B4[i].heading += 0.7853982f;
                     }
                     dword_75B4B4[i].pos.x += SECONDS * a * d.x;
@@ -2920,7 +2938,7 @@ void sub_1DD420(void)
         box[1].x = -32.01f;
         box[1].y = 3.4028235e38f;
         box[1].z = 3.4028235e38f;
-        sub_378530(&dword_75B0C4->effect, 31, &pos, &dir, (int)box, 0x200000, dword_79004C, 10.0f, 1.0f, 1.0f, 0);
+        sub_378530((int *)dword_75B0C4->effects, 31, &pos, &dir, (int)box, 0x200000, dword_79004C, 10.0f, 1.0f, 1.0f, 0);
         sub_1D6C10();
         dword_75B0C4->state = 1;
     }
@@ -2985,29 +3003,29 @@ void sub_1DD510(void)
         dword_75B0C4->unk24 -= ((1.0f / dword_4E8CEC) * dword_4E7944) * 0.125f;
         if (dword_75B0C4->unk24 < 0.0f) {
             for (i = 0; i < 5; i++)
-                emitterRelease(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4));
+                emitterRelease(dword_75B0C4->effects[i]);
             dword_75B0C4->unk24 = 0.0f;
             dword_75B0C4->state = 0;
         } else {
             for (i = 0; i < 5; i++) {
                 if (i != 0 && i != 3)
-                    sub_10EB10(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4), dword_75B0C4->unk24, dword_75B0C4->unk24);
+                    sub_10EB10(dword_75B0C4->effects[i], dword_75B0C4->unk24, dword_75B0C4->unk24);
                 if (i == 0 || i == 3 || i == 1)
-                    sub_10EB90(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4), 0.0f);
+                    sub_10EB90(dword_75B0C4->effects[i], 0.0f);
             }
         }
     }
     if (g_players[0].unkF54 == 24 && !(byte_7DE455 == 10 && g_numPlayers > 1 && g_players[1].unkF54 != 24) && !sub_879A0(35)) {
         if (sub_879A0(25)) {
             for (i = 0; i < 5; i++)
-                sub_10EB90(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4), 2.5f);
+                sub_10EB90(dword_75B0C4->effects[i], 2.5f);
         } else {
             for (i = 0; i < 5; i++)
-                sub_10EB90(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4), 0.01f);
+                sub_10EB90(dword_75B0C4->effects[i], 0.01f);
         }
     } else if (dword_75B0C4->state == 1) {
         for (i = 0; i < 5; i++)
-            sub_10EB90(FIELD(Emitter *, dword_75B0C4, 0x28 + i * 4), 10.0f);
+            sub_10EB90(dword_75B0C4->effects[i], 10.0f);
     }
     if (dword_75B0C4->state && (dword_75B0C4->state != 2 || !(dword_75B0C4->unk24 < 0.5f))) {
         way.x = dword_75B0C4->to.x - dword_75B0C4->from.x;
@@ -3044,7 +3062,7 @@ void sub_1DD510(void)
                         Chr *chr = prop->chr;
 
                         if ((!chr || chr->index >= g_numPlayers) && chr->prop->name != 'ROCK') {
-                            sub_1252C0(&FIELD(ChrFx, chr, 0xC68), 1.0f, 0);
+                            sub_1252C0(&chr->fx, 1.0f, 0);
                         } else {
                             Damage hit;
 
@@ -3079,7 +3097,7 @@ void sub_1DD510(void)
         place.x = -39.58f;
         place.y = 0.0f;
         place.z = 19.0f;
-        sub_468A0(&S32(dword_75B0C4, 4), &place, 3067, dword_75B0C4->unk24 * 2.0f, 20.0f, 1.0f, 0);
+        sub_468A0(&dword_75B0C4->unk04, &place, 3067, dword_75B0C4->unk24 * 2.0f, 20.0f, 1.0f, 0);
     }
 }
 

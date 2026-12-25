@@ -276,9 +276,9 @@ static int sub_DBCC0(Prop *p, int sound)
             Chr *chr = p->chr;
             sub_21C10(325, 25.0f, 1.5f, sub_A5A60(p));
             dword_7357C0 = dword_7DE318;
-            dword_7357C4.x = chr->unkBB4.x;
-            dword_7357C4.y = chr->unkBB4.y;
-            dword_7357C4.z = chr->unkBB4.z;
+            dword_7357C4.x = chr->neckPos.x;
+            dword_7357C4.y = chr->neckPos.y;
+            dword_7357C4.z = chr->neckPos.z;
             return -1;
         }
         case -107:

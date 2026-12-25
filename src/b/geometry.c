@@ -1154,17 +1154,17 @@ static __forceinline int clipLine(Vec3 *a, Vec3 *b, Vec4 *planes, int num)
         {
             Vec3 *out = da < 0.0f ? a : b;
             Vec3 d;
-            float along, t;
+            float along;
             d.x = b->x - a->x;
             d.y = b->y - a->y;
             d.z = b->z - a->z;
             along = (p->x * d.x) + (p->y * d.y) + (p->z * d.z);
             if (along == 0.0f)
                 break;
-            t = (-1.0f / along) * da;
-            out->x = (d.x * t) + a->x;
-            out->y = (d.y * t) + a->y;
-            out->z = (d.z * t) + a->z;
+            /* the original works the factor out once (0x4F730 to 0x4F73C), which does not show whether it had a name; with a local t ours copies the factor in front of each product in 0x4E2F0 */
+            out->x = (d.x * ((-1.0f / along) * da)) + a->x;
+            out->y = (d.y * ((-1.0f / along) * da)) + a->y;
+            out->z = (d.z * ((-1.0f / along) * da)) + a->z;
         }
     }
     return i == num;
@@ -1190,7 +1190,8 @@ static __forceinline void planeThrough(Vec4 *plane, Vec3 *a, Vec3 *b, Vec3 *c)
 }
 
 /* a turned box against a face: up to max points, how deep each is and the direction */
-/* NONMATCHING: registers, stack slots and the order of two sums, 542 instructions, 273 without registers and slots; frame and blocks agree. Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
+/* NONMATCHING: registers, stack slots and the order of two sums, 545 instructions, 276 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
+   in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 772 lines differ with the true stack words, 669 with two locals. Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
    the w of planes in the page of corners; the result is the same
    The compiler unrolls the loops and orders the sum of their one line anew in each pass, and in two places ours comes out otherwise: the first corner of the box against the side (0x4D422) and the w of the plane in pass 2 (0x4D885)
    are (x + z) + y in the original, (y + z) + x here. Of 1,000 made-up valid records 41 differ: 32 only in the page of planes, 8 by 6e-5 at most in a point or depth, and in one a point of contact lies 8 cm elsewhere,
@@ -1350,11 +1351,11 @@ int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int two
             }
         }
     } else {
-        Polygon first, second, *in = &first, *out = &second;
-        first.points = corners;
-        first.count = face->numCorners;
-        second.points = corners + 170;
-        second.count = 0;
+        Polygon cut[2], *in = &cut[0], *out = &cut[1];     /* one array: a guess, the two lie side by side in the original */
+        cut[0].points = corners;
+        cut[0].count = face->numCorners;
+        cut[1].points = corners + 170;
+        cut[1].count = 0;
         for (i = 0; i < 6; i++) {
             if (!in->count)
                 break;
@@ -1402,7 +1403,7 @@ static __forceinline void paneCorner(Vec3 *out, Pane *pane, int index)
 }
 
 /* a turned box against a piece of glass: up to max points, how deep each is and the direction */
-/* NONMATCHING: the same as in 0x4C560, 441 instructions, 247 without registers and slots; the distance of the middle, the three axes and the lines against the planes add as in the original.
+/* NONMATCHING: the same as in 0x4C560, 354 instructions, 206 without registers and slots; cut lies in the original's four words; the distance of the middle, the three axes and the lines against the planes add as in the original.
    The w of two of the five planes does not: pass 2 of the unrolled loop (0x4F3C6) is (x + z) + y in the original, (x + y) + z here; pass 3 (0x4F494) is (x + y) + z there, (x + z) + y here.
    Of 1,000 made-up valid records 80 differ: 60 only in the page of planes, 20 by 6e-5 at most in a point or depth; once in 1,400 others ours had four points of contact and the original five.
    Known deviation (docs/KNOWN_DEVIATIONS.md)
@@ -1558,11 +1559,11 @@ int sub_4E2F0(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int max
             }
         }
     } else {
-        Polygon first, second, *in = &first, *out = &second;
-        first.points = corners;
-        first.count = pane->numCorners;
-        second.points = corners + 170;
-        second.count = 0;
+        Polygon cut[2], *in = &cut[0], *out = &cut[1];     /* one array: a guess, the two lie side by side in the original */
+        cut[0].points = corners;
+        cut[0].count = pane->numCorners;
+        cut[1].points = corners + 170;
+        cut[1].count = 0;
         for (i = 0; i < 6; i++) {
             if (!in->count)
                 break;

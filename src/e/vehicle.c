@@ -813,8 +813,8 @@ static void sub_176FB0(Prop *obj, Prop *rider, int view)
         if (view) {
             player->flags |= 0x80;
             playerSetState(player, 2);
-            rider->unk0C4 = rider->heading = player->unk100;
-            player->unk104 = 0.0f;
+            rider->unk0C4 = rider->heading = player->yaw;
+            player->pitch = 0.0f;
             if (player->view && seat->kind != 4 && seat->kind != 3
                 && player->view->unk26C && *player->view->unk26C != 26) {
                 if (!dword_6D6138)
@@ -833,7 +833,7 @@ static void sub_176FB0(Prop *obj, Prop *rider, int view)
             sub_DA280(chr, node, 0);
     } else {
         chr->unkB70 = y;
-        chr->unkBFC = y;
+        chr->floorHeight = y;
     }
     if (seat->gun >= 0 && seat->gun < v->numGuns && v->gun[seat->gun].target) {
         v->gun[seat->gun].target->holder = 0;
@@ -3263,7 +3263,7 @@ static void sub_1730E0(Prop *obj, VehicleInput *input)
         way.x = matrix[8];
         way.z = matrix[10];
         if (player->view) {
-            player->view->unkFDC = player->unk104;
+            player->view->unkFDC = player->pitch;
             look.x = player->view->unk334.x;
             look.y = player->view->unk334.y;
             look.z = player->view->unk334.z;
@@ -3367,7 +3367,7 @@ static void sub_17A440(Seat *seat, Prop *obj, VehicleInput *input)
     rider = objFromId(&input->driver);
     dt = 1.0f / dword_4E8CEC;
     dt *= dword_4E794C;
-    zoom = dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0);
+    zoom = dword_7B0CC0->fov / viewGetFov(dword_7B0CC0);
     gun->prop->flags018 |= 2;
     if (seat->kind == 0) {
         if (rider->player && rider->player->view) {
@@ -3706,10 +3706,10 @@ void sub_17AEE0(Prop *obj, Seat *seat)
         sub_153440(turn, unit->unk24 * RADIANS);
         matMul(matrix, turn, v->matrix);
         sub_1528A0(matrix, &rider->unk0C0, &rider->heading, &rider->unk0C8);
-        if (S32(def, 0x30) >= 0) {
-            at.x = partPoint(unit->prop->obj->model, S32(def, 0x30))->x;
-            at.y = partPoint(unit->prop->obj->model, S32(def, 0x30))->y;
-            at.z = partPoint(unit->prop->obj->model, S32(def, 0x30))->z;
+        if (def->unk30 >= 0) {
+            at.x = partPoint(unit->prop->obj->model, def->unk30)->x;
+            at.y = partPoint(unit->prop->obj->model, def->unk30)->y;
+            at.z = partPoint(unit->prop->obj->model, def->unk30)->z;
             matRotateVec(matrix, &at);
             rider->pos.x = unit->prop->pos.x + at.x;
             rider->pos.y = unit->prop->pos.y + at.y;
@@ -3741,7 +3741,7 @@ void sub_17AEE0(Prop *obj, Seat *seat)
     }
     if (chr) {
         chr->unkC00 = obj->unk21C;
-        chr->unkBFC = v->ground;
+        chr->floorHeight = v->ground;
     }
     rider->unk0C0 *= DEGREES;
     rider->heading = rider->unk0C4 = rider->heading * DEGREES;
@@ -3752,9 +3752,9 @@ void sub_17AEE0(Prop *obj, Seat *seat)
         if (seat->kind == 3 || seat->kind == 4) {
             sub_17AA20(obj, rider);
         } else {
-            at.x = BONE(rider, unk54)->m[3][0];
-            at.y = BONE(rider, unk54)->m[3][1];
-            at.z = BONE(rider, unk54)->m[3][2];
+            at.x = BONE(rider, head)->m[3][0];
+            at.y = BONE(rider, head)->m[3][1];
+            at.z = BONE(rider, head)->m[3][2];
             matRotateVec(matrix, &at);
             player->unk0B4.x = rider->pos.x + at.x;
             player->unk0B4.y = rider->pos.y + at.y;
@@ -3783,10 +3783,10 @@ void sub_17AEE0(Prop *obj, Seat *seat)
         at.y = BONE(rider, part[3])->m[3][1] - (player ? 0.2f : 0.15f);
         at.z = BONE(rider, part[3])->m[3][2];
         matRotateVec(matrix, &at);
-        chr->unkBB4.x = rider->pos.x + at.x;
-        chr->unkBB4.y = rider->pos.y + at.y;
-        chr->unkBB4.z = rider->pos.z + at.z;
-        chr->unkBC0 = chr->unkBB4.y;
+        chr->neckPos.x = rider->pos.x + at.x;
+        chr->neckPos.y = rider->pos.y + at.y;
+        chr->neckPos.z = rider->pos.z + at.z;
+        chr->neckHeight = chr->neckPos.y;
     }
     if (obj->numRooms) {
         memcpy(rider->rooms, obj->rooms, obj->numRooms * 4);
@@ -4107,7 +4107,7 @@ static void sub_178EB0(Prop *obj, VehicleInput *input, Vec3 *dir, float speed)
 }
 
 /* drive towards a place */
-static void sub_17C0F0(VehicleInput *input, Vec3 *to, Prop *obj, float speed)
+static void sub_17C0F0(VehicleInput *input, Prop *obj, Vec3 *to, float speed)
 {
     Vehicle *v = (Vehicle *)obj->data;
     Vec3 *pos = (Vec3 *)sub_1679D0(obj->body);
@@ -4149,19 +4149,21 @@ static void sub_17C1F0(VehicleInput *input, Prop *obj, float speed)
 }
 
 /* the gun of the seat, if it has one: 10 when it is done, but what has happened to the vehicle goes first */
-static __forceinline int gunEvent(Prop *obj, Prop *rider, Vehicle *v, Seat *seat, VehicleInput *input, int *event)
+static __forceinline int gunEvent(Prop *obj, Prop *rider, Vehicle *v, Seat *seat, VehicleInput *input, int event)
 {
-    if (seat->gun >= 0 && seat->gun < v->numGuns && sub_179130(obj, rider, input) == 10) {
-        if (*event)
-            return *event;
-        return 10;
-    }
-    return *event;
+    if (seat->gun >= 0 && seat->gun < v->numGuns && sub_179130(obj, rider, input) == 10)
+        return event ? event : 10;
+    return 0;
 }
 
 /* a character that drives a vehicle or uses its gun, by the state of its script: what happens next, 0 nothing
-   NONMATCHING: 32 instructions, 24 besides registers: the gear is compared in memory twice in state 5, and the endings with 2 and with the event stand elsewhere; constants and calls compared.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (46 to 53% of the code run); on 1,000 made-up valid records the same, all of the code run */
+   NONMATCHING: 10 instructions, 8 besides registers. Left: the gear is loaded once in state 5, the original compares it twice in memory (0x17E379 to 0x17E391) and tests
+   the flag twice. It likely had the flag written out in both questions (as the matching 0x2B7F30 does) and back is ours; written so, 141 instructions differ, v and way change places;
+   six of the ways to an ending with 2 go to the one of states 1 and 3 (0x17E117) where the original takes the last one (0x17E551).
+   A guess: driving, set in the two states that drive and asked behind the switch. It leaves no code; the original has the event as result once, behind all states (0x17E558),
+   reached from states 4 and 5 only. Other spellings of such a mark give the same code. The matching 0x224170 has a question of this kind behind its switch.
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (46 to 53% of the code run), none different;
+   on 1,000 made-up valid records the same, all of the code run */
 int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
 {
     Vehicle *v = (Vehicle *)obj->data;
@@ -4171,11 +4173,12 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
     int *way;
     float dt;
     VehicleInput input;
+    int driving = 0;
     int result, event;
     Seat *seat;
 
     if (path->flags & 2)
-        way = (int *)((char *)path + 0x24);
+        way = &path->unk00[9];
     else
         way = (int *)path;
     dt = 1.0f / dword_4E8CEC;
@@ -4228,7 +4231,7 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                 break;
             }
             walk->next = next;
-            sub_17C0F0(&input, &g_pathNodes[next].pos, obj, speed);
+            sub_17C0F0(&input, obj, &g_pathNodes[next].pos, speed);
             if (sub_178100(obj, (int *)walk)) {
                 walk->node = next;
                 walk->unk330--;
@@ -4246,12 +4249,13 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                     event = 6;
             }
             sub_177D60(obj, &event);
-            result = gunEvent(obj, rider, v, seat, &input, &event);
+            driving = 1;
+            result = gunEvent(obj, rider, v, seat, &input, event);
         }
         break;
     case 5:
         if (walk->next >= 0)
-            sub_17C0F0(&input, &g_pathNodes[walk->next].pos, obj, speed);
+            sub_17C0F0(&input, obj, &g_pathNodes[walk->next].pos, speed);
         else
             sub_17C1F0(&input, obj, speed);
         if (chr->unk9E0 > 0.0f) {
@@ -4267,7 +4271,8 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                 event = 9;
         }
         sub_177D60(obj, &event);
-        result = gunEvent(obj, rider, v, seat, &input, &event);
+        driving = 1;
+        result = gunEvent(obj, rider, v, seat, &input, event);
         break;
     case 6:
         if (!v->gear || v->gear == 2 || (v->flags & 0x10000))
@@ -4302,6 +4307,8 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
         }
         break;
     }
+    if (driving && !result)
+        result = event;
     input.driver = rider->id;
     sub_17DA00(obj, &input);
     return result;

@@ -345,8 +345,9 @@ static __forceinline void aimAtTarget(Prop *prop, Chr *chr, int seen)
 }
 
 /* script of an attacker in the missions with sections: 0 choose a goal, 1 go there, 2 fetch a weapon, 3 attack it, 4 use it
-   NONMATCHING: 67 instructions: in state 2 the original holds seen in edi, so the endings behind the aiming in states 1 and 2 are shared in another way;
-   counter and pointer of the first loop are exchanged. Constants, calls and stores are the same. difftest INCOMPLETE x3 (none different, 47 to 55% executed, instruction limit) */
+   NONMATCHING: 67 instructions at three places: 2729F2, counter and pointer of the loop over the weapons are exchanged; 272BAA, another scratch register;
+   272CD0 to 272F7B, of the equal endings behind the aiming in states 2 and 1 the other copy stays. Constants, calls and stores are the same.
+   1,200 records with valid pointers: every instruction of the original run, none different. difftest INCOMPLETE x3 (none different, 47 to 55% executed, instruction limit) */
 void sub_272800(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -596,9 +597,9 @@ void sub_273240(void)
             int flags = chr->prop->flags;
             Vec3 from, hit, dir;
             Prop *other;
-            from.x = chr->unkBB4.x;
-            from.y = chr->unkBB4.y;
-            from.z = chr->unkBB4.z;
+            from.x = chr->neckPos.x;
+            from.y = chr->neckPos.y;
+            from.z = chr->neckPos.z;
             dir.x = p->centre.x + p->pos.x;
             dir.y = p->centre.y + p->pos.y;
             dir.z = p->centre.z + p->pos.z;

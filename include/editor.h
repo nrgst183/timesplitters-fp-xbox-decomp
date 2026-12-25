@@ -264,7 +264,7 @@ typedef struct Editor {
     int   tileSet;              /* 0x00204 */
     int   unk00208;             /* 0x00208 compared with dword_78402C in sub_313310 */
     int   unk0020C;             /* 0x0020C sub_321F50 */
-    int   unk00210, unk00214, unk00218, unk0021C, unk00220, unk00224;
+    int   unk00210, unk00214, unk00218, unk0021C, unk00220, weather;     /* 0x00224 MapHeader.weather */
     int   unk00228;             /* 0x00228 MapHeader.unk242 */
     float unk0022C;             /* 0x0022C */
     int   unk00230;             /* 0x00230 */
@@ -398,7 +398,7 @@ typedef struct MapHeader {
     char  pad0D;
     short song;                 /* 0x0E */
     short unk10;                /* 0x10 Editor.unk00220 */
-    unsigned char unk12;        /* 0x12 Editor.unk00224 */
+    unsigned char weather;      /* 0x12 Editor.weather: 0 none, 1 and 2 rain, 3 snow, by dword_5196DC. Name: TS2 demo (A) */
     char  pad13;
     short weaponSet;            /* 0x14 12 and up: the map's own set below */
     SavedWeapons weapons;       /* 0x16 */

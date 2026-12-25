@@ -1235,9 +1235,7 @@ void sub_36FFF0(ScreenState *screen, int event, ScreenItem *item)
     }
 }
 
-/* tells a player who uses the screen, or who looks at one that he could use, which button to press
-   NONMATCHING: the place of the loads of the two places before the distance. The distance adds y and z first, then x, as the original does.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (360 runs each the same, none different, but 5% of the code) */
+/* tells a player who uses the screen, or who looks at one that he could use, which button to press */
 static void sub_36DDA0(Prop *prop)
 {
     ScreenState *screen = prop->screen;
@@ -1262,21 +1260,26 @@ static void sub_36DDA0(Prop *prop)
             Vec3 at;
             float distance;
 
-            sub_153440(m, player->unk100 * 0.017453292f);
+            sub_153440(m, player->yaw * 0.017453292f);
             eye.x = player->unk0B4.x;
             eye.y = player->unk0B4.y;
             eye.z = player->unk0B4.z;
             at.x = prop->centre.x + prop->pos.x;
             at.y = prop->centre.y + prop->pos.y;
             at.z = prop->centre.z + prop->pos.z;
-            distance = ((at.y - eye.y) * (at.y - eye.y) + (at.z - eye.z) * (at.z - eye.z)) + (at.x - eye.x) * (at.x - eye.x);
             dir.x = at.x - eye.x;
             dir.y = at.y - eye.y;
             dir.z = at.z - eye.z;
-            if (distance <= prop->unk25C) {
+            distance = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+            if (distance <= prop->useDistanceSq) {
                 float inv = 1.0f / MAX(0.00001f, (float)sqrt(distance));
+                Vec3 part;      /* a guess, each value is read once: the original finishes x, y and z one after the other before it adds them (0x36DF56 to 0x36DF7E), but it does not show a vector.
+                                   Three floats in its place give 626 bytes for 629 and 7 other instructions; without the brackets below the products are grouped otherwise */
 
-                if ((inv * dir.x) * m[2][0] + (inv * dir.y) * m[2][1] + (inv * dir.z) * m[2][2] >= prop->unk260) {
+                part.x = (inv * dir.x) * m[2][0];
+                part.y = (inv * dir.y) * m[2][1];
+                part.z = (inv * dir.z) * m[2][2];
+                if (part.x + part.y + part.z >= prop->useCosine) {
                     int whoFlags = who->flags;
                     int propFlags = prop->flags;
                     Prop *hit;

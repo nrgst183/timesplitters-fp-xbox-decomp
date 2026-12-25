@@ -39,10 +39,10 @@ int sub_25B910(float x, float y, float width, float height, float reach, Prop **
             places[0].z = prop->centre.z + prop->pos.z;
             if (prop->kind == 8) {
                 Chr *chr = prop->chr;
-                places[1].x = chr->unkBB4.x;
-                places[1].y = chr->unkBB4.y;
+                places[1].x = chr->neckPos.x;
+                places[1].y = chr->neckPos.y;
                 n = 2;
-                places[1].z = chr->unkBB4.z;
+                places[1].z = chr->neckPos.z;
             }
             while (n--) {
                 float square;

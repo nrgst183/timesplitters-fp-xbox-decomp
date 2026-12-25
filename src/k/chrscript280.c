@@ -191,9 +191,9 @@ void sub_2806B0(Prop *prop)
     case 3:
         if (!modelIsPlaying(prop, 290)) {
             sub_5F460(prop, 290, 0.33f, 1.0f);
-            chr->unkA74.x = chr->unkB88.x;
-            chr->unkA74.y = chr->unkB88.y;
-            chr->unkA74.z = chr->unkB88.z;
+            chr->campPos.x = chr->unkB88.x;
+            chr->campPos.y = chr->unkB88.y;
+            chr->campPos.z = chr->unkB88.z;
         } else if (sub_59DD0(prop->obj))
             scriptSetState(chr, 0);
         else if (modelGetAnimProgress(prop) > 0.8f) {
@@ -207,9 +207,9 @@ void sub_2806B0(Prop *prop)
             from.y = prop->obj->mtx[prop->obj->bones->hand[1] * 16 + 13];
             from.z = prop->obj->mtx[prop->obj->bones->hand[1] * 16 + 14];
             matTransformPoint(matrix, &from);
-            dir.x = chr->unkA74.x - from.x;
-            dir.y = chr->unkA74.y - from.y;
-            dir.z = chr->unkA74.z - from.z;
+            dir.x = chr->campPos.x - from.x;
+            dir.y = chr->campPos.y - from.y;
+            dir.z = chr->campPos.z - from.z;
             normalize(&dir);
             from.x += dir.x * 0.1f;
             from.y += dir.y * 0.1f;
@@ -278,10 +278,10 @@ void sub_280FA0(Prop *prop)
     chr->unk030.y = prop->pos.y;
     chr->unk030.z = prop->pos.z;
     chr->target = sub_15A540(prop, g_players[0].prop, 0);
-    if ((modelIsPlaying(prop, 295) || modelIsPlaying(prop, 302)) && chr->unkC1C && chr->unkC20 < g_numPlayers) {
+    if ((modelIsPlaying(prop, 295) || modelIsPlaying(prop, 302)) && chr->moveHitChr && chr->lastChrHit < g_numPlayers) {
         Damage hit;
         sub_B91F0(&hit);
-        hit.target = g_chrs[chr->unkC20].prop;
+        hit.target = g_chrs[chr->lastChrHit].prop;
         hit.weapon = prop;
         hit.attacker = prop;
         hit.amount = 0.5f;
@@ -324,7 +324,7 @@ void sub_280FA0(Prop *prop)
         }
         if (sub_59DD0(prop->obj)) {
             float r;
-            if (chr->unkC1C) {
+            if (chr->moveHitChr) {
                 scriptWait(chr, 0.2f);
                 scriptSetState(chr, 3);
                 break;
@@ -354,7 +354,7 @@ void sub_280FA0(Prop *prop)
     case 4:
         if (!modelIsPlaying(prop, 302))
             sub_5F460(prop, 302, 0.33f, 1.4f);
-        if (chr->unkC1C) {
+        if (chr->moveHitChr) {
             scriptWait(chr, 0.2f);
             scriptSetState(chr, 3);
         } else if ((chr->flags2C & 0x40) || chr->unkB30 > chr->unk9E0) {

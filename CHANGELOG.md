@@ -2,6 +2,34 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-25, second update
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,164 (96.9%) | 10,183 (97.1%) | +19 |
+| Matching bytes | 3,009,250 (86.7%) | 3,045,412 (87.7%) | +36,162 |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 243 | 224 | -19 |
+| Not written | 64 | 64 | 0 |
+
+No match was lost, and the totals are unchanged. FESL has not been started: 0 of 891 functions.
+
+**New matches**
+
+- 19 functions. The largest are `0x1DAAB0` (10,605 bytes, `src/g/scripts1D5.c`), `0x18B790` (6,300, `src/f/flyer.c`), `0x341F30` (4,136, `src/h/screenText.c`), `0xE5E60` (3,280, `src/d/projmove.cpp`) and `0x34C0F0` (2,395, `src/h/gunScreen.c`).
+
+**Names**
+
+- About 40 fields and 5 types have names whose words come from the debugging information of a published *TimeSplitters 2* demo, for example `closestLight`, `windSensitivity` and `PatrolRoute`. Each was checked against our own executable, and some are marked as guesses. [References](docs/REFERENCES.md#what-outside-work-has-contributed) lists them with the evidence. They change no compiled code, and no match rests on them.
+
+**Corrections**
+
+- [Known deviations](docs/KNOWN_DEVIATIONS.md): `0x18B790` is gone because it matches. `0x251450` was added; its difference concerns invalid numbers only.
+
+**Tools**
+
+- `check.py`: the full run now needs `--all`. Without a name and without `--all` it does nothing and says so, with exit code 2. Unknown options are refused.
+
 ## 2026-12-25
 
 | Game code | Before | Now | Change |

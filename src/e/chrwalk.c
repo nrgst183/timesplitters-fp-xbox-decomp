@@ -309,48 +309,48 @@ void sub_15AB80(Prop *prop, int fresh)
     chr->shotPos.z = prop->pos.z;
 }
 
-/* where its eyes are; in story mode Chr.unkBC0 follows the height slowly */
+/* where its eyes are; in story mode Chr.neckHeight follows the height slowly */
 void sub_15AF30(Prop *prop)
 {
     Chr *chr = prop->chr;
     if (chr->type48 == 69) {
-        chr->unkBB4.x = prop->pos.x;
-        chr->unkBB4.y = prop->pos.y + 1.3f;
-        chr->unkBB4.z = prop->pos.z;
+        chr->neckPos.x = prop->pos.x;
+        chr->neckPos.y = prop->pos.y + 1.3f;
+        chr->neckPos.z = prop->pos.z;
     } else if (chr->type48 == 77) {
-        chr->unkBB4.x = prop->pos.x;
-        chr->unkBB4.y = prop->pos.y + 1.5f;
-        chr->unkBB4.z = prop->pos.z;
+        chr->neckPos.x = prop->pos.x;
+        chr->neckPos.y = prop->pos.y + 1.5f;
+        chr->neckPos.z = prop->pos.z;
     } else if (sub_D6EA0(chr->type48)) {
-        sub_37A6F0(prop, &chr->unkBB4);
+        sub_37A6F0(prop, &chr->neckPos);
     } else if (sub_D6EC0(chr->unk04A)) {
-        chr->unkBB4.x = prop->pos.x;
-        chr->unkBB4.y = prop->pos.y + 1.5f;
-        chr->unkBB4.z = prop->pos.z;
+        chr->neckPos.x = prop->pos.x;
+        chr->neckPos.y = prop->pos.y + 1.5f;
+        chr->neckPos.z = prop->pos.z;
     } else if (!(prop->flags & 0x100) && (prop->room & 0xFFFF)) {
         float world[16], m[16];
-        int part = (prop->flags & 0x200000) ? prop->obj->bones->unk18 : 0;
+        int part = (prop->flags & 0x200000) ? prop->obj->bones->neck : 0;
         sub_A14B0((Mtx *)world, prop, 1, 0);
         matMul(m, &prop->obj->mtx[part * 16], world);
-        chr->unkBB4.x = m[12];
-        chr->unkBB4.y = m[13];
-        chr->unkBB4.z = m[14];
+        chr->neckPos.x = m[12];
+        chr->neckPos.y = m[13];
+        chr->neckPos.z = m[14];
         if (!sub_D6C90(chr->unk04A))
-            chr->unkBB4.y -= 0.15f;
+            chr->neckPos.y -= 0.15f;
     } else {
-        chr->unkBB4.x = prop->pos.x;
-        chr->unkBB4.y = prop->pos.y + EYES(prop);
-        chr->unkBB4.z = prop->pos.z;
+        chr->neckPos.x = prop->pos.x;
+        chr->neckPos.y = prop->pos.y + EYES(prop);
+        chr->neckPos.z = prop->pos.z;
     }
     if (byte_7DE455 == 10) {
-        if (absf(chr->unkBB4.y - chr->unkBC0) <= 0.01f)
-            chr->unkBC0 = chr->unkBB4.y;
-        else if (chr->unkBB4.y > chr->unkBC0)
-            chr->unkBC0 += 0.01f;
+        if (absf(chr->neckPos.y - chr->neckHeight) <= 0.01f)
+            chr->neckHeight = chr->neckPos.y;
+        else if (chr->neckPos.y > chr->neckHeight)
+            chr->neckHeight += 0.01f;
         else
-            chr->unkBC0 -= 0.01f;
+            chr->neckHeight -= 0.01f;
     } else
-        chr->unkBC0 = chr->unkBB4.y;
+        chr->neckHeight = chr->neckPos.y;
 }
 
 /* the nodes of the players, and one character of all in ten updates */
@@ -528,7 +528,7 @@ void sub_15F0D0(Prop *prop)
     move.x = prop->obj->slot[0].moved.x;
     move.y = prop->obj->slot[0].moved.y;
     move.z = prop->obj->slot[0].moved.z;
-    if (chr->unkC00 && ((chr->unkC00->unk08 & 0x1004) || sub_C45F0(chr)) && chr->unkBFC >= prop->pos.y) {
+    if (chr->unkC00 && ((chr->unkC00->unk08 & 0x1004) || sub_C45F0(chr)) && chr->floorHeight >= prop->pos.y) {
         sub_15C840(chr);
         return;
     }
@@ -550,15 +550,15 @@ void sub_15F0D0(Prop *prop)
             to.z = prop->pos.z + move.z;
             flags = g_animFlags[g_animIndex[prop->obj->slot[0].anim]];
             if ((flags & 0x20) && !(flags & 0x800000)) {
-                if (prop->pos.y - 1.0f < chr->unkBFC)
-                    prop->pos.y = chr->unkBFC - 0.59f;
+                if (prop->pos.y - 1.0f < chr->floorHeight)
+                    prop->pos.y = chr->floorHeight - 0.59f;
                 to.y = prop->pos.y + move.y;
-                if (chr->unkBFC > to.y)
-                    to.y = chr->unkBFC;
-                if (to.y - chr->unkBFC > 1.0f)
-                    to.y = chr->unkBFC;
+                if (chr->floorHeight > to.y)
+                    to.y = chr->floorHeight;
+                if (to.y - chr->floorHeight > 1.0f)
+                    to.y = chr->floorHeight;
             } else
-                to.y = chr->unkBFC;
+                to.y = chr->floorHeight;
             if (chr->unkC00 && (chr->unkC00->unk08 & 2)) {
                 Wall *wall = chr->unkC00;
                 Vec3 a, b;
@@ -583,7 +583,7 @@ void sub_15F0D0(Prop *prop)
             sub_D9230(n, &to, &prop->heading);
             if (chr->flags28 & 0x40)
                 to.x += 0.001f;
-            chr->unkB70 = chr->unkBFC;
+            chr->unkB70 = chr->floorHeight;
             if (!(chr->flags2C & 0x20) && !sub_59F90(prop, 0x800000)) {
                 if (chr->flags24 & 8)
                     hit = sub_C5B50(n, &prop->pos, &to, HEIGHT(chr), RADIUS(chr), 0, 1, 8);
@@ -598,12 +598,12 @@ void sub_15F0D0(Prop *prop)
                 to.y = prop->pos.y;
             } else {
                 sub_DAC00(prop);
-                hit = chr->unkBFC >= prop->pos.y ? 1 : 0;
-                to.y = chr->unkBFC;
+                hit = chr->floorHeight >= prop->pos.y ? 1 : 0;
+                to.y = chr->floorHeight;
             }
             if (hit & 0xE)
                 chr->flags2C |= 0x40;
-            if (!(hit & 1) && !(chr->flags28 & 0x40) && chr->unkB70 - chr->unkBFC > 0.85f && !(chr->flags28 & 0x100)) {
+            if (!(hit & 1) && !(chr->flags28 & 0x40) && chr->unkB70 - chr->floorHeight > 0.85f && !(chr->flags28 & 0x100)) {
                 prop->pos.x = to.x;
                 prop->pos.y -= 0.01f;
                 prop->pos.z = to.z;
@@ -627,7 +627,7 @@ void sub_15F0D0(Prop *prop)
         } else {
             chr->flags28 |= 0x40;
             if (sub_174E0(chr, 0x20)) {
-                chr->unkBFC = prop->pos.y;
+                chr->floorHeight = prop->pos.y;
                 sub_15AB80(prop, 1);
             } else {
                 int flags = g_pathNodes[chr->node].flags;
@@ -658,7 +658,7 @@ void sub_15F0D0(Prop *prop)
                 prop->pos.y = at.y;
                 prop->pos.z = at.z;
                 chr->unkB70 = at.y;
-                chr->unkBFC = at.y;
+                chr->floorHeight = at.y;
                 sub_15AB80(prop, 0);
             }
         }

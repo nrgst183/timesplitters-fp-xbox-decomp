@@ -130,7 +130,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
             colour2 = colour + 1;
             colourStride = 2;
         }
-        if (mesh->unk48 == 1 || mesh->unk48 == 2 || mesh->unk48 == 3)
+        if (mesh->type == 1 || mesh->type == 2 || mesh->type == 3)
             weight = pos + 3;
         else
             weight = 0;
@@ -161,7 +161,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
         } else {
             int count = sub_949C0(mesh->unk60[pass]);
 
-            if (mesh->unk48 == 1 || mesh->unk48 == 2 || mesh->unk48 == 3)
+            if (mesh->type == 1 || mesh->type == 2 || mesh->type == 3)
                 first = sub_19380(pos, 4, colour, colourStride, colour2, colourStride, uv, 3, pos + 3, 4, normal, normalStride, count);
             else
                 first = sub_19380(pos, 4, colour, colourStride, colour2, colourStride, uv, 3, 0, 0, normal, normalStride, count);
@@ -181,8 +181,8 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
             matrix = (float *)&plain;
         else
             matrix = o->mtx + mesh->matrix * 16;
-        if (mesh->unk48) {
-            dword_665268[1] = matrices + parts[mesh->unk4A].matrix * 16;
+        if (mesh->type) {
+            dword_665268[1] = matrices + parts[mesh->parent].matrix * 16;
             dword_665268[2] = matrices + parts[mesh->child].matrix * 16;
             if (mesh->matrix >= 0)
                 dword_665268[3] = matrices + mesh->matrix * 16;
@@ -320,7 +320,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
         sub_2A2D0(-1);
     }
     sub_8F490();
-    if (dword_7B0CC0 && (dword_7B0CC0->flags & 0x10) && !pass && mesh->numUnk6C > 0) {
+    if (dword_7B0CC0 && (dword_7B0CC0->flags & 0x10) && !pass && mesh->numLights > 0) {
         if (prop->unk032 == 3) {
             if (!prop->unk031) {
                 matMul(&result, &world, dword_7B0CC0->mtx208);

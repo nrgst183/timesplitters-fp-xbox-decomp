@@ -306,7 +306,7 @@ void sub_260940(Prop *prop)
         if (chr->target) {
             if (!targetNear(chr)) {
                 sub_5F460(prop, 1418, 0.0f, 1.3f);
-                sub_161430(prop, &chr->unkA74);
+                sub_161430(prop, &chr->campPos);
                 scriptSetState(chr, 3);
             } else {
                 scriptWait(chr, 0.25f);
@@ -343,7 +343,7 @@ void sub_260940(Prop *prop)
                     break;
                 case 4:
                     sub_5F460(prop, 1418, 0.0f, 1.3f);
-                    sub_161430(prop, &chr->unkA74);
+                    sub_161430(prop, &chr->campPos);
                     scriptSetState(chr, 3);
                     break;
                 case 5:
@@ -375,7 +375,7 @@ void sub_260940(Prop *prop)
             sub_5F460(prop, 1409, 0.0f, 1.3f);
         } else if (sub_59DB0(prop, 1417)) {
             scriptSetState(chr, 3);
-            sub_161430(prop, &chr->unkA74);
+            sub_161430(prop, &chr->campPos);
             sub_5F460(prop, 1415, 0.0f, 1.3f);
         } else if (sub_59DB0(prop, 1406) || sub_59DB0(prop, 1407)) {
             next = (unsigned int)(randomFloat() * 7.0f + 0.5f);
@@ -401,15 +401,15 @@ void sub_260940(Prop *prop)
         break;
     case 3:
         if (chr->unkAF4 < 64.0f) {
-            chr->unkA74.x = chr->target->pos.x;
-            chr->unkA74.y = chr->target->pos.y;
-            chr->unkA74.z = chr->target->pos.z;
+            chr->campPos.x = chr->target->pos.x;
+            chr->campPos.y = chr->target->pos.y;
+            chr->campPos.z = chr->target->pos.z;
         } else if (sub_59DD0(prop->obj)
-                   || SQ(chr->unkA74.x - prop->pos.x) + SQ(chr->unkA74.y - prop->pos.y) + SQ(chr->unkA74.z - prop->pos.z) < 9.0f) {
+                   || SQ(chr->campPos.x - prop->pos.x) + SQ(chr->campPos.y - prop->pos.y) + SQ(chr->campPos.z - prop->pos.z) < 9.0f) {
             if (chr->unkAF4 > 225.0f || randomFloat() > 0.7f)
-                sub_161430(prop, &chr->unkA74);
+                sub_161430(prop, &chr->campPos);
         }
-        sub_159150(prop, &chr->unkA74, 0);
+        sub_159150(prop, &chr->campPos, 0);
         if ((modelIsPlaying(prop, 1418) || modelIsPlaying(prop, 1417) || modelIsPlaying(prop, 1415) || modelIsPlaying(prop, 1419) || modelIsPlaying(prop, 1416))
             && !sub_59DB0(prop, 1417) && !sub_59DB0(prop, 1418)) {
             if (sub_59DB0(prop, 1416)) {
@@ -548,7 +548,7 @@ int sub_261CD0(Prop *prop, int event, int *arg)
     case 1:
         chr = prop->chr;
         if (dword_74C36C->chrs[chr->setup].flags & 0x100000) {
-            prop->pos.y = chr->unkBFC = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+            prop->pos.y = chr->floorHeight = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
             prop->roomNum = sub_C3C50(&prop->pos, 0.1f, 0.1f);
             chr->node = sub_9BCF0(&prop->pos, 0.0f);
             chr->setup++;
@@ -720,10 +720,10 @@ static void sub_2621A0(Prop *prop, int seen, ChrSetup *s)
         chr->unkB30 = 0.0f;
         return;
     }
-    if (kind == 1 && chr->step > 0 && chr->unkB34 > chr->unkA80 && seen && modelIsPlaying(prop, sub_2AEFB0(kind, 5))) {
+    if (kind == 1 && chr->step > 0 && chr->unkB34 > chr->campTime && seen && modelIsPlaying(prop, sub_2AEFB0(kind, 5))) {
         sub_5F460(prop, sub_2AEFB0(kind, 5), 0.0f, 1.0f);
         chr->unkB34 = 0.0f;
-        chr->unkA80 = randomFloat() * 0.3f + 0.2f;
+        chr->campTime = randomFloat() * 0.3f + 0.2f;
         chr->step--;
         return;
     }
@@ -732,14 +732,14 @@ static void sub_2621A0(Prop *prop, int seen, ChrSetup *s)
     if (!modelIsPlaying(prop, sub_2AEFB0(kind, 5)) && seen && sub_59D50(prop) * 1.5f > chr->stateTime) {
         sub_5F460(prop, sub_2AEFB0(kind, 5), 0.0f, 1.0f);
         chr->unkB34 = 0.0f;
-        chr->unkA80 = randomFloat() * 0.3f + 0.2f;
+        chr->campTime = randomFloat() * 0.3f + 0.2f;
         chr->step = kind == 0 ? 0 : kind == 1 ? 8 : 2;
         return;
     }
     if (modelIsPlaying(prop, sub_2AEFB0(kind, 5)) && chr->step > 0 && seen) {
         sub_5F460(prop, sub_2AEFB0(kind, 5), 0.0f, 1.0f);
         chr->unkB34 = 0.0f;
-        chr->unkA80 = randomFloat() * 0.3f + 0.2f;
+        chr->campTime = randomFloat() * 0.3f + 0.2f;
         chr->step--;
         return;
     }
@@ -757,7 +757,7 @@ static void sub_2621A0(Prop *prop, int seen, ChrSetup *s)
         chr->step = kind == 0 ? 0 : kind == 1 ? 8 : 2;
         if (kind == 1) {
             chr->unkB34 = 0.0f;
-            chr->unkA80 = randomFloat() * 0.3f + 0.2f;
+            chr->campTime = randomFloat() * 0.3f + 0.2f;
         }
     }
 }
@@ -794,7 +794,7 @@ void sub_262720(Prop *prop)
     Chr *chr = prop->chr;
     int seen = scriptUpdate(chr);
     ChrDef *def = chr->def;
-    ScriptStep *steps = dword_74C36C->stepLists[def->stepList].steps;
+    RouteStep *steps = dword_74C36C->patrolRoutes[def->patrolRoute].steps;
     int kind = steps[chr->step].kind;
     if (def->flags & 0x20000) {
         Prop *p = propGet(&chr->unk090);
@@ -1139,7 +1139,7 @@ void sub_263870(Prop *prop)
             sub_5F460(prop, 529, 1.0f / dword_4E8CEC, 1.0f);
             chr->flags2C &= ~0x40000000;
             prop->health = prop->maxHealth;
-            prop->pos.y = chr->unkBFC = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+            prop->pos.y = chr->floorHeight = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
         } else if (animSlotIsFinished(prop->obj))
             sub_17570(chr, 4);
         break;
@@ -1277,10 +1277,10 @@ int sub_265460(Prop *prop, int event, Damage *hit)
                 matInvTransformPoint(matrix, &at);
                 if (!modelIsPlaying(prop, 1891) && !modelIsPlaying(prop, 1890) && !modelIsPlaying(prop, 1892)) {
 #define PART_Z(part) obj->mtx[obj->bones->part * 16 + 14]
-                    float d = PART_Z(unk54) - PART_Z(unk34[6]);
+                    float d = PART_Z(head) - PART_Z(unk34[6]);
                     if (floatAbs(at.z - PART_Z(unk34[6])) < floatAbs(d) * 0.333f)
                         sub_5F460(prop, 1891, 0.33f, 1.0f);
-                    else if (floatAbs(at.z - PART_Z(unk54)) < floatAbs(d) * 0.333f)
+                    else if (floatAbs(at.z - PART_Z(head)) < floatAbs(d) * 0.333f)
                         sub_5F460(prop, 1890, 0.33f, 1.0f);
                     else
                         sub_5F460(prop, 1892, 0.0f, 1.0f);
@@ -2095,7 +2095,7 @@ void sub_264030(Prop *prop)
         matRotateVec(prop->obj->mtx + part * 16, &v);
         matRotateVec(prop->matrix, &v);
         normalize(&v);
-        dist = (length(prop->pos.x - chr->target->chr->unkBB4.x, prop->pos.y - chr->target->chr->unkBB4.y, prop->pos.z - chr->target->chr->unkBB4.z));
+        dist = (length(prop->pos.x - chr->target->chr->neckPos.x, prop->pos.y - chr->target->chr->neckPos.y, prop->pos.z - chr->target->chr->neckPos.z));
         dist = clampf(dist - 2.5f, 0.5f, 10.0f) + dist;
         v.x *= dist;
         v.y *= dist;
@@ -2137,10 +2137,10 @@ void sub_264030(Prop *prop)
 }
 
 /* where it walks to, or what it looks at when it stands */
-static void sub_263ED0(Prop *prop, ScriptStep *steps)
+static void sub_263ED0(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
-    if (chr->def->stepList == -2)
+    if (chr->def->patrolRoute == -2)
         return;
     switch (steps[chr->step].kind) {
     case 0:
@@ -2314,7 +2314,7 @@ void sub_267D50(Prop *prop)
     }
 }
 
-/* sets off alarms; kind 0: source is the Prop of a character, 1 a LevelSlot, 2 something else with a mask and a node.
+/* sets off alarms; kind 0: source is the Prop of a character, 1 a AlarmState, 2 something else with a mask and a node.
    Who waits for one of them comes to the node, who is there already attacks */
 void sub_267FF0(int kind, void *source, int target)
 {
@@ -2334,8 +2334,8 @@ void sub_267FF0(int kind, void *source, int target)
         break;
     }
     case 1: {
-        LevelSlot *slot = (LevelSlot *)source;
-        mask = slot->unk04;
+        AlarmState *slot = (AlarmState *)source;
+        mask = slot->alarms;
         if (slot->prop && slot->prop->kind == 8)
             node = slot->prop->chr->node;
         else if (slot->prop)
@@ -2580,11 +2580,11 @@ void sub_26A7A0(Prop *prop)
 }
 
 /* the animation for the present step */
-static void sub_26B130(Prop *prop, ScriptStep *steps)
+static void sub_26B130(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     int kind;
-    if (chr->def->stepList == -2)
+    if (chr->def->patrolRoute == -2)
         kind = 4;
     else
         kind = steps[chr->step].kind;
@@ -2754,14 +2754,14 @@ void sub_26B7A0(Prop *prop)
     Chr *chr = prop->chr;
     int seen = scriptUpdate(chr);
     float volume = 1.0f;
-    ScriptStep *steps = 0;
+    RouteStep *steps = 0;
     if (chr->index == dword_7A3500 || !chr->target) {
         chr->target = chr->def->findTarget ? chr->def->findTarget(prop) : sub_163AF0(prop);
         if (!chr->target)
             return;
     }
-    if (chr->def->stepList != -2)
-        steps = dword_74C36C->stepLists[chr->def->stepList].steps;
+    if (chr->def->patrolRoute != -2)
+        steps = dword_74C36C->patrolRoutes[chr->def->patrolRoute].steps;
     sub_264030(prop);
     if (chr->unkC00) {
         Vec3 a, b;
@@ -2888,7 +2888,7 @@ void sub_26B7A0(Prop *prop)
             unit = left->unit;
             F32(unit, 0x20) = chr->unk9E0;
             unit->unk24 = F32(chr, 0x9DC);
-            F32(unit, 0x48) = chr->unkA80;
+            F32(unit, 0x48) = chr->campTime;
             scriptSetState(chr, 6);
             return;
         }
@@ -3318,7 +3318,7 @@ void sub_2682A0(Prop *prop)
             if (PTR(chr, 0xACC))
                 sub_159300(prop, chr->unkACC->heading, 0);
             else
-                sub_159300(prop, F32(chr->unk67C, 0x18), 0);
+                sub_159300(prop, chr->unk67C->heading, 0);
         } else if (s->flags & 2)
             sub_158F80(prop, g_players[0].prop, 0);
         if (s->flags & 0x40000)
@@ -3417,8 +3417,8 @@ static __forceinline float pitchDrop(float from, float to, float dist)
     return sqrtGuess(absFloat(((float)tan(turn * 0.017453292f) - ((float)tan(to * 0.017453292f))) * dist * 0.2f));
 }
 
-/* NONMATCHING: 5 of 1,178 instructions besides registers and stack slots (12 with the registers): the factors of one product (aim.z times way.z) are exchanged,
-   one zero is set two instructions later, and y and z of NORMALIZE(chr->aim) have each other's register.
+/* NONMATCHING: 3 of 1,178 instructions besides registers and stack slots (10 with the registers): one zero is set two instructions later (0x269C15),
+   y and z of NORMALIZE(chr->aim) have each other's register (0x269DDA), and one filler.
    difftest: seeds 77 and 5303 INCOMPLETE, none different; seed 1 has one run (20) that ends in made-up code behind def->findTarget, on both sides, in another way.
    With made-up but valid records 1,000 runs are the same, 14 of them end at 0x26A0C4 on both sides
    order 4: go to a mounted gun and shoot with it. 0 choose the node, 1 on the way, 2 waits for a target, 3 aims beside it(?), 4 shoots, 5 lost it */
@@ -3551,7 +3551,10 @@ void sub_269240(Prop *prop)
             float dot, drop;
             sub_153CD0(&way, &wantPitch, &wantYaw);
             drop = pitchDrop(pitch, wantPitch, dist);
-            dot = ((chr->aim.x * way.x) + (chr->aim.y * way.y)) + (chr->aim.z * way.z);
+            /* the sum in steps, in the order of the original (0x269B16, 0x269B26, 0x269B38) */
+            dot = chr->aim.y * way.y;
+            dot += chr->aim.x * way.x;
+            dot += chr->aim.z * way.z;
             pitch = mathWrapStep(pitch, wantPitch, (1.5f - absFloat(dot)) * drop * speed * dt * 75.0f, -180.0f, 180.0f);
             yaw = mathWrapStep(yaw, wantYaw, speed * dt * 75.0f, -180.0f, 180.0f);
         }
@@ -3789,7 +3792,7 @@ void sub_26C0E0(Prop *prop)
     case 0:
         chr->unkB34 = 0.0f;
         if (chr->flagsAB0 & 0x100000)
-            prop->pos.y = chr->unkBFC = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+            prop->pos.y = chr->floorHeight = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
         chr->unk030.x = prop->pos.x;
         chr->unk030.y = prop->pos.y;
         chr->unk030.z = prop->pos.z;

@@ -236,7 +236,7 @@ void sub_145E40(int unused, float x, float y)
         x1 = dword_4E8CF0 - dword_4E8CF0 / 15 - 50;
         y0 = dword_7E71C8->y0 - dword_7E71C8->height / 10 + dword_7E71C8->height - 30;
         y1 = dword_7E71C8->y0 + dword_7E71C8->height - 30;
-        turn = (int)dword_7B0C7C->unk100 / 2;
+        turn = (int)dword_7B0C7C->yaw / 2;
 
         sub_1ED50(texGetId(298));
         tall = g_texTable->info[texGetId(298)].height;
@@ -251,7 +251,7 @@ void sub_145E40(int unused, float x, float y)
         x1 = (int)((float)(dword_4E8CF0 - 30) - MAP_WIDTH - 20.0f);
         y1 = dword_7E71C8->height / 10 + dword_7E71C8->y0 + 30;
         y0 = MAP_TOP;
-        turn = (int)dword_7B0C7C->unk100 * 2;
+        turn = (int)dword_7B0C7C->yaw * 2;
 
         sub_1ED50(texGetId(299));
         tall = g_texTable->info[texGetId(299)].height;

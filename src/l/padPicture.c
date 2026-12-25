@@ -39,7 +39,7 @@ static __inline float absFloat(float x)
     return *(float *)&bits;
 }
 
-/* a colour of four parts from 0 to 255, the first in the top byte */
+/* a colour of four parts from 0 to 255, the first in the top byte. That the two functions with the lines (0x2DCFD0, 0x2DEDC0) use it is a guess: written out there, the code is the same */
 static __inline unsigned int packColour(float first, float second, float third, float fourth)
 {
     unsigned int a = (unsigned int)first;
@@ -72,8 +72,8 @@ static __inline unsigned int packColour(float first, float second, float third, 
    stores compared; differential test, seeds 1, 77 and 5303: INCOMPLETE (memory and instruction limit) */
 void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
 {
-    int plain = ((int)(alpha * 64.0f) & 0xFF) | 0xA2A2CA00;
-    int bright = ((int)(alpha * 64.0f) & 0xFF) | 0x48486600;
+    int plain = packColour(0xA2, 0xA2, 0xCA, alpha * 64.0f);
+    int bright = packColour(0x48, 0x48, 0x66, alpha * 64.0f);
     int colour;
     Point from, knot, *to;
 
@@ -81,7 +81,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
     from.x = dword_4C0460 * 0.0f + x;
     from.y = y - 80.0f;
     if (picture->unk0E4[0] > 0.0f) {
-        colour = ((int)(picture->unk0E4[0] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[0] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
         knot.x = from.x;
         knot.y = from.y;
@@ -110,7 +110,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
     from.x = dword_4C0460 * 60.0f + x;
     from.y = y - 29.0f;
     if (picture->unk0E4[1] > 0.0f) {
-        colour = ((int)(picture->unk0E4[1] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[1] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
@@ -119,7 +119,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
     from.x = dword_4C0460 * 30.0f + x;
     from.y = y;
     if (picture->unk0E4[2] > 0.0f) {
-        colour = ((int)(picture->unk0E4[2] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[2] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
@@ -128,7 +128,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
     from.x = x - dword_4C0460 * 59.0f;
     from.y = y - 31.0f;
     if (picture->unk0E4[3] > 0.0f) {
-        colour = ((int)(picture->unk0E4[3] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[3] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
@@ -137,7 +137,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
     from.x = x - dword_4C0460 * 30.0f;
     from.y = y + 14.0f;
     if (picture->unk0E4[4] > 0.0f) {
-        colour = ((int)(picture->unk0E4[4] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[4] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
         SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
@@ -192,7 +192,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x = x;
     from.y = y - 80.0f;
     if (picture->unk0E4[0] > 0.0f) {
-        colour = ((int)(picture->unk0E4[0] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[0] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x + 210.0f, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -203,7 +203,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x += 60.0f;
     from.y = y - 29.0f;
     if (picture->unk0E4[1] > 0.0f) {
-        colour = ((int)(picture->unk0E4[1] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[1] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -214,7 +214,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x += 30.0f;
     from.y = y;
     if (picture->unk0E4[2] > 0.0f) {
-        colour = ((int)(picture->unk0E4[2] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[2] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -225,7 +225,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 59.0f;
     from.y = y - 31.0f;
     if (picture->unk0E4[3] > 0.0f) {
-        colour = ((int)(picture->unk0E4[3] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[3] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x + 210.0f, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -236,7 +236,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 30.0f;
     from.y = y + 14.0f;
     if (picture->unk0E4[4] > 0.0f) {
-        colour = ((int)(picture->unk0E4[4] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[4] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -247,7 +247,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 69.0f;
     from.y = y;
     if (picture->unk0E4[5] > 0.0f) {
-        colour = ((int)(picture->unk0E4[5] * alpha * 2.0f) & 0xFF) | 0x48487F00;
+        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[5] * alpha * 2.0f);
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);

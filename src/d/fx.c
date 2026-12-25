@@ -29,6 +29,9 @@ static Fx *g_fx;                    /* 100 entries */
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+/* the bytes of Bolt.colour, as d/misc12.c takes them. A guess: the mask leaves no code, but without it factors in sub_1053D0 stand the other way round. sub_105B90 takes
+   the high byte of another record without a mask: with one it does not match */
+#define BYTE_OF(c, n) (((c) >> ((n) * 8)) & 0xFF)
 
 extern float dword_73BB00;
 
@@ -952,7 +955,8 @@ Fx *sub_FF8A0(Fx **handle, int kind, Vec3 *pos)
 /* out = s * v */
 #define SCALE_TO(out, s, v) { (out).x = ((s) * (v).x); (out).y = ((s) * (v).y); (out).z = ((s) * (v).z); }
 
-/* NONMATCHING: 2 instructions: one zero that is set at another place; difftest INCOMPLETE (seeds 1, 77, 5303: no difference in the runs that end) */
+/* NONMATCHING: 2 instructions: one zero that is set at another place; difftest INCOMPLETE (seeds 1, 77, 5303: no difference in the runs that end).
+   The 1.0f of the last joint is a guess: the original shows 0.0f and 0.1f for the other two, a factor of 1 leaves no code */
 Fx *sub_104F30(Fx **handle, int flags, Vec3 *from, Vec3 *to, int colourA, int colourB, int count, int playerMask)
 {
     Fx *fx = fxAlloc(32, 1);
@@ -1020,11 +1024,11 @@ Fx *sub_104F30(Fx **handle, int flags, Vec3 *from, Vec3 *to, int colourA, int co
         s->joints[1].pos.x = step.x * 0.1f + fx->pos.x;
         s->joints[1].pos.y = step.y * 0.1f + fx->pos.y;
         s->joints[1].pos.z = step.z * 0.1f + fx->pos.z;
-        s->joints[1].alpha = d->colour[0] >> 24;
-        s->joints[2].pos.x = fx->pos.x + v.x;
-        s->joints[2].pos.y = v.y + fx->pos.y;
-        s->joints[2].pos.z = fx->pos.z + v.z;
-        s->joints[2].alpha = d->colour[0] >> 24;
+        s->joints[1].alpha = BYTE_OF(d->colour[0], 3);
+        s->joints[2].pos.x = v.x * 1.0f + fx->pos.x;
+        s->joints[2].pos.y = v.y * 1.0f + fx->pos.y;
+        s->joints[2].pos.z = v.z * 1.0f + fx->pos.z;
+        s->joints[2].alpha = BYTE_OF(d->colour[0], 3);
     }
     return fx;
 }
@@ -1367,15 +1371,22 @@ void sub_1078A0(Fx *fx)
     }
 }
 
-static __inline float turnCos(float angle) { return dword_7A38A0[((int)(angle * 325.94931f + 0.5f) + 512) & 0x7FF]; }
-static __inline float turnSin(float angle) { return dword_7A38A0[(int)(angle * 325.94931f + 0.5f) & 0x7FF]; }
+static __inline float turnCos(float angle)
+{
+    angle *= 325.94931f;
+    return dword_7A38A0[((int)(angle + 0.5f) + 512) & 0x7FF];
+}
 
-/* NONMATCHING: 8 instructions: the factors of the sums; difftest INCOMPLETE (seeds 1, 77, 5303: no
-   difference in the runs that end) */
+static __inline float turnSin(float angle)
+{
+    angle *= 325.94931f;
+    return dword_7A38A0[(int)(angle + 0.5f) & 0x7FF];
+}
+
 void sub_1053D0(Fx *fx)
 {
     Bolt *d = fx->data;
-    unsigned int alpha = d->colour[1] >> 24;
+    unsigned int alpha = BYTE_OF(d->colour[1], 3);
     int i, j;
 
     for (i = 1; i < d->count; i++) {
@@ -1699,8 +1710,9 @@ static __forceinline void setDirection(float *out, float x, float y)
     out[1] *= 1.0f / length;
 }
 
-/* NONMATCHING: 12 of 869 instructions: the two factors of one product of fx->pos.x exchanged, and the place of the product and the sum of r5 among the loads of x and y;
-   difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit, 5% of the code run, no run differs); 400 runs on made-up records, 99% of the code executed: none different */
+/* NONMATCHING: 10 of 867 instructions: the two factors of one product of fx->pos.x exchanged (103B53), and from 1040D1 to 104114 the place of the product and the sum of r5
+   among the loads of x and y; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit, 5% of the code run, no run differs); 100 runs on made-up records, 98% of the code
+   executed: none different */
 /* the pieces of a pane that breaks: five rings of 16 around the hole */
 Fx *sub_103A00(Fx **handle, BrokenPane *b)
 {
@@ -3584,13 +3596,13 @@ void sub_1099E0(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out)
         }
         if (found)
             sub_8CC20(near5, pos, room, 3, 0);
-        o->prop->unk234[6] = near5[0]->light;
-        o->prop->unk234[7] = near5[1]->light;
-        o->prop->unk234[8] = near5[2]->light;
+        o->prop->closestLight[6] = near5[0]->light;
+        o->prop->closestLight[7] = near5[1]->light;
+        o->prop->closestLight[8] = near5[2]->light;
     } else {
         for (i = 0; i < 3; i++) {
             l = near5[i];
-            l->light = o->prop->unk234[i + 6];
+            l->light = o->prop->closestLight[i + 6];
             if (l->light >= 0) {
                 Fx *fx = &g_fx[l->light];
                 if (fx->type >= 25 && fx->type <= 26) {

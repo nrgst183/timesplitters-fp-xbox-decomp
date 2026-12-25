@@ -43,8 +43,9 @@ static __inline float absf(float x)
     return *(float *)&bits;
 }
 
-/* the two edges of a ribbon at one of its points */
-static __forceinline void putPair(Vec3 *p, Vec3 *side, Vec3 *up, float c, float s, unsigned int colour)
+/* the two edges of a ribbon at one of its points. The order of the parameters is a guess, the function is always written in: with both directions in front of both
+   scales 12 instructions of 0x13A50 differ in place of 8; the other two users stay the same */
+static __forceinline void putPair(Vec3 *p, Vec3 *side, float c, Vec3 *up, float s, unsigned int colour)
 {
     Vec3 a, b;
 
@@ -198,7 +199,7 @@ void sub_13450(Fx *fx)
                     up = &d->up[i];
                 }
             }
-            putPair(p, side, up, c, s, c2);
+            putPair(p, side, c, up, s, c2);
             if (j != -1 && --i < 0)
                 i += look->duration;
         }
@@ -207,7 +208,7 @@ void sub_13450(Fx *fx)
 }
 
 /* the same with one pair of directions for the whole trail */
-/* NONMATCHING: the factors of four products of putPair are exchanged, 12 of 269 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 16% executed, nothing different, instruction limit) */
+/* NONMATCHING: the factors of two products of putPair (side.x and side.y) are exchanged, 8 of 269 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 16% executed, nothing different, instruction limit) */
 void sub_13A50(Fx *fx)
 {
     FxType *look = &g_fxTypes[fx->subType];
@@ -253,7 +254,7 @@ void sub_13A50(Fx *fx)
                 p = &fx->pos;
             else
                 p = &d->p[i];
-            putPair(p, &d->side, &d->up, c, s, c2);
+            putPair(p, &d->side, c, &d->up, s, c2);
             if (j != -1 && --i < 0)
                 i += look->duration;
         }
@@ -362,7 +363,7 @@ void sub_141A0(Fx *fx)
                 unsigned int colour = j == 0 ? d->colour[0] : d->colour[1];
 
                 colour = (unsigned int)((unsigned int)joint->alpha * (1.0f - t)) << 24 | (colour & 0xFFFFFF);
-                putPair(&joint->pos, side, up, c, s, colour);
+                putPair(&joint->pos, side, c, up, s, colour);
             }
             sub_459D0();
         }

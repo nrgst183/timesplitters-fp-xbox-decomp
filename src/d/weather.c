@@ -20,7 +20,7 @@
 #include "drawstate.h"
 
 typedef struct {            /* 40 bytes: one weather definition */
-    int   type;             /* 1 rain, 2 rain with splashes, 3 snow, 5 other */
+    int   type;             /* 1 rain, 2 rain with splashes, 3 snow, 5 other (docs/REFERENCES.md) */
     int   unk04[9];
 } WeatherDef;
 
@@ -162,7 +162,7 @@ static __inline float cosineOf(float x)
 /* the sides of what a view shows, as directions that point out of it, and last the direction in which it looks */
 static void sub_1167A0(PlayerView *view, Vec3 *sides)
 {
-    float half = view->unk384 * DEG2RAD;
+    float half = view->fov * DEG2RAD;
     Vec3 out[4];
     float m[16];
 
@@ -222,7 +222,7 @@ static void sub_1169C0(PlayerView *view, Vec3 *low, Vec3 *high, float reach)
     far.x = view->unk334.x * reach + view->unk27C.x;
     far.y = view->unk334.y * reach + view->unk27C.y;
     far.z = view->unk334.z * reach + view->unk27C.z;
-    half = view->unk384 * DEG2RAD;
+    half = view->fov * DEG2RAD;
     half *= 0.5f;
     half = (float)atan(half) * reach;     /* atan, where tan would be right, is the original's */
     right.x = view->unk370.x * half;
@@ -889,8 +889,8 @@ void sub_119960(void)
     dword_73D974 = 0;
     g_weather5On = 0;
     if (level)
-        for (i = 0; i < level->numUnk94; i++)
-            switch (level->unk94[i * 10]) {
+        for (i = 0; i < level->numWeather; i++)
+            switch (level->weather[i * 10]) {
             case 1:
                 g_rainOn = 1;
                 break;
@@ -1747,7 +1747,7 @@ void sub_11B4A0(void)
             to.x = absf(push) * wind.x + dword_7B0C7C->unk0A8;
             to.y = absf(push) * wind.y + dword_7B0C7C->unk0AC;
             to.z = absf(push) * wind.z + dword_7B0C7C->unk0B0;
-            sub_C5B50(dword_7B0C7C->num, (Vec3 *)&dword_7B0C7C->unk0A8, &to, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, 0, 0, -3);
+            sub_C5B50(dword_7B0C7C->num, (Vec3 *)&dword_7B0C7C->unk0A8, &to, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, 0, 0, -3);
             if (absf(to.y - dword_7B0C7C->unk0AC) < 0.1f) {
                 dword_7B0C7C->unk14C.x = dword_7B0C7C->unk0A8;
                 dword_7B0C7C->unk14C.y = dword_7B0C7C->unk0AC;
@@ -1758,7 +1758,7 @@ void sub_11B4A0(void)
                 dword_7B0C7C->unk0A8 = to.x;
                 dword_7B0C7C->unk0AC = to.y;
                 dword_7B0C7C->unk0B0 = to.z;
-                sub_D4EA0(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + dword_7B0C7C->unk098 + dword_7B0C7C->unk090,
+                sub_D4EA0(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight,
                           dword_7B0C7C->unk0B0);
             }
         }

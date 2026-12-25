@@ -43,7 +43,7 @@ extern Vec3 dword_4D98A0;               /* degrees: how a weapon is turned on a 
 /* objectives (?) of a level */
 
 /* counts an item as done if it exists at this difficulty and its handler agrees */
-void sub_A05C0(LevelItem *it)
+void sub_A05C0(PropSpawnSetup *it)
 {
     if ((it->unk00[1] & 0x700) && byte_7DE455 != 10)
         return;
@@ -70,7 +70,7 @@ void sub_A05C0(LevelItem *it)
 void sub_A0640(int id)
 {
     LevelSetup *l = sub_6A850(dword_79094C);
-    LevelItem *items;
+    PropSpawnSetup *items;
     int i;
     if (!l)
         return;
@@ -85,7 +85,7 @@ void sub_A0640(int id)
 void sub_A06C0(void)
 {
     LevelSetup *l = sub_6A850(dword_79094C);
-    LevelItem *items;
+    PropSpawnSetup *items;
     int i, k;
     if (g_gameFlags & 0x20000000)
         return;
@@ -788,8 +788,8 @@ static void sub_A64D0(Prop *p, int moved)
 }
 
 #define NUM_A(m)        (m)->unk52
-#define NUM_C(m)        (m)->unk54
-#define NUM_EMITTERS(m) (m)->unk56
+#define NUM_C(m)        (m)->numPanes
+#define NUM_EMITTERS(m) (m)->numEmitters
 #define NUM_E(m)        (m)->unk5A
 #define WALLS(m)        (m)->unk7C
 #define PIECES_A(m)     (m)->unk80
@@ -1483,7 +1483,7 @@ Prop *sub_A6880(int model, Vec3 *pos, Vec3 *rot)
     p->sound22C = -1;
     p->unk2B4 = 0x80000000;
     for (i = 0; i < 9; i++)
-        p->unk234[i] = -1;
+        p->closestLight[i] = -1;
     p->life = 0;
     p->handlerTime = dword_7DE318;
     if (p->def->unk24 > 0)
@@ -1492,8 +1492,8 @@ Prop *sub_A6880(int model, Vec3 *pos, Vec3 *rot)
         handlerClear(p, i);
     p->onHit = 0;
     p->unk26C = 0;
-    p->unk25C = p->kind == 4 ? 2.5f * 2.5f : 2.35f * 2.35f;
-    p->unk260 = 0.2f;
+    p->useDistanceSq = p->kind == 4 ? 2.5f * 2.5f : 2.35f * 2.35f;
+    p->useCosine = 0.2f;
     p->data = 0;
     if (p->def->flags & 0x10)
         sub_966E0(p->obj, 1, 0.0f);
@@ -1595,7 +1595,7 @@ int sub_A0D90(void)
         eyes.x = dword_7B0C7C->unk0B4.x;
         eyes.y = dword_7B0C7C->unk0B4.y;
         eyes.z = dword_7B0C7C->unk0B4.z;
-        sub_153440(&turn, dword_7B0C7C->unk100 * 0.017453292f);
+        sub_153440(&turn, dword_7B0C7C->yaw * 0.017453292f);
         ahead.x = turn.m[2][0];
         ahead.y = turn.m[2][1];
         ahead.z = turn.m[2][2];
@@ -1648,14 +1648,14 @@ int sub_A0D90(void)
                 way.y = at.y - eyes.y;
                 way.z = at.z - eyes.z;
                 square = way.z * way.z + way.y * way.y + way.x * way.x;
-                if (square > prop->unk25C)
+                if (square > prop->useDistanceSq)
                     continue;
                 distance = (float)sqrt(square);
                 unit.x = (1.0f / distance) * way.x;
                 unit.y = (1.0f / distance) * way.y;
                 unit.z = (1.0f / distance) * way.z;
                 along = unit.z * ahead.z + unit.y * ahead.y + unit.x * ahead.x;
-                if (prop->unk260 > along)
+                if (prop->useCosine > along)
                     continue;
                 {
                     int flags = prop->flags, userFlags = user->flags;

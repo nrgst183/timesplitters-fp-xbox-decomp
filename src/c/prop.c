@@ -269,10 +269,9 @@ static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float hei
 }
 
 /* the character or prop that a place is too close to, and the way out of it. Two characters without a player keep more distance */
-/* NONMATCHING: only eax, ecx and edx in other roles, 20 instructions, the size is right. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (14, 17 and 11 runs the same, none different, 45% executed) */
 void sub_A4330(ChrMove *m, float *box, Vec3 *pos, float radius, float height, MoveHit *hit)
 {
-    int flags = 0;
+    unsigned int flags = 0;
     Prop *own = m->num != -1 ? g_chrs[m->num].prop : 0;
     MoveHit found;
     int i;
@@ -281,7 +280,7 @@ void sub_A4330(ChrMove *m, float *box, Vec3 *pos, float radius, float height, Mo
     found.distance = radius;
     if (m->num != -1 && g_chrs[m->num].unkC14) {
         flags = g_chrs[m->num].unkC14->flags;
-        g_chrs[m->num].unkC14->flags = flags & ~0x40;
+        g_chrs[m->num].unkC14->flags &= ~0x40;
     }
     for (i = 0; i < dword_715FA4; i++) {
         Prop *prop = dword_72F2A0[i];

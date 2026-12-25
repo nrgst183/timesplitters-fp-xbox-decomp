@@ -178,7 +178,7 @@ void sub_247B30(Prop *p, Vec3 *out);
 Prop *sub_248910(Prop *o);
 
 /* src/j/patrol26.c */
-void sub_26DE30(Prop *prop, ScriptStep *steps);
+void sub_26DE30(Prop *prop, RouteStep *steps);
 
 /* src/j/props24.c */
 Prop *propGroupFirst(int name);

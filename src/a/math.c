@@ -6,6 +6,7 @@
 #include "prims.h"
 #include "drawcalls.h"
 #include "model.h"
+#include "vertexread.h"
 #include "worldcalls.h"
 
 /* small maths helpers and access to packed vertex formats */
@@ -280,18 +281,3 @@ void sub_12CB0(float *in, ObjModel *model, unsigned int *out)
     }
 }
 
-/* position `index` of a list, packed as shorts or not */
-void sub_12D80(float *out, void *in, float *origin, int packed, int index)
-{
-    if (packed) {
-        short *v = (short *)((char *)in + index * 8);
-        out[0] = v[0] * (1.0f / 1024) + origin[0];
-        out[1] = v[1] * (1.0f / 1024) + origin[1];
-        out[2] = v[2] * (1.0f / 1024) + origin[2];
-    } else {
-        int (*v)[4] = in;
-        ((int *)out)[0] = v[index][0];
-        ((int *)out)[1] = v[index][1];
-        ((int *)out)[2] = v[index][2];
-    }
-}

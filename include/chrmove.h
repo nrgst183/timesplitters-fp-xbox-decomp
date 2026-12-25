@@ -21,7 +21,7 @@ ASSERT_SIZE(MoveHit, 44);
 typedef struct ChrMove {
     int   num;                  /* 0x00 of the character */
     int   room;
-    float floor;                /* 0x08 Chr.unkBFC */
+    float floor;                /* 0x08 Chr.floorHeight */
     Wall *wall;                 /* 0x0C Chr.unkC00 */
     int   touched;              /* 0x10 Chr+0xC1C: ran into a character */
     int   who;                  /* 0x14 Chr+0xC20 */

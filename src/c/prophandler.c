@@ -124,7 +124,7 @@ void sub_A17C0(Prop *prop)
                 if (top->kind == 8) {
                     if (top->chr->unkC00 && (top->chr->unkC00->unk08 & 0x80)) {
                         top->unk2B4 |= 8;
-                        top->unk2B8[0] = top->chr->unkBFC;
+                        top->unk2B8[0] = top->chr->floorHeight;
                         count = 1;
                     }
                 } else {

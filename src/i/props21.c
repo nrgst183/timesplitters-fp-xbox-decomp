@@ -716,6 +716,9 @@ void sub_217030(void)
         prop->state = 2;
 }
 
+/* the angle of the way x, z in degrees; a guess, as in j/boss.c */
+#define HEADING_OF(x, z) ((float)atan2((x), (z)) * 57.2957764f)
+
 /* a puff of smoke somewhere on the ship that falls */
 static __forceinline void shipSmoke(Prop *prop)
 {
@@ -831,7 +834,7 @@ void sub_217050(Prop *prop)
         way.y = 50.0f - prop->pos.y;
         way.z = -220.0f - prop->pos.z;
         distance = way.z * way.z + way.y * way.y + way.x * way.x;
-        prop->unk0D0 = (float)atan2(way.x, way.z) * 57.295776f - 90.0f;
+        prop->unk0D0 = HEADING_OF(way.x, way.z) - 90.0f;
         if (distance < 90000.0f) {
             prop->obj->shownParts &= ~1;
             ownerDisableEmitters(prop);
@@ -885,7 +888,7 @@ void sub_217050(Prop *prop)
             from.z = half * dir.z + prop->pos.z;
             shot = sub_EA9C0(50, &from, &dir, 1.5f, prop, 0, 6, 0, g_players[below].unkF54, 0, 2, 0.0f);
             if (shot)
-                FIELD(Prop *, shot, 0x19C) = g_players[below].prop;
+                shot->goal = g_players[below].prop;
         }
         prop->unk0D0 = -20.0f;
         prop->obj->shownParts &= ~1;
@@ -2038,9 +2041,9 @@ Prop *sub_21BEB0(Prop *prop)
             from.x = prop->centre.x + prop->pos.x;
             from.y = prop->centre.y + prop->pos.y;
             from.z = prop->centre.z + prop->pos.z;
-            d.x = chr->unkBB4.x - from.x;
-            d.y = chr->unkBB4.y - from.y;
-            d.z = chr->unkBB4.z - from.z;
+            d.x = chr->neckPos.x - from.x;
+            d.y = chr->neckPos.y - from.y;
+            d.z = chr->neckPos.z - from.z;
             if (d.x * d.x + d.y * d.y + d.z * d.z < F32(data, 0x64) * F32(data, 0x64)) {
                 int otherFlags = other->flags;
                 int flags = prop->flags;
@@ -2261,9 +2264,9 @@ void sub_21C7B0(Prop *prop)
     dir.y = sineOf(pitch);
     dir.z = sineOf(-DEG(flt_75C0FC)) * c;
     dword_78CF40.type = 3;
-    dword_78CF40.pos.x = prop->chr->unkBB4.x;
-    dword_78CF40.pos.y = prop->chr->unkBB4.y;
-    dword_78CF40.pos.z = prop->chr->unkBB4.z;
+    dword_78CF40.pos.x = prop->chr->neckPos.x;
+    dword_78CF40.pos.y = prop->chr->neckPos.y;
+    dword_78CF40.pos.z = prop->chr->neckPos.z;
     dword_78CF40.pos.y += 1.0f;
     dword_78CF40.pos.x += dir.x * 4.5f;
     dword_78CF40.pos.y += dir.y * 4.5f;
@@ -2351,8 +2354,8 @@ void sub_21C900(int unused, Player *player)
         soundPlay(1255);
         shot = sub_EA9C0(11, &at, &dir, 2.0f, 0, 0, 0, 0, dword_7B0CC0->room, 0, 2, 0.0f);
         if (shot && off_509048->state == 2) {
-            FIELD(Prop *, shot, 0x19C) = objFromId(&off_509048->target);
-            S32(shot, 0xC) |= 0x10000000;
+            shot->goal = objFromId(&off_509048->target);
+            shot->flags |= 0x10000000;
         }
     } else if (sub_42760(player->num) & 0x400 && fire) {
         at.x -= side.x;
@@ -2802,7 +2805,8 @@ static __inline float partDrag(BossPart *part, Prop *prop, float want)
 /* a part of the machine of sub_220350 on its own: state 1 it drops and another prop takes its place, 2 it catches itself, 3 it flies, 4 it goes.
    NONMATCHING: order of loads and stores and SSE registers at four places: the light, the way to the goal (0x21F8B2), the factors of facing, the 0.8 of aim.y. `way` is a guess: with `to` alone the
    way to the player is stored part by part and the square takes other registers (0x21F880 to 0x21F955). Differential test,
-   seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict) */
+   seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict).
+   HEADING_OF is a guess: with the angle written out the load of pos.y (0x21FF3D) comes in front of fpatan. In sub_217050 it changes no byte */
 void sub_21E6D0(Prop *prop)
 {
     BossPart *part = prop->data;
@@ -2968,7 +2972,7 @@ void sub_21E6D0(Prop *prop)
                 prop->unk0E0 = 0.0f;
                 prop->unk0E4 = 0.0f;
                 prop->unk0E8 = 0.0f;
-                prop->unk0C4 = (float)atan2(dword_508F98[part->from].dir.x, dword_508F98[part->from].dir.z) * 57.295776f;
+                prop->unk0C4 = HEADING_OF(dword_508F98[part->from].dir.x, dword_508F98[part->from].dir.z);
                 part->unk06 = 2;
             }
             break;
@@ -3150,7 +3154,7 @@ void sub_21E6D0(Prop *prop)
         for (i = 0; i < dword_4E7944; i++)
             prop->unk0D0 *= partDrag(part, prop, goal.y);
         {
-            float want = (float)atan2(goal.x - prop->pos.x, goal.z - prop->pos.z) * 57.295776f;
+            float want = HEADING_OF(goal.x - prop->pos.x, goal.z - prop->pos.z);
 
             prop->pos.y += STEP * prop->unk0D0 * SLOW;
             if (halfTurn(prop->heading - want) < SECONDS_PER_TICK * PART_TURN(part) * dword_4E794C * -SLOW) {

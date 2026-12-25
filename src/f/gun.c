@@ -142,7 +142,7 @@ static __inline Chr *playerChr(Player *p) { return p->prop->chr; }
 
 static __inline int gunIsMirror(Gun *gun)
 {
-    return gun && gun->unk3C == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000);
+    return gun && gun->hand == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000);
 }
 
 static __inline void gunSetState(Gun *gun, int state)
@@ -172,7 +172,7 @@ static __forceinline WeaponAnim *gunHasAnim(Gun *gun, int anim)
 {
     if (gun->weapon != -1) {
         WeaponDef *def = &off_4F9BAC[gun->weapon];
-        int which = gun->unk3C;
+        int which = gun->hand;
         Chr *chr = dword_7B0C7C->prop->chr;
         if (dword_4FA128[chr->unk098].weapons[0] != -1) {
             volatile int busy = (int)chr->unk080;    /* stored on the stack and never read in the original */
@@ -352,7 +352,7 @@ int sub_1B5840(Player *player, Gun *gun)
 /* looking through the scope (unk3C 2) of a weapon that has one (guess) */
 int sub_1B5880(Gun *gun)
 {
-    return gun && gun->unk3C == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000);
+    return gun && gun->hand == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000);
 }
 
 int sub_1B58C0(Gun *gun)
@@ -1166,7 +1166,7 @@ void sub_1B7260(HeldGun *held, int mode)
 /* projection of the first-person guns */
 void sub_1B73F0(void *matrix)
 {
-    float fov = dword_7B0CC0->unk384 / 55.0f;
+    float fov = dword_7B0CC0->fov / 55.0f;
     fov *= 45.0f;
     matPerspective(matrix,
         ((float)dword_4E8CF4 / dword_4C045C) / ((float)dword_4E8CF0 / dword_4C0458)
@@ -1349,7 +1349,7 @@ void sub_1B7AA0(Gun *gun, HeldGun *held, int hand)
     gun->unk68 = 0;
     gun->stateTime = 0.0f;
     gun->owner = held;
-    gun->unk3C = hand;
+    gun->hand = hand;
 }
 
 /* the same as sub_1B7AA0, inlined below with another order of the stores */
@@ -1365,7 +1365,7 @@ static __inline void gunReset(Gun *gun, HeldGun *held, int hand)
     gun->stateTime = 0.0f;
     gun->unkC8 = -1;
     gun->owner = held;
-    gun->unk3C = hand;
+    gun->hand = hand;
 }
 
 static void sub_1B7AF0(Player *player, Gun *gun)
@@ -1376,7 +1376,7 @@ static void sub_1B7AF0(Player *player, Gun *gun)
         propFree(gun->model);
     if (gun->unk58)
         propFree(gun->unk58);
-    gunReset(gun, gun->owner, gun->unk3C);
+    gunReset(gun, gun->owner, gun->hand);
 }
 
 void sub_1B7B80(Player *player)
@@ -1432,9 +1432,9 @@ void sub_1B7D00(Player *player, int weapon)
 {
     if (player->view) {
         WeaponDef *def = &off_4F9BAC[weapon];
-        player->view->unk38C = viewGetFov(player->view) * def->viewScale[0];
-        player->view->unk390 = viewGetFov(player->view) * def->viewScale[1];
-        player->view->unk394 = viewGetFov(player->view) * def->viewScale[2];
+        player->view->zoomFov = viewGetFov(player->view) * def->viewScale[0];
+        player->view->widestFov = viewGetFov(player->view) * def->viewScale[1];
+        player->view->narrowestFov = viewGetFov(player->view) * def->viewScale[2];
     }
 }
 
@@ -1442,9 +1442,9 @@ void sub_1B7D70(Player *player, Gun *gun)
 {
     if (player->view && gun->weapon != -1) {
         if ((off_4F9BAC[gun->weapon].unk0C & 0x40) && gun->mode != 1) {
-            player->view->unk390 = viewGetFov(player->view);
-            player->view->unk394 = player->view->unk390;
-            player->view->unk38C = player->view->unk394;
+            player->view->widestFov = viewGetFov(player->view);
+            player->view->narrowestFov = player->view->widestFov;
+            player->view->zoomFov = player->view->narrowestFov;
         } else {
             sub_1B7D00(player, gun->weapon);
         }
@@ -1502,7 +1502,7 @@ int sub_1B7ED0(Gun *gun, int second, int mode, int alternative)
     int first[2], last[2], other[2];
 
     turn = 1;
-    if (gun && gun->unk3C == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000))
+    if (gun && gun->hand == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000))
         return 0;
     held = gun->owner;
     def = &off_4F9BAC[held->weapon];
@@ -1713,11 +1713,11 @@ static int sub_1B8860(Gun *gun)
     Prop *prop = dword_7B0C7C->prop;
     Chr *chr = PLAYER_CHR(dword_7B0C7C);
     int weapon = -1;
-    if (gun->unk3C == 2) {
+    if (gun->hand == 2) {
         if (dword_7B0C7C->gun[1].weapon != -1 && sub_1B6350(&off_4F9BAC[dword_7B0C7C->gun[1].weapon], 39, 1))
             weapon = prop ? dword_4FA128[chr->unk0A0].weapons[1] : -1;
-    } else if (!chr->unk080 || (gun->unk3C && !(g_gameFlags & 0x1000))) {
-        weapon = dword_4FA128[chr->unk094].weapons[gun->unk3C];
+    } else if (!chr->unk080 || (gun->hand && !(g_gameFlags & 0x1000))) {
+        weapon = dword_4FA128[chr->unk094].weapons[gun->hand];
     }
     return weapon;
 }
@@ -1746,9 +1746,9 @@ static void sub_1B8950(Gun *gun, HeldGun *held, int hand)
     } else if (hand == 1) {
         volatile int model = (int)gun->model;   /* stored on the stack and never read in the original */
         if (dword_7B0CC0 && state != 32 && state != 64 && state != 128 && state != 0x10000) {
-            dword_7B0CC0->unk38C = viewGetFov(dword_7B0CC0);
-            dword_7B0CC0->unk390 = viewGetFov(dword_7B0CC0);
-            dword_7B0CC0->unk394 = viewGetFov(dword_7B0CC0);
+            dword_7B0CC0->zoomFov = viewGetFov(dword_7B0CC0);
+            dword_7B0CC0->widestFov = viewGetFov(dword_7B0CC0);
+            dword_7B0CC0->narrowestFov = viewGetFov(dword_7B0CC0);
         } else if (state == 64) {
             Prop *mount = chr->unkC14;
             HeldGun *mounted = mount->unit->gun;
@@ -1888,7 +1888,7 @@ void sub_1B9120(void)
     if (dword_7B0C7C->prop) {
         Mtx projection;
         Prop *prop = dword_7B0C7C->prop; Chr *chr = prop->chr;
-        if (sub_139160() && !(13.5f > dword_7B0CC0->unk384) && !(dword_759ED0 > 0.001f)) {
+        if (sub_139160() && !(13.5f > dword_7B0CC0->fov) && !(dword_759ED0 > 0.001f)) {
             int old;
             sub_1B73F0(&projection);
             sub_1C5D0(&projection);
@@ -2253,7 +2253,7 @@ WeaponAnim *sub_1B9EB0(Gun *gun, int anim)
 {
     if (gun->weapon != -1) {
         WeaponDef *def = &off_4F9BAC[gun->weapon];
-        if (gun->unk3C == 2 && (off_4F9BAC[gun->weapon].unk0C & 0x4000) && (anim == 39 || anim == 40 || anim == 41 || anim == 42))
+        if (gun->hand == 2 && (off_4F9BAC[gun->weapon].unk0C & 0x4000) && (anim == 39 || anim == 40 || anim == 41 || anim == 42))
             def = &off_4F9BAC[dword_7B0C7C->gun[1].weapon];
         if (chrHasTwoGuns(dword_7B0C7C->prop->chr)) {
             if (anim == 39 || anim == 41)
@@ -2261,7 +2261,7 @@ WeaponAnim *sub_1B9EB0(Gun *gun, int anim)
             else if (anim == 40 || anim == 42)
                 anim = 44;
         }
-        return sub_1B6350(def, anim, (gun->unk3C == 0 || gun->unk3C == 2) ? 1 : gun->unk40 ? 2 : 0);
+        return sub_1B6350(def, anim, (gun->hand == 0 || gun->hand == 2) ? 1 : gun->unk40 ? 2 : 0);
     }
     return 0;
 }
@@ -2293,11 +2293,11 @@ static void sub_1BA020(Gun *gun, int anim, int arms, float time, float speed)
             sub_5BC20(gun->model, anim, time, speed, 1.0f);
     }
     if (!chrHasTwoGuns(dword_7B0C7C->prop->chr)) {
-        if (gun->unk3C == 1) {
+        if (gun->hand == 1) {
             sub_5BC20(dword_7B0C7C->unkE84, arms, time, speed, 1.0f);
             sub_5A360(arms, time, speed, 1.0f, ARMS_BLEND(dword_7B0C7C), ARMS_SLOT(dword_7B0C7C, 0), ARMS_SLOT(dword_7B0C7C, 1));
         }
-    } else if (gun->unk3C == 1) {
+    } else if (gun->hand == 1) {
         ObjInst *obj = dword_7B0C7C->unkE84->obj;
         sub_5A360(arms, time, speed, 1.0f, &obj->blending, &obj->slot[0], &obj->slot[1]);
     } else {
@@ -2723,7 +2723,7 @@ void sub_1BB030(Gun *gun, int point, Vec3 *out)
     int part = 0;
     Vec3 v;
     Mtx projection, view;
-    if (gun->unk3C == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000)) {
+    if (gun->hand == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000)) {
         sub_1B7490(&v);
         out->x = v.x;
         out->y = v.y;
@@ -2780,7 +2780,7 @@ void sub_1BB2F0(Player *unused, Gun *gun, int which)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    if (sub_1B7CC0(gun) || (gun->unk3C == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000))) {
+    if (sub_1B7CC0(gun) || (gun->hand == 2 && gun->weapon != -1 && (off_4F9BAC[gun->weapon].unk0C & 0x4000))) {
         int point = def->unk1E4[which];
         if (point == -1 && which == 1)
             point = def->unk1E4[0];
@@ -3218,7 +3218,7 @@ static void sub_1BD020(Gun *gun)
             for (i = 0; i < dword_74C37C; i++) {
                 Chr *chr = dword_7A3580[i];
                 if (chr->index != dword_7B0C7C->num && chr->prop->health > 0.0f && !sub_278040(chr)
-                    && sub_1B81B0(gun, dword_7A3580[i]->prop, reach, prop, &dword_7A3580[i]->unkBB4)) {
+                    && sub_1B81B0(gun, dword_7A3580[i]->prop, reach, prop, &dword_7A3580[i]->neckPos)) {
                     hit = 1;
                     break;
                 }
@@ -3635,9 +3635,9 @@ void sub_1BE870(Prop *prop, int hand)
         if ((model->flags & 0x100) || !(model->room & 0xFFFF) || !model->obj->mtx) {
             Prop *target;
             float square;
-            held->muzzle.x = F32(chr, 0xAF8);
-            held->muzzle.y = F32(chr, 0xAFC);
-            held->muzzle.z = F32(chr, 0xB00);
+            held->muzzle.x = chr->shotPos.x;
+            held->muzzle.y = chr->shotPos.y;
+            held->muzzle.z = chr->shotPos.z;
             target = chr->target;
             if (target) {
                 chr->unkB7C.x = target->pos.x - prop->pos.x;
@@ -3815,7 +3815,7 @@ static void sub_1BF410(Gun *gun)
     if (!model)
         return;
     gun->nextAnim = 0;
-    hand = gun->unk3C;
+    hand = gun->hand;
     if (!sub_1B5880(gun) && (!sub_1B7CC0(gun) || !dword_4D1930)) {
         if (hand == 1)
             dword_7B0C7C->unkE84->flags &= ~1;
@@ -3862,7 +3862,7 @@ static void sub_1BF410(Gun *gun)
         break;
     case 40:
     case 42:
-        putAway = gun->unk3C == 1;
+        putAway = gun->hand == 1;
         toRest = 1;
         break;
     case 11:
@@ -3910,7 +3910,7 @@ static void sub_1BF410(Gun *gun)
         if (gun->flags & 8) {
             float frame = g_animHeaders[gun->model->obj->slot[0].index]->numFrames * gun->unkF0;
             animSlotSetFrame(&gun->model->obj->slot[0], frame);
-            if (sub_1B9D90(dword_7B0C7C) && gun->unk3C != 1)
+            if (sub_1B9D90(dword_7B0C7C) && gun->hand != 1)
                 animSlotSetFrame(ARMS_SLOT(dword_7B0C7C, 0), frame);
             else
                 animSlotSetFrame(&dword_7B0C7C->unkE84->obj->slot[0], frame);
@@ -4680,7 +4680,7 @@ void sub_1C2090(Gun *gun, HeldGun *held, int a3)
         held->unkF8 = 0;
         gun->unkA8 = -1;
         sub_1BB480(gun);
-        sub_1C1E10(chr, held, gun, 1, gun->unk3C);
+        sub_1C1E10(chr, held, gun, 1, gun->hand);
         return;
     }
     if (clip != 0 && clip != 1 && held->ammo[ammo] < need) {
@@ -4689,7 +4689,7 @@ void sub_1C2090(Gun *gun, HeldGun *held, int a3)
         sub_1BB480(gun);
         if (gun->state == 11)
             gunSetState(gun, 1);
-        sub_1C1E10(chr, held, gun, 1, gun->unk3C);
+        sub_1C1E10(chr, held, gun, 1, gun->hand);
         return;
     }
     if ((clip == 0 || clip == 1) && chr->ammo[ammo] < need) {
@@ -4787,7 +4787,7 @@ void sub_1C2AF0(HeldGun *held, Gun *gun, int which, int again, int hand)
     } else {
         gun->fireMode = which;
         gun->unk60 = again;
-        gun->unk3C = hand;
+        gun->hand = hand;
         held->unkF8 = mode->unk2C;
         sub_1C2090(gun, held, 0);
     }
@@ -4952,7 +4952,7 @@ void sub_1C3100(Gun *gun, float roll)
         }
     }
     if (dword_7B0CC0 && gun->state && gun->model && gun->weapon != -1) {
-        float zoom = (dword_7B0CC0->unk384 * 0.018181818f) * 0.81818181f;
+        float zoom = (dword_7B0CC0->fov * 0.018181818f) * 0.81818181f;
         WeaponDef *def = &off_4F9BAC[gun->weapon];
         if (sub_1B7CC0(gun)) {
             Vec3 *eye = sub_C5C30();
@@ -4965,7 +4965,7 @@ void sub_1C3100(Gun *gun, float roll)
                 gun->model->pos.z = pos.z;
             } else {
                 Vec3 *place;
-                if ((gun->unk3C == 1 && gun->weapon == dword_7B0C7C->gun[0].weapon) || (!gun->unk3C && gun->weapon == dword_7B0C7C->gun[1].weapon)) {
+                if ((gun->hand == 1 && gun->weapon == dword_7B0C7C->gun[0].weapon) || (!gun->hand && gun->weapon == dword_7B0C7C->gun[1].weapon)) {
                     place = &def->unk1BC;
                     if (!wide)
                         place = &def->unk1A4;
@@ -4996,7 +4996,7 @@ void sub_1C3100(Gun *gun, float roll)
         } else {
             float factor = 1.0f;
             sub_12F70(11, gun, held, (int)&factor);
-            gun->model->pos.x = dword_7B0C7C->unk178.x + (!gun->unk3C ? 0.0f - def->unk3C.x : def->unk3C.x);
+            gun->model->pos.x = dword_7B0C7C->unk178.x + (!gun->hand ? 0.0f - def->unk3C.x : def->unk3C.x);
             gun->model->pos.y = dword_7B0C7C->unk178.y + def->unk3C.y;
             gun->model->pos.z = dword_7B0C7C->unk178.z + def->unk3C.z;
             gun->model->unk0C0 = (dword_7B0C7C->unkF68 * 25.0f) * zoom + def->unk48.x + gun->unk6C;
@@ -5070,12 +5070,12 @@ void sub_1C3100(Gun *gun, float roll)
         sub_1BD020(gun);
     switch (gun->state) {
     case 0:
-        sub_1B8950(gun, held, gun->unk3C);
+        sub_1B8950(gun, held, gun->hand);
         break;
     case 1:
     case 7:
-        sub_1C2E80(gun, held, gun->unk3C);
-        if (gun->unk3C == 1 && (gun->anim == 40 || gun->anim == 42)) {
+        sub_1C2E80(gun, held, gun->hand);
+        if (gun->hand == 1 && (gun->anim == 40 || gun->anim == 42)) {
             if (sub_1B9D90(dword_7B0C7C) && gun->unkF0 > 0.5f && (dword_7B0C7C->gun[2].flags & 0x10)) {
                 float at = gun->unkF0;
                 Gun *gun0 = &dword_7B0C7C->gun[0];
@@ -5087,7 +5087,7 @@ void sub_1C3100(Gun *gun, float roll)
         break;
     case 11: {
         int which = gun->fireMode;
-        int hand = gun->unk3C;
+        int hand = gun->hand;
         if (sub_1B7ED0(gun, hand, which, 1))
             sub_1C2AF0(held, gun, which, 1, hand);
         break;
@@ -5096,7 +5096,7 @@ void sub_1C3100(Gun *gun, float roll)
         sub_1C17B0(gun, held);
         break;
     case 9:
-        sub_1C13C0(gun, held, gun->unk3C);
+        sub_1C13C0(gun, held, gun->hand);
         break;
     case 10:
         sub_1C11C0(gun, held);
@@ -5123,7 +5123,7 @@ void sub_1C3100(Gun *gun, float roll)
                 gunSetState(gun, 3);
         }
         if (gun->state == 2 && sub_1B8910(gun))
-            sub_1BD820(held, gun->unk3C, gun, chr, 1.0f - gun->unkF0);
+            sub_1BD820(held, gun->hand, gun, chr, 1.0f - gun->unkF0);
         break;
     }
     case 6: {
@@ -5141,7 +5141,7 @@ void sub_1C3100(Gun *gun, float roll)
             held->charge = 0.0f;
             gun->unkB8 = 0;
             held->heat = 0.0f;
-            sub_1C2AF0(held, gun, 0, 0, gun->unk3C);
+            sub_1C2AF0(held, gun, 0, 0, gun->hand);
             gunSetState(gun, 1);
             break;
         }
@@ -5164,7 +5164,7 @@ void sub_1C3100(Gun *gun, float roll)
     }
     case 3: {
         int weapon = sub_1B8860(gun);
-        if (gun->unk3C == 1) {
+        if (gun->hand == 1) {
             Gun *gun0 = &dword_7B0C7C->gun[0];
             if (gun0->weapon != -1 && (gun0->anim == 39 || gun0->anim == 40 || gun0->anim == 41 || gun0->anim == 42))
                 sub_1B9E90(gun0, 10);
@@ -5207,7 +5207,7 @@ void sub_1C3100(Gun *gun, float roll)
                 gunSetState(gun, 3);
                 sub_1BACA0(chr);
             } else {
-                sub_1BD820(held, gun->unk3C, gun, chr, 0.0f);
+                sub_1BD820(held, gun->hand, gun, chr, 0.0f);
             }
         }
         if (gun->model && !sub_1B7CC0(gun)) {

@@ -94,9 +94,18 @@ int NetSocket::send(NetMessage *m)
     return sendto(socket, (char *)buf, m->size + 16, 0, (struct sockaddr *)&to, sizeof(to));
 }
 
-inline int get32(unsigned char *p) { return (((((p[0] << 8) | p[1]) << 8) | p[2]) << 8) | p[3]; }
+/* the highest byte comes first. The body is a guess: it gives the original's code at the three uses below, one expression does not */
+inline int get32(unsigned char *p)
+{
+    int v = p[0];
 
-/* NONMATCHING: 54 of 74 instructions differ; the original clears ecx and edi before the test of the length and reads the bytes in another order; differential test not run */
+    v = (v << 8) | p[1];
+    v = (v << 8) | p[2];
+    v = (v << 8) | p[3];
+    return v;
+}
+
+/* takes a packet apart and hands it on. NetMessage m has no buffer: the memset of length 0 in its constructor is seen in the original (0x308AD, 0x308AF) */
 void NetSocket::receive(FeslAddress *from, unsigned char *p, int length)
 {
     NetMessage m;
@@ -1553,7 +1562,9 @@ void __stdcall sub_35F60(int id)
 }
 
 /* we have come into a match, or not */
-/* NONMATCHING: sub_35980 is inlined, in the original it is called, and the 1 is kept in a register: 66 of 181 instructions; the reasons -203 to -201 are compared as a range in the original; differential test not run */
+/* NONMATCHING: sub_35980 is inlined, in the original it is called, and the 1 is kept in a register: 66 of 181 instructions; the reasons -203 to -201 are compared as a range in the original;
+   differential test DIFFERENT, a limit of the tester: the runs break off in made-up code that reads eax, ebx or the depth of the stack, and the original with two scratch registers exchanged differs from itself
+   in the same way; on valid records 400 of 400 the same, all instructions, 37 of 37 planted mistakes seen */
 void __stdcall sub_36010(NetJoin *match, int error)
 {
     if (error == 0 && match->v0C()) {

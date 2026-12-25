@@ -10,10 +10,10 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 |---|---|---|
 | [Primary technical references](#primary-technical-references) | the retail executable and the original SDK with its compiler | yes, everything rests on them |
 | [Development and verification tools](#development-and-verification-tools) | capstone, unicorn, clang, Python, IDA Pro | as tools |
-| [Outside research consulted](#outside-research-consulted) | documents of three projects, read for specific questions | one field name |
-| [Related projects](#related-projects) | other work on the series | no, unless named above |
+| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, no code |
+| [Related projects](#related-projects) | other work on the series | no, unless named under [What outside work has contributed](#what-outside-work-has-contributed) |
 | [Historical and architectural references](#historical-and-architectural-references) | earlier games and the studio's history | no |
-| [Community research and documentation](#community-research-and-documentation) | archive tools, symbol maps, file formats, online services | one of them, for the same field name |
+| [Community research and documentation](#community-research-and-documentation) | archive tools, symbol maps, file formats, online services | one of them, for one field name |
 
 **When they were found.** The first public release of this repository was made on 2026-12-24. The project's records from before it name no outside decompilation, recompilation or community project. All the projects below were catalogued afterwards, beginning on the evening of the same day.
 
@@ -38,13 +38,17 @@ Neither is distributed here, see [LEGAL.md](LEGAL.md).
 
 ## Outside research consulted
 
-These documents were read to answer specific questions about our source.
+These records were read to answer specific questions about our source.
 
 | Source | State read | Question | Result |
 |---|---|---|---|
 | [ManoloEightBits/timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp), `docs/BINARY.md` | `cf837b0` | the fourth word of an entry in a `P5CK` archive | **used**, see below |
 | [OpenRadical/tspak](https://github.com/OpenRadical/tspak) | not recorded | the same | **used**, see below |
 | [TheDoffman/timesplitters-future-perfect-pc](https://github.com/TheDoffman/timesplitters-future-perfect-pc), analysis documents | `4758ad1` | a field that describes how strongly a prop is pulled, and two fields of a bot's settings | nothing taken. The first agreed with a name we already had. For the others no name was changed |
+| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), [`types.log`](https://github.com/RyanJGray/OpenRadical/blob/daa8c25/ts2/opm53/generated/types.log) and symbol list: debugging information of the *TimeSplitters 2* demo on an *Official PlayStation Magazine* disc of 2001 | `daa8c25` | what fields and records of levels, props, characters, players, views and model parts are called | **used**, see below. The offsets differ from ours everywhere, so only words were taken, never a layout. Several proposals were refuted by our bytes and dropped. The decompiled code in the same repository was not used |
+| [phobos665/split2-recomp](https://github.com/phobos665/split2-recomp), [`xbr.md`](https://github.com/phobos665/split2-recomp/blob/e527805/docs/formats/xbr.md) and other format documents | `e527805` | the parts and bones of a model | a second witness for `Bones`, see below |
+| [MoAttic/TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp), [symbol list](https://github.com/MoAttic/TimeSplittersDecomp/blob/d6a5f9e/versions/us-2.0/symbols.tsv) of the retail game | `d6a5f9e` | what the lists of a level are called | no name taken. It also has the words patrol route |
+| [OpenRadical/symbol_maps](https://github.com/OpenRadical/symbol_maps) | `3e8da41` | original names of functions | nothing usable: mostly placeholders |
 
 ### What outside work has contributed
 
@@ -52,7 +56,30 @@ These documents were read to answer specific questions about our source.
 |---|---|---|---|
 | `PakEntry.packedSize`, offset 0x0C, `include/pak.h` (was `unk0C`) | packed length | the PS2 project and tspak, as above | `pakFileRead` (0x62D20): when the field is not 0, it reads that many bytes, places them at the end of the target and passes both on to 0x35DE70 |
 
-That is the complete list so far. No code was copied or translated from any project, and no outside match, test or percentage is counted here.
+The words of the following names come from the debugging information of the *TimeSplitters 2* demo, through RyanJGray/OpenRadical as above. In the headers they are marked `TS2 demo (A)`, where A stands for an original name from a published build. They show what the developers called something in an earlier game. That our field is the same thing rests on our own executable only.
+
+| Our name | Outside term | Our own evidence |
+|---|---|---|
+| `weather`, `numWeather` in `LevelSetup`, `weather` in `MapHeader` and `Editor` (`include/level.h`, `include/editor.h`) | `weatherdat`, `weatherdata_s` | 0x119960 reads the records in steps of 40 bytes. The table 0x5196DC loads rain for 1 and 2, snow for 3 |
+| types `AlarmState` and `AlarmSetup` (`include/level.h`, `src/j/level25b.c`) | `alarmdata_s`, `setupalarm_s` | 0x25FA50 switches an alarm on, 0x2664D0 ends it |
+| type `PropSpawnSetup` (`include/level.h`) | `setuppropspawn_s` | 0xA06C0, 0xA0640 and 0xA05C0 make a prop when something happens |
+| types `PatrolRoute` and `RouteStep`, fields `patrolRoutes`, `numPatrolRoutes` and `ChrDef.patrolRoute`; guesses | `setupPatrolRoutes_s`, `patrolroutenum` | 0x26D6D0 picks the nearest step. A step has 12 bytes here and is one number there |
+| `hitSensitivity`, `windSensitivity` (`include/effects.h`, 0x0C8 and 0x0CC) | the same | 0x1DDE30 and 0x1DDF10 multiply a hit and the wind by them |
+| `Prop.closestLight`, 0x234 | `ClosestLight` | 0xA6880 and `src/c/proplight.c` |
+| `Chr.hat`, 0xBC4; a guess | `hatprop`, `LIMB_HAT` | 0xC30A0, 0xC2E70 |
+| `Chr.floorHeight`, `moveStopped`, `moveHitChr`, `lastChrHit`, from 0xBF8 | `FloorHeight`, `MoveHitObject`, `MoveHitChr`, `MoveLastChrHit` | 0xC53F0, 0xC4560 |
+| `Chr.campPos`, `campTime`, `campTick`, from 0xA74; guesses | `campingpos`, `campingtimer` | 0x27C8C0 measures how long a character stays within 6 units of one place |
+| `Chr.neckPos`, `neckHeight`, from 0xBB4 | `currneckpos` | 0xD19F0 |
+| `Chr.progressPos`, 0xBA0 | `lastintervalpos`, `progress` | 0x27EFB0 |
+| `Player.height`, `crouchHeight`, `eyeDist`, `eyeHeight`, `wantedEyeHeight`, `eyeOffset`, `eyeOffsetSteps`, from 0x080; the second and the last are guesses | `height`, `crouchheight`, `eyedist`, `eyeheight`, `desteyeheight`, `eyeheightoffset`, `eyeheightoffsetsteps` | 0xD2FD0, 0xD5EB0 |
+| `PlayerView.halfHeight`, `halfWidth`, `fov`, `wantedFov`, `zoomFov`, from 0x37C | `cam1mfrustrumhalfheight`, `cam1mfrustrumhalfwidth`, `fovy`, `destfovy`, `zoomfovy` | 0xC77C0, 0x25E650 |
+| `PlayerView.recoilMove`, `recoilMoveKeep`, `recoilTurn`, `recoilTurnKeep`, from 0x3A4; "recoil" is a guess | `recoilTranslateAmount`, `recoilRotateAmount` and the dampening of each | 0xC79C0 |
+| `Bones.neck`, `head` (`include/model.h`) | `skelmtx_s`; also `xbr.md` of split2-recomp | 0x8FB20, 0xC30A0 |
+| `RoomMesh.type`, `parent`, `numLights`, `lights` (`include/rooms.h`) | `type`, `parent`, `numlights` in `partdef_s` | 0x8FB20, 0x8F5E0, 0x9EF60 |
+
+A few neighbouring names are our own words for something the demo also has, such as `Prop.useDistanceSq` and `useCosine` (its `activationdistsq` and `activationdot`).
+
+That is the complete list so far. No code was copied or translated from any project. No match, compiler rule or test comes from outside, and no outside match, test or percentage is counted here.
 
 ## Related projects
 
@@ -73,9 +100,9 @@ Independent projects. None of them is part of this one, and this one does not sp
 | Project | What it is | Relevance here | Limits |
 |---|---|---|---|
 | [MoAttic/TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp) | matching decompilation of *TimeSplitters* (PS2, 2000) | how the systems of the first game were divided and named | five years older, another compiler |
-| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical) | source trees generated from debugging information, above all that of a *TimeSplitters 2* demo of October 2001 | original names of functions, types and files, for that demo | no license stated. See the note below |
+| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical) | source trees generated from debugging information, above all that of a *TimeSplitters 2* demo of October 2001 | original names of functions, types and files, for that demo. **Used** for the names listed above | no license stated. See the note below |
 | [OpenMonkey/ts-ps2-decomp](https://codeberg.org/OpenMonkey/ts-ps2-decomp) | the continuation of the project above, for *TimeSplitters* 1 and 2 | the same | the same source, not a second witness. No license stated. See the note below |
-| [phobos665/split2-recomp](https://github.com/phobos665/split2-recomp) | static recompilation of *TimeSplitters 2* for the Xbox | the preceding game on the same console, with notes on file formats | another game, other sizes |
+| [phobos665/split2-recomp](https://github.com/phobos665/split2-recomp) | static recompilation of *TimeSplitters 2* for the Xbox | the preceding game on the same console, with notes on file formats. Consulted for the bones of a model | another game, other sizes |
 | [Crystal Cut](https://github.com/Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck) | PC port of *TimeSplitters 2* by static recompilation of the PS2 version | context only | PS2 hardware |
 
 **Note.** The trees of OpenRadical and OpenMonkey also contain a part for *TimeSplitters 4*, which was never released. That part is not used here in any way, and neither is anything else that comes from leaked or unreleased material.

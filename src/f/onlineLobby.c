@@ -861,7 +861,8 @@ static void sub_19CA10(Menu *menu, int top, int left, int right, int bottom)
 }
 
 /* the statistics of the player in a list that scrolls with the right stick, a medal for each and an arrow above and below
-   NONMATCHING: two instructions in front of the loop are exchanged (offset = 0 and the address of the first line), nothing else differs. Differential test: INCOMPLETE, hardly any of the code run with seeds 1, 77 and 5303 */
+   The two counters are a guess, as in 0x57C40: line is the place on the page, i the entry of the table (entry 0 is the head), always line + 1.
+   The original keeps a height, a pointer and a count apart; one counter with dword_4E8EC0[line + 1] joins the height with the count (24 instructions differ) */
 static void sub_19CDC0(Menu *menu, int top, int left, int right, int bottom)
 {
     unsigned int *colours = menu->colours;
@@ -871,8 +872,7 @@ static void sub_19CDC0(Menu *menu, int top, int left, int right, int bottom)
     int   first, last;
     float base;
     int   limits[4];
-    int   i, offset;
-    StatLine *stat;
+    int   i, line;
 
     sub_19D70(1);
     first = top + 40;
@@ -887,19 +887,19 @@ static void sub_19CDC0(Menu *menu, int top, int left, int right, int bottom)
     limits[1] = 20;
     limits[2] = 40;
     limits[3] = 80;
-    for (i = 0, stat = &dword_4E8EC0[1], offset = 0; i < 51; i++, offset += 35, stat++) {
-        int y = (int)((float)offset + base);
+    for (line = 0, i = 1; line < 51; line++, i++) {
+        int y = (int)((float)(line * 35) + base);
 
         if (top - 35 <= y && y <= bottom) {
             int medal;
 
             for (medal = 0; medal < 4; medal++)
-                if (stat->value.i < limits[medal])
+                if (dword_4E8EC0[i].value.i < limits[medal])
                     break;
             sub_2BF580(medal, left + 20, y, 32, 32, top, first, last, bottom);
-            sub_42010((float)(left + 60), (float)y, (float)(right - left), strFormat(sub_35EA90(stat->stat)), colour, glow,
+            sub_42010((float)(left + 60), (float)y, (float)(right - left), strFormat(sub_35EA90(dword_4E8EC0[i].stat)), colour, glow,
                       (float)top, (float)first, (float)last, (float)bottom);
-            sub_42010((float)(right - 70), (float)y, (float)(right - left), strFormat("%d", stat->value.i), colour, glow,
+            sub_42010((float)(right - 70), (float)y, (float)(right - left), strFormat("%d", dword_4E8EC0[i].value.i), colour, glow,
                       (float)top, (float)first, (float)last, (float)bottom);
         }
     }

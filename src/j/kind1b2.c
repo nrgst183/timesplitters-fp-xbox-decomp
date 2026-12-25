@@ -909,9 +909,9 @@ int sub_244B20(Prop *p, Prop *target, int look, int flags)
     }
     if (target->kind == 8) {
         Chr *chr = target->chr;
-        way.x = chr->unkBB4.x - from.x;
-        way.y = chr->unkBB4.y - from.y;
-        way.z = chr->unkBB4.z - from.z;
+        way.x = chr->neckPos.x - from.x;
+        way.y = chr->neckPos.y - from.y;
+        way.z = chr->neckPos.z - from.z;
         if (U8(chr, 0xC6C) & 0x10)
             return 0;
     } else {
@@ -1416,12 +1416,12 @@ static void sub_246000(Prop *p)
                 } else {
                     if (u->holder->kind == 8) {
                         Chr *chr = u->holder->chr;
-                        way.x = chr->unkBB4.x - at.x;
-                        way.y = chr->unkBB4.y - at.y;
-                        way.z = chr->unkBB4.z - at.z;
-                        way.x = chr->unkBB4.x - at.x;
-                        way.y = chr->unkBB4.y - at.y;
-                        way.z = chr->unkBB4.z - at.z;
+                        way.x = chr->neckPos.x - at.x;
+                        way.y = chr->neckPos.y - at.y;
+                        way.z = chr->neckPos.z - at.z;
+                        way.x = chr->neckPos.x - at.x;
+                        way.y = chr->neckPos.y - at.y;
+                        way.z = chr->neckPos.z - at.z;
                     } else {
                         way.x = u->holder->pos.x - at.x;
                         way.y = u->holder->centre.y + u->holder->pos.y - at.y;

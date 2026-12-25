@@ -86,8 +86,8 @@ static int sub_11D400(ChrFx *f, int which)
     if (which & 1) {
         dword_73ECCC[0] = prop;
         n = 1;
-        if (f->chr->unkBC4) {
-            dword_73ECCC[1] = f->chr->unkBC4;
+        if (f->chr->hat) {
+            dword_73ECCC[1] = f->chr->hat;
             n = 2;
         }
     }
@@ -157,7 +157,7 @@ static void sub_11D570(ChrFx *f)
             speed.z *= 0.7f;
         }
         matRotateVec(&m, &at);
-        matMul(&back, prop->obj->mtx + prop->obj->bones->unk54 * 16, &m);
+        matMul(&back, prop->obj->mtx + prop->obj->bones->head * 16, &m);
         dir.x = back.m[1][0];
         dir.y = 0.0f;
         dir.z = back.m[1][2];
@@ -552,7 +552,7 @@ void sub_11E920(ChrFx *f)
                 if (f->unk0D0[0] != i) {
                     Vec3 to;
 
-                    if (prop->modelNum == SPARK_MODEL && i == f->chr->prop->obj->bones->unk54) {
+                    if (prop->modelNum == SPARK_MODEL && i == f->chr->prop->obj->bones->head) {
                         to.x = 0.0f;
                         to.y = ((syncRand() * 2.3283064e-10f) - 0.5f) * 8.0f;
                         to.z = 0.0f;
@@ -953,9 +953,9 @@ static void sub_120110(ChrFx *f)
 {
     if (dword_4E7944 > 0) {
         Prop *prop = f->chr->prop;
-        float height = f->chr->unkBB4.y - prop->pos.y;
-        float x = f->chr->unkBB4.x - prop->pos.x;
-        float z = f->chr->unkBB4.z - prop->pos.z;
+        float height = f->chr->neckPos.y - prop->pos.y;
+        float x = f->chr->neckPos.x - prop->pos.x;
+        float z = f->chr->neckPos.z - prop->pos.z;
         float wide = (float)sqrt(z * z + x * x) * 1.5f + 0.1f;
         Vec3 at, speed;
 
@@ -1387,9 +1387,9 @@ static void sub_121430(ChrFx *f)
         Vec3 middle, at;
         int i;
 
-        middle.x = f->chr->unkBB4.x - dword_7B0C7C->unk0C0 * 0.15f;
-        middle.y = f->chr->unkBB4.y - dword_7B0C7C->unk0C4 * 0.15f;
-        middle.z = f->chr->unkBB4.z - dword_7B0C7C->unk0C8 * 0.15f;
+        middle.x = f->chr->neckPos.x - dword_7B0C7C->unk0C0 * 0.15f;
+        middle.y = f->chr->neckPos.y - dword_7B0C7C->unk0C4 * 0.15f;
+        middle.z = f->chr->neckPos.z - dword_7B0C7C->unk0C8 * 0.15f;
         worldToScreenI(&middle.x, 0, 0, &depth, 1);
         sub_565D0();
         sub_19650(2);
@@ -1699,8 +1699,8 @@ static void sub_121D00(ChrFx *f)
     }
     dword_73ECCC[0] = f->chr->prop;
     n = 1;
-    if (f->chr->unkBC4) {
-        dword_73ECCC[1] = f->chr->unkBC4;
+    if (f->chr->hat) {
+        dword_73ECCC[1] = f->chr->hat;
         n = 2;
     }
     if (f->chr->gun[0].prop)
@@ -1807,19 +1807,19 @@ static void sub_121F50(ChrFx *f, int which)
         float width, height, dist;
 
         debugNull(1);
-        side.x = f->chr->unkBB4.x + dword_7B0CC0->unk370.x;
-        side.y = f->chr->unkBB4.y + dword_7B0CC0->unk370.y;
-        side.z = f->chr->unkBB4.z + dword_7B0CC0->unk370.z;
-        up.x = f->chr->unkBB4.x + dword_7B0CC0->unk364.x;
-        up.y = f->chr->unkBB4.y + dword_7B0CC0->unk364.y;
-        up.z = f->chr->unkBB4.z + dword_7B0CC0->unk364.z;
-        worldToScreenI(&f->chr->unkBB4.x, &atX, &atY, 0, 1);
+        side.x = f->chr->neckPos.x + dword_7B0CC0->unk370.x;
+        side.y = f->chr->neckPos.y + dword_7B0CC0->unk370.y;
+        side.z = f->chr->neckPos.z + dword_7B0CC0->unk370.z;
+        up.x = f->chr->neckPos.x + dword_7B0CC0->unk364.x;
+        up.y = f->chr->neckPos.y + dword_7B0CC0->unk364.y;
+        up.z = f->chr->neckPos.z + dword_7B0CC0->unk364.z;
+        worldToScreenI(&f->chr->neckPos.x, &atX, &atY, 0, 1);
         worldToScreenI(&side.x, &sideX, 0, 0, 1);
         worldToScreenI(&up.x, 0, &upY, 0, 1);
         width = (float)(sideX - atX);
         height = (float)(upY - atY);
-        dist = lenOf(f->chr->unkBB4.x - dword_7B0CC0->unk27C.x, f->chr->unkBB4.y - dword_7B0CC0->unk27C.y,
-                     f->chr->unkBB4.z - dword_7B0CC0->unk27C.z);
+        dist = lenOf(f->chr->neckPos.x - dword_7B0CC0->unk27C.x, f->chr->neckPos.y - dword_7B0CC0->unk27C.y,
+                     f->chr->neckPos.z - dword_7B0CC0->unk27C.z);
         if (depth < 0.61f || dist < 1.0f)
             return;
         if (dist < 2.0f)
@@ -2604,9 +2604,9 @@ static void sub_125B00(ChrFx *f)
                 for (k = 0; k < 6; k++) {
                     float started = 0.0f;
 
-                    last.x = ((Mtx *)prop->obj->mtx)[prop->obj->bones->unk18].m[3][0];
-                    last.y = ((Mtx *)prop->obj->mtx)[prop->obj->bones->unk18].m[3][1];
-                    last.z = ((Mtx *)prop->obj->mtx)[prop->obj->bones->unk18].m[3][2];
+                    last.x = ((Mtx *)prop->obj->mtx)[prop->obj->bones->neck].m[3][0];
+                    last.y = ((Mtx *)prop->obj->mtx)[prop->obj->bones->neck].m[3][1];
+                    last.z = ((Mtx *)prop->obj->mtx)[prop->obj->bones->neck].m[3][2];
                     matTransformPoint(&m, (Vec3 *)&last);
                     last.w = 1.0f;
                     at.x = last.x;
@@ -2780,7 +2780,7 @@ void sub_125890(Emitter *e, Vec3 *out)
                 RoomMesh *part = &first[syncRand() % MAX(half, 1)];
                 ModelSurface *face;
 
-                if (!part->unk48) {
+                if (!part->type) {
                     for (face = part->unk60[0]; face && face->last >= 0; face++)
                         number++;
                     if (number) {

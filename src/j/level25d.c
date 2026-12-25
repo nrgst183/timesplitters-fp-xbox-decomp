@@ -107,9 +107,9 @@ void sub_25F830(void)
             chr->flags10 = 0;
             p->flags &= ~0x61;
             sub_DAAE0(chr);
-            if (chr->unkBC4) {
-                propFree(chr->unkBC4);
-                chr->unkBC4 = 0;
+            if (chr->hat) {
+                propFree(chr->hat);
+                chr->hat = 0;
             }
             propFree(p);
             chr->prop = 0;

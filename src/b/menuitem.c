@@ -421,7 +421,7 @@ void sub_7F0E0(MenuItem *item, Rect *bar, Rect *knob)
 #define TEXT_ROOM(menu) (F32(dword_7BB1E0, 0x34) - F32(dword_7BB1E0, 0x30) - 0.8f - 0.8f - ((menu)->style->unk1C + 0.8f) - ((menu)->style->unk20 + 0.8f))
 
 /* fills the screen with the keyboard and the text above it, as many lines as the longest text needs */
-/* NONMATCHING: xmm3 and xmm4 (`limit` and 0) are exchanged; differential test: not run */
+/* NONMATCHING: xmm3 and xmm4 (`limit` and 0) are exchanged; differential test INCOMPLETE: no run comes to an end; on valid records 600 of 600 the same, all instructions */
 void sub_7E800(Menu *menu)
 {
     int style = menuStyleSetState(6);

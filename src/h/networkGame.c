@@ -799,8 +799,8 @@ static void sub_3586A0(Player *own)
     prop->pos.x = own->unk0A8;
     prop->pos.y = own->unk0AC;
     prop->pos.z = own->unk0B0;
-    prop->heading = own->unk100;
-    F32(own, 0x100C) = own->unk100;
+    prop->heading = own->yaw;
+    F32(own, 0x100C) = own->yaw;
     prop->prevPos.x = prop->pos.x;
     prop->prevPos.y = prop->pos.y;
     prop->prevPos.z = prop->pos.z;
@@ -808,7 +808,7 @@ static void sub_3586A0(Player *own)
     prop->flags |= 0x161;
     own->flags &= ~0x30;
     own->unk0B4.x = own->unk0A8;
-    own->unk0B4.y = own->unk0AC + own->unk090;
+    own->unk0B4.y = own->unk0AC + own->eyeHeight;
     own->unk0B4.z = own->unk0B0;
     own->unk14C.x = own->unk0A8;
     own->unk14C.y = own->unk0AC;
@@ -2799,8 +2799,8 @@ void sub_35B5D0(unsigned char **out, NetPlayer *player)
         writeFullFloat(&p, own->unk0A8);
         writeFullFloat(&p, own->unk0AC);
         writeFullFloat(&p, own->unk0B0);
-        writeAngle(&p, own->unk100);
-        writeAngle(&p, own->unk104);
+        writeAngle(&p, own->yaw);
+        writeAngle(&p, own->pitch);
         *p++ = highestBit(own->state);
         if ((g_gameFlags & 1) && !(player->flags & 2))
             *p++ = 0;
@@ -2983,9 +2983,9 @@ static void sub_35D150(unsigned char **p)
         own->prop->pos.x = own->unk0A8;
         own->prop->pos.y = own->unk0AC;
         own->prop->pos.z = own->unk0B0;
-        chr->unkBFC = own->unk0AC;
-        own->unk100 = yaw;
-        own->unk104 = pitch;
+        chr->floorHeight = own->unk0AC;
+        own->yaw = yaw;
+        own->pitch = pitch;
         if (GOES(4, 2) || GOES(0x10, 0x400) || GOES(0x10, 0x20) || GOES(0x10, 0x40) || GOES(0x400, 2) || GOES(2, 0x400)
             || GOES(0x1000, 2) || GOES(2, 0x1000) || GOES(0x10, 2)) {
             comeBack(own, 2);

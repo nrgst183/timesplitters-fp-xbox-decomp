@@ -198,7 +198,7 @@ typedef struct ObjectiveState {
 } ObjectiveState;
 ASSERT_SIZE(ObjectiveState, 24);
 
-/* 96 bytes, 20 at 0x7A2D80 */
+/* the characters who are told of an alarm, not the alarm itself (AlarmState): e/chrnodes.c adds and removes them. 96 bytes, 20 at 0x7A2D80 */
 typedef struct Alarm {
     int   count;                /* 0x00 of props */
     int   active;               /* 0x04 */
@@ -208,13 +208,13 @@ typedef struct Alarm {
 } Alarm;
 ASSERT_SIZE(Alarm, 96);
 
-typedef struct LevelItem {      /* 52 bytes */
-    int   unk00[9];
-    int   kind;                 /* 0x24 */
-    int   id;                   /* 0x28 */
+typedef struct PropSpawnSetup { /* 52 bytes: a prop that is made when something happens. Was LevelItem; name: TS2 demo (A), sub_A06C0 */
+    int   unk00[9];             /* 0x00 name, filter, model (loaded early: b/stage.c), then unknown */
+    int   kind;                 /* 0x24 what sets it off: 0 a player on a path node, 1 an alarm, 2 a prop, 3 an objective, 4 a player in a room (sub_A06C0; 1: sub_A0640) */
+    int   id;                   /* 0x28 of that */
     int   unk2C[2];
-} LevelItem;
-ASSERT_SIZE(LevelItem, 52);
+} PropSpawnSetup;
+ASSERT_SIZE(PropSpawnSetup, 52);
 
 /* a place that a group of characters guards or attacks (guess), with its path nodes */
 typedef struct StageRec { int id; short kind; short unk06; int unk08; short node[10]; } StageRec;
@@ -279,15 +279,15 @@ typedef struct LiftSetup {
 } LiftSetup;
 ASSERT_SIZE(LiftSetup, 172);
 
-/* what a character with a script does next: 12 bytes, Chr.step is an index. Names are guesses. Was Step and ScriptStep. */
-typedef struct ScriptStep {
+/* a step of the patrol route of a character: 12 bytes, Chr.step is an index. Names are guesses (route: TS2 demo (A); sub_26D6D0 picks the nearest step). Was Step and ScriptStep. */
+typedef struct RouteStep {
     int   kind;                 /* 0x00 */
     int   node;                 /* 0x04 id of a path node; for kind 13 how many steps to go back */
     int   arg;                  /* 0x08 an animation, or for kind 1 the id of a path node */
-} ScriptStep;
-ASSERT_SIZE(ScriptStep, 12);
-typedef struct ScriptSteps { ScriptStep *steps; int count; } ScriptSteps;
-ASSERT_SIZE(ScriptSteps, 8);
+} RouteStep;
+ASSERT_SIZE(RouteStep, 12);
+typedef struct PatrolRoute { RouteStep *steps; int count; } PatrolRoute;
+ASSERT_SIZE(PatrolRoute, 8);
 
 /* lists of a level known from sub_69F30, sub_6BB90, sub_6C1E0, sub_6C620 and sub_6C920 (b/stage.c) */
 typedef struct PickupSetup {    /* 88 bytes */
@@ -392,8 +392,8 @@ typedef struct LevelSetup {
     int   numStarts;
     ChrDef *bots;               /* 0x2C sub_25F830 */
     int   numBots;              /* 0x30 */
-    ScriptSteps *stepLists;     /* 0x34 by ChrDef.stepList, sub_26D6D0 */
-    int   numStepLists;         /* 0x38 */
+    PatrolRoute *patrolRoutes;  /* 0x34 by ChrDef.patrolRoute, sub_26D6D0 */
+    int   numPatrolRoutes;      /* 0x38 */
     ChrSetup *chrs;             /* 0x3C */
     int   numChrs;              /* 0x40 */
     CameraSetup *cameras;       /* 0x44 */
@@ -415,15 +415,15 @@ typedef struct LevelSetup {
     UnitSetup *units;           /* 0x84 */
     int   numUnits;
     char  pad8C[8];
-    int  *unk94;                /* 0x94 40 bytes each, the first number is MapHeader.unk12 */
-    int   numUnk94;             /* 0x98 */
-    char  pad9C[8];
+    int  *weather;              /* 0x94 WeatherDef, 40 bytes each, the first number is MapHeader.weather. Name: TS2 demo (A), sub_119960 */
+    int   numWeather;           /* 0x98 */
+    char  pad9C[8];             /* 0x9C the alarms: a pointer to AlarmSetup (24 bytes, j/level25b.c) and their number, sub_6D7A0. One member more here and sub_85920 has other code */
     LiftSetup *lifts;           /* 0xA4 */
     int   numLifts;
     Setup76 *unkAC;             /* 0xAC */
     int   numUnkAC;
     char  padB4[8];
-    LevelItem *items;           /* 0xBC */
+    PropSpawnSetup *items;           /* 0xBC */
     int   numItems;             /* 0xC0 */
     char  padC4[8];
     struct Setup200 *unkCC;            /* 0xCC */
@@ -474,17 +474,17 @@ ASSERT_OFFSET(LevelSetup, recs, 0xF4);
 ASSERT_OFFSET(LevelSetup, groups, 0x128);
 
 /* 32 bytes, 18 at dword_78B2E0; sub_25FA10(id) gives the index */
-typedef struct LevelSlot {
+typedef struct AlarmState {     /* an alarm of the level: sub_25FA50 switches it on, sub_2664D0 ends it. Was LevelSlot; name: TS2 demo (A) */
     int   id;                   /* 0x00 */
-    int   unk04;
-    int   unk08;                /* 0x08 bit mask */
+    int   alarms;               /* 0x04 the ones it passes on, whose characters are told: sub_267FF0 */
+    int   setOffBy;             /* 0x08 bit mask of the alarms that set it off: sub_25FAF0 */
     float seconds;              /* 0x0C it stays switched on, -1 for good: sub_2664D0 */
     Prop *prop;                 /* 0x10 */
     int   state;                /* 0x14 0, 1, 2 */
-    float unk18;
+    float time;                 /* 0x18 since it was switched on, sub_2664D0 */
     unsigned int flags;         /* 0x1C unsigned: sub_25FA50 */
-} LevelSlot;
-ASSERT_SIZE(LevelSlot, 32);
+} AlarmState;
+ASSERT_SIZE(AlarmState, 32);
 
 /* definition of a level action, 180 bytes. Was also PropDef; Command.args in the level scripts. */
 typedef struct ActionDef {
@@ -609,7 +609,7 @@ typedef struct SwitchSetup {
     int   mode;                 /* 0x24 */
     int   flags;                /* 0x28 0x8000: it starts on */
     void (*callback)(KeyedProp *keyed, Prop *user);     /* 0x2C */
-    float range;                /* 0x30 squared, Prop.unk25C */
+    float range;                /* 0x30 squared, Prop.useDistanceSq */
     int   nodeId;               /* 0x34 0 none */
     int   target;               /* 0x38 */
     float holdOn, holdOff;      /* 0x3C */
@@ -829,8 +829,8 @@ extern PathNode *g_pathNodes;
 extern NodeItems *dword_715F3C;                             /* by path node */
 extern PathLink *g_pathLinks;
 extern int g_numPathLinks;
-extern int (*dword_7161C0)(LevelItem *);
-extern LevelSlot dword_78B2E0[18];
+extern int (*dword_7161C0)(PropSpawnSetup *);
+extern AlarmState dword_78B2E0[18];
 extern Rec568 *dword_75F5D0;
 extern ArcadeStage dword_4D2388[17];
 extern Cheat dword_4FCC80[13];
@@ -844,8 +844,8 @@ Vec3 *sub_877C0(int, int);
 Stage *stageGetCurrent(void);
 
 void sub_6B4E0(unsigned int groups);
-ScriptStep *sub_26D690(Prop *prop, ScriptStep *steps);      /* the step after the current one */
-void sub_26D6D0(Prop *prop, ScriptStep *steps);             /* choose the step whose path node is nearest */
+RouteStep *sub_26D690(Prop *prop, RouteStep *steps);      /* the step after the current one */
+void sub_26D6D0(Prop *prop, RouteStep *steps);             /* choose the step whose path node is nearest */
 
 int sub_6A590(void);
 int *sub_6BB90(int checkpoint, int player);
@@ -1018,7 +1018,7 @@ extern int dword_5202B8[][4];                                 /* animations of p
 int sub_26CC80(Prop *prop);
 int sub_26CD50(Prop *prop);
 void sub_26D8B0(Prop *prop, Prop *target);
-int sub_26E100(Prop *prop, ScriptStep *steps);
+int sub_26E100(Prop *prop, RouteStep *steps);
 void sub_26EFC0(Prop *prop);
 int sub_159300(Prop *prop, float heading, int);
 void sub_15BE70(Prop *prop);

@@ -131,13 +131,13 @@ typedef struct Prop {
     float unk220, unk224;       /* 0x220 height above unk0AC, and a speed that grows: c/breakable.c */
     int   sound228, sound22C;   /* 0x228 handles of running sounds */
     unsigned int netId;         /* 0x230 same on every machine, 0 if not shared */
-    short unk234[9];            /* 0x234 -1, sub_A6880 */
+    short closestLight[9];      /* 0x234 numbers of lamps, -1 none, in three groups of three: c/proplight.c. Name: TS2 demo (A) */
     char  pad246[2];
     Vec3  unk248;               /* 0x248 a position, sub_A2B50 */
     struct PropLight *light;    /* 0x254 sub_8D930, sub_21DB50 */
     int   life;                 /* 0x258 sent as 16 bits; older damage is ignored */
-    float unk25C;               /* 0x25C 2.5 squared for kind 4, 2.35 squared for the rest: sub_A6880 */
-    float unk260;               /* 0x260 0.2 */
+    float useDistanceSq;        /* 0x25C how near a user has to be, squared (sub_A0D90): 2.5 for kind 4, 2.35 for the rest, sub_A6880 */
+    float useCosine;            /* 0x260 how straight he has to look at it, 0.2: sub_A0D90 */
     char  pad264[4];
     struct Message *unk268;     /* 0x268 its health on the HUD: first argument of sub_13A2C0, sub_A7870 */
     int   unk26C, unk270;       /* 0x26C 0 and -1, sub_A6880 */
@@ -415,9 +415,9 @@ typedef struct Chr {
     int   rank;                 /* 0xA68 */
     int   time;                 /* 0xA6C ticks, or -1000 */
     int   lives;                /* 0xA70 */
-    Vec3  unkA74;               /* 0xA74 place where it was last seen moving, sub_27C8C0 */
-    float unkA80;               /* 0xA80 seconds since */
-    int   unkA84;               /* 0xA84 tick */
+    Vec3  campPos;              /* 0xA74 how long it has stayed within 6 of one place: that place (sub_27C8C0; the names are guesses after the TS2 demo (A)) */
+    float campTime;             /* 0xA80 seconds */
+    int   campTick;             /* 0xA84 tick */
     float unkA88;               /* 0xA88 0-1, c/damage.c */
     Prop *unkA8C;               /* 0xA8C target at the last tick, sub_37B720 */
     float unkA90;               /* 0xA90 */
@@ -477,21 +477,21 @@ typedef struct Chr {
     float unkB94;               /* 0xB94 -999 when the arms(?) begin to fade, sub_58A40 */
     float unkB98;               /* 0xB98 follows unkB88.y */
     int   unkB9C;               /* 0xB9C 1 at the same time */
-    Vec3  unkBA0;               /* 0xBA0 its place when it was last looked at whether it moves, sub_27EFB0 */
+    Vec3  progressPos;          /* 0xBA0 its place when it was last looked at whether it moves, sub_27EFB0 */
     int   unkBAC;               /* 0xBAC from the table at 0x4ECA7C, sub_1BF000 */
     int   unkBB0;               /* 0xBB0 shots since its firing animation began, sub_2B8F90 */
-    Vec3  unkBB4;               /* 0xBB4 */
-    float unkBC0;               /* 0xBC0 unkBB4.y; in story mode it follows slowly, sub_15B0D0 */
-    Prop *unkBC4;               /* 0xBC4 */
-    int   limbModels[6];        /* 0xBC8 by part, -1 none: sub_C3570 */
+    Vec3  neckPos;              /* 0xBB4 sub_D19F0. Name: TS2 demo (A) */
+    float neckHeight;           /* 0xBC0 neckPos.y; in story mode it follows slowly, sub_15B0D0 */
+    Prop *hat;                  /* 0xBC4 something worn on the head that comes off (guess): Limb.part 5, sub_C2E70. Name: TS2 demo (A) */
+    int   limbModels[6];        /* 0xBC8 by Limb.part, -1 none: sub_C3570 */
     int   unkBE0;               /* 0xBE0 path node of the last attempt */
     char  padBE4[4];
-    int   unkBE8;               /* 0xBE8 one bit for each part that came off, 64 << part once it flies: sub_C30A0, sub_5A6B0 */
+    int   limbsOff;             /* 0xBE8 one bit for each part that came off, 64 << part once it flies: sub_C30A0, sub_5A6B0 */
     int   unkBEC;               /* 0xBEC mask of alarms, for sub_160E80 and sub_160EC0 */
     struct ChrDef *def;         /* 0xBF0 */
     struct ChrGroup *group;     /* 0xBF4 of the characters that one ChrDef makes */
-    int   unkBF8;               /* 0xBF8 it was stopped, sub_C4560 */
-    float unkBFC;               /* 0xBFC */
+    int   moveStopped;          /* 0xBF8 it was stopped, sub_C4560, sub_C53F0 */
+    float floorHeight;          /* 0xBFC sub_C53F0. Name: TS2 demo (A) */
     struct Wall *unkC00;        /* 0xC00 what it stands on (rooms.h): sub_D9230 reads its points, sub_15C840 the flags at 0x08 */
     Prop *unkC04;               /* 0xC04 the prop he stands on: sub_C3B10 finds it, sub_D4DB0 moves him with it */
     unsigned int unkC08;        /* 0xC08 id of a prop, sub_15BE70 */
@@ -501,7 +501,7 @@ typedef struct Chr {
     int   unkC10;               /* 0xC10 */
     Prop *unkC14;               /* 0xC14 */
     Prop *unkC18;               /* 0xC18 */
-    int   unkC1C, unkC20;       /* 0xC1C ran into a character, and which: sub_C4560 */
+    int   moveHitChr, lastChrHit;   /* 0xC1C ran into a character, and which: sub_C4560, sub_C53F0. Names: TS2 demo (A) */
     float unkC24[16];           /* 0xC24 a matrix, its position at 0xC54 */
     int   scriptAnim;           /* 0xC64 animation */
     ChrFx fx;                   /* 0xC68 */
@@ -525,7 +525,7 @@ ASSERT_OFFSET(Chr, ammo, 0x61E);
 ASSERT_OFFSET(Chr, nextNode, 0x680);
 ASSERT_OFFSET(Chr, turnSpeed, 0xB28);
 ASSERT_OFFSET(Chr, unkC08, 0xC08);
-ASSERT_OFFSET(Chr, unkBB4, 0xBB4);
+ASSERT_OFFSET(Chr, neckPos, 0xBB4);
 ASSERT_OFFSET(Chr, node, 0x678);
 ASSERT_OFFSET(Chr, setup, 0x9EC);
 ASSERT_OFFSET(Chr, armour, 0x78);
@@ -585,7 +585,7 @@ typedef struct ChrDef {
     int   maxAlive;             /* 0x5C at most so many alive */
     int   maxMade;              /* 0x60 so many in all */
     union { float delay; int unk64; };  /* 0x64 seconds between them */
-    int   stepList;             /* 0x68 index into LevelSetup.stepLists, -2: go to node */
+    int   patrolRoute;          /* 0x68 index into LevelSetup.patrolRoutes, -2: go to node */
     union { void *unk6C; void (*handler)(int); };       /* 0x6C compared with sub_163830; a number in the file */
     int   alarms;               /* 0x70 one bit per Alarm */
     int   target;               /* 0x74 a type or team to attack, -1 none */
@@ -603,7 +603,7 @@ typedef struct ChrDef {
 ASSERT_SIZE(ChrDef, 152);
 ASSERT_OFFSET(ChrDef, type, 0x28);
 ASSERT_OFFSET(ChrDef, target, 0x74);
-ASSERT_OFFSET(ChrDef, stepList, 0x68);
+ASSERT_OFFSET(ChrDef, patrolRoute, 0x68);
 ASSERT_OFFSET(ChrDef, anim94, 0x94);
 
 /* kind of character, 48 bytes, by Chr.type48; 177 at 0x53A3C8, up to the next table. The code uses each field through its own
@@ -1008,7 +1008,7 @@ typedef struct Gun {
     int   weapon;               /* 0x30 */
     int   flags;                /* 0x34 4, 8: sub_1B6310, sub_1B62D0 */
     int   mode;                 /* 0x38 firing mode or part state */
-    int   unk3C;                /* 0x3C 1 = looking through the scope */
+    int   hand;                 /* 0x3C which of Player.gun it is, 0 to 2 (2 is no hand): set once, sub_1B7AA0 */
     int   unk40;                /* 0x40 */
     int   state;                /* 0x44 */
     float stateTime;            /* 0x48 */
@@ -1095,12 +1095,12 @@ typedef struct Player {
     float unk070;               /* 0x070 */
     float unk074;               /* 0x074 16 at the start, like 0x07C: sub_D2FD0 */
     float unk078, unk07C;       /* 0x078 */
-    float unk080, unk084;       /* 0x080 from Chr.size, sub_58C70: 1.8 times, the same */
+    float height, crouchHeight; /* 0x080 from Chr.size, sub_58C70: 1.8 times, the same; the second name is a guess. Names of 0x080 to 0x09C: TS2 demo (A) */
     float unk088;               /* 0x088 */
-    float unk08C, unk090;       /* 0x08C 0.2 times; at least 1.05 */
-    float unk094;               /* 0x094 */
-    float unk098;               /* 0x098 added to the height of the eyes, falls to 0 */
-    float unk09C;               /* 0x09C */
+    float eyeDist, eyeHeight;   /* 0x08C from the top of the head to the eyes, 0.2 times; and height - eyeDist (sub_D2FD0), at least 1.05: b/anim.c */
+    float wantedEyeHeight;      /* 0x094 eyeHeight goes there: sub_D5EB0 */
+    float eyeOffset;            /* 0x098 added to the height of the eyes, falls to 0 */
+    float eyeOffsetSteps;       /* 0x09C a guess */
     float unk0A0;               /* 0x0A0 */
     float unk0A4;               /* 0x0A4 from the type of character (0x53A3D0) */
     union { Vec3 place; struct { float unk0A8, unk0AC, unk0B0; }; };         /* 0x0A8 where he stands */
@@ -1110,9 +1110,9 @@ typedef struct Player {
     float unk0D8;               /* 0x0D8 1 at the start */
     Vec3  unk0DC, unk0E8;       /* 0x0DC directions up and to the side (guess), for the spread of a shot */
     Vec3  unk0F4;               /* 0x0F4 direction of a hit, scaled: c/damage.c */
-    float unk100;               /* 0x100 angle */
-    float unk104;               /* 0x104 */
-    int   pitchReturn;          /* 0x108 0 to 2: how the pitch goes back to the middle (guess), sub_25D520 */
+    float yaw;                  /* 0x100 degrees, 0 to 360: sub_25D520 */
+    float pitch;                /* 0x104 degrees, within dword_7B0C80 */
+    int   pitchReturn;          /* 0x108 0 to 2: how the pitch goes back to the middle, sub_25D520 */
     char  pad10C[4];
     int   prevState;            /* 0x110 */
     unsigned int state;         /* 0x114 (unsigned: switch in sub_25B350) bit value; 0x10 and 0x40000 are treated alike */
@@ -1126,7 +1126,7 @@ typedef struct Player {
     int   unk148;               /* 0x148 */
     Vec3  unk14C;               /* 0x14C place at the last tick, sub_C0540 */
     Vec3  unk158;               /* 0x158 */
-    float unk164, unk168;       /* 0x164 unk100 and unk104 at the last tick */
+    float unk164, unk168;       /* 0x164 yaw and pitch at the last tick */
     float unk16C;               /* 0x16C how far he moved in this tick */
     float unk170, unk174;       /* 0x170 how much the gun sways, and the phase */
     Vec3  unk178;               /* 0x178 the gun moved by it */
@@ -1260,14 +1260,14 @@ typedef struct PlayerView {
     Vec3  unk358;               /* 0x358 */
     Vec3  unk364;               /* 0x364 up */
     Vec3  unk370;               /* 0x370 to the side: sub_1167A0 */
-    float unk37C, unk380;       /* 0x37C */
-    float unk384;               /* 0x384 field of view in degrees, sub_112EA0 */
-    float unk388, unk38C;       /* 0x388 earlier fields of view */
-    float unk390, unk394;       /* 0x390 */
+    float halfHeight, halfWidth;    /* 0x37C tangent of half the angle, and that times the aspect: sub_C77C0 */
+    float fov;                  /* 0x384 field of view in degrees, sub_112EA0. Names of 0x37C to 0x38C and 0x3A4 to 0x3B0: TS2 demo (A) */
+    float wantedFov, zoomFov;   /* 0x388 fov goes there; with the scope it is zoomFov: sub_25E650 */
+    float widestFov, narrowestFov;  /* 0x390 limits of wantedFov: sub_25E650, j/level25.c */
     float shakeTime;            /* 0x398 */
     float shakeAmount;          /* 0x39C */
     float shakeType;            /* 0x3A0 */
-    float unk3A4, unk3A8, unk3AC, unk3B0;
+    float recoilMove, recoilMoveKeep, recoilTurn, recoilTurnKeep;   /* 0x3A4 how far a shot moves the eye back and turns it, and what is left of each after a tick: sub_C79C0 (recoil: a guess) */
     float unk3B4;               /* 0x3B4 0-1, sub_119F30 */
     float unk3B8;
     struct RoomSeen roomInfo[201]; /* 0x3BC by room, sub_9FF10. The length is what fits */
@@ -1296,7 +1296,7 @@ typedef struct PlayerView {
 ASSERT_SIZE(PlayerView, 4092);
 ASSERT_OFFSET(PlayerView, flags, 0x21C);
 ASSERT_OFFSET(PlayerView, room, 0x2A0);
-ASSERT_OFFSET(PlayerView, unk384, 0x384);
+ASSERT_OFFSET(PlayerView, fov, 0x384);
 ASSERT_OFFSET(PlayerView, roomInfo, 0x3BC);
 ASSERT_OFFSET(PlayerView, roomVisible, 0xD2C);
 ASSERT_OFFSET(PlayerView, numRooms, 0xE0A);
@@ -1341,7 +1341,7 @@ void sub_25C440(int player, int node, int flags, int, int);
 void sub_172180(int body, Prop *prop, Vec3 *v, char, int, int flags);
 void sub_168500(Prop *prop, BodyPush *push);
 void sub_172760(int body, Prop *prop, char, int, int flags);     /* the same with a zero vector */
-void sub_267FF0(int kind, void *source, int);               /* sets off alarms; source: 0 the Prop of a character, 1 a LevelSlot,
+void sub_267FF0(int kind, void *source, int);               /* sets off alarms; source: 0 the Prop of a character, 1 an AlarmState,
                                                                2 a record with the alarm mask at 0x0C and a node at 0x10 */
 extern Prop *g_props;                                       /* 744 bytes each, index = id >> 22 */
 extern Player *g_players;                                   /* one for each player in the game */

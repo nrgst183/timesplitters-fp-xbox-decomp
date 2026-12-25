@@ -1644,8 +1644,8 @@ static int sub_234800(ActionDef *def, int *state)
         if (left == total) {
             letterboxStart(total, 0);
             for (i = 0; i < g_numPlayers; i++) {
-                g_players[i].unk100 = F32(level, 0x34);
-                g_players[i].unk104 = F32(level, 0x38);
+                g_players[i].yaw = F32(level, 0x34);
+                g_players[i].pitch = F32(level, 0x38);
             }
         }
         *ticks = left - 1;
@@ -1659,8 +1659,8 @@ static int sub_234800(ActionDef *def, int *state)
             float b = (mathWrapDiff(F32(level, 0x38), F32(level, 0x40), 0.0f, 360.0f)) * part + F32(level, 0x38);
 
             for (i = 0; i < g_numPlayers; i++) {
-                g_players[i].unk100 = a;
-                g_players[i].unk104 = b;
+                g_players[i].yaw = a;
+                g_players[i].pitch = b;
             }
         }
         padConsumeAll(0);

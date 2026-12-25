@@ -142,7 +142,7 @@ void sub_12C3A0(Label *label)
             float sx = (dword_7E71C8->halfWidth * dword_4E66BC[i]) * at.x + dword_7E71C8->cx;
             float sy = (0.0f - (dword_7E71C8->halfHeight * dword_4E66BC[i]) * at.y) + dword_7E71C8->cy;
             float scale = sub_1CDAE0() > 1 ? 0.5f : 1.0f;
-            float w = ((viewGetFov(dword_7B0CC0) / dword_7B0CC0->unk384) * flt_4E670C[i] * scale) * flt_4E66B4 * 256.0f;
+            float w = ((viewGetFov(dword_7B0CC0) / dword_7B0CC0->fov) * flt_4E670C[i] * scale) * flt_4E66B4 * 256.0f;
             float h = ASPECT * w;
 
             sub_1ED50(texture);

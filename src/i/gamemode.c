@@ -1213,10 +1213,10 @@ void sub_22B1A0(float *move)
     stick[0] = sub_42970(dword_7B0C7C->num, 3);
     stick[1] = sub_42970(dword_7B0C7C->num, 4);
 
-    dword_7B0C7C->unk104 -= ((dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[1]);
-    dword_7B0C7C->unk104 = sub_153F90(dword_7B0C7C->unk104, -35.0f, 0.0f);
-    dword_7B0C7C->unk100 -= (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[0];
-    dword_7B0C7C->unk100 = sub_153F90(dword_7B0C7C->unk100, node->heading - 20.0f, node->heading + 20.0f);
+    dword_7B0C7C->pitch -= ((dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[1]);
+    dword_7B0C7C->pitch = sub_153F90(dword_7B0C7C->pitch, -35.0f, 0.0f);
+    dword_7B0C7C->yaw -= (dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[0];
+    dword_7B0C7C->yaw = sub_153F90(dword_7B0C7C->yaw, node->heading - 20.0f, node->heading + 20.0f);
 }
 
 /* the sound of a body that rolls: volume and pitch by its speed */
@@ -1317,9 +1317,9 @@ void sub_22AD60(Damage *hit)
     if (carried && carried->parent) {
         sub_22AC30(prop, carried);
         dword_75CC94->numShot++;
-        dword_75CC94->lastPos.x = chr->unkBB4.x;
-        dword_75CC94->lastPos.y = chr->unkBB4.y;
-        dword_75CC94->lastPos.z = chr->unkBB4.z;
+        dword_75CC94->lastPos.x = chr->neckPos.x;
+        dword_75CC94->lastPos.y = chr->neckPos.y;
+        dword_75CC94->lastPos.z = chr->neckPos.z;
     }
     sub_5F460(prop, 38, 0.333f, randomFloat() * 0.2f + 1.5f);
     sub_BC470(hit);
@@ -1907,8 +1907,8 @@ void sub_22C640(void)
             UnitDef *def = sub_242C00(unit->type);
             float fov = def->fov > 0.0f ? def->fov : viewGetFov(dword_7B0CC0);
 
-            dword_7B0C7C->view->unk388 = fov;
-            dword_7B0C7C->view->unk384 = fov;
+            dword_7B0C7C->view->wantedFov = fov;
+            dword_7B0C7C->view->fov = fov;
         }
         chr->unkC14 = unit->prop;
         unit->prop->maxHealth = 14.0f;
@@ -1930,8 +1930,8 @@ void sub_22C640(void)
             sub_55D90(&dword_75CCA0->second->camera, (dword_4E8CF0 - 1) / 2 + 1, 0, dword_4E8CF0 - 1, dword_4E8CF4 - 1);
             sub_243AE0(unit);
             sub_CBCF0(dword_75CCA0->second, 2, unit->prop);
-            dword_75CCA0->second->unk388 = fov;
-            dword_75CCA0->second->unk384 = fov;
+            dword_75CCA0->second->wantedFov = fov;
+            dword_75CCA0->second->fov = fov;
             chr->unkC18 = unit->prop;
             unit->prop->maxHealth = 14.0f;
             unit->prop->health = 14.0f;

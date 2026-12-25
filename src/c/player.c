@@ -248,9 +248,9 @@ int sub_D01C0(Vec3 *pos, Vec3 *dir)
                     float limit = least;
 
                     sub_1534E0(&place, chr->prop->pos.x, chr->prop->pos.y, chr->prop->pos.z, chr->prop->heading * 0.017453292f);
-                    matMul(&head, chr->prop->obj->mtx + chr->prop->obj->bones->unk18 * 16, &place);
+                    matMul(&head, chr->prop->obj->mtx + chr->prop->obj->bones->neck * 16, &place);
                     at.x = head.m[3][0];
-                    at.y = chr->unkBC0;
+                    at.y = chr->neckHeight;
                     at.z = head.m[3][2];
                     way.x = at.x - dword_7B0C7C->unk0B4.x;
                     way.y = at.y - dword_7B0C7C->unk0B4.y;
@@ -335,7 +335,7 @@ Prop *sub_D0730(Vec3 *pos, Vec3 *dir)
                     Vec3 way;
 
                     sub_1534E0(&place, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0, self->heading * 0.017453292f);
-                    matMul(&head, self->obj->mtx + self->obj->bones->unk18 * 16, &place);
+                    matMul(&head, self->obj->mtx + self->obj->bones->neck * 16, &place);
                     way.x = prop->pos.x + prop->centre.x - head.m[3][0];
                     way.y = prop->pos.y + prop->centre.y - head.m[3][1];
                     way.z = prop->pos.z + prop->centre.z - head.m[3][2];

@@ -80,6 +80,9 @@ void quatFromAxisAngle(float *out, float *axis, float angle);
 void sub_154BC0(unsigned int colour, float *hsv);
 float max3(float a, float b, float c);
 
+/* an angle in degrees from -180 to 180; needs floor of math.h */
+#define WRAP_ANGLE(a) ((a) - (((float)floor(((a) - -180.0f) * 0.0027777778f)) * 360.0f))
+
 /* out = a x b */
 #define CROSS(out, a, b) { \
     (out)->x = ((a)->y * (b)->z) - ((a)->z * (b)->y); \

@@ -245,7 +245,7 @@ void sub_1881E0(void)
                         way.x -= jets[i].pos.x;
                         way.y -= jets[i].pos.y;
                         way.z -= jets[i].pos.z;
-                        height = chr->unkBC0 - prop->pos.y;
+                        height = chr->neckHeight - prop->pos.y;
                         along = DOT(jets[i].dir, way);
                         up = along * jets[i].dir.y + jets[i].pos.y - prop->pos.y;
                         lift = MIN(up, height) < 0.0f ? 0.0f : MIN(up, height);

@@ -192,8 +192,8 @@ void sub_341280(void)
     c = (int)wrapped(levelTimerSeconds() * 0.52083337f, 8.0f);
     camera = sub_C6100('CRD\0' | (((int)a + b) % 8 + '1'));
     sub_CB450(dword_7B0CC0, camera, 0);
-    dword_7B0CC0->unk384 = (viewGetFov(dword_7B0CC0) - 20.0f) * (c % 4) * 0.33333334f + 20.0f;
-    dword_7B0CC0->unk388 = dword_7B0CC0->unk384;
+    dword_7B0CC0->fov = (viewGetFov(dword_7B0CC0) - 20.0f) * (c % 4) * 0.33333334f + 20.0f;
+    dword_7B0CC0->wantedFov = dword_7B0CC0->fov;
     left = dword_7789DC - dword_7789EC;
     shown = dword_7789E8;
     out = shown + SCROLL_IN;
@@ -563,8 +563,7 @@ typedef struct OverlayVertex { Vec3 pos; float u, v; } OverlayVertex;
 
 /* the picture of an overlay, a disc of 19 rings that waves. pass 0 a mask without a picture, 1 the picture fading outwards, 2 fading inwards;
    the texture before and the present one are mixed. `extra` is never added: no part lies below 0.
-   NONMATCHING: 12 of 1,022 instructions, only the places of two pairs of locals on the stack (turn1 and turn2 with alpha and shade, angle and x with the two counters); size, registers and the order of all sums are
-   the original's. Two more locals that nothing needs give the exact code; not used, because they would only serve the match */
+   The loops over the points have counters of their own; with i and k of the loops over the pictures, angle and x change places on the stack (0x342022) */
 void sub_341F30(TextOverlay *overlay, int pass)
 {
     OverlayVertex grid[19][20];
@@ -572,15 +571,15 @@ void sub_341F30(TextOverlay *overlay, int pass)
     float turn1 = turnToAngle(overlay->unk08C);
     float turn2 = turnToAngle(overlay->unk090);
     int count = (pass != 0) + 1;
-    int i, j, k;
+    int i, j, k, spoke, ring;
 
-    for (i = 0; i < 19; i++) {
-        for (k = 0; k < 20; k++) {
-            float round = i * 0.052631579f;
+    for (spoke = 0; spoke < 19; spoke++) {
+        for (ring = 0; ring < 20; ring++) {
+            float round = spoke * 0.052631579f;
             float angle = turnToAngle(round);
             float x = (tableCos(angle) * shape->x[0]) * overlay->unk098;
             float y = (tableSin(angle) * overlay->unk098) * shape->y[0];
-            float part = k * 0.052631579f;
+            float part = ring * 0.052631579f;
             float phase1 = part * 12.566371f + turn1;
             float wave = tableSin(phase1) * 0.2f;
             float phase2 = turnToAngle(part) + turn2;
@@ -588,7 +587,7 @@ void sub_341F30(TextOverlay *overlay, int pass)
             float c = tableCos(bent);
             float s = tableSin(bent);
             float extra = 0.0f;
-            OverlayVertex *v = &grid[i][k];
+            OverlayVertex *v = &grid[spoke][ring];
             float size;
 
             x *= part;
@@ -604,8 +603,9 @@ void sub_341F30(TextOverlay *overlay, int pass)
             v->pos.x = overlay->up.x * y + overlay->side.x * x + overlay->unk020.x;
             v->pos.y = overlay->up.y * y + overlay->side.y * x + overlay->unk020.y;
             v->pos.z = overlay->up.z * y + overlay->side.z * x + overlay->unk020.z;
-            v->u = (size * c * part + 1.0f) * 0.5f;
-            v->v = 0.5f - size * s * part * 0.5f;
+            /* the two pairs round the products are a guess: without them the original's mulss at 0x34228B, below, has the field first */
+            v->u = ((size * c * part) + 1.0f) * 0.5f;
+            v->v = 0.5f - (size * s * part * 0.5f);
         }
     }
     if (pass)
@@ -619,12 +619,14 @@ void sub_341F30(TextOverlay *overlay, int pass)
         if (i) {
             texture = overlay->texture;
             colour = overlay->colour;
-            alpha = overlay->mix * overlay->unk09C;
+            alpha = overlay->mix;
         } else {
             texture = overlay->prevTexture;
             colour = overlay->prevColour;
-            alpha = (1.0f - overlay->mix) * overlay->unk09C;
+            alpha = 1.0f - overlay->mix;
         }
+        /* set once behind the choice, a guess: with the product in both arms alpha and shade change places with turn1 and turn2 */
+        alpha *= overlay->unk09C;
         if (!pass) {
             texture = texGetId(0);
             colour = 0x7F00007F;

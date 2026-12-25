@@ -746,7 +746,7 @@ void sub_164010(void)
             sub_25F320(chr->prop);
             group->delay = def->delay;
             if (def->unk00 & 0x82000) {
-                chr->setup = def->stepList;
+                chr->setup = def->patrolRoute;
                 if (def->unk00 & 0x2000)
                     chr->team = g_players->prop->chr->team;
             }
@@ -1279,7 +1279,7 @@ void sub_15F8C0(Prop *prop)
         prop->pos.y = to.y;
         prop->pos.z = to.z;
     }
-    chr->unkBC0 = chr->unkBFC = chr->unkB70 = sub_C3E60(&prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), &chr->unkC00, &chr->unkC04, 0);
+    chr->neckHeight = chr->floorHeight = chr->unkB70 = sub_C3E60(&prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), &chr->unkC00, &chr->unkC04, 0);
     prop->prevPos.x = prop->pos.x;
     prop->prevPos.y = prop->pos.y;
     prop->prevPos.z = prop->pos.z;
@@ -1295,9 +1295,9 @@ remove:
     if ((chr->def->flags & 0x100) && chr->target)
         sub_158DB0(prop, 1);
     prop->flags &= ~1;
-    chr->unkBA0.x = prop->pos.x;
-    chr->unkBA0.y = prop->pos.y;
-    chr->unkBA0.z = prop->pos.z;
+    chr->progressPos.x = prop->pos.x;
+    chr->progressPos.y = prop->pos.y;
+    chr->progressPos.z = prop->pos.z;
     chr->unkACC = (node->flags & 0x800) ? node : 0;
     chr->flagsAB0 = 0;
     chr->nextState = 0;
@@ -1392,16 +1392,6 @@ void sub_15E4F0(void)
         sub_2B0A80();
 }
 
-static __inline float lenSq3(float x, float y, float z)
-{
-    return (x * x) + (y * y) + (z * z);
-}
-
-static __inline float propDistSq(Prop *a, Prop *b)
-{
-    return lenSq3(a->pos.x - b->pos.x, a->pos.y - b->pos.y, a->pos.z - b->pos.z);
-}
-
 static __inline float square(float x)
 {
     return x * x;
@@ -1414,7 +1404,7 @@ static __inline void targetAdd(int *list, int *count, int player, int index)
 }
 
 /* does the character see its target? change: it may go over to another player, or to the friend, who is nearer (guess)
-   NONMATCHING: registers: chr is in ebx, the friend in ebp and count only on the stack in the original; ours has chr in ebp and count in ebx. Constants and calls compared. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (12 to 18% of the code run), none differs */
+   NONMATCHING: registers: chr is in ebx, the friend in ebp and count only on the stack in the original; ours has chr in ebp, count in esi, the target's index in ebx and the friend only on the stack. Constants and calls compared. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (12 to 18% of the code run), none differs */
 int sub_15E120(Chr *chr, int change)
 {
     Chr *target;
@@ -1439,7 +1429,7 @@ int sub_15E120(Chr *chr, int change)
                 prop = chr->prop;
                 index = chr->index;
                 first = target->index;
-                distance = propDistSq(prop, target->prop);
+                distance = DIST_SQ(prop->pos, target->prop->pos);
                 count = 0;
                 best = first;
                 found = sub_12FA0(first, index);
@@ -1457,8 +1447,8 @@ int sub_15E120(Chr *chr, int change)
                 }
                 for (i = 0; i < count; i++) {
                     Chr  *other = &g_chrs[near[i]];
+                    float d = DIST_SQ(prop->pos, other->prop->pos);
                     Vec3 *at = &other->prop->pos;
-                    float d = lenSq3(prop->pos.x - at->x, prop->pos.y - at->y, prop->pos.z - at->z);
                     int   better = 0;
                     if (other->index < g_numPlayers) {
                         if (distance * 1.1f > d && (sub_161630(prop, at, 0.0f) || other->unkB4C < 0.2f || other->unkB44 < 0.3f))

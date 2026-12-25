@@ -1594,9 +1594,9 @@ void sub_2998E0(Prop *prop)
         dword_78B1E8->unk0C0.x = chr->target->pos.x;
         dword_78B1E8->unk0C0.y = chr->target->pos.y;
         dword_78B1E8->unk0C0.z = chr->target->pos.z;
-        dword_78B1E8->unk0CC.x = chr->target->chr->unkBB4.x;
-        dword_78B1E8->unk0CC.y = chr->target->chr->unkBB4.y;
-        dword_78B1E8->unk0CC.z = chr->target->chr->unkBB4.z;
+        dword_78B1E8->unk0CC.x = chr->target->chr->neckPos.x;
+        dword_78B1E8->unk0CC.y = chr->target->chr->neckPos.y;
+        dword_78B1E8->unk0CC.z = chr->target->chr->neckPos.z;
     }
     slope = ((dword_78B1E8->unk0C0.y - dword_78B1E8->unk09C.y) * 0.012f);
     if (!dword_78B1E8->unk590 || !dword_78B1E8->glow[0].ended || !dword_78B1E8->glow[1].ended) {

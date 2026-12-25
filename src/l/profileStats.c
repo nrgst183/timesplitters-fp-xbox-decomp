@@ -400,11 +400,11 @@ static float sub_2CD7D0(Menu *menu, Rect *rect, int draw)
             if (draw)
                 sub_42130((float)middle - width * 0.5f, y, text, bright, fade);
             y += flt_7E7264 * 1.2f;
-            DRAW_TIME(981, times->seconds[3]);
+            DRAW_TIME(981, times->best[0]);
             y += flt_7E7264;
-            DRAW_TIME(982, times->seconds[4]);
+            DRAW_TIME(982, times->best[1]);
             y += flt_7E7264;
-            DRAW_TIME(983, times->seconds[5]);
+            DRAW_TIME(983, times->best[2]);
             y += flt_7E7264 * 1.5f;
         }
     }

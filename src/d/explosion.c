@@ -357,7 +357,7 @@ Projectile *sub_EDD40(Projectile *p)
                 float x = chr->prop->pos.x - p->unk01C.x;
 
                 if (x * x + y * y + z * z < 30.0f && (dword_79094C != 4 || (chr->index >= g_numPlayers && !sub_278040(chr))))
-                    sub_126260((ChrFx *)((char *)chr + 0xC68), 0);
+                    sub_126260(&chr->fx, 0);
             }
         }
         sub_EDCB0(&force, &p->unk01C);
@@ -495,13 +495,13 @@ Projectile *sub_EDD40(Projectile *p)
         break;
     case 21:
         sub_111AE0(0, &unk_7B0580, 0, &p->unk01C, &p->surface);
-        if (FIELD(Prop *, p, 0xA0))
+        if (p->unk0A0)
             lastEmitterSetBounds(p->unk0A0->roomNum, 0);
         sub_111AE0(0, &unk_7B0A80, 0, &p->unk01C, &p->surface);
-        if (FIELD(Prop *, p, 0xA0))
+        if (p->unk0A0)
             lastEmitterSetBounds(p->unk0A0->roomNum, 0);
         sub_111AE0(0, &unk_7B06C0, 0, &p->unk01C, &p->surface);
-        if (FIELD(Prop *, p, 0xA0))
+        if (p->unk0A0)
             lastEmitterSetBounds(p->unk0A0->roomNum, 0);
         sub_111AE0(0, &unk_7AFEA0, 0, &p->unk01C, &p->surface);
         p->flags |= 0x20000;
@@ -583,7 +583,7 @@ Projectile *sub_EDD40(Projectile *p)
     case 44:
     case 45:
     case 46:
-        if (FIELD(Prop *, p, 0xA0)) {
+        if (p->unk0A0) {
             for (i = 0; i < 3; i++) {
                 Vec3 rot, middle, away, jump, push;
                 Prop *piece;
@@ -592,12 +592,12 @@ Projectile *sub_EDD40(Projectile *p)
                 rot.x *= 360.0f;
                 rot.y *= 360.0f;
                 rot.z *= 360.0f;
-                middle.x = FIELD(Prop *, p, 0xA0)->centre.x + FIELD(Prop *, p, 0xA0)->pos.x;
-                middle.y = FIELD(Prop *, p, 0xA0)->centre.y + FIELD(Prop *, p, 0xA0)->pos.y;
-                middle.z = FIELD(Prop *, p, 0xA0)->centre.z + FIELD(Prop *, p, 0xA0)->pos.z;
-                away.x = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * FIELD(Prop *, p, 0xA0)->unk1C0.x;
-                away.y = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * FIELD(Prop *, p, 0xA0)->unk1C0.y;
-                away.z = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * FIELD(Prop *, p, 0xA0)->unk1C0.z;
+                middle.x = p->unk0A0->centre.x + p->unk0A0->pos.x;
+                middle.y = p->unk0A0->centre.y + p->unk0A0->pos.y;
+                middle.z = p->unk0A0->centre.z + p->unk0A0->pos.z;
+                away.x = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * p->unk0A0->unk1C0.x;
+                away.y = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * p->unk0A0->unk1C0.y;
+                away.z = (((syncRand() * 2.3283064e-10f) - 0.5f) * 1.5f) * p->unk0A0->unk1C0.z;
                 middle.x = away.x + middle.x;
                 middle.y = away.y + middle.y;
                 middle.z = away.z + middle.z;
@@ -605,9 +605,9 @@ Projectile *sub_EDD40(Projectile *p)
                 piece->flags |= 16;
                 piece->maxHealth = 0.0f;
                 piece->health = 0.0f;
-                S32(piece, 0x80) = sub_16C170(piece, 2);
-                sub_172760(S32(piece, 0x80), piece, 17, -1, 384);
-                sub_16B790(S32(piece, 0x80), 8, 255);
+                piece->body = sub_16C170(piece, 2);
+                sub_172760(piece->body, piece, 17, -1, 384);
+                sub_16B790(piece->body, 8, 255);
                 randomVector(&jump);
                 jump.x = piece->unk1C0.x * jump.x;
                 jump.y = piece->unk1C0.y * jump.y;
@@ -619,7 +619,7 @@ Projectile *sub_EDD40(Projectile *p)
                 push.x *= 500.0f;
                 push.y *= 500.0f;
                 push.z *= 500.0f;
-                sub_16C980(S32(piece, 0x80), &middle, &push);
+                sub_16C980(piece->body, &middle, &push);
                 if (byte_7DE455 == 10)
                     sub_AE240(piece, 30.0f, 6);
                 else

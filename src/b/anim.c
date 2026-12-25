@@ -470,12 +470,12 @@ void sub_582A0(ObjInst *obj, Mtx *mtx, int part, int parent)
     RoomMesh *parts = (RoomMesh *)obj->model - obj->model->numParts;
     RoomMesh *mesh = &parts[part];
     int above = parent;
-    if (mesh->unk48 == 0) {
+    if (mesh->type == 0) {
         if (parent >= 0)
             matMul(&mtx[mesh->matrix], &mtx[mesh->matrix], &mtx[parts[parent].matrix]);
         parent = part;
     }
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_582A0(obj, mtx, mesh->child, parent);
     if (mesh->next >= 0)
         sub_582A0(obj, mtx, mesh->next, above);
@@ -487,11 +487,11 @@ void sub_58340(ObjInst *obj, Mtx *mtx, int part, int parent)
     RoomMesh *parts = (RoomMesh *)obj->model - obj->model->numParts;
     RoomMesh *mesh = &parts[part];
     int above = parent;
-    if (mesh->unk48 == 2 && parent >= 0)
+    if (mesh->type == 2 && parent >= 0)
         matMul(&mtx[mesh->matrix], &mtx[mesh->matrix], &mtx[parts[parent].matrix]);
-    if (mesh->unk48 == 0)
+    if (mesh->type == 0)
         parent = part;
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_58340(obj, mtx, mesh->child, parent);
     if (mesh->next >= 0)
         sub_58340(obj, mtx, mesh->next, above);
@@ -502,7 +502,7 @@ void sub_583E0(ObjInst *obj, int part, int whole)
 {
     RoomMesh *parts = (RoomMesh *)obj->model - obj->model->numParts;
     RoomMesh *mesh = &parts[part];
-    if (mesh->unk48 == 2) {
+    if (mesh->type == 2) {
         RoomMesh *child = &parts[mesh->child];
         if (whole)
             matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child->matrix],
@@ -511,7 +511,7 @@ void sub_583E0(ObjInst *obj, int part, int whole)
             matInterpolate(&obj->bones->mtx[obj->bones->unk04[part]], &((Mtx *)obj->mtx)[child->matrix],
                        &((Mtx *)obj->mtx)[mesh->matrix], mesh->weight);
     }
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_583E0(obj, mesh->child, whole);
     if (mesh->next >= 0)
         sub_583E0(obj, mesh->next, whole);
@@ -597,11 +597,11 @@ void sub_58C70(Chr *chr, float scale)
     chr->flags28 |= 0x20;
     chr->size = scale;
     if (chr->index < g_numPlayers) {
-        g_players[chr->index].unk080 = chr->size * 1.8f;
-        g_players[chr->index].unk084 = chr->size;
-        g_players[chr->index].unk08C = chr->size * 0.2f;
-        if (g_players[chr->index].unk090 < 1.05f)
-            g_players[chr->index].unk090 = 1.05f;
+        g_players[chr->index].height = chr->size * 1.8f;
+        g_players[chr->index].crouchHeight = chr->size;
+        g_players[chr->index].eyeDist = chr->size * 0.2f;
+        if (g_players[chr->index].eyeHeight < 1.05f)
+            g_players[chr->index].eyeHeight = 1.05f;
     }
 }
 
@@ -610,11 +610,11 @@ void sub_58D30(Chr *chr)
     chr->flags28 &= ~0x20;
     chr->size = chr->fullSize;
     if (chr->index < g_numPlayers) {
-        g_players[chr->index].unk080 = chr->fullSize * 1.8f;
-        g_players[chr->index].unk084 = chr->fullSize;
-        g_players[chr->index].unk08C = chr->fullSize * 0.2f;
-        if (g_players[chr->index].unk090 < 1.05f)
-            g_players[chr->index].unk090 = 1.05f;
+        g_players[chr->index].height = chr->fullSize * 1.8f;
+        g_players[chr->index].crouchHeight = chr->fullSize;
+        g_players[chr->index].eyeDist = chr->fullSize * 0.2f;
+        if (g_players[chr->index].eyeHeight < 1.05f)
+            g_players[chr->index].eyeHeight = 1.05f;
     }
 }
 
@@ -2380,7 +2380,7 @@ static void sub_57350(ObjInst *obj, void *person, void *actor, float size)
                     if (dword_6D7808 > 360.0f)
                         dword_6D7808 -= 360.0f;
                     sub_1533E0(&m, dword_6D7808 * 0.017453292f);
-                    sub_153650(&((Mtx *)obj->mtx)[obj->bones->unk54], &m);
+                    sub_153650(&((Mtx *)obj->mtx)[obj->bones->head], &m);
                 }
             }
         }
@@ -2428,11 +2428,11 @@ static void sub_5A6B0(ObjInst *obj, Chr *chr, void *actor)
             }
             if (CHEAT(1) && hasHead(obj)) {
                 sub_153600(&m, 2.0f, 2.0f, 2.0f);
-                sub_153650(&((Mtx *)obj->mtx)[obj->bones->unk18], &m);
+                sub_153650(&((Mtx *)obj->mtx)[obj->bones->neck], &m);
             }
             if (CHEAT(2) && hasHead(obj)) {
                 sub_153600(&m, 0.5f, 0.5f, 0.5f);
-                sub_153650(&((Mtx *)obj->mtx)[obj->bones->unk18], &m);
+                sub_153650(&((Mtx *)obj->mtx)[obj->bones->neck], &m);
             }
             if (CHEAT(8) && hasHead(obj)) {
                 sub_153600(&m, 2.0f, 2.0f, 2.0f);
@@ -2441,11 +2441,11 @@ static void sub_5A6B0(ObjInst *obj, Chr *chr, void *actor)
             }
         }
     }
-    if ((chr && !chrIsAway(chr) && (chr->unkBE8 & 0xFC0)) || (actor && (S32(actor, 0x34) & 0xFC0))) {
-        int parts = actor ? S32(actor, 0x34) : chr->unkBE8;
+    if ((chr && !chrIsAway(chr) && (chr->limbsOff & 0xFC0)) || (actor && (S32(actor, 0x34) & 0xFC0))) {
+        int parts = actor ? S32(actor, 0x34) : chr->limbsOff;
         if (parts & 0x40) {
             sub_153600(&m, 0.01f, 0.01f, 0.01f);
-            sub_153650(&((Mtx *)obj->mtx)[obj->bones->unk54], &m);
+            sub_153650(&((Mtx *)obj->mtx)[obj->bones->head], &m);
         }
         if (parts & 0x80) {
             sub_153600(&m, 0.01f, 0.01f, 0.01f);
@@ -2632,7 +2632,7 @@ void sub_5CEF0(Prop *prop)
         return;
     if (prop->kind == 8) {
         chr = prop->chr;
-        if (!(byte_7DE455 == 10 ? FIELD(__int64, chr, 0x10) : FIELD(__int64, chr, 0x18)) && !(prop->flags & 1)) {
+        if (!(byte_7DE455 == 10 ? chr->flags10 : chr->flags18) && !(prop->flags & 1)) {
             sub_56FF0(obj);
             return;
         }
@@ -2785,7 +2785,7 @@ void sub_5CEF0(Prop *prop)
         sub_56FF0(prop->obj);
 
     if (obj->blend == 0.0f) {
-        if ((flags & 0x4000000000000) && (S32(dword_7B0CC0, 0x21C) & 0x80000))
+        if ((flags & 0x4000000000000) && (dword_7B0CC0->flags & 0x80000))
             t = t < 0.5f ? 0.0f : 1.0f;
         if ((flags & 0x1C00) && !obj->slot[0].unk50)
             t = sub_57250(obj, &turned, t);

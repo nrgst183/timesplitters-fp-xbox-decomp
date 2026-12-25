@@ -18,7 +18,7 @@
 
 void sub_302A20(void);
 void sub_9E2C0(int i, int (*a)(int));
-void sub_9E380(int (*a)(LevelItem *));
+void sub_9E380(int (*a)(PropSpawnSetup *));
 void sub_242680(void), sub_2426B0(void), sub_2426D0(Prop *p);
 int  sub_242BA0(void);
 int  sub_3D360(int i);
@@ -34,7 +34,7 @@ void sub_1B5260(void)
     sub_9E2C0(1, (int (*)(int))sub_242BA0);
     sub_9E2C0(2, (int (*)(int))sub_2426B0);
     propSetHandler(0x2000, 0, sub_2426D0);
-    sub_9E380((int (*)(LevelItem *))sub_35DE60);
+    sub_9E380((int (*)(PropSpawnSetup *))sub_35DE60);
 }
 
 /* the setup of the first level that is shown */

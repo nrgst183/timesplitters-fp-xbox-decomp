@@ -42,8 +42,8 @@ void sub_1627A0(int i), sub_25F250(int i), sub_164010(void), sub_338C40(void), s
 void debugNull();
 extern int dword_790948;            /* tile set of the map */
 static int dword_75EA94;            /* the highest number of a base, sub_240590; sub_23FB90 goes through that many sections */
-typedef struct SongSound { int sound; void (*load)(void); } SongSound;  /* 8 bytes, by MapHeader.unk12 */
-extern SongSound dword_5196DC[];
+typedef struct WeatherSound { int sound; void (*load)(void); } WeatherSound;    /* 8 bytes, by MapHeader.weather: its sound and what loads it (sub_119920 rain, sub_119940 snow) */
+extern WeatherSound dword_5196DC[];
 extern int dword_7B6780;
 extern float flt_519710[];              /* degrees */
 
@@ -110,10 +110,10 @@ void sub_23F390(void)
             stage->unk18[1] = stageUnk0C(header->tileSet);
             stage->setB = stageUnk0B(header->tileSet);
             stageCopyUnk10((StageInfo *)&stage->sunDir, header->tileSet);
-            if (dword_5196DC[header->unk12].load)
-                dword_5196DC[header->unk12].load();
+            if (dword_5196DC[header->weather].load)
+                dword_5196DC[header->weather].load();
             if (!(header->flags & 0x20000))
-                sub_338150(dword_5196DC[header->unk12].sound);
+                sub_338150(dword_5196DC[header->weather].sound);
             else
                 sub_338150(-1);
             set = header->weaponSet;
@@ -241,7 +241,7 @@ void sub_23F390(void)
 }
 
 /* two steps: walk from one node to the next, and what is done there */
-static void sub_23F970(SavedTarget *target, int from, int *count, ScriptStep *steps, int to)
+static void sub_23F970(SavedTarget *target, int from, int *count, RouteStep *steps, int to)
 {
     int n = *count;
 
@@ -430,7 +430,7 @@ void sub_240590(LevelSetup *setup)
             break;
         if (chunk->tag == MAP_CHUNK_HEADER) {
             numTiles = ((MapHeader *)data)->numTiles;
-            setup->numUnk94++;
+            setup->numWeather++;
         } else if (chunk->tag == 0xC7766B) {
             setup->numDoors++;
         } else if (chunk->tag == MAP_CHUNK_TILES) {
@@ -497,9 +497,9 @@ void sub_240590(LevelSetup *setup)
             }
         } else if (chunk->tag == MAP_CHUNK_OBJECT) {
             if (sub_33EC30((SavedObject *)data)) {
-                objects[setup->numStepLists] = (SavedObject *)data;
+                objects[setup->numPatrolRoutes] = (SavedObject *)data;
                 setup->numObjectives++;
-                setup->numStepLists++;
+                setup->numPatrolRoutes++;
             }
         } else if (chunk->tag == MAP_CHUNK_ACTION) {
             setup->numActions++;
@@ -516,8 +516,8 @@ void sub_240590(LevelSetup *setup)
         }
         data += chunk->size;
     }
-    if (setup->numUnk94 > 0)
-        setup->unk94 = ROOM(setup->numUnk94, 40);
+    if (setup->numWeather > 0)
+        setup->weather = ROOM(setup->numWeather, 40);
     if (setup->numProps > 0)
         setup->props = ROOM(setup->numProps, 96);
     if (setup->numUnkAC > 0)
@@ -546,21 +546,21 @@ void sub_240590(LevelSetup *setup)
         setup->doors = ROOM(setup->numDoors, 108);
     if (setup->numObjectives > 0)
         setup->objectives = ROOM(setup->numObjectives, 152);
-    if (setup->numStepLists > 0) {
+    if (setup->numPatrolRoutes > 0) {
         int i, count, lists;                                    /* lists: the bytes of the lists themselves, the steps lie behind them */
         char *steps;
 
-        for (i = 0, count = 0; i < setup->numStepLists; i++) {
+        for (i = 0, count = 0; i < setup->numPatrolRoutes; i++) {
             if (objects[i]->unk2E == 0)
                 count += (unsigned short)objects[i]->numTargets * 2 + 2;
             else
                 count += (unsigned short)objects[i]->numTargets * 4 + 2;
         }
-        lists = setup->numStepLists * 8;
-        setup->stepLists = memAlloc((count * 32 + lists + 15) & ~15, 1);
-        steps = (char *)setup->stepLists + lists;
-        for (i = 0; i < setup->numStepLists; i++) {
-            setup->stepLists[i].steps = (ScriptStep *)steps;
+        lists = setup->numPatrolRoutes * 8;
+        setup->patrolRoutes = memAlloc((count * 32 + lists + 15) & ~15, 1);
+        steps = (char *)setup->patrolRoutes + lists;
+        for (i = 0; i < setup->numPatrolRoutes; i++) {
+            setup->patrolRoutes[i].steps = (RouteStep *)steps;
             if (objects[i]->unk2E == 0)
                 steps += (unsigned short)objects[i]->numTargets * 24 + 28;
             else
@@ -633,7 +633,7 @@ void sub_240C50(LevelSetup *setup)
     DoorSetup *door;
     Setup76 *unkAC;
     EditorGroup *group;
-    ScriptSteps *list;
+    PatrolRoute *list;
     Setup64 *unkDC;
     MissionGoal **goals;
     EditorAction *action;
@@ -644,7 +644,7 @@ void sub_240C50(LevelSetup *setup)
     int i, j;
 
     sub_240590(setup);
-    header94 = setup->unk94;
+    header94 = setup->weather;
     start = setup->starts;
     unkEC = setup->unkEC;
     pickup = setup->pickups;
@@ -655,7 +655,7 @@ void sub_240C50(LevelSetup *setup)
     prop = setup->props;
     unkAC = setup->unkAC;
     door = setup->doors;
-    list = setup->stepLists;
+    list = setup->patrolRoutes;
     unkDC = setup->unkDC;
     group = setup->groups;
     action = setup->actions;
@@ -678,7 +678,7 @@ void sub_240C50(LevelSetup *setup)
 
             numTiles = header->numTiles;
             dword_790948 = header->tileSet;
-            *header94 = header->unk12;
+            *header94 = header->weather;
             setup->chrSet = header->weaponSet;
             if (header->weaponSet >= 12 && header->weaponSet - 12 == 5)
                 sub_33EBF0((ChrSet *)&info->weapons, (unsigned char *)&header->weapons);
@@ -1153,7 +1153,7 @@ void sub_240C50(LevelSetup *setup)
             if (object->numTargets == 0) {
                 if (sub_31D2F0(object->kind)) {
                     setup->numObjectives--;
-                    setup->numStepLists--;
+                    setup->numPatrolRoutes--;
                 }
                 list++;
                 data += chunk->size;
@@ -1261,9 +1261,9 @@ void sub_240C50(LevelSetup *setup)
                     def->handler = sub_25F250;
                 }
                 if ((unsigned short)object->numTargets > 1) {
-                    def->stepList = list - setup->stepLists;
+                    def->patrolRoute = list - setup->patrolRoutes;
                 } else {
-                    def->stepList = -2;
+                    def->patrolRoute = -2;
                     sub_9CCA0(def->node)->heading = (8 - object->direction) * 45.0f;
                 }
                 def->target = (unsigned char)object->unk31;
@@ -1299,7 +1299,7 @@ void sub_240C50(LevelSetup *setup)
     }
     sub_23FB90(setup);
     for (i = 0; i < setup->numObjectives; i++)
-        for (j = 0; j < setup->stepLists[i].count && j < 10; j++)
+        for (j = 0; j < setup->patrolRoutes[i].count && j < 10; j++)
             ;
     sub_338C40();
     sub_338B10();

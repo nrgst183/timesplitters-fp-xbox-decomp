@@ -224,9 +224,9 @@ int sub_B4B60(Prop *p, Player *player)
         def = typeDefOf(p);
         sub_242E60(p, &pos);
         u->unk74 = wrap180((float)atan2(pos.x - player->unk0A8, pos.z - player->unk0B0) * 57.295776f);
-        u->unk78 = wrap180(-player->unk104);
+        u->unk78 = wrap180(-player->pitch);
         if (u->unk34 != u->unk38)
-            u->unk78 = clampf(0.0f - player->unk104, u->unk34, u->unk38);
+            u->unk78 = clampf(0.0f - player->pitch, u->unk34, u->unk38);
         {
             int id = unitSeatSound(p->modelNum, 1);
             if (id != -1)
@@ -544,7 +544,7 @@ void sub_B4050(Prop *p, Prop *user)
     d.z = player->unk0B4.z - view->unk27C.z;
     normalise(&d);
     sub_153CD0(&d, &pitch, 0);
-    pitch -= player->unk104;
+    pitch -= player->pitch;
     sub_CAFB0(view, view->unkFEC, MIN(pitch * 0.08f, 0.0f) + 1.1f, 16.0f, 29.0f, 0.0f, 16.0f, 0.0f, pitch, 0.0f, 0.0f, 2.0f, view->unkFF4);
     d.x = view->unk334.x * 500.0f;
     d.y = view->unk334.y * 500.0f;
@@ -667,8 +667,8 @@ void sub_B6430(Prop *p)
                         sub_243700(p, u->unk74, &pos);
                         if (player) {
                             float x = user->pos.x - pos.x, z = user->pos.z - pos.z;
-                            if ((z * z) + (x * x) < 0.001f && absf(player->unk100 - u->unk74) < 0.001f
-                                && absf(player->unk104 + u->unk78) < 0.001f)
+                            if ((z * z) + (x * x) < 0.001f && absf(player->yaw - u->unk74) < 0.001f
+                                && absf(player->pitch + u->unk78) < 0.001f)
                                 there = 1;
                         } else {
                             there = 1;

@@ -41,7 +41,7 @@ int sub_9A120(void) { return g_numPathLinks; }
 PathLink *sub_9A130(void) { return g_pathLinks; }
 int sub_9E2A0(void) { return dword_7B625C; }
 Prop *sub_9E2B0(int i) { return dword_716148[i]; }
-void sub_9E380(int (*a)(LevelItem *)) { dword_7161C0 = a; }
+void sub_9E380(int (*a)(PropSpawnSetup *)) { dword_7161C0 = a; }
 Vec3 *sub_C5C30(void) { return &dword_733094; }
 PlayerView *sub_C6140(void) { return g_views; }
 int sub_C63D0(void) { return dword_7B0CE8; }

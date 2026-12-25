@@ -13,6 +13,7 @@
 #include "rooms.h"
 #include <math.h>
 #include "embers.h"
+#include "floorway.h"
 #include "draw.h"
 #include "texture.h"
 #include "hits.h"
@@ -217,9 +218,6 @@ int sub_288230(Vec3 *pos)
     }
     return result;
 }
-
-/* a way along the floor */
-typedef struct FloorWay { float x, z; } FloorWay;
 
 /* the same as sub_288030 for level 17: they go faster at first, bounce off the floor at their node and off four posts, and feed the parts they come near. */
 void sub_288540(void)
@@ -813,7 +811,7 @@ static void sub_287630(Prop *prop)
         to.x = target->pos.x;
         to.y = target->pos.y;
         to.z = target->pos.z;
-        from.y += g_players[i].unk080;
+        from.y += g_players[i].height;
         if (prop->obj && sub_D9760(prop, &from, &down, &to, 0, &at, &push, 0)) {
             Damage hit;
             push.x *= 10.0f;

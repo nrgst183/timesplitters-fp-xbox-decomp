@@ -298,8 +298,8 @@ static __inline void menuKeepCursor(Menu *menu, Rect *r)
     float v[2];
     v[0] = (player->cursorX - r->x0) / (r->x1 - r->x0);
     v[1] = (player->cursorY - r->y0) / (r->y1 - r->y0);
-    F32(menu, 0x1A0) = v[0];
-    F32(menu, 0x1A4) = v[1];
+    menu->cursor[0] = v[0];
+    menu->cursor[1] = v[1];
 }
 
 void sub_71190(Menu *menu, Rect *r) { menuKeepCursor(menu, r); }
@@ -1289,7 +1289,7 @@ void sub_783D0(void)
     MenuItem *group;
     Menu *menu;
     menuFlushItem();
-    S32(dword_7BB1D4, 0x58) = dword_7BA248;
+    dword_7BB1D4->unk50[2] = dword_7BA248;
     dword_7BB1D4->height = F32(PTR(dword_7BB1D4, 0x58), 0x70) + F32(PTR(dword_7BB1D4, 0x58), 0x68) - F32(PTR(dword_7BB1D4, 0x54), 0x68) + dword_7BB1D4->height;
     height = F32(sub_80350(), 0xC);
     group = dword_7BB1D4;
@@ -2857,7 +2857,7 @@ void sub_80080(MenuItem *item);
 /* the track of the scroll bar */
 static __inline void menuBar(Menu *menu, Rect *r)
 {
-    int side = S32(menu->style, 0x70) ? 2 : 0;
+    int side = menu->style->unk70 ? 2 : 0;
     float width;
     r->x0 = menu->style->unk74 * dword_7BA038 + (&menu->unkE4)[side];
     r->x1 = menu->style->unk78 * dword_7BA038 + (&menu->unkE4)[side];
@@ -2870,7 +2870,9 @@ static __inline void menuBar(Menu *menu, Rect *r)
 
 /* one tick of a menu with the cursor: the scroll bar, the edges above and below that scroll it, and the item under it.
    MenuPlayer 0x38 to 0x44 slow the cursor down in the four directions */
-/* NONMATCHING: registers in the six instructions that work out the place of the cursor on the thumb, all else is the same; differential test: not run */
+/* NONMATCHING: 10 of 441 instructions where the place of the cursor on the thumb is worked out (77956 to 7798F), ours is three shorter; two orders are turned there: the original has the
+   difference first in the product (7797E) and the word on the stack first in the last sum (77989, 7798F), ours the quotient and the bar's sum: only which of two NaNs stays could differ. Differential test INCOMPLETE: 50, 66 and 69 runs the same with the seeds 1, 77 and 5303,
+   none different, 35 to 40%; on valid records 600 of 600 the same, all but one instruction */
 static void sub_777E0(Menu *menu)
 {
     int part = -1;                                          /* -2 thumb, -3 and -4 the arrows, -5 the track, -1 none */

@@ -265,9 +265,9 @@ void sub_8D040(ObjInst *o, Vec3 *out)
     } else if (o->prop->parent)
         from = o->prop->parent->prop->obj;
     sub_8CE30(o, out);
-    out->x = MIN(U8(from, 0x84) * 0.003921569f + out->x, 1.0f);
-    out->y = MIN(U8(from, 0x85) * 0.003921569f + out->y, 1.0f);
-    out->z = MIN(U8(from, 0x86) * 0.003921569f + out->z, 1.0f);
+    out->x = MIN(from->added[0] * 0.003921569f + out->x, 1.0f);
+    out->y = MIN(from->added[1] * 0.003921569f + out->y, 1.0f);
+    out->z = MIN(from->added[2] * 0.003921569f + out->z, 1.0f);
     if (held) {
         int first = sub_1B75B0(player, 0);
         int second = sub_1B75B0(player, 1);
@@ -461,7 +461,7 @@ void sub_94A00(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out, int
     near5[2] = &unk_70A988;
     near5[3] = &unk_70A9BC;
     near5[4] = &unk_70A9F0;
-    kept = (unsigned short *)o->prop->unk234;
+    kept = (unsigned short *)o->prop->closestLight;
     for (i = 0; i < 3; i++)
     {
         int n = (short)kept[i];
@@ -553,8 +553,8 @@ void sub_94A00(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out, int
             else
                 f = (def->range[1] - near5[i]->distance) / (def->range[1] - def->range[0]);
             f = def->onNow * f * 3.08784947e-05f;
-            if (FIELD(int *, part, 0xB0)) {
-                float t = sub_1570B0(FIELD(int *, part, 0xB0) + 1, *FIELD(int *, part, 0xB0));
+            if (part->flicker) {
+                float t = sub_1570B0(part->flicker + 1, *part->flicker);
                 sub_8CD10(def->colour, def->colour2, t, &near5[i]->colour);
                 near5[i]->colour.x *= f;
                 near5[i]->colour.y *= f;
@@ -667,7 +667,7 @@ void sub_94FE0(ObjInst *o)
     }
     if (o->prop->parent)
         for (i = 0; i < 9; i++)
-            o->prop->unk234[i] = o->prop->parent->prop->unk234[i];
+            o->prop->closestLight[i] = o->prop->parent->prop->closestLight[i];
     if (room >= 202 && room < 206) {
         Player *player = &g_players[sub_356800(room - 202)];
         pos.x = player->unk0B4.x;
@@ -902,7 +902,7 @@ void sub_96C20(ObjInst *o)
     }
     if (p->parent)
         for (i = 0; i < 9; i++)
-            p->unk234[i] = p->parent->prop->unk234[i];
+            p->closestLight[i] = p->parent->prop->closestLight[i];
     if (room >= 202 && room < 206) {
         player = &g_players[sub_356800(room - 202)];
         pos.x = player->unk0B4.x;
@@ -1011,12 +1011,12 @@ void sub_96C20(ObjInst *o)
 /* the glow round the lights of a part of a prop: measures how much of each is seen, at nine points, and draws what was measured before. */
 void sub_8EAC0(Prop *prop, int part, RoomMesh *mesh, Mtx *view, Mtx *world, int index)
 {
-    MeshGlow *glow = mesh->unk6C;
+    MeshGlow *glow = mesh->lights;
     float share = sub_1CDAE0() > 1 ? 0.5f : 1.0f;
-    float scale = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->unk384) * share;
+    float scale = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->fov) * share;
     int   n;
 
-    for (n = 0; n < mesh->numUnk6C; glow++, n++) {
+    for (n = 0; n < mesh->numLights; glow++, n++) {
         Vec4  point[9], seen[9];
         Vec3  screen[9];
         float size;
@@ -1173,8 +1173,8 @@ void sub_8C910(ObjInst *obj)
     RoomMesh *mesh = (RoomMesh *)model - model->numParts;
 
     for (part = 0; (void *)mesh < (void *)model; mesh++, part++) {
-        for (i = 0; i < mesh->numUnk6C; i++) {
-            MeshGlow *glow = &mesh->unk6C[i];
+        for (i = 0; i < mesh->numLights; i++) {
+            MeshGlow *glow = &mesh->lights[i];
 
             glow->onNow = glow->on;
             if (glow->unk04 & 4) {

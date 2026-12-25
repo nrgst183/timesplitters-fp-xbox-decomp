@@ -28,7 +28,7 @@ static void scopeDraw(int brightness, Gun *gun, Prop *model, int part)
 
     if (!model)
         return;
-    if (gun->unk3C == 1 && dword_791D50[dword_7B0C7C->controller] == -1) {
+    if (gun->hand == 1 && dword_791D50[dword_7B0C7C->controller] == -1) {
         oldBlend = sub_19640();
         oldFilter = sub_19D50();
         dword_791D50[dword_7B0C7C->controller] = dword_4E0D74;

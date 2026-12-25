@@ -133,7 +133,7 @@ static __forceinline int playWith(int sound, Vec3 *pos, int flags)
 static __forceinline float chrHeight(Prop *p, Chr *chr)
 {
     if (p->player)
-        return (p->player->flags & 0x10) ? p->player->unk084 : p->player->unk080;
+        return (p->player->flags & 0x10) ? p->player->crouchHeight : p->player->height;
     return (chr->flags24 & 2) ? dword_53A3C8[chr->type48].unk20 : dword_53A3C8[chr->type48].unk1C;
 }
 
@@ -1367,7 +1367,7 @@ static void sub_C0540(Chr *chr, Prop *p)
                     pos.z = dword_7A38A0[(turn + 512) & 0x7FF] * 1.5f + user->pos.z;
                     player = user->player;
                     if (player) {
-                        sub_C5A50(player->num, &user->pos, &pos, player->unk094 + player->unk08C, player->unk0A0, 0, 0, 1, 0);
+                        sub_C5A50(player->num, &user->pos, &pos, player->wantedEyeHeight + player->eyeDist, player->unk0A0, 0, 0, 1, 0);
                         user->pos.x = pos.x;
                         user->pos.y = pos.y;
                         user->pos.z = pos.z;
@@ -1378,7 +1378,7 @@ static void sub_C0540(Chr *chr, Prop *p)
                         player->unk0AC = user->pos.y;
                         player->unk0B0 = user->pos.z;
                         player->unk0B4.x = player->unk0A8;
-                        player->unk0B4.y = (player->unk0AC + player->unk090);
+                        player->unk0B4.y = (player->unk0AC + player->eyeHeight);
                         player->unk0B4.z = player->unk0B0;
                         player->unk14C.x = player->unk0A8;
                         player->unk14C.y = player->unk0AC;
@@ -1386,8 +1386,8 @@ static void sub_C0540(Chr *chr, Prop *p)
                         player->unk158.x = player->unk0B4.x;
                         player->unk158.y = player->unk0B4.y;
                         player->unk158.z = player->unk0B4.z;
-                        player->unk100 = user->heading;
-                        player->unk104 = 0.0f;
+                        player->yaw = user->heading;
+                        player->pitch = 0.0f;
                     } else {
                         user->pos.x = pos.x;
                         user->pos.z = pos.z;
@@ -1750,16 +1750,16 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         rounds = 0;
         rounds2 = 0;
         if (byte_7DE455 == 10) {
-            short *r = &S16(chr->def, 0x1C + byte_7DE457 * 4);
-            if (r[0] == -1 || S16(chr->def, 0x1E + byte_7DE457 * 4) == -1) {
-                r = sub_6B6E0(chr->unk094, S16(chr->def, 0x1A));
-                if (S16(chr->def, 0x1C + byte_7DE457 * 4) != -1)
-                    r[0] = S16(chr->def, 0x1C + byte_7DE457 * 4);
-                if (S16(chr->def, 0x1E + byte_7DE457 * 4) != -1)
-                    r[1] = S16(chr->def, 0x1E + byte_7DE457 * 4);
+            short *r = &chr->def->unk1C[byte_7DE457][0];
+            if (r[0] == -1 || chr->def->unk1C[byte_7DE457][1] == -1) {
+                r = sub_6B6E0(chr->unk094, chr->def->unk1A);
+                if (chr->def->unk1C[byte_7DE457][0] != -1)
+                    r[0] = chr->def->unk1C[byte_7DE457][0];
+                if (chr->def->unk1C[byte_7DE457][1] != -1)
+                    r[1] = chr->def->unk1C[byte_7DE457][1];
             }
             if (dword_79094C == 100)
-                r = sub_6B6E0(chr->unk094, S16(chr->def, 0x1A));
+                r = sub_6B6E0(chr->unk094, chr->def->unk1A);
             if (ammo > 0 && ammo < 44 && r) {
                 most = r[0];
                 rounds = (int)((RANDOM() * 0.2f + 0.8f) * most);
@@ -1818,7 +1818,7 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         p->unk0C8 = 0.0f;
         sub_34FF30(p);
         body = p->body;
-        F32(p, 0x2DC) = 0.0f;
+        p->pull = 0.0f;
         k->unk10 |= 8;
         p->flags |= 0x63;
         sub_A14B0((Mtx *)world, owner, 1, 0);

@@ -15,7 +15,7 @@
 #define ANIM(chr, n) dword_5202B8[n][isSmall((chr)->gun[1].weapon)]
 
 extern int dword_520528[24];            /* rows of dword_5202B8 to choose from while it waits */
-extern ScriptStep dword_520288[3];      /* steps of a character that only goes to one node; the node is filled in */
+extern RouteStep dword_520288[3];      /* steps of a character that only goes to one node; the node is filled in */
 
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -45,10 +45,10 @@ static __forceinline int isSmall(int weapon)
 }
 
 /* the animation of a step of kind 8 or 9, or one of those for waiting */
-static void sub_26CB30(Prop *prop, ScriptStep *steps)
+static void sub_26CB30(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
-    ScriptStep *s = &steps[chr->step];
+    RouteStep *s = &steps[chr->step];
     int row;
     if ((s->kind == 8 || s->kind == 9) && sub_5F460(prop, s->arg, 0.0f, 1.0f))
         return;
@@ -57,10 +57,10 @@ static void sub_26CB30(Prop *prop, ScriptStep *steps)
 }
 
 /* does it play an animation sub_26CB30 may have chosen */
-static int sub_26CBE0(Prop *prop, ScriptStep *steps)
+static int sub_26CBE0(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
-    ScriptStep *s = &steps[chr->step];
+    RouteStep *s = &steps[chr->step];
     int i;
     if (s->kind == 8 || s->kind == 9)
         return modelIsPlaying(prop, s->arg);
@@ -207,10 +207,10 @@ static void sub_26D390(Prop *prop)
 }
 
 /* next step of a script; 12 goes back to the start, 13 jumps back a number of steps */
-static __inline ScriptStep *nextStep(Prop *p, ScriptStep *steps)
+static __inline RouteStep *nextStep(Prop *p, RouteStep *steps)
 {
     Chr *c = p->chr;
-    ScriptStep *next = &steps[c->step + 1];
+    RouteStep *next = &steps[c->step + 1];
     switch (next->kind) {
     case 12:
         return &steps[1];
@@ -221,28 +221,28 @@ static __inline ScriptStep *nextStep(Prop *p, ScriptStep *steps)
     }
 }
 
-ScriptStep *sub_26D690(Prop *p, ScriptStep *steps)
+RouteStep *sub_26D690(Prop *p, RouteStep *steps)
 {
     return nextStep(p, steps);
 }
 
 /* choose the step whose path node is nearest */
-void sub_26D6D0(Prop *prop, ScriptStep *steps)
+void sub_26D6D0(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     ChrDef *def = chr->def;
     int step = chr->step;
-    int set = def->stepList;
+    int set = def->patrolRoute;
     int id = 0;
     int i;
     if (set == -2) {
         id = def->node;
         step = 1;
     } else {
-        int count = dword_74C36C->stepLists[set].count;
+        int count = dword_74C36C->patrolRoutes[set].count;
         float best = 3.4028235e38f;
         for (i = 0; i < count; i++) {
-            ScriptStep *s = &steps[i];
+            RouteStep *s = &steps[i];
             int node = s->node;
             if (node == id)
                 continue;
@@ -306,7 +306,7 @@ void sub_26D8B0(Prop *p, Prop *target)
 }
 
 /* begin with the step it stands at */
-static void sub_26D930(Prop *prop, ScriptStep *steps)
+static void sub_26D930(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     switch (steps[chr->step].kind) {
@@ -421,7 +421,7 @@ static void sub_26DD80(Prop *prop)
 }
 
 /* go on to the next step */
-void sub_26DE30(Prop *prop, ScriptStep *steps)
+void sub_26DE30(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     chr->step++;
@@ -463,7 +463,7 @@ void sub_26DE30(Prop *prop, ScriptStep *steps)
 }
 
 /* turn while walking */
-static void sub_26DFB0(Prop *prop, int kind, ScriptStep *steps)
+static void sub_26DFB0(Prop *prop, int kind, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     switch (kind) {
@@ -488,13 +488,13 @@ static void sub_26DFB0(Prop *prop, int kind, ScriptStep *steps)
     }
 }
 
-int sub_26E100(Prop *p, ScriptStep *steps)
+int sub_26E100(Prop *p, RouteStep *steps)
 {
     return nextStep(p, steps)->kind;
 }
 
 /* the animations of the current step */
-static void sub_26E150(Prop *prop, ScriptStep *steps)
+static void sub_26E150(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     int kind = steps[chr->step].kind;
@@ -525,7 +525,7 @@ static void sub_26E150(Prop *prop, ScriptStep *steps)
         if (!sub_26CC80(prop) && sub_26D2F0(prop, kind))
             sub_26DFB0(prop, kind, steps);
         else if (sub_26CC80(prop)) {
-            ScriptStep *next = sub_26D690(prop, steps);
+            RouteStep *next = sub_26D690(prop, steps);
             if (kind == 16)
                 sub_26CFF0(prop, sub_9A4C0(chr->unk9DC));
             else
@@ -577,7 +577,7 @@ static void sub_26E150(Prop *prop, ScriptStep *steps)
                 break;
             }
         } else if (sub_26CD50(prop)) {
-            ScriptStep *next = sub_26D690(prop, steps);
+            RouteStep *next = sub_26D690(prop, steps);
             switch (next->kind) {
             default:
                 if (sub_59DD0(prop->obj)) {
@@ -598,7 +598,7 @@ static void sub_26E150(Prop *prop, ScriptStep *steps)
 }
 
 /* the way from node to node */
-static void sub_26EA00(Prop *prop, ScriptStep *steps)
+static void sub_26EA00(Prop *prop, RouteStep *steps)
 {
     Chr *chr = prop->chr;
     int next;
@@ -708,16 +708,16 @@ void sub_26EFC0(Prop *prop)
 {
     Chr *chr = prop->chr;
     int seen = scriptUpdate(chr);
-    ScriptStep *steps;
+    RouteStep *steps;
     int kind, set;
     chr->flags28 |= 0x4000;
-    set = chr->def->stepList;
+    set = chr->def->patrolRoute;
     if (set == -2) {
         steps = dword_520288;
         steps[0].node = chr->def->node;
         steps[1].node = chr->def->node;
     } else
-        steps = dword_74C36C->stepLists[set].steps;
+        steps = dword_74C36C->patrolRoutes[set].steps;
     if (!chr->target || chr->index == dword_7A3500)
         chr->target = sub_15A540(prop, g_players[0].prop, 0);
     kind = steps[chr->step].kind;
@@ -759,7 +759,7 @@ void sub_26EFC0(Prop *prop)
             else
                 chr->unkAC8 = dword_7A3580[0]->node;
             chr->unkB30 = 2.0f;
-            if (chr->def->stepList == -2) {
+            if (chr->def->patrolRoute == -2) {
                 SCRIPT_GO_TO(chr, sub_9CC40(steps[chr->step].node));
                 sub_5F460(prop, ANIM(chr, 28), 0.0f, 1.0f);
                 scriptSetState(chr, 4);

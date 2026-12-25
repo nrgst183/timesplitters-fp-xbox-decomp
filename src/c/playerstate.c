@@ -363,7 +363,7 @@ void sub_CF8D0(void)
             if (prop->kind == 8) {
                 Vec3 at;
                 at.x = prop->pos.x;
-                at.y = prop->chr->unkBC0;
+                at.y = prop->chr->neckHeight;
                 at.z = prop->pos.z;
                 sub_CF5A0(target, &at, 220.0f, 220.0f, 1);
             } else if (PTR(prop, 0x178)) {
@@ -485,8 +485,8 @@ static __forceinline void steerUnit(Unit *unit, int across, int along, float lea
     stick[1] = pastMiddle(stick[1], leastAlong);
     if (dword_7B0C7C->settings->flags & 1)
         stick[1] = 0.0f - stick[1];
-    unit->unk1C -= (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[1];
-    unit->unk24 -= (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CB8) * dword_4E794C * stick[0];
+    unit->unk1C -= (dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CBC) * dword_4E794C * stick[1];
+    unit->unk24 -= (dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * dword_7B0CB8) * dword_4E794C * stick[0];
     if (unit->unk34 == unit->unk38)
         unit->unk1C = unit->unk34;
     else
@@ -526,9 +526,9 @@ static __inline float halfTurn(float angle)
 /* the eyes of a player who sits in a unit */
 static __inline void sitUp(void)
 {
-    dword_7B0C7C->unk098 += dword_4E794C * 0.03f;
-    if (dword_7B0C7C->unk098 > 0.225f)
-        dword_7B0C7C->unk098 = 0.225f;
+    dword_7B0C7C->eyeOffset += dword_4E794C * 0.03f;
+    if (dword_7B0C7C->eyeOffset > 0.225f)
+        dword_7B0C7C->eyeOffset = 0.225f;
 }
 
 /* state 0x20: he gets into a unit, and turns to where it looks */
@@ -538,34 +538,34 @@ void sub_D1220(void)
     Prop *seat = prop->chr->unkC14;
     Unit *unit = seat->unit;
     TypeDef *def = propGetTypeDef(seat);
-    float turn = halfTurn(dword_7B0C7C->unk100 - unit->unk74);
+    float turn = halfTurn(dword_7B0C7C->yaw - unit->unk74);
     float step = (dword_7B0CB8 / dword_4E8CEC) * dword_4E794C;
     float up;
     Vec3 pos;
 
     sub_243700(seat, unit->unk74, &pos);
     if (absFloat(turn) < step)
-        dword_7B0C7C->unk100 = unit->unk74;
+        dword_7B0C7C->yaw = unit->unk74;
     else
-        dword_7B0C7C->unk100 += turn < 0.0f ? step : 0.0f - step;
+        dword_7B0C7C->yaw += turn < 0.0f ? step : 0.0f - step;
     up = 0.0f - unit->unk78;
-    turn = halfTurn(dword_7B0C7C->unk104 - up);
+    turn = halfTurn(dword_7B0C7C->pitch - up);
     step = (dword_7B0CBC / dword_4E8CEC) * dword_4E794C;
     if (absFloat(turn) < step)
-        dword_7B0C7C->unk104 = up;
+        dword_7B0C7C->pitch = up;
     else
-        dword_7B0C7C->unk104 += turn < 0.0f ? step : 0.0f - step;
+        dword_7B0C7C->pitch += turn < 0.0f ? step : 0.0f - step;
     sitUp();
     if (def->unk38 >= 0 && !modelIsPlaying(prop, def->unk38))
         sub_5F460(prop, def->unk38, 0.0f, 0.0f);
-    prop->unk0C4 = dword_7B0C7C->unk100;
+    prop->unk0C4 = dword_7B0C7C->yaw;
     if (unit->flags & 0x4000) {
         pos.y -= 1.0f;
         dword_7B0C7C->unk0A8 = pos.x;
         dword_7B0C7C->unk0AC = pos.y;
         dword_7B0C7C->unk0B0 = pos.z;
         dword_7B0C7C->unk0B4.x = F32(prop->obj, 0xE4) + dword_7B0C7C->unk0A8;
-        dword_7B0C7C->unk0B4.y = prop->obj->mtx[prop->obj->bones->unk54 * 16 + 13] + dword_7B0C7C->unk0AC + dword_7B0C7C->unk098;
+        dword_7B0C7C->unk0B4.y = prop->obj->mtx[prop->obj->bones->head * 16 + 13] + dword_7B0C7C->unk0AC + dword_7B0C7C->eyeOffset;
         dword_7B0C7C->unk0B4.z = F32(prop->obj, 0xEC) + dword_7B0C7C->unk0B0;
     } else if (unit->flags & 0x10000) {
         sub_244440(seat, (Vec3 *)&def->unk3C[1], &dword_7B0C7C->unk0B4);
@@ -577,7 +577,7 @@ void sub_D1220(void)
         dword_7B0C7C->unk0AC = pos.y;
         dword_7B0C7C->unk0B0 = pos.z;
         dword_7B0C7C->unk0B4.x = dword_7B0C7C->unk0A8;
-        dword_7B0C7C->unk0B4.y = dword_7B0C7C->unk0AC + dword_7B0C7C->unk098 + dword_7B0C7C->unk090;
+        dword_7B0C7C->unk0B4.y = dword_7B0C7C->unk0AC + dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight;
         dword_7B0C7C->unk0B4.z = dword_7B0C7C->unk0B0;
     }
 }
@@ -594,25 +594,25 @@ void sub_D1650(void)
     Vec3 pos;
     MoveHit store;
 
-    sub_243700(seat, dword_7B0C7C->unk100, &pos);
+    sub_243700(seat, dword_7B0C7C->yaw, &pos);
     pos.y -= 1.0f;
     seat->flags &= ~0x60;
-    hit = sub_C5A50(dword_7B0C7C->num, &dword_7B0C7C->place, &pos, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, 0, (int *)&store, 1, 0);
+    hit = sub_C5A50(dword_7B0C7C->num, &dword_7B0C7C->place, &pos, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, 0, (int *)&store, 1, 0);
     seat->flags = flags;
     if (hit & 2) {
         float level, ahead, up;
-        dword_7B0C7C->unk100 = sub_243920(seat, &pos);
-        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * 0.017453292f);
-        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * 0.017453292f);
-        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * 0.017453292f);
-        dword_7B0C7C->unk0C0 = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * 0.017453292f) * level;
+        dword_7B0C7C->yaw = sub_243920(seat, &pos);
+        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * 0.017453292f);
+        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * 0.017453292f);
+        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * 0.017453292f);
+        dword_7B0C7C->unk0C0 = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * 0.017453292f) * level;
         dword_7B0C7C->unk0C4 = up;
         dword_7B0C7C->unk0C8 = level * ahead;
     }
     sitUp();
-    prop->unk0C4 = dword_7B0C7C->unk100;
-    unit->unk24 = dword_7B0C7C->unk100 - seat->heading;
-    unit->unk1C = 0.0f - dword_7B0C7C->unk104 - *(float *)&def->unk3C[0];
+    prop->unk0C4 = dword_7B0C7C->yaw;
+    unit->unk24 = dword_7B0C7C->yaw - seat->heading;
+    unit->unk1C = 0.0f - dword_7B0C7C->pitch - *(float *)&def->unk3C[0];
     dword_7B0C7C->unk0A8 = pos.x;
     dword_7B0C7C->unk0AC = pos.y;
     dword_7B0C7C->unk0B0 = pos.z;
@@ -620,7 +620,7 @@ void sub_D1650(void)
         if (def->unk38 >= 0 && !modelIsPlaying(seat, def->unk38))
             sub_5F460(prop, def->unk38, 0.0f, 1.0f);
         dword_7B0C7C->unk0B4.x = F32(prop->obj, 0xE4) + dword_7B0C7C->unk0A8;
-        dword_7B0C7C->unk0B4.y = prop->obj->mtx[prop->obj->bones->unk54 * 16 + 13] + dword_7B0C7C->unk0AC + dword_7B0C7C->unk098;
+        dword_7B0C7C->unk0B4.y = prop->obj->mtx[prop->obj->bones->head * 16 + 13] + dword_7B0C7C->unk0AC + dword_7B0C7C->eyeOffset;
         dword_7B0C7C->unk0B4.z = F32(prop->obj, 0xEC) + dword_7B0C7C->unk0B0;
     } else if (unit->flags & 0x10000) {
         sub_244440(seat, (Vec3 *)&def->unk3C[1], &dword_7B0C7C->unk0B4);
@@ -629,7 +629,7 @@ void sub_D1650(void)
         dword_7B0C7C->unk0B0 = pos.z;
     } else {
         dword_7B0C7C->unk0B4.x = dword_7B0C7C->unk0A8;
-        dword_7B0C7C->unk0B4.y = dword_7B0C7C->unk0AC + dword_7B0C7C->unk098 + dword_7B0C7C->unk090;
+        dword_7B0C7C->unk0B4.y = dword_7B0C7C->unk0AC + dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight;
         dword_7B0C7C->unk0B4.z = dword_7B0C7C->unk0B0;
     }
     if (dword_7B0CC0)
@@ -645,19 +645,19 @@ void sub_D19F0(void)
     Chr *chr = prop->chr;
 
     sub_1534E0(&place, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0, prop->heading * 0.017453292f);
-    matMul(&m, prop->obj->mtx + prop->obj->bones->unk18 * 16, &place);
-    chr->unkBB4.x = m.m[3][0];
-    chr->unkBB4.y = m.m[3][1] - 0.2f;
-    chr->unkBB4.z = m.m[3][2];
+    matMul(&m, prop->obj->mtx + prop->obj->bones->neck * 16, &place);
+    chr->neckPos.x = m.m[3][0];
+    chr->neckPos.y = m.m[3][1] - 0.2f;
+    chr->neckPos.z = m.m[3][2];
     if (byte_7DE455 == 10) {
-        if (absFloat(chr->unkBB4.y - chr->unkBC0) <= 0.01f)
-            chr->unkBC0 = chr->unkBB4.y;
-        else if (chr->unkBB4.y > chr->unkBC0)
-            chr->unkBC0 += 0.01f;
+        if (absFloat(chr->neckPos.y - chr->neckHeight) <= 0.01f)
+            chr->neckHeight = chr->neckPos.y;
+        else if (chr->neckPos.y > chr->neckHeight)
+            chr->neckHeight += 0.01f;
         else
-            chr->unkBC0 -= 0.01f;
+            chr->neckHeight -= 0.01f;
     } else {
-        chr->unkBC0 = chr->unkBB4.y;
+        chr->neckHeight = chr->neckPos.y;
     }
 }
 
@@ -691,7 +691,7 @@ void sub_D1CB0(void)
     int i = g_numPlayers;
     if (byte_7DE455 == 10 && i > 1)
         maxDist = 100.0f;
-    if ((dword_7B0C7C->flags & 0x40) || dword_7B0CC0->unk390 > dword_7B0CC0->unk384) {
+    if ((dword_7B0C7C->flags & 0x40) || dword_7B0CC0->widestFov > dword_7B0CC0->fov) {
         for (i = 0; i < dword_74C37C; i++)
             dword_7A3580[i]->prop->u0A0.low = 0;
         return;
@@ -875,16 +875,16 @@ void sub_D2470(void)
     if (leaving) {
         float step = (1.0f / dword_4E8CEC) * dword_4E794C * 5.0f;
         float angle = halfWrap(yaw - x * 57.295776f);
-        p->unk100 = mathWrapLerp(p->unk100, angle, step, -180.0f, 180.0f);
-        p->unk104 = 0.0f;
+        p->yaw = mathWrapLerp(p->yaw, angle, step, -180.0f, 180.0f);
+        p->pitch = 0.0f;
     } else if (seat == 1 || seat == 2) {
         float angle;
         float step = (1.0f / dword_4E8CEC) * dword_4E794C * 5.0f;
 
         statAdd(83, p->num, (1.0f / dword_4E8CEC) * dword_4E794C);
         angle = halfWrap(yaw - x * 57.295776f);
-        p->unk100 = mathWrapLerp(p->unk100, angle, step, -180.0f, 180.0f);
-        p->unk104 = 0.0f;
+        p->yaw = mathWrapLerp(p->yaw, angle, step, -180.0f, 180.0f);
+        p->pitch = 0.0f;
         if (padGetButtons(p->num) & 0x20)
             input.flags |= 0x200;
     } else if (seat == 3 || seat == 4) {
@@ -904,10 +904,10 @@ void sub_D2470(void)
         if (!(p->settings->flags & 1))
             stick[1] = 0.0f - stick[1];
         p->unkF80 += (1.0f - p->unkF80) * 0.3f;
-        input.steer = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 110.0f)) * dword_4E794C * stick[0];
-        input.drive = (dword_7B0CC0->unk384 / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 50.0f)) * dword_4E794C * stick[1];
-        p->unk100 = mathWrap(yaw, -180.0f, 180.0f);
-        p->unk104 = 0.0f;
+        input.steer = (dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 110.0f)) * dword_4E794C * stick[0];
+        input.drive = (dword_7B0CC0->fov / viewGetFov(dword_7B0CC0)) * ((1.0f / dword_4E8CEC) * (p->unkF80 * 50.0f)) * dword_4E794C * stick[1];
+        p->yaw = mathWrap(yaw, -180.0f, 180.0f);
+        p->pitch = 0.0f;
     } else if (!seat) {
         statAdd(84, p->num, (1.0f / dword_4E8CEC) * dword_4E794C);
         input.steer = sub_42970(p->num, 1);
@@ -930,11 +930,11 @@ void sub_D2470(void)
         if (!(dword_7B0C7C->settings->flags & 1))
             y = 0.0f - y;
         if (vehicle && (sub_177950(vehicle) & 1)) {
-            p->unk100 = mathWrap((x * -1.1f) + p->unk100, -180.0f, 180.0f);
-            p->unk104 = mathClamp(y * 0.8f + p->unk104, -28.0f, -4.0f);
+            p->yaw = mathWrap((x * -1.1f) + p->yaw, -180.0f, 180.0f);
+            p->pitch = mathClamp(y * 0.8f + p->pitch, -28.0f, -4.0f);
         } else {
-            p->unk100 = mathWrap(yaw - (x * 57.295776f), -180.0f, 180.0f);
-            p->unk104 = mathWrap(0.0f - (y * 57.295776f), 0.0f, 360.0f);
+            p->yaw = mathWrap(yaw - (x * 57.295776f), -180.0f, 180.0f);
+            p->pitch = mathWrap(0.0f - (y * 57.295776f), 0.0f, 360.0f);
         }
     }
     input.driver = p->prop->id;
@@ -951,8 +951,8 @@ void sub_D2470(void)
 static void sub_D2B80(float *ahead, float *aside, float *forward, float *stick, float *side)
 {
     Chr *chr = dword_7B0C7C->prop->chr;
-    ahead[0] = (float)sin(dword_7B0C7C->unk100 * 0.017453292f);
-    ahead[1] = (float)cos(dword_7B0C7C->unk100 * 0.017453292f);
+    ahead[0] = (float)sin(dword_7B0C7C->yaw * 0.017453292f);
+    ahead[1] = (float)cos(dword_7B0C7C->yaw * 0.017453292f);
     aside[0] = -ahead[1];
     aside[1] = ahead[0];
     dword_7B0C7C->unk120 += ahead[0] * stick[0] * 0.01f;
@@ -963,7 +963,7 @@ static void sub_D2B80(float *ahead, float *aside, float *forward, float *stick, 
     *side = F32(dword_7B0C7C, 0x78 + dword_7B0C7C->unk11C * 4) / dword_4E8CEC * stick[1] * dword_4E794C;
     sub_D1FD0(*forward, *side);
     if (dword_7B0C7C->state != 4)
-        chr->unkB70 = chr->unkBFC;
+        chr->unkB70 = chr->floorHeight;
 }
 
 void sub_D2D50(Prop *p)
@@ -991,15 +991,15 @@ void sub_D2DE0(Player *player)
     player->prop->pos.x = player->unk0A8;
     player->prop->pos.y = player->unk0AC;
     player->prop->pos.z = player->unk0B0;
-    player->prop->heading = player->unk100;
-    F32(player, 0x100C) = player->unk100;
+    player->prop->heading = player->yaw;
+    F32(player, 0x100C) = player->yaw;
     player->prop->prevPos.x = player->prop->pos.x;
     player->prop->prevPos.y = player->prop->pos.y;
     player->prop->prevPos.z = player->prop->pos.z;
     player->unk1010.x = player->prop->pos.x;
     player->unk1010.y = player->prop->pos.y;
     player->unk1010.z = player->prop->pos.z;
-    setEyes(player, player->unk0A8, player->unk090 + player->unk0AC, player->unk0B0);
+    setEyes(player, player->unk0A8, player->eyeHeight + player->unk0AC, player->unk0B0);
     player->unk14C.x = player->unk0A8;
     player->unk14C.y = player->unk0AC;
     player->unk14C.z = player->unk0B0;
@@ -1095,12 +1095,12 @@ void sub_D2FD0(void)
             p->prop->roomNum = 1;
             p->prop->room |= ((1 << g_numViews) - 1) & 0xFFFF;
             p->prop->player = p;
-            p->unk080 = def->unk1C;
-            p->unk084 = def->unk20;
-            p->unk08C = sub_8E5F0(p->prop->obj->model) * 0.2f;
-            p->unk090 = p->unk080 - p->unk08C;
-            p->unk094 = p->unk080 - p->unk08C;
-            p->unk098 = 0.0f;
+            p->height = def->unk1C;
+            p->crouchHeight = def->unk20;
+            p->eyeDist = sub_8E5F0(p->prop->obj->model) * 0.2f;
+            p->eyeHeight = p->height - p->eyeDist;
+            p->wantedEyeHeight = p->height - p->eyeDist;
+            p->eyeOffset = 0.0f;
             p->unk0A0 = def->unk24;
             p->unk0A4 = def->unk28;
             p->unk150C = 0x2000;
@@ -1121,7 +1121,7 @@ void sub_D2FD0(void)
             else if (g_gameFlags & 0x80000)
                 p->prop->maxHealth = sub_B99D0() - (9.0f - sub_350CF0(type)) * 0.25f;
             else
-                p->prop->maxHealth = sub_B99D0() - (2.41f - p->unk080) * 0.5f;
+                p->prop->maxHealth = sub_B99D0() - (2.41f - p->height) * 0.5f;
             p->prop->health = p->prop->maxHealth;
             p->prop->armour = p->prop->maxHealth;
             chr->maxArmour = difficultyValueA();
@@ -1169,13 +1169,13 @@ void sub_D2FD0(void)
             sub_1B7AA0(&p->gun[2], 0, 2);
             sub_1B7A30(&p->unkD0C);
             sub_1B9D30(p);
-            p->unk080 = 0.0f;
-            p->unk084 = 0.0f;
+            p->height = 0.0f;
+            p->crouchHeight = 0.0f;
             p->unk088 = 0.0f;
-            p->unk08C = 0.0f;
-            p->unk090 = 0.0f;
-            p->unk094 = 0.0f;
-            p->unk098 = 0.0f;
+            p->eyeDist = 0.0f;
+            p->eyeHeight = 0.0f;
+            p->wantedEyeHeight = 0.0f;
+            p->eyeOffset = 0.0f;
             p->unk0A0 = 0.0f;
             p->unk0A4 = 0.0f;
             p->unk0A8 = 0.0f;
@@ -1203,8 +1203,8 @@ void sub_D2FD0(void)
         p->unk178.x = 0.0f;
         p->unk178.y = 0.0f;
         p->unk178.z = 0.0f;
-        p->unk100 = 0.0f;
-        p->unk104 = 0.0f;
+        p->yaw = 0.0f;
+        p->pitch = 0.0f;
         S32(p, 0x108) = 0;
         p->state = 2;
         p->prevState = 1;
@@ -1248,7 +1248,7 @@ void sub_D2FD0(void)
         p->unkFE8 = 0.0f;
         p->unkFEC = 0.0f;
         p->unkFF0 = 0.0f;
-        p->unk09C = 0.0f;
+        p->eyeOffsetSteps = 0.0f;
         p->unk1568 = -2;
         p->unk157C = 0;
         p->unk1578 = 0;
@@ -1332,7 +1332,7 @@ void sub_D3C50(Player *player, int drop)
     to.x = dword_7B0C7C->unk0A8 + 0.01f;
     to.y = dword_7B0C7C->unk0AC;
     to.z = dword_7B0C7C->unk0B0 + 0.01f;
-    sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, &to, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, 0, 1, -3);
+    sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, &to, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, 0, 1, -3);
     dword_7B0C7C->unk0A8 = to.x;
     dword_7B0C7C->unk0AC = to.y;
     dword_7B0C7C->unk0B0 = to.z;
@@ -1430,8 +1430,8 @@ void sub_D4100(Vec3 *move)
     move->x = dword_7B0C7C->unkFA0 * dword_4E794C + dword_7B0C7C->unk0A8;
     move->y = chr->unkB1C * dword_4E794C + dword_7B0C7C->unk0AC;
     move->z = dword_7B0C7C->unkFA8 * dword_4E794C + dword_7B0C7C->unk0B0;
-    dword_7B0C7C->unk098 *= 0.8f;
-    hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, (int)&store, 1, 0);
+    dword_7B0C7C->eyeOffset *= 0.8f;
+    hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, (int)&store, 1, 0);
     if (!prop->unk21C && !(hit & 1) && chr->unkB70 - move->y > 4.0f && !(g_gameFlags & 0x20000200)) {
         if (byte_7DE455 != 10 || dword_79094C == 11) {
             playerSetState(dword_7B0C7C, 2);
@@ -1447,12 +1447,12 @@ void sub_D4100(Vec3 *move)
     dword_7B0C7C->unk0A8 = move->x;
     dword_7B0C7C->unk0AC = move->y;
     dword_7B0C7C->unk0B0 = move->z;
-    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
+    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
     chr->flags24 |= 1;
     statAdd(54, chr->index, (1.0f / dword_4E8CEC) * dword_4E794C);
     if (!(hit & 1))
         return;
-    depth = chr->unkB70 == 3.4028235e38f ? 0.0f : chr->unkB70 - chr->unkBFC;
+    depth = chr->unkB70 == 3.4028235e38f ? 0.0f : chr->unkB70 - chr->floorHeight;
     if (chr->unkB70 != 3.4028235e38f) {
         if (depth > 2.0f && depth < 10.0f) {
             dword_7B0C7C->unkFBC = (depth - 2.0f) * 0.083333336f;
@@ -1494,13 +1494,13 @@ void sub_D4610(Vec3 *move, float side, float *aside, float *forward, float ahead
     move->x = aside[0] * side + forward[0] * ahead + dword_7B0C7C->unk0A8;
     move->y = dword_7B0C7C->unk0AC - dword_4E794C * 0.08f;
     move->z = aside[1] * side + forward[1] * ahead + dword_7B0C7C->unk0B0;
-    dword_7B0C7C->unk098 *= 0.8f;
-    if ((sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, (int)&store, 1, 0) & 1))
+    dword_7B0C7C->eyeOffset *= 0.8f;
+    if ((sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, (int)&store, 1, 0) & 1))
         changeState(dword_7B0C7C, 2);
     dword_7B0C7C->unk0A8 = move->x;
     dword_7B0C7C->unk0AC = move->y;
     dword_7B0C7C->unk0B0 = move->z;
-    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
+    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
     chr->flags24 = chr->flags24 & ~8 | 1;
 }
 
@@ -1522,14 +1522,14 @@ void sub_D4820(Vec3 *move, float side, float *aside, float *forward, float ahead
     move->x = aside[0] * side + forward[0] * ahead + dword_7B0C7C->unk0A8;
     move->y = chr->unkB1C * dword_4E794C + dword_7B0C7C->unk0AC;
     move->z = aside[1] * side + forward[1] * ahead + dword_7B0C7C->unk0B0;
-    dword_7B0C7C->unk098 *= 0.8f;
+    dword_7B0C7C->eyeOffset *= 0.8f;
     dword_7B0C7C->unkFA0 = aside[0] * side + forward[0] * ahead;
     dword_7B0C7C->unkFA8 = aside[1] * side + forward[1] * ahead;
-    sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, (int)&store, 1, 0);
+    sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, (int)&store, 1, 0);
     dword_7B0C7C->unk0A8 = move->x;
     dword_7B0C7C->unk0AC = move->y;
     dword_7B0C7C->unk0B0 = move->z;
-    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
+    setEyes(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + dword_7B0C7C->unk0AC, dword_7B0C7C->unk0B0);
 }
 
 /* state 0x100: he looks at something, until a button is pressed */
@@ -1571,7 +1571,7 @@ void sub_D4DB0(void)
         prop->pos.x = at.x;
         prop->pos.y = at.y;
         prop->pos.z = at.z;
-        sub_D1E20(player, player->unk0A8, player->unk090 + player->unk0AC, player->unk0B0);
+        sub_D1E20(player, player->unk0A8, player->eyeHeight + player->unk0AC, player->unk0B0);
     }
 }
 
@@ -1599,16 +1599,16 @@ void sub_D4F50(Player *player)
             player->unk0AC = at.y;
             player->unk0B0 = at.z;
         }
-        chr->unkBB4.x = player->unk0A8;
-        chr->unkBB4.y = dword_53A3C8[chr->type48].unk1C + player->unk0AC;
-        chr->unkBB4.z = player->unk0B0;
-        F32(player, 0x100C) = player->unk100 = F32(node, 0x18);
+        chr->neckPos.x = player->unk0A8;
+        chr->neckPos.y = dword_53A3C8[chr->type48].unk1C + player->unk0AC;
+        chr->neckPos.z = player->unk0B0;
+        F32(player, 0x100C) = player->yaw = F32(node, 0x18);
     } else {
         player->unk0A8 = (float)player->num;
         player->unk0AC = 0.0f;
         player->unk0B0 = 0.0f;
     }
-    player->unk104 = 0.0f;
+    player->pitch = 0.0f;
     S32(player, 0x108) = 0;
     sub_D2DE0(player);
     if (!sub_C63D0() && player->controller >= 0)
@@ -1658,7 +1658,7 @@ void sub_D50E0(Player *player, int fresh)
         sub_9FBE0(player->prop);
     }
     player->flags &= 0xFFFEF5CF;
-    player->unk08C = sub_8E5F0(obj->model) * 0.2f;
+    player->eyeDist = sub_8E5F0(obj->model) * 0.2f;
     sub_1B7B80(player);
     player->unkF5C = 0;
     player->unkF64 = 0.0f;
@@ -1769,14 +1769,14 @@ void sub_D55F0(Vec3 *out)
         out->x = prop->pos.x + out->x;
         out->y = prop->pos.y + out->y;
         out->z = out->z + prop->pos.z;
-        sub_C5B50(dword_7B0C7C->num, &prop->pos, out, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C, dword_7B0C7C->unk0A0, 0, 1, 8);
+        sub_C5B50(dword_7B0C7C->num, &prop->pos, out, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist, dword_7B0C7C->unk0A0, 0, 1, 8);
         dword_7B0C7C->unk0A8 = out->x;
         dword_7B0C7C->unk0AC = out->y;
         dword_7B0C7C->unk0B0 = out->z;
         prop->pos.x = out->x;
         prop->pos.y = out->y;
         prop->pos.z = out->z;
-        sub_D1E20(dword_7B0C7C, prop->pos.x, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + prop->pos.y, prop->pos.z);
+        sub_D1E20(dword_7B0C7C, prop->pos.x, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + prop->pos.y, prop->pos.z);
         sub_B2FD0(prop, 1);
     } else if (dword_7B0C7C->flags & 0x10000) {
         chr->unkB1C -= dword_4E794C * 0.01f;
@@ -1788,7 +1788,7 @@ void sub_D55F0(Vec3 *out)
         dword_7B0C7C->unk0A8 = prop->pos.x;
         dword_7B0C7C->unk0AC = prop->pos.y;
         dword_7B0C7C->unk0B0 = prop->pos.z;
-        sub_D1E20(dword_7B0C7C, prop->pos.x, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + prop->pos.y, prop->pos.z);
+        sub_D1E20(dword_7B0C7C, prop->pos.x, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + prop->pos.y, prop->pos.z);
         prop->roomNum = prop->rooms[0] = 213;
         prop->numRooms = 1;
         prop->flags |= 0x40000000;
@@ -1830,9 +1830,9 @@ void sub_D55F0(Vec3 *out)
             }
         }
     }
-    dword_7B0C7C->unk08C += (dword_7B0C7C->unk080 - dword_7B0C7C->unk08C) * (1.0f / 75.0f);
-    if (dword_7B0C7C->unk098 + dword_7B0C7C->unk080 - dword_7B0C7C->unk08C < dword_7B0C7C->unk084)
-        dword_7B0C7C->unk08C = dword_7B0C7C->unk098 + dword_7B0C7C->unk080 - dword_7B0C7C->unk084;
+    dword_7B0C7C->eyeDist += (dword_7B0C7C->height - dword_7B0C7C->eyeDist) * (1.0f / 75.0f);
+    if (dword_7B0C7C->eyeOffset + dword_7B0C7C->height - dword_7B0C7C->eyeDist < dword_7B0C7C->crouchHeight)
+        dword_7B0C7C->eyeDist = dword_7B0C7C->eyeOffset + dword_7B0C7C->height - dword_7B0C7C->crouchHeight;
     dword_7B0C7C->unkFE4 += dword_4E7944;
 }
 
@@ -1852,7 +1852,7 @@ void sub_D5AF0(Vec3 *out)
     dword_7B0C7C->unk0A8 = pos.x;
     dword_7B0C7C->unk0AC = pos.y;
     dword_7B0C7C->unk0B0 = pos.z;
-    setEyes(dword_7B0C7C, prop->pos.x, dword_7B0C7C->unk098 + dword_7B0C7C->unk090 + prop->pos.y, prop->pos.z);
+    setEyes(dword_7B0C7C, prop->pos.x, dword_7B0C7C->eyeOffset + dword_7B0C7C->eyeHeight + prop->pos.y, prop->pos.z);
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
@@ -1985,8 +1985,8 @@ void sub_D5EB0(void)
         dword_7B0C7C->unk14C.x = dword_7B0C7C->unk0A8;
         dword_7B0C7C->unk14C.y = dword_7B0C7C->unk0AC;
         dword_7B0C7C->unk14C.z = dword_7B0C7C->unk0B0;
-        dword_7B0C7C->unk164 = dword_7B0C7C->unk100;
-        dword_7B0C7C->unk168 = dword_7B0C7C->unk104;
+        dword_7B0C7C->unk164 = dword_7B0C7C->yaw;
+        dword_7B0C7C->unk168 = dword_7B0C7C->pitch;
         dword_7B0C7C->unk158.x = dword_7B0C7C->unk0B4.x;
         dword_7B0C7C->unk158.y = dword_7B0C7C->unk0B4.y;
         dword_7B0C7C->unk158.z = dword_7B0C7C->unk0B4.z;
@@ -2009,20 +2009,20 @@ void sub_D5EB0(void)
         if (dword_7B0C7C->flags & 0x10) {
             statAdd(56, chr->index, (1.0f / dword_4E8CEC) * dword_4E794C);
             if (stick[0] != 0.0f || stick[1] != 0.0f)
-                dword_7B0C7C->unk094 = dword_7B0C7C->unk084 + 0.4f - dword_7B0C7C->unk08C;
+                dword_7B0C7C->wantedEyeHeight = dword_7B0C7C->crouchHeight + 0.4f - dword_7B0C7C->eyeDist;
             else
-                dword_7B0C7C->unk094 = dword_7B0C7C->unk084 - dword_7B0C7C->unk08C;
+                dword_7B0C7C->wantedEyeHeight = dword_7B0C7C->crouchHeight - dword_7B0C7C->eyeDist;
         } else {
-            dword_7B0C7C->unk094 = (dword_7B0C7C->unk080 - dword_7B0C7C->unk08C);
+            dword_7B0C7C->wantedEyeHeight = (dword_7B0C7C->height - dword_7B0C7C->eyeDist);
         }
-        if (dword_7B0C7C->unk094 != dword_7B0C7C->unk090) {
-            float step = dword_7B0C7C->unk094 - dword_7B0C7C->unk090;
+        if (dword_7B0C7C->wantedEyeHeight != dword_7B0C7C->eyeHeight) {
+            float step = dword_7B0C7C->wantedEyeHeight - dword_7B0C7C->eyeHeight;
             float most = dword_47D658[dword_7B0C7C->unk11C] * 4.0f / dword_4E8CEC * dword_4E794C;
             if (step > most)
                 step = most;
             if (step < 0.0f - most)
                 step = 0.0f - most;
-            dword_7B0C7C->unk090 += step * 0.4f;
+            dword_7B0C7C->eyeHeight += step * 0.4f;
         }
         sub_259E50();
         sub_25A0C0();
@@ -2031,15 +2031,15 @@ void sub_D5EB0(void)
         dword_7B0C7C->unk0F4.x *= 0.9f;
         dword_7B0C7C->unk0F4.y *= 0.9f;
         dword_7B0C7C->unk0F4.z *= 0.9f;
-        if (dword_7B0C7C->unk09C != 0.0f) {
-            float step = (1.0f / dword_4E8CEC) * dword_7B0C7C->unk09C * dword_4E794C * 15.0f;
-            if (absFloat(step) < 0.001f || absFloat(dword_7B0C7C->unk09C) < absFloat(step))
-                dword_7B0C7C->unk09C = 0.0f;
+        if (dword_7B0C7C->eyeOffsetSteps != 0.0f) {
+            float step = (1.0f / dword_4E8CEC) * dword_7B0C7C->eyeOffsetSteps * dword_4E794C * 15.0f;
+            if (absFloat(step) < 0.001f || absFloat(dword_7B0C7C->eyeOffsetSteps) < absFloat(step))
+                dword_7B0C7C->eyeOffsetSteps = 0.0f;
             else
-                dword_7B0C7C->unk09C -= step;
-            if (dword_7B0C7C->state == 2 && dword_7B0C7C->unk0B4.y + dword_7B0C7C->unk09C < dword_7B0C7C->unk0AC + 0.5f)
-                dword_7B0C7C->unk09C = dword_7B0C7C->unk0AC - dword_7B0C7C->unk0B4.y + 0.5f;
-            dword_7B0C7C->unk0B4.y += dword_7B0C7C->unk09C;
+                dword_7B0C7C->eyeOffsetSteps -= step;
+            if (dword_7B0C7C->state == 2 && dword_7B0C7C->unk0B4.y + dword_7B0C7C->eyeOffsetSteps < dword_7B0C7C->unk0AC + 0.5f)
+                dword_7B0C7C->eyeOffsetSteps = dword_7B0C7C->unk0AC - dword_7B0C7C->unk0B4.y + 0.5f;
+            dword_7B0C7C->unk0B4.y += dword_7B0C7C->eyeOffsetSteps;
         }
         if (!(dword_7B0C7C->state & 0xCC470) && dword_7B0C7C->state != 0x200)
             sub_25C650(stick[0], stick[1], more[0]);
@@ -2047,7 +2047,7 @@ void sub_D5EB0(void)
         sub_D2190();
         sub_25A7F0(turn);
         sub_D2280();
-        if (chr->unkC00 && !(dword_7DE45C & 0x8000) && (sub_C45F0(chr) || (chr->unkC00->unk08 & 0x1004)) && chr->unkBFC >= prop->pos.y) {
+        if (chr->unkC00 && !(dword_7DE45C & 0x8000) && (sub_C45F0(chr) || (chr->unkC00->unk08 & 0x1004)) && chr->floorHeight >= prop->pos.y) {
             if (!(dword_7B0C7C->flags & 0x800)) {
                 sub_BA7D0(chr->type48, chr->unkC0D, 1.0f / (chr->size / chr->fullSize), sub_A5A60(chr->prop));
                 dword_7B0C7C->flags |= 0x800;

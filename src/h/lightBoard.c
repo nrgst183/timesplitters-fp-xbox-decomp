@@ -504,8 +504,8 @@ static void sub_365270(Vec3 *pos)
             cell->prop->unk032 = 2;
             cell->prop->unk0C8 = -16.8f;
             cell->prop->flags |= 4;
-            cell->prop->unk25C = 2.0f;
-            cell->prop->unk260 = 0.0f;
+            cell->prop->useDistanceSq = 2.0f;
+            cell->prop->useCosine = 0.0f;
             sub_A5CE0(cell->prop, 0, sub_1ED030);
         }
     }

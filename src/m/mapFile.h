@@ -56,7 +56,7 @@ typedef struct SavedItem {
 } SavedItem;
 ASSERT_OFFSET(SavedItem, node, 0x18);
 
-/* a PlacedEntry in the map file, chunk 0xC7766B, 32 bytes */
+/* a PlacedEntry in the map file, chunk 0xC7766B, 32 bytes: a door, j/mapSetup.c makes a DoorSetup of it */
 typedef struct SavedEntry {
     signed char x, z, y;        /* 0x00 */
     char  kind;                 /* 0x03 PlacedEntry.unk06: below 11 one of the sides */

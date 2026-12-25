@@ -4,7 +4,8 @@
 #include "model.h"
 /* Level background. Rooms are numbered from 1 to g_numRooms. */
 
-/* outline piece of a model part, copied for each prop that uses it (Prop.unk1F0). Only the offsets are certain, the names are guesses */
+/* a floor polygon of a model part, copied for each prop that uses it (Prop.unk1F0): what characters, drops and lights stand on (Chr.unkC00, sub_C53F0).
+   The names Wall and Piece mislead and are to be changed. Only the offsets are certain, the names are guesses */
 /* 24 bytes. The second part is moved as three floats in sub_83E30, the third of them is an int elsewhere */
 typedef struct WallPoint { Vec3 pos; union { Vec3 vec0C; struct { float unk0C, unk10; int unk14; }; }; } WallPoint;
 typedef struct Wall {
@@ -17,7 +18,7 @@ typedef struct Wall {
     WallPoint points[1];
 } Wall;
 
-/* solid piece of a model part, 60 bytes, copied in the same way (Prop.unk1F4). a and b are opposite corners, b.y the top: sub_A5F40 */
+/* a wall of a model part, 60 bytes, copied in the same way (Prop.unk1F4): it is met sideways, between its ends (sideDistance, c/chrmove.c). a and b are opposite corners, b.y the top: sub_A5F40 */
 typedef struct Piece {
     int   unk00, unk04;
     Vec3  a, b;                 /* 0x08, 0x14 */
@@ -99,7 +100,7 @@ typedef struct PartFaces {
 ASSERT_OFFSET(PartFaces, sides, 0x34);
 
 /* two lists of a RoomMesh, sub_8E800; the rest of them is unknown */
-/* a light with a glow around it, 180 bytes: RoomMesh.unk6C, sub_8EAC0 */
+/* a light with a glow around it, 180 bytes: RoomMesh.lights, sub_8EAC0 */
 typedef struct MeshGlow {
     int   kind;                 /* 0x00 1: never drawn here; 3: a label in place of the glow; 0 and 3 are measured at their middle */
     int   unk04;
@@ -148,20 +149,20 @@ ASSERT_SIZE(SurfaceIndices, 8);
 
 typedef struct RoomMesh {       /* 200 bytes; the parts of a room sit just before its RoomModel */
     int   unk00[3][6];          /* 0x00 */
-    char  unk48;
+    char  type;                 /* 0x48 0 rigid, 1 to 3 joins (guess): sub_8FB20 counts only 0 as bones */
     signed char matrix;         /* 0x49 number in ObjInst.mtx, sub_292FA0 */
-    char  unk4A;
+    char  parent;               /* 0x4A part. Names: TS2 demo (A), sub_8FB20 */
     signed char child, next;    /* 0x4B parts, -1 = none: sub_582A0, sub_583E0 */
     char  pad4D;
-    signed char numUnk6C;       /* 0x4E */
+    signed char numLights;      /* 0x4E */
     signed char numPoints;      /* 0x4F of points, sub_8FF30 */
-    short unk50;                /* 0x50 how many of unk7C, unk80, unk84, unk88 (sub_9EF60) */
-    short unk52, unk54, unk56;
+    short unk50;                /* 0x50 how many of unk7C, unk80, panes, unk88 (sub_9EF60) */
+    short unk52, numPanes, numEmitters;
     short numShapes;            /* 0x58 */
     short unk5A;                /* 0x5A how many of unkB4 */
     int   parts;                /* 0x5C bits as in ObjInst.shownParts: drawn only while one of them is shown, 0 = always. sub_112EA0 */
     struct ModelSurface *unk60[3];      /* 0x60 a list for each of unk00, effects.h */
-    MeshGlow *unk6C;            /* 0x6C numUnk6C of them */
+    MeshGlow *lights;           /* 0x6C numLights of them. Name: TS2 demo (A), sub_9EF60 */
     unsigned short unk70, unk72;        /* 0x70 vertices and triangles, only counted: a guess, sub_18EA90 */
     char  pad74[4];
     PartPoint *points;          /* 0x78 */

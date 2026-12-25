@@ -8,6 +8,7 @@
 #include "rooms.h"
 #include "scenes.h"
 #include "drawcalls.h"
+#include "chrFlags.h"
 
 
 
@@ -35,7 +36,9 @@ static __inline void hideFromLook(Prop *prop)
 }
 
 /* one character each tick looks for one other: for its target, for a player, or for the one it has not looked for longest */
-/* NONMATCHING: 22 instructions (10 without slots and registers): mode lies in another stack place, and the original keeps 0 in ebx from the second look on, ours pushes constants.
+/* NONMATCHING: 19 instructions (10 without slots and registers): the original keeps 0 in ebx from the second look on, ours pushes constants; it would, with unkADC = 0 in both last cases
+   of the second look, but it has that store once (0x26031F). At 0x2600DC the address of the other character is still in ebx behind the call of sub_174E0, behind sub_D6D00 g_chrs
+   is read again: the body of the first is known here (chrFlags.h).
    Stores, tested bits and arguments compared; differential test, seeds 1, 77 and 5303: INCOMPLETE (16 to 36 runs the same, none different, 66 to 77% executed).
    1,000 own runs on made-up valid records are the same, 604 of 606 instructions executed; 253 of 265 planted mistakes seen */
 void sub_25FB70(void)
@@ -96,15 +99,15 @@ void sub_25FB70(void)
         if (chr->prop) {
             if (sub_59F90(chr->prop, 0x180000000082) && !(chr->flags10 & 0x60000)) {
                 eye.x = chr->prop->pos.x;
-                if (absFloat(chr->unkBB4.y - chr->prop->pos.y) < 0.25f)
-                    eye.y = F32(chr->prop, 0x1AC) + chr->prop->pos.y;
+                if (absFloat(chr->neckPos.y - chr->prop->pos.y) < 0.25f)
+                    eye.y = chr->prop->centre.y + chr->prop->pos.y;
                 else
-                    eye.y = chr->unkBB4.y;
+                    eye.y = chr->neckPos.y;
                 eye.z = chr->prop->pos.z;
             } else if (chr->prop->unk032 == 2) {
-                eye.x = chr->unkBB4.x;
-                eye.y = chr->unkBB4.y;
-                eye.z = chr->unkBB4.z;
+                eye.x = chr->neckPos.x;
+                eye.y = chr->neckPos.y;
+                eye.z = chr->neckPos.z;
             } else {
                 int part = (chr->prop->flags & 0x200000) ? chr->prop->obj->bones->part[3] : 0;
                 sub_A14B0(&m, chr->prop, 1, 0);
@@ -121,12 +124,12 @@ void sub_25FB70(void)
             hideFromLook(chr->prop);
             if (sub_59F90(them, 0x180000000082) && !(g_chrs[other].flags10 & 0x60000)) {
                 to.x = them->pos.x;
-                to.y = them->chr->unkBB4.y;
+                to.y = them->chr->neckPos.y;
                 to.z = them->pos.z;
             } else if (them->unk032 == 2) {
-                to.x = them->chr->unkBB4.x;
-                to.y = them->chr->unkBB4.y;
-                to.z = them->chr->unkBB4.z;
+                to.x = them->chr->neckPos.x;
+                to.y = them->chr->neckPos.y;
+                to.z = them->chr->neckPos.z;
             } else {
                 int part = (them->flags & 0x200000) ? them->obj->bones->part[3] : 0;
                 sub_A14B0(&m, them, 1, 0);
@@ -140,13 +143,8 @@ void sub_25FB70(void)
             dir.z = to.z - eye.z;
             if (chr->prop->roomNum) {
                 int mode = 1;
-                if (SEEN_THROUGH(*chr))
+                if (SEEN_THROUGH(*chr) || SEEN_THROUGH(g_chrs[other]))
                     mode = 0x41;
-                else if (g_chrs[other].index >= g_numPlayers) {
-                    Chr *c = &g_chrs[other];
-                    if (sub_174E0(c, 0x2000000) || (sub_D6D00(c->type48) && (g_chrs[other].unk094 == 0 || g_chrs[other].unk094 == 54)))
-                        mode = 0x41;
-                }
                 hit = sub_88C60(chr->prop->roomNum, &eye, &dir, 0, 0, 0, 0, 0x2410270, mode, 0);
             }
             if (hit == them) {

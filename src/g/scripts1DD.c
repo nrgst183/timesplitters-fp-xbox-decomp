@@ -23,10 +23,10 @@ void sub_1DDE30(Damage *hit)
 
     if (hit->direction) {
         if (prop->heading >= 180.0f)
-            data->unk0F0 += hit->direction->z * data->unk0C8 * hit->amount;
+            data->unk0F0 += hit->direction->z * data->hitSensitivity * hit->amount;
         else
-            data->unk0F0 -= hit->direction->z * data->unk0C8 * hit->amount;
-        data->unk0F4 += hit->direction->x * data->unk0C8 * hit->amount;
+            data->unk0F0 -= hit->direction->z * data->hitSensitivity * hit->amount;
+        data->unk0F4 += hit->direction->x * data->hitSensitivity * hit->amount;
     }
     if (prop->health > 0.0f) {
         prop->health -= hit->amount;
@@ -49,8 +49,8 @@ void sub_1DDF10(Prop *prop)
     int i;
 
     sub_116680(&prop->pos, prop->roomNum, &wind);
-    data->unk0F0 += data->unk0CC * dword_4E794C * wind.x;
-    data->unk0F4 += data->unk0CC * dword_4E794C * wind.z;
+    data->unk0F0 += data->windSensitivity * dword_4E794C * wind.x;
+    data->unk0F4 += data->windSensitivity * dword_4E794C * wind.z;
     for (i = 0; i < dword_4E7944; i++)
         sub_AB050(prop);
     for (i = 0; i < prop->obj->model->numMatrices; i++)
@@ -62,7 +62,7 @@ void sub_1DE020(Damage *ride)
     BreakData *data = ride->target->data;
 
     if (ride->direction)
-        data->speed += sub_AB530(ride->direction, &data->unk0BC) * data->unk0C8 * ride->amount;
+        data->speed += sub_AB530(ride->direction, &data->unk0BC) * data->hitSensitivity * ride->amount;
     sub_257760(ride);
 }
 
@@ -78,8 +78,7 @@ void sub_1DE070(Prop *prop)
 }
 
 /* scroll the texture coordinates of the parts after the first: part 1 along y, the others along x.
-   NONMATCHING: one instruction, the step of the output pointer, stands behind two others in ours; same constants, calls and stores.
-   Differential test INCOMPLETE */
+   The copy goes by plain float pointers, as the colours do in prop.c and walker53.c */
 void sub_1DE100(Prop *prop)
 {
     RoomMesh *meshes = (RoomMesh *)prop->obj->model - prop->obj->model->numParts;
@@ -90,8 +89,7 @@ void sub_1DE100(Prop *prop)
         RoomMesh *mesh = &meshes[part];
         float speed = 0.03f;
         float dt;
-        Vec3 *to;
-        int count, i;
+        int buffer, count, i;
         float *phase = &data[part + 6];
 
         if (part != 1)
@@ -101,20 +99,22 @@ void sub_1DE100(Prop *prop)
         while (*phase > 1.0f)
             *phase -= 1.0f;
         sub_96A40(prop->obj, part, 1, 2);
-        to = (Vec3 *)sub_968C0(prop->obj, part, 1, 2, 0, 0, &count);
-        if (to) {
-            Vec3 *from = FIELD(Vec3 *, mesh, 0x20);
+        buffer = sub_968C0(prop->obj, part, 1, 2, 0, 0, &count);
+        if (buffer) {
+            float *in = (float *)mesh->unk00[1][2];
+            float *out = (float *)buffer;
 
             for (i = 0; i < count; i++) {
                 if (part == 1) {
-                    to[i].x = from->x;
-                    to[i].y = from->y + data[7];
+                    out[0] = in[0];
+                    out[1] = in[1] + data[7];
                 } else {
-                    to[i].x = *phase + from->x;
-                    to[i].y = from->y;
+                    out[0] = *phase + in[0];
+                    out[1] = in[1];
                 }
-                to[i].z = from->z;
-                from++;
+                out[2] = in[2];
+                out += 3;
+                in += 3;
             }
         }
     }
@@ -140,8 +140,8 @@ void sub_1DE250(Prop *prop, void *setup)
         data->unk0BC.x = 1.0f;
         data->unk0BC.y = 0.0f;
         data->unk0BC.z = 0.0f;
-        data->unk0C8 = 5.0f;
-        data->unk0CC = 0.0f;
+        data->hitSensitivity = 5.0f;
+        data->windSensitivity = 0.0f;
         data->gravity = 5.0f;
         data->damping = 0.9f;
         data->limit = 80.0f;
@@ -166,8 +166,8 @@ void sub_1DE250(Prop *prop, void *setup)
         prop->maxHealth = 1.0f;
         prop->health = 1.0f;
         sub_966E0(prop->obj, 1, 0.0f);
-        data->unk0C8 = 10.0f;
-        data->unk0CC = 0.25f;
+        data->hitSensitivity = 10.0f;
+        data->windSensitivity = 0.25f;
         data->gravity = 3.0f;
         data->damping = 0.9f;
         data->limit = 80.0f;

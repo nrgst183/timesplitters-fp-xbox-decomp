@@ -449,7 +449,7 @@ static void sub_349E40(int a)
                 alpha = 128.0f;
             if ((prop->room & 0xFFFF) || i == dword_7B0C7C->num) {
                 sub_1534E0(m, prop->pos.x, prop->pos.y, prop->pos.z, prop->heading * 0.017453292f);
-                matMul(turned, &prop->obj->mtx[prop->obj->bones->unk54 * 16], m);
+                matMul(turned, &prop->obj->mtx[prop->obj->bones->head * 16], m);
             }
             if (i == dword_7B0C7C->num)
                 c = dword_5353D8[r->unk04][4];
@@ -631,7 +631,7 @@ void sub_34B050(void)
             at.y = 0.0f;
             at.z = (player->unk0B4.z - dword_76768C) * scale;
         }
-        sub_153440(m, (0.0f - dword_7B0C7C->unk100) * 0.017453292f);
+        sub_153440(m, (0.0f - dword_7B0C7C->yaw) * 0.017453292f);
         matTransformPoint(m, &at);
         x = r->width3 * 0.5f + at.x;
         y = r->height3 * 0.5f + at.z;
@@ -693,7 +693,7 @@ void sub_34B700(void)
             sub_1ED60(1);
             sub_349E40(1);
             if (r->flags & 1) {
-                float angle = (45.0f - dword_7B0C7C->unk100) * 0.017453292f;
+                float angle = (45.0f - dword_7B0C7C->yaw) * 0.017453292f;
                 float width = r->width3 * 0.5f, height = r->height3 * 0.5f;
                 float midX = r->width * 0.5f + r->x, midY = r->height * 0.5f + r->y;
                 float x0 = (float)r->x3, y0 = (float)r->y3;

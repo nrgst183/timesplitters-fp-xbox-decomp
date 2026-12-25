@@ -871,8 +871,8 @@ static void sub_BB090(Damage *hit)
     case 0:
         if (hit->type == 21 || (chr->def->flags58 & 0x40000))
             break;
-        if (zone == 0 && hit->target && hit->target->chr->unkBC4 && hit->target->chr->unkBC4->data)
-            S32(hit->target->chr->unkBC4->data, 0x48) = 1;
+        if (zone == 0 && hit->target && hit->target->chr->hat && hit->target->chr->hat->data)
+            S32(hit->target->chr->hat->data, 0x48) = 1;
         if ((hit->unk40 & 4) && !(hit->amount > hit->target->health))
             break;
         part = sub_C3570(hit->target, hit->direction, hit->position, hit->unk34, 0);

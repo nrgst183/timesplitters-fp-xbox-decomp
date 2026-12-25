@@ -859,6 +859,7 @@ void sub_2AB1B0(Pillar *pillar, Cell *cell, Vec3 *pos, Vec3 *dir, int row, int c
 /* draws the four arms of a pillar, turned by an angle, and drops smoke from their ends */
 /* NONMATCHING: 1 instruction: the original adds the 127 of the inner colour to the sum last (`or esi, eax; or esi, 7Fh`), ours to the part for glow
    (`or eax, 7Fh; or esi, eax`). A variable for the random number (`f`) keeps the parts of a colour apart, one for the last factor (`side`) the squares.
+   With the 127 written a second time at the squares every byte is there; no reason for that is known, so it stays out.
    Differential test: INCOMPLETE with seeds 1, 77 and 5303 (40, 48 and 22 runs the same, none
    different, all of the code run; the rest hit limits) */
 

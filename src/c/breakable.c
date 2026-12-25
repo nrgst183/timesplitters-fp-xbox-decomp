@@ -471,7 +471,7 @@ void sub_AB6C0(Prop *p)
         }
     }
     if (p->pos.y <= d->unk10 && p->unk0B8 <= 0.0f)
-        p->unk0B8 = (0.0f - d->unk0C8 * p->unk0B8);
+        p->unk0B8 = (0.0f - d->hitSensitivity * p->unk0B8);
     if (p->pos.y <= d->unk10) {
         if (p->unk0B8 <= 0.1f && p->unk0B8 >= -0.1f) {
             p->unk0D4.x = 0.0f;
@@ -1647,7 +1647,7 @@ void sub_AC940(Prop *p, BreakStart *start)
         d->unkA4 = randomRange(5.0f, 10.0f);
         d->unkA8 = 0.0f;
         d->gravity = 0.96f;
-        d->unk0C8 = 0.5f;
+        d->hitSensitivity = 0.5f;
         d->damping = 0.5f;
         p->unk0B4 = (randomFloat() - 0.5f) * 0.02f + speed[0] * 0.05f;
         p->unk0B8 = speed[1] * 0.15f;
@@ -1670,7 +1670,7 @@ void sub_AC940(Prop *p, BreakStart *start)
         d->unkA4 = randomRange(5.0f, 10.0f);
         d->unkA8 = 0.0f;
         d->gravity = 0.99f;
-        d->unk0C8 = 0.6f;
+        d->hitSensitivity = 0.6f;
         d->damping = 0.65f;
         p->unk0B4 = (randomFloat() - 0.5f) * 0.02f + speed[0] * 0.05f;
         p->unk0B8 = speed[1] * 0.2f;
@@ -1697,7 +1697,7 @@ void sub_AC940(Prop *p, BreakStart *start)
         d->unkA4 = randomRange(5.0f, 10.0f);
         d->unkA8 = 0.0f;
         d->gravity = 0.95f;
-        d->unk0C8 = 0.15f;
+        d->hitSensitivity = 0.15f;
         d->damping = 0.6f;
         p->unk0B4 = (randomFloat() - 0.5f) * 0.02f + speed[0] * 0.05f;
         p->unk0B8 = speed[1] * 0.1f;
@@ -1719,7 +1719,7 @@ void sub_AC940(Prop *p, BreakStart *start)
         d->unkA4 = randomRange(5.0f, 10.0f);
         d->unkA8 = 0.0f;
         d->gravity = 0.38f;
-        d->unk0C8 = 0.01f;
+        d->hitSensitivity = 0.01f;
         d->damping = 0.7f;
         p->unk0B4 = (randomFloat() - 0.5f) * 0.2f + speed[0] * 0.5f;
         p->unk0B8 = speed[1] * 0.1f;
@@ -1741,7 +1741,7 @@ void sub_AC940(Prop *p, BreakStart *start)
         d->unkA4 = randomRange(5.0f, 10.0f);
         d->unkA8 = 0.0f;
         d->gravity = 0.28f;
-        d->unk0C8 = 0.01f;
+        d->hitSensitivity = 0.01f;
         d->damping = 0.8f;
         p->unk0B4 = (randomFloat() - 0.5f) * 0.2f + speed[0] * 0.3f;
         p->unk0B8 = speed[1] * 0.1f;

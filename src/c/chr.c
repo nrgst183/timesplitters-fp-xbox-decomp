@@ -316,16 +316,16 @@ void sub_D6F60(Chr *chr, int number, int flags, float heading)
         g_players[n].unk0B0 = node->pos.z;
         g_players[n].prop->roomNum = node->room;
         sub_D2DE0(&g_players[n]);
-        g_players[n].unk104 = 0.0f;
+        g_players[n].pitch = 0.0f;
         if (flags & 2) {
-            g_players[n].unk100 = heading;
+            g_players[n].yaw = heading;
             g_players[n].prop->heading = heading;
         } else if (flags & 1) {
-            g_players[n].unk100 = node->heading;
-            g_players[n].prop->heading = g_players[n].unk100;
+            g_players[n].yaw = node->heading;
+            g_players[n].prop->heading = g_players[n].yaw;
         }
         if (!(flags & 4))
-            chr->unkBFC = chr->unkB70 = sub_C3E60(&g_players[n].prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), 0, 0, 0);
+            chr->floorHeight = chr->unkB70 = sub_C3E60(&g_players[n].prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), 0, 0, 0);
         index = node->index;
         area = sub_9C590(index);
         if (g_players[n].view)
@@ -352,16 +352,16 @@ void sub_D6F60(Chr *chr, int number, int flags, float heading)
         prop->prevPos.x = x;
         prop->prevPos.y = y;
         prop->prevPos.z = z;
-        chr->unkBA0.x = x;
-        chr->unkBA0.y = y;
-        chr->unkBA0.z = z;
+        chr->progressPos.x = x;
+        chr->progressPos.y = y;
+        chr->progressPos.z = z;
         if (flags & 2) {
             prop->heading = prop->unk0C4 = heading;
         } else if (flags & 1) {
             prop->heading = prop->unk0C4 = place->heading;
         }
         if (!(flags & 4))
-            chr->unkBFC = chr->unkB70 = sub_C3E60(&prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), 0, 0, 0);
+            chr->floorHeight = chr->unkB70 = sub_C3E60(&prop->pos, CHR_HEIGHT(chr), CHR_RADIUS(chr), 0, 0, 0);
         prop->roomNum = place->room;
     }
     if (node->flags & 0x400800)
@@ -447,18 +447,18 @@ void sub_D73B0(int a, int type, int force)
 /* what it holds is freed and forgotten (guess) */
 static __inline void heldDrop(Chr *c)
 {
-    propFree(c->unkBC4);
-    c->unkBC4 = 0;
+    propFree(c->hat);
+    c->hat = 0;
 }
 
 void sub_D74D0(Chr *c)
 {
-    if (c->unkBC4) {
-        int *d = c->unkBC4->data;
+    if (c->hat) {
+        int *d = c->hat->data;
         if (d && (d[16] == 1 || d[16] == 0))
             heldDrop(c);
         else
-            c->unkBC4 = 0;
+            c->hat = 0;
     }
     c->unkB30 = 0.0f;
     if (sub_3520B0(&c->ragdoll))
@@ -829,11 +829,11 @@ void sub_D84C0(Chr *chr)
             at.y = target->pos.y;
             at.z = target->pos.z;
             if (sub_59E00(target, (__int64)0x20000 << 32))
-                at.y = (other->unkBFC - chr->target->pos.y) + at.y;
+                at.y = (other->floorHeight - chr->target->pos.y) + at.y;
             heading = chr->target->heading;
             if (chr->flags2C & 0x4000) {
                 sub_1534E0(place, at.x, at.y, at.z, heading * 0.017453292f);
-                matMul(turn, chr->target->obj->mtx + chr->target->obj->bones->unk54 * 16, place);
+                matMul(turn, chr->target->obj->mtx + chr->target->obj->bones->head * 16, place);
                 chr->unkB88.x = turn[12];
                 chr->unkB88.y = turn[13];
                 chr->unkB88.z = turn[14];
@@ -857,7 +857,7 @@ void sub_D84C0(Chr *chr)
                     chr->unkB88.z = at.z;
                 } else {
                     sub_1534E0(place, at.x, at.y, at.z, heading * 0.017453292f);
-                    matMul(turn, chr->target->obj->mtx + chr->target->obj->bones->unk18 * 16, place);
+                    matMul(turn, chr->target->obj->mtx + chr->target->obj->bones->neck * 16, place);
                     chr->unkB88.x = turn[12];
                     if (other->flags24 & 8) {
                         chr->unkB88.y = turn[13] - 0.35f;
@@ -1050,7 +1050,7 @@ struct Wall *sub_D9130(Prop *p)
     pos.z = p->pos.z;
     y = sub_C3B10(p->roomNum, &pos, 0.0f, &surface, &on, 0);
     if (y != -3.4028235e38f) {
-        chr->unkBFC = y;
+        chr->floorHeight = y;
         chr->unkC00 = surface;
         p->unk21C = surface;
         chr->unkC04 = on;
@@ -1244,9 +1244,9 @@ void sub_D9510(Chr *chr, Vec3 *top, Vec3 *bottom, float *radius)
     if (prop->unk032 == 2) {
         Mtx turn;
         sub_A14B0(&turn, prop, 1, 0);
-        top->x = chr->unkBB4.x;
-        top->y = chr->unkBB4.y;
-        top->z = chr->unkBB4.z;
+        top->x = chr->neckPos.x;
+        top->y = chr->neckPos.y;
+        top->z = chr->neckPos.z;
         top->x += turn.m[1][0] * 0.5f;
         top->y += turn.m[1][1] * 0.5f;
         top->z += turn.m[1][2] * 0.5f;
@@ -1324,18 +1324,18 @@ void sub_DA2A0(Chr *chr, int toNode)
     prop->flags |= 0x40001071;
     prop->flags09C |= 2;
     chr->armour = 0.0f;
-    chr->unkA80 = 0.0f;
+    chr->campTime = 0.0f;
     chr->aim.x = 0.0f;
     chr->aim.y = 0.0f;
     chr->aim.z = 0.0f;
-    chr->unkBE8 = 0;
+    chr->limbsOff = 0;
     chr->handler = 0;
     chr->unk090 = 0;
     chr->flags24 = 1;
     chr->unk9C0 = 0;
     chr->unkA5C = 0;
     chr->unkA54 = 0;
-    chr->unkA84 = 0;
+    chr->campTick = 0;
     chr->flagsA08 = 0;
     chr->unk9FC = 1.0f;
     if (RANDOM() > 0.5f)
@@ -1400,7 +1400,7 @@ void sub_DA2A0(Chr *chr, int toNode)
     chr->shotPos.x = prop->pos.x;
     chr->shotPos.y = prop->pos.y;
     chr->shotPos.z = prop->pos.z;
-    chr->unkBC0 = 0.0f;
+    chr->neckHeight = 0.0f;
     F32(chr, 0xB54) = 0.0f;
     F32(chr, 0xB58) = 0.0f;
     F32(chr, 0xB5C) = 0.0f;
@@ -1409,14 +1409,14 @@ void sub_DA2A0(Chr *chr, int toNode)
     chr->unkB6C = 0;
     chr->unkB68 = -999;
     chr->unkB6E = 0;
-    chr->unkBF8 = 1;
-    chr->unkBFC = 3.4028235e38f;
+    chr->moveStopped = 1;
+    chr->floorHeight = 3.4028235e38f;
     chr->unkC00 = 0;
     chr->unkC04 = 0;
     chr->unkC14 = 0;
     chr->unkB1C = 0.0f;
-    chr->unkC1C = 0;
-    chr->unkC20 = -1;
+    chr->moveHitChr = 0;
+    chr->lastChrHit = -1;
     chr->unkC10 = 0;
     chr->unkBE0 = -1;
     chr->unkBEC = 0;
@@ -1497,8 +1497,8 @@ void sub_DA2A0(Chr *chr, int toNode)
     }
     for (i = 0; i < 6; i++)
         chr->limbModels[i] = sub_D7280part(i, chr->unk04A);
-    if (!chr->unkBC4)
-        chr->unkBC4 = 0;                                /* does nothing */
+    if (!chr->hat)
+        chr->hat = 0;                                /* does nothing */
     sub_15E090(chr->index);
     for (i = 0; i < 4; i++) {
         if (emitterValid(chr->fx.emitters[i]))
@@ -1613,9 +1613,9 @@ Prop *sub_DAC30(int type, int look, int index, float x, float y, float z, float 
     dword_53A3C8[chr->type48].unk20 = chr->size;
     dword_53A3C8[chr->type48].unk24 = chr->size * 0.5f;
     dword_53A3C8[chr->type48].unk28 = chr->size;
-    chr->unkBB4.x = prop->pos.x;
-    chr->unkBB4.y = dword_53A3C8[chr->type48].unk1C + prop->pos.y;
-    chr->unkBB4.z = prop->pos.z;
+    chr->neckPos.x = prop->pos.x;
+    chr->neckPos.y = dword_53A3C8[chr->type48].unk1C + prop->pos.y;
+    chr->neckPos.z = prop->pos.z;
     if (dword_53A3C8[chr->type48].unk12 > 1) {
         if (skin < 0)
             skin = syncRand() % (dword_53A3C8[chr->type48].unk12 - 1);
@@ -1664,7 +1664,7 @@ Prop *sub_DAC30(int type, int look, int index, float x, float y, float z, float 
     case 122: sub_966E0(prop->obj, 254, 1.0f); break;
     }
     if (dword_79094C == 101)
-        chr->unkBC4 = 0;
+        chr->hat = 0;
     return prop;
 }
 
@@ -1716,7 +1716,7 @@ static __forceinline void unpackVertex(StripVertex *v, ObjModel *model, void *in
 /* a vertex of a model part to where the character stands: with the matrix of its part, or of the one before or behind it */
 static __inline void sub_D6AA0(RoomMesh *part, Vec3 *v, float *matrices, int which, RoomMesh *parent, RoomMesh *child)
 {
-    if (!part->unk48) {
+    if (!part->type) {
         matTransformPoint(matrices + part->matrix * 16, v);
     } else {
         switch (which) {
@@ -1788,7 +1788,7 @@ int sub_D9760(Prop *p, Vec3 *from, Vec3 *way, Vec3 *to, int endless, Vec3 *pos, 
         matTransformPoint(&back, &dir);
         for (i = 0; i < model->numParts; i++) {
             RoomMesh *part = parts + i;
-            RoomMesh *parent = part->unk4A >= 0 ? &parts[part->unk4A] : 0;
+            RoomMesh *parent = part->parent >= 0 ? &parts[part->parent] : 0;
             RoomMesh *child = part->child >= 0 ? &parts[part->child] : 0;
             PartCapsule *c = (PartCapsule *)part->box2;
 

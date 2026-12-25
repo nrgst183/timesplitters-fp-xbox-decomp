@@ -11,14 +11,14 @@ Accepted state of 2026-12-25. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 96.9% | 10,164 of 10,488 |
-| Game code bytes | `█████████████████████████░░░░░` | 86.7% | 3,009,250 of 3,472,456 |
+| Game functions | `█████████████████████████████░` | 97.1% | 10,183 of 10,488 |
+| Game code bytes | `██████████████████████████░░░░` | 87.7% | 3,045,412 of 3,472,456 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,164 | 96.9% | 3,009,250 | 86.7% |
+| **Matching**: identical bytes, every address verified | 10,183 | 97.1% | 3,045,412 | 87.7% |
 | **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 243 | 2.3% | 447,001 | 12.9% |
+| **Written, not verified**: source exists, behaviour not established | 224 | 2.1% | 410,839 | 11.8% |
 | **Not written** | 64 | 0.6% | 1,320 | <0.1% |
 | Total | 10,488 | 100% | 3,472,456 | 100% |
 
@@ -114,17 +114,17 @@ Contributions are welcome, from a single better name to a large function. Start 
 
 ## Sources and related projects
 
-The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed one field name so far, `PakEntry.packedSize`, which was confirmed in our own bytes. No code was taken from other projects.
+The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed names, no code and no matches: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. Each was checked against our own executable, and some remain marked as guesses.
 
-These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not mean that they contributed.
+These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not by itself mean that they contributed.
 
 | Project | Subject |
 |---|---|
-| [timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp) | *Future Perfect*, PS2: matching decompilation. Consulted for the field name above |
+| [timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp) | *Future Perfect*, PS2: matching decompilation. Consulted for `packedSize` |
 | [timesplitters-future-perfect-pc](https://github.com/TheDoffman/timesplitters-future-perfect-pc) | *Future Perfect*, Xbox: static recompilation for PC. Consulted, nothing taken |
-| [TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp) | *TimeSplitters* 1, PS2: matching decompilation |
-| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), continued as [OpenMonkey](https://codeberg.org/OpenMonkey/ts-ps2-decomp) | *TimeSplitters 2*, PS2 demo: debugging information |
-| [OpenRadical](https://github.com/OpenRadical) | community tools. Its `tspak` was consulted for the field name above |
+| [TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp) | *TimeSplitters* 1, PS2: matching decompilation. Consulted, nothing taken |
+| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), continued as [OpenMonkey](https://codeberg.org/OpenMonkey/ts-ps2-decomp) | *TimeSplitters 2*, PS2 demo: debugging information. The source of most of these names |
+| [OpenRadical](https://github.com/OpenRadical) | community tools. Its `tspak` was consulted for `packedSize` |
 | [perfect_dark](https://github.com/n64decomp/perfect_dark) | *Perfect Dark*, Nintendo 64: historical context only, no shared code assumed |
 
 [docs/REFERENCES.md](docs/REFERENCES.md) has the full list, the origin and reliability of outside information, and how to cite it.

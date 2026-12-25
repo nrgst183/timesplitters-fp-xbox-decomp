@@ -1261,7 +1261,7 @@ void sub_1FB170(void)
     prop = sub_15BA10('HTIP');
     if (prop && sub_1F8430(prop, &which)) {
         sub_1534E0(m, prop->pos.x, prop->pos.y, prop->pos.z, prop->heading * 0.017453292f);
-        sub_153650(m, prop->obj->mtx + prop->obj->bones->unk54 * 16);
+        sub_153650(m, prop->obj->mtx + prop->obj->bones->head * 16);
         matTransformPoint(m, &left);
         matTransformPoint(m, &right);
         target.x = dword_502D78[which].x;
@@ -1730,8 +1730,8 @@ void sub_1FC200(Prop *prop, PropSetup *setup)
     case 1129:
         prop->data = sub_A59F0((int)prop, (int)setup, 16);
         prop->flags |= 0x74;
-        prop->unk25C = (prop->unk1C0.x * prop->unk1C0.x + prop->unk1C0.y * prop->unk1C0.y + prop->unk1C0.z * prop->unk1C0.z) * 1.05f;
-        prop->unk260 = 0.0f;
+        prop->useDistanceSq = (prop->unk1C0.x * prop->unk1C0.x + prop->unk1C0.y * prop->unk1C0.y + prop->unk1C0.z * prop->unk1C0.z) * 1.05f;
+        prop->useCosine = 0.0f;
         sub_966E0(prop->obj, 1, 0.0f);
         sub_A5CE0(prop, 4, sub_1F9BC0);
         sub_A5CE0(prop, 0, sub_1F9CA0);
@@ -2086,11 +2086,12 @@ void sub_1FD950(Prop *unused)
 
 /* 0 to 1. The brackets are seen at 0x1FE551: without them the number is stored four instructions earlier */
 #define RANDOM() (syncRand() * 2.3283064e-10f)
-/* z is added first in the original (0x1FE555). That it was a macro is a guess: without its brackets nine instructions more of the vertices stand in another order */
-#define LENGTH(v) ((float)sqrt(SQ((v).z) + SQ((v).y) + SQ((v).x)))
+/* that it was a macro is a guess: without its outer brackets products of CROSS and the first vertices turn as well (54 instructions differ for 27) */
+#define LENGTH(v) ((float)sqrt(SQ((v).x) + SQ((v).y) + SQ((v).z)))
 
 /* a beam between two places, turned to the camera; its texture starts at random.
-   NONMATCHING: 25 of 237 instructions: order of the stores to the vertex buffer; in the two products with unk334.z the operands are exchanged (0x1FE5B3, 0x1FE5D4).
+   NONMATCHING: 25 of 237 instructions: order of the stores to the vertex buffer; in the two products with unk334.z the operands are exchanged (0x1FE5B3, 0x1FE5D4):
+   the count of the compiler is two steps off in front of CROSS. vecSet and CROSS are guesses.
    Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
 void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigned int colour, unsigned int colour2, float width, float width2)
 {
@@ -2098,17 +2099,13 @@ void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigne
     Vec3 way, side;
     float length, inv;
 
-    way.x = x2 - x;
-    way.y = y2 - y;
-    way.z = z2 - z;
+    vecSet(&way, x2 - x, y2 - y, z2 - z);
     length = LENGTH(way);
     inv = 1.0f / length;
     way.x *= inv;
     way.y *= inv;
     way.z *= inv;
-    side.x = way.y * dword_7B0CC0->unk334.z - way.z * dword_7B0CC0->unk334.y;
-    side.y = way.z * dword_7B0CC0->unk334.x - way.x * dword_7B0CC0->unk334.z;
-    side.z = way.x * dword_7B0CC0->unk334.y - way.y * dword_7B0CC0->unk334.x;
+    CROSS(&side, &way, &dword_7B0CC0->unk334);
     sub_1CD90(2, 146, 0, 4, texGetId(829));
     x += (width * 0.05f) * side.x;
     y += (width * 0.05f) * side.y;

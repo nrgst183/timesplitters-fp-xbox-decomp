@@ -1,4 +1,5 @@
 address,name,header,owner,caller,reason
-0x0174e0,sub_174E0,include/chrFlags.h,src/a/game1.c,0x259b22,"0x259930 keeps the counter dword_5201EC in ebp over this call and uses it at 0x259995; behind the call at 0x259A7E, whose body it cannot see, it is read again (0x259AAC, 0x259960)"
+0x0174e0,sub_174E0,include/chrFlags.h,src/a/game1.c,0x259b22,"0x259930 keeps the counter dword_5201EC in ebp over this call and uses it at 0x259995; behind the call at 0x259A7E, whose body it cannot see, it is read again (0x259AAC, 0x259960); and 0x25FB70 (j/chrsight.c): 0x2600DC against 0x2600ED"
 0x0123d0,mathSign,include/angles.h,src/a/math.c,0x285c17,"0x284A00 keeps yaw, whose address 0x153CD0 has had (0x285BF0), in esi over this call and pushes it at 0x285C34; with a body it cannot see it is read again"
 0x012570,mathWrapDiff,include/angles.h,src/a/math.c,0x285c0b,"0x284A00 keeps yaw in esi over this call (0x285BF5 to 0x285C34); 0x269240 keeps both pitches in esi and ebp over its call at 0x269B0B (0x269AFA to 0x269BD2)"
+0x012d80,sub_12D80,include/vertexread.h,src/a/math.c,0x11353b,"0x115070 hands the address of points (0x1153BA) over 0x114290 and 0x1134D0 to it and keeps obj->model over the stores into points (0x115182 to 0x11518C, 0x115273 to 0x11527D); with a body it cannot see the model is read again in each round"

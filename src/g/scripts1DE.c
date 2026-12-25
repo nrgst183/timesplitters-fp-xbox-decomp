@@ -1061,9 +1061,9 @@ Prop *sub_1E2890(Prop *prop, int blind, float factor)
     int i, n;
 
     sub_A14B0((Mtx *)m, prop, 1, 0);
-    from.x = prop->obj->mtx[prop->obj->bones->unk18 * 16 + 12];
-    from.y = prop->obj->mtx[prop->obj->bones->unk18 * 16 + 13];
-    from.z = prop->obj->mtx[prop->obj->bones->unk18 * 16 + 14];
+    from.x = prop->obj->mtx[prop->obj->bones->neck * 16 + 12];
+    from.y = prop->obj->mtx[prop->obj->bones->neck * 16 + 13];
+    from.z = prop->obj->mtx[prop->obj->bones->neck * 16 + 14];
     matTransformPoint(m, &from);
     n = propGroupList('PLNE', list, 15);
     if (FIELD(Prop *, data, 4)) {

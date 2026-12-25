@@ -225,7 +225,7 @@ static __forceinline Prop *viewOwnProp(PlayerView *v, int i)
 typedef struct Limb {
     Mtx   mtx;                  /* 0x00 as it was on the body */
     int   state;                /* 0x40 */
-    int   part;                 /* 0x44 0, 1, 2 or 5 */
+    int   part;                 /* 0x44 0 the head, 1 and 2 the arms, 5 the hat (sub_C30A0) */
     int   unk48;
     float time;                 /* 0x4C seconds that are left */
     Vec3  unk50, unk5C;
@@ -259,7 +259,7 @@ void sub_C2E70(Prop *p)
     if (d && d->part == 5) {
         Chr *c = d->owner->data;
         if (c)
-            c->unkBC4 = 0;
+            c->hat = 0;
         d->part = 0;
     } else
         heapFree(d);
@@ -320,7 +320,7 @@ void sub_C30A0(Prop *p, void *unused)
             int part = -1;
             switch (limb->part) {
             case 0:
-                part = owner->obj->bones->unk18;
+                part = owner->obj->bones->neck;
                 break;
             case 1:
                 part = owner->obj->bones->unk34[0];
@@ -329,7 +329,7 @@ void sub_C30A0(Prop *p, void *unused)
                 part = owner->obj->bones->unk34[1];
                 break;
             case 5:
-                part = owner->obj->bones->unk54;
+                part = owner->obj->bones->head;
                 break;
             }
             sub_A2C00(p, owner->obj, part, -1, 0);
@@ -345,7 +345,7 @@ void sub_C30A0(Prop *p, void *unused)
                 p->flags |= 8;
             }
             sub_1531D0(limb, p->obj->mtx);
-            owner->chr->unkBE8 |= 64 << limb->part;
+            owner->chr->limbsOff |= 64 << limb->part;
             p->flags018 |= 1;
             p->flags |= 0x1071;
             p->body = sub_16C170(p, 2);
@@ -459,10 +459,10 @@ Prop *sub_C3570(Prop *prop, Vec3 *dir, Vec3 *pos, float force, int part)
         v.z = randomFloat() * 2.0f - 1.0f;
     }
     if (part == 5) {
-        if ((chr->unkBE8 & 0x20) || chr->limbModels[5] == -1)
+        if ((chr->limbsOff & 0x20) || chr->limbModels[5] == -1)
             return 0;
     } else {
-        if (!(prop->room & 0xFFFF) || (chr->unkBE8 & (1 << part)) || chr->limbModels[part] == -1)
+        if (!(prop->room & 0xFFFF) || (chr->limbsOff & (1 << part)) || chr->limbModels[part] == -1)
             return 0;
     }
     if (part == 5) {
@@ -479,7 +479,7 @@ Prop *sub_C3570(Prop *prop, Vec3 *dir, Vec3 *pos, float force, int part)
         p = propCreate(chr->limbModels[part], &prop->pos, &rot, 0, 0);
         p->data = heapAlloc(sizeof(Limb), 1, p, sub_C2E50);
     }
-    chr->unkBE8 |= 1 << part;
+    chr->limbsOff |= 1 << part;
     limb = p->data;
     limb->state = 0;
     limb->unk48 = 0;
@@ -773,14 +773,44 @@ static int sub_C64A0(Vec3 *b0, Vec3 *b1, Vec3 *out, float *s, Vec3 *a0, Vec3 *a1
     (out)->y = LERP((a)->y, (b)->y, t); \
     (out)->z = LERP((a)->z, (b)->z, t)
 
+#define SQRTF(x) ((float)sqrt((double)(x)))
+
+/* a place between two others, each with its weight */
+#define MIX_VEC(out, a, wa, b, wb) \
+    (out)->x = (a)->x * (wa) + (b)->x * (wb); \
+    (out)->y = (a)->y * (wa) + (b)->y * (wb); \
+    (out)->z = (a)->z * (wa) + (b)->z * (wb)
+
+/* the four places seen from the four sides into one: the nearer side counts more */
+static __inline void blendSides(Vec3 *out, Vec3 *p, float *dist)
+{
+    float w0, w1, w2, w3, m0, m1, k0, k1;
+
+    w2 = 1.0f / (dist[2] + dist[0]) * dist[2];
+    w0 = 1.0f / (dist[2] + dist[0]) * dist[0];
+    m0 = MIN(dist[0], dist[2]);
+    MIX_VEC(&p[0], &p[2], w0, &p[0], w2);
+    w3 = 1.0f / (dist[3] + dist[1]) * dist[3];
+    w1 = 1.0f / (dist[3] + dist[1]) * dist[1];
+    m1 = MIN(dist[1], dist[3]);
+    MIX_VEC(&p[1], &p[3], w1, &p[1], w3);
+    k1 = 1.0f / (m1 + m0) * m1;
+    k0 = 1.0f / (m1 + m0) * m0;
+    MIX_VEC(out, &p[1], k0, &p[0], k1);
+}
+
 /* where a camera that keeps to a line (14) or to an area with four corners (15) stands and looks, for a character at a place */
-/* NONMATCHING: registers, stack places and the order in which the four sides are put together at the end. The length of the line is rounded before it is compared with the
-   height, as in the original; with the 24 bits of the game the root is a rounded float already, so it matters only with 53. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360 runs the same each, none different, only 4% executed);
-   on made-up records with 24 bits 600 runs the same, 99% executed, the area with four corners among them (evidence, not a verdict) */
+/* NONMATCHING: 238 instructions differ, 40 of them by more than registers and stack places; 3,028 bytes for 3,036. Two sums of two terms are added the other way round, the
+   same sums (only which of two NaNs stays could differ): t of the first loop (0xC67FE) and 0xC6D8B, where the original has dist[0] first. Written dist[0] + dist[2] and dist[1] + dist[3],
+   0xC6E3C is turned as well.
+   Guesses: that the step at the end is one inline function used for `pos` and for `target` (the original works the smaller distances out again for `target` and only fetches
+   the weights back), its name, MIX_VEC and SQRTF, and that the ways are scaled in place.
+   The length of the line is rounded before it is compared with the height, as in the original; with the 24 bits of the game the root is a rounded float already, so it matters only with 53.
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360 runs the same each, none different, only 4% executed). On made-up records with 24 bits 800 runs the same, 674 of 677
+   instructions executed, the area with four corners among them; every sum, product, quotient and root the same at all 242 places; 16 of 16 planted mistakes seen (evidence, not a verdict) */
 void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
 {
     int i, j, next, other, best0, best1;
-    float t, x, z, inv, nearest, along, s, u;
     if (c->type == 28)
         return;
     if (c->type == 15) {
@@ -788,10 +818,14 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
             next = (i + 1) & 3;
             if ((CAMERA_VEC(c, 8 + i).x - CAMERA_VEC(c, 8 + next).x) * (at->z - CAMERA_VEC(c, 8 + i).z)
                 + (CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z) * (at->x - CAMERA_VEC(c, 8 + i).x) < 0.0f) {
+                float x, z, inv, t;
+
                 x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
                 z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
-                inv = 1.0f / (float)sqrt(x * x + z * z);
-                t = ((at->z - CAMERA_VEC(c, 8 + i).z) * (inv * z) + (at->x - CAMERA_VEC(c, 8 + i).x) * (inv * x)) * inv;
+                inv = 1.0f / SQRTF(x * x + z * z);
+                x *= inv;
+                z *= inv;
+                t = ((at->z - CAMERA_VEC(c, 8 + i).z) * z + (at->x - CAMERA_VEC(c, 8 + i).x) * x) * inv;
                 t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
                 LERP_VEC(pos, &CAMERA_VEC(c, i), &CAMERA_VEC(c, next), t);
                 if (target && !(c->flags & 0x80)) {
@@ -801,14 +835,14 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
             }
         }
         if (i == 4) {                               /* inside: from all four sides */
-            float dist[4], w0, w1, w2, w3, m0, m1;
+            float dist[4];
             Vec3 p[4], q[4], foot, from, a, b;
             for (i = 0; i < 4; i++) {
-                float dx, dz;
+                float x, z, inv, dx, dz, t, nearest, along, s, u;
                 next = (i + 1) & 3;
                 x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
                 z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
-                inv = 1.0f / (float)sqrt(x * x + z * z);
+                inv = 1.0f / SQRTF(x * x + z * z);
                 x *= inv;
                 z *= inv;
                 dx = at->x - CAMERA_VEC(c, 8 + i).x;
@@ -816,7 +850,7 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
                 t = dx * x + dz * z;
                 dx -= t * x;
                 dz -= t * z;
-                dist[i] = (float)sqrt(dx * dx + dz * dz);
+                dist[i] = SQRTF(dx * dx + dz * dz);
                 t *= inv;
                 LERP_VEC(&foot, &CAMERA_VEC(c, 8 + i), &CAMERA_VEC(c, 8 + next), t);
                 from.x = at->x;
@@ -850,51 +884,19 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
                     LERP_VEC(&q[i], &a, &b, s);
                 }
             }
-            inv = 1.0f / (dist[0] + dist[2]);
-            w0 = inv * dist[0];
-            w2 = inv * dist[2];
-            m0 = MIN(dist[0], dist[2]);
-            a.x = p[2].x * w0 + p[0].x * w2;
-            a.y = p[2].y * w0 + p[0].y * w2;
-            a.z = p[2].z * w0 + p[0].z * w2;
-            inv = 1.0f / (dist[1] + dist[3]);
-            w1 = inv * dist[1];
-            w3 = inv * dist[3];
-            m1 = MIN(dist[1], dist[3]);
-            b.x = p[3].x * w1 + p[1].x * w3;
-            b.y = p[3].y * w1 + p[1].y * w3;
-            b.z = p[3].z * w1 + p[1].z * w3;
-            inv = 1.0f / (m1 + m0);
-            m0 *= inv;
-            m1 *= inv;
-            pos->x = b.x * m0 + a.x * m1;
-            pos->y = b.y * m0 + a.y * m1;
-            pos->z = b.z * m0 + a.z * m1;
+            blendSides(pos, p, dist);
             if (target && !(c->flags & 0x80)) {
-                m0 = MIN(dist[0], dist[2]);
-                a.x = q[2].x * w0 + q[0].x * w2;
-                a.y = q[2].y * w0 + q[0].y * w2;
-                a.z = q[2].z * w0 + q[0].z * w2;
-                m1 = MIN(dist[1], dist[3]);
-                b.x = q[3].x * w1 + q[1].x * w3;
-                b.y = q[3].y * w1 + q[1].y * w3;
-                b.z = q[3].z * w1 + q[1].z * w3;
-                inv = 1.0f / (m1 + m0);
-                m0 *= inv;
-                m1 *= inv;
-                target->x = b.x * m0 + a.x * m1;
-                target->y = b.y * m0 + a.y * m1;
-                target->z = b.z * m0 + a.z * m1;
+                blendSides(target, q, dist);
             }
         }
     } else if (c->type == 14) {
-        float length, height;
+        float length, height, t;
         Vec3 way;
 
         way.x = CAMERA_VEC(c, 1).x - CAMERA_VEC(c, 0).x;
         way.y = CAMERA_VEC(c, 1).y - CAMERA_VEC(c, 0).y;
         way.z = CAMERA_VEC(c, 1).z - CAMERA_VEC(c, 0).z;
-        length = (float)sqrt(way.x * way.x + way.z * way.z);
+        length = SQRTF(way.x * way.x + way.z * way.z);
         height = absf(way.y);
         if (height > length) {                      /* a line that goes up: by the height */
             float low;
@@ -910,8 +912,11 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
             if (down == 1)
                 t = 1.0f - t;
         } else {
-            inv = 1.0f / length;
-            t = ((at->x - CAMERA_VEC(c, 0).x) * (inv * way.x) + (at->z - CAMERA_VEC(c, 0).z) * (inv * way.z)) * inv;
+            float inv = 1.0f / length;
+
+            way.x *= inv;
+            way.z *= inv;
+            t = ((at->x - CAMERA_VEC(c, 0).x) * way.x + (at->z - CAMERA_VEC(c, 0).z) * way.z) * inv;
         }
         t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
         LERP_VEC(pos, &CAMERA_VEC(c, 2), &CAMERA_VEC(c, 3), t);
@@ -1036,8 +1041,8 @@ void sub_C77C0(float zNear, float zFar, float aspect, float fov)
     if ((g_gameFlags & 0x40000000) && aspect > 5.0f)
         aspect = 5.0f;
     matPerspective(dword_7B0CC0->mtx204, aspect, fov * DEG, zNear, zFar);
-    dword_7B0CC0->unk37C = (float)tan((fov * 0.5f) * DEG);
-    dword_7B0CC0->unk380 = dword_7B0CC0->unk37C * aspect;
+    dword_7B0CC0->halfHeight = (float)tan((fov * 0.5f) * DEG);
+    dword_7B0CC0->halfWidth = dword_7B0CC0->halfHeight * aspect;
 }
 
 void viewSetShake(PlayerView *v, float time, float amount, float type)
@@ -1060,10 +1065,10 @@ void viewAddShake(PlayerView *v, float time, float amount, float type)
 
 void sub_C7910(PlayerView *v, float a, float b, float c, float d)
 {
-    v->unk3A4 = a;
-    v->unk3A8 = b;
-    v->unk3AC = c;
-    v->unk3B0 = d;
+    v->recoilMove = a;
+    v->recoilMoveKeep = b;
+    v->recoilTurn = c;
+    v->recoilTurnKeep = d;
 }
 
 void sub_C7950(void)
@@ -1089,10 +1094,10 @@ static void sub_C79C0(Vec3 *dir)
     int i;
     if (dword_7B0CC0->flags & 0x80) {
         F32(dword_7B0CC0, 0x3B8) = 0.0f;
-        dword_7B0CC0->unk3B0 = 0.0f;
-        dword_7B0CC0->unk3AC = 0.0f;
-        dword_7B0CC0->unk3A8 = 0.0f;
-        dword_7B0CC0->unk3A4 = 0.0f;
+        dword_7B0CC0->recoilTurnKeep = 0.0f;
+        dword_7B0CC0->recoilTurn = 0.0f;
+        dword_7B0CC0->recoilMoveKeep = 0.0f;
+        dword_7B0CC0->recoilMove = 0.0f;
         dword_7B0CC0->shakeType = 0.0f;
         dword_7B0CC0->shakeAmount = 0.0f;
         dword_7B0CC0->shakeTime = 0.0f;
@@ -1115,9 +1120,9 @@ static void sub_C79C0(Vec3 *dir)
     dword_7B0CC0->unk364.x += dword_7B0CC0->shakeType * x;
     dword_7B0CC0->unk364.y += dword_7B0CC0->shakeType * y;
     dword_7B0CC0->unk364.z += dword_7B0CC0->shakeType * z;
-    d.x -= dword_7B0CC0->unk334.x * dword_7B0CC0->unk3A4;
-    d.y -= dword_7B0CC0->unk334.y * dword_7B0CC0->unk3A4;
-    d.z -= dword_7B0CC0->unk334.z * dword_7B0CC0->unk3A4;
+    d.x -= dword_7B0CC0->unk334.x * dword_7B0CC0->recoilMove;
+    d.y -= dword_7B0CC0->unk334.y * dword_7B0CC0->recoilMove;
+    d.z -= dword_7B0CC0->unk334.z * dword_7B0CC0->recoilMove;
     push.x = F32(dword_7B0CC0, 0x3B8) * dword_7330A0.x;
     push.y = F32(dword_7B0CC0, 0x3B8) * dword_7330A0.y;
     push.z = F32(dword_7B0CC0, 0x3B8) * dword_7330A0.z;
@@ -1127,17 +1132,17 @@ static void sub_C79C0(Vec3 *dir)
     yaw = ATAN2F(dir->x, dir->z);
     sub_153440(&m, -yaw);
     matTransformPoint(&m, dir);
-    sub_1533E0(&m, 0.0f - (dword_7B0CC0->unk3AC * DEG));
+    sub_1533E0(&m, 0.0f - (dword_7B0CC0->recoilTurn * DEG));
     matTransformPoint(&m, dir);
     sub_153440(&m, yaw);
     matTransformPoint(&m, dir);
     for (i = 0; i < dword_4E7944; i++) {
-        dword_7B0CC0->unk3A4 *= dword_7B0CC0->unk3A8;
-        dword_7B0CC0->unk3AC *= dword_7B0CC0->unk3B0;
-        if (dword_7B0CC0->unk3A4 < 0.01f)
-            dword_7B0CC0->unk3A4 = 0.0f;
-        if (dword_7B0CC0->unk3AC < 0.01f)
-            dword_7B0CC0->unk3AC = 0.0f;
+        dword_7B0CC0->recoilMove *= dword_7B0CC0->recoilMoveKeep;
+        dword_7B0CC0->recoilTurn *= dword_7B0CC0->recoilTurnKeep;
+        if (dword_7B0CC0->recoilMove < 0.01f)
+            dword_7B0CC0->recoilMove = 0.0f;
+        if (dword_7B0CC0->recoilTurn < 0.01f)
+            dword_7B0CC0->recoilTurn = 0.0f;
     }
     dword_7B0CC0->room2 = dword_7B0CC0->room;
     if (d.x != 0.0f || d.y != 0.0f || d.z != 0.0f) {
@@ -1335,10 +1340,10 @@ static void sub_C86F0(Vec3 *pos, Vec3 *dir)
         last->pos.x = dword_7B0C7C->unk0B4.x;
         last->pos.y = dword_7B0C7C->unk0B4.y;
         last->pos.z = dword_7B0C7C->unk0B4.z;
-        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * DEG);
-        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * DEG);
-        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->unk104) * DEG);
-        last->dir.x = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->unk100) * DEG) * level;
+        ahead = (float)cos((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * DEG);
+        level = (float)cos((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * DEG);
+        up = (float)sin((dword_7B0C7C->unk144 + dword_7B0C7C->pitch) * DEG);
+        last->dir.x = (float)sin((dword_7B0C7C->unk140 + dword_7B0C7C->yaw) * DEG) * level;
         last->dir.y = up;
         last->dir.z = level * ahead;
     }
@@ -1639,7 +1644,7 @@ void sub_C95E0(void)
         if ((char)sub_3C420())
             fov *= 0.79f;
         sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, fov);
-        dword_7B0CC0->unk384 = fov;
+        dword_7B0CC0->fov = fov;
         dword_7B0CC0->unk27C.x = m.m[3][0] * 0.01f;
         dword_7B0CC0->unk27C.y = m.m[3][1] * 0.01f;
         dword_7B0CC0->unk27C.z = m.m[3][2] * 0.01f;
@@ -1707,7 +1712,7 @@ void sub_C9C90(void)
     v->flags = f;
 }
 
-void sub_C9CC0(float a) { dword_733108->unk384 = a; }
+void sub_C9CC0(float a) { dword_733108->fov = a; }
 
 /* noise in the picture of the extra view while it is off */
 void sub_C9CE0(void)
@@ -1782,12 +1787,10 @@ static void sub_C9F80(Vec3 *out, Vec3 *b, Vec3 *a)
 
 float sub_165650(void);
 
-#define DOT_XYZ(a, b) (((a).x * (b).x) + ((a).y * (b).y) + ((a).z * (b).z))
-
 #define SQ(x) ((x) * (x))
 
 /* the view hangs behind a character or a prop on a spring, and does not go through walls */
-/* NONMATCHING: 35 instructions of 838: the operands of products in the loops over the contacts and in the last normalisation. SQ at the distance is a guess,
+/* NONMATCHING: 33 instructions of 838: the operands of products in the loops over the contacts and in the last normalisation. SQ at the distance is a guess,
    too: written out, the products behind it have their operands the other way round.
    Differential test, seeds 1, 77 and 5303: INCOMPLETE (no run ends); 400 own runs on made-up valid records are the same,
    838 of 839 instructions executed */
@@ -1852,7 +1855,7 @@ void sub_CA040(void)
     to.x = d.x * distance + at.x;
     to.y = d.y * distance + at.y;
     to.z = d.z * distance + at.z;
-    F32(dword_7B0CC0, 0xFE4) = mathWrapLerp(F32(dword_7B0CC0, 0xFE4), dword_7B0CC0->unkFDC, dt * turn * 0.111f, 0.0f, 360.0f);
+    dword_7B0CC0->unkFE4 = mathWrapLerp(dword_7B0CC0->unkFE4, dword_7B0CC0->unkFDC, dt * turn * 0.111f, 0.0f, 360.0f);
     dword_7B0CC0->unkFE8 = mathWrapLerp(dword_7B0CC0->unkFE8, dword_7B0CC0->unkFE0, dt * turn * 0.333f, 0.0f, 360.0f);
     sub_C9F80(&polar, &to, &at);
     polar.y = ATAN2F(-facing.z, -facing.x) + dword_7B0CC0->unkFE8 * DEG;
@@ -1967,7 +1970,7 @@ void sub_CA040(void)
             for (n = 5; n; n--)
                 for (c = query.first; c; c = c->next) {
                     dot = ((c->normal.y * d.y) + (c->normal.z * d.z)) + (c->normal.x * d.x);
-                    out = DOT_XYZ(c->normal, away);
+                    out = (c->normal.x * away.x) + (c->normal.y * away.y) + (c->normal.z * away.z);
                     if (c->unk18 >= 0.0f && c->depth > 0.0f && (dot < 0.0f || c->kind == 2)
                         && out < 0.0f) {
                         Vec3 moved;
@@ -1992,10 +1995,10 @@ void sub_CA040(void)
     if (dword_79094C == 100 && !(sub_83970(dword_7B0CC0->room - 1) & 0x2000000)) {      /* not through the ceiling */
         Vec3 up;
         up.x = 0.0f;
-        up.y = F32(&g_rooms[dword_7B0CC0->room], 0x8C);
+        up.y = g_rooms[dword_7B0CC0->room].half.y;
         up.z = 0.0f;
         if (dword_7B0CC0->room == sub_88430(&dword_7B0CC0->unk288, &up, dword_7B0CC0->room, 0, 0, 0, 0)) {
-            dword_7B0CC0->unk27C.y = MIN(dword_7B0CC0->unk27C.y, F32(&g_rooms[dword_7B0CC0->room], 0x20) - 0.5f);
+            dword_7B0CC0->unk27C.y = MIN(dword_7B0CC0->unk27C.y, g_rooms[dword_7B0CC0->room].most.y - 0.5f);
         }
     }
     dword_7B0CC0->unk334.x = at.x - dword_7B0CC0->unk27C.x;
@@ -2021,7 +2024,7 @@ void sub_CA040(void)
     prop->flags |= flags;
     if (seat)
         seat->flags |= seatFlags;
-    if (absf(F32(dword_7B0CC0, 0xFE4)) > 0.001f) {  /* look up or down */
+    if (absf(dword_7B0CC0->unkFE4) > 0.001f) {  /* look up or down */
         Mtx axes, m;
         Vec3 side, up, dir;
         up.x = 0.0f;
@@ -2039,7 +2042,7 @@ void sub_CA040(void)
         up.z = side.y * dir.x - side.x * dir.y;
         matFromAxes(axes.m[0], &side, &up, &dir);
         matInvRotateVec(axes.m[0], &dir.x);
-        sub_1533E0(&m, (0.0f - F32(dword_7B0CC0, 0xFE4)) * DEG);
+        sub_1533E0(&m, (0.0f - dword_7B0CC0->unkFE4) * DEG);
         matRotateVec(&m, &dir);
         matRotateVec(&axes, &dir);
         dword_7B0CC0->unk334.x = dir.x;
@@ -2379,7 +2382,7 @@ void sub_CBD10(PlayerView *v, Vec3 *pos, float seconds, Vec3 *dir, float fov)
         pos->x = dword_7B0C7C->unk0A8;
         pos->y = dword_7B0C7C->unk0AC;
         pos->z = dword_7B0C7C->unk0B0;
-        sub_153C60(&to, dword_7B0C7C->unk104, dword_7B0C7C->unk100);
+        sub_153C60(&to, dword_7B0C7C->pitch, dword_7B0C7C->yaw);
     } else {
         to.x = dir->x;
         to.y = dir->y;
@@ -2401,7 +2404,7 @@ void sub_CBD10(PlayerView *v, Vec3 *pos, float seconds, Vec3 *dir, float fov)
     v->unk2D0 = seconds;
     v->unk2D4 = 0.0f;
     v->unk2E4 = fov;
-    v->unk388 = viewGetFov(v);
+    v->wantedFov = viewGetFov(v);
     dword_7B0CC0->unk334.x = to.x;
     dword_7B0CC0->unk334.y = to.y;
     dword_7B0CC0->unk334.z = to.z;
@@ -2548,20 +2551,20 @@ void sub_CC720(PlayerView *v, int own)
     v->unk370.x = 1.0f;
     v->unk370.y = 0.0f;
     v->unk370.z = 0.0f;
-    v->unk37C = 1.0f;
-    v->unk380 = 1.0f;
+    v->halfHeight = 1.0f;
+    v->halfWidth = 1.0f;
     if (!own) {
-        v->unk384 = 55.0f;
-        v->unk388 = 55.0f;
-        v->unk38C = 55.0f;
-        v->unk390 = 55.0f;
-        v->unk394 = 55.0f;
+        v->fov = 55.0f;
+        v->wantedFov = 55.0f;
+        v->zoomFov = 55.0f;
+        v->widestFov = 55.0f;
+        v->narrowestFov = 55.0f;
     } else {
-        v->unk384 = viewGetFov(v);
-        v->unk388 = viewGetFov(v);
-        v->unk38C = viewGetFov(v);
-        v->unk390 = viewGetFov(v);
-        v->unk394 = viewGetFov(v);
+        v->fov = viewGetFov(v);
+        v->wantedFov = viewGetFov(v);
+        v->zoomFov = viewGetFov(v);
+        v->widestFov = viewGetFov(v);
+        v->narrowestFov = viewGetFov(v);
     }
     v->unk2A8 = 0;
     v->unk2AC = 0;
@@ -2583,10 +2586,10 @@ void sub_CC720(PlayerView *v, int own)
     v->shakeTime = 0.0f;
     v->shakeAmount = 0.0f;
     v->shakeType = 0.0f;
-    v->unk3A4 = 0.0f;
-    v->unk3A8 = 0.0f;
-    v->unk3AC = 0.0f;
-    v->unk3B0 = 0.0f;
+    v->recoilMove = 0.0f;
+    v->recoilMoveKeep = 0.0f;
+    v->recoilTurn = 0.0f;
+    v->recoilTurnKeep = 0.0f;
     F32(v, 0x3B8) = 0.0f;
     v->unk3B4 = 0.0f;
     v->unkFF8 = 0;
@@ -2666,14 +2669,14 @@ void sub_CCAB0(void)
     flip = 0;
     if (!dword_7B0CC0)
         return;
-    dword_7B0CC0->mtx204 = (float *)((char *)dword_7B0CC0 + (S32(dword_7B0CC0, 0x200) << 6));
-    dword_7B0CC0->mtx208 = (float *)((char *)dword_7B0CC0 + ((S32(dword_7B0CC0, 0x200) + 2) << 6));
-    dword_7B0CC0->mtx20C = (float *)((char *)dword_7B0CC0 + ((S32(dword_7B0CC0, 0x200) + 4) << 6));
-    dword_7B0CC0->mtx210 = (float *)((char *)dword_7B0CC0 + ((S32(dword_7B0CC0, 0x200) + 6) << 6));
-    S32(dword_7B0CC0, 0x200) = 1 - S32(dword_7B0CC0, 0x200);
+    dword_7B0CC0->mtx204 = (float *)((char *)dword_7B0CC0 + (dword_7B0CC0->unk200 << 6));
+    dword_7B0CC0->mtx208 = (float *)((char *)dword_7B0CC0 + ((dword_7B0CC0->unk200 + 2) << 6));
+    dword_7B0CC0->mtx20C = (float *)((char *)dword_7B0CC0 + ((dword_7B0CC0->unk200 + 4) << 6));
+    dword_7B0CC0->mtx210 = (float *)((char *)dword_7B0CC0 + ((dword_7B0CC0->unk200 + 6) << 6));
+    dword_7B0CC0->unk200 = 1 - dword_7B0CC0->unk200;
     dword_7B0CC0->flags &= ~0x8000;
     if (dword_7B0CE8 != 9)
-        sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, dword_7B0CC0->unk384);
+        sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, dword_7B0CC0->fov);
     dword_7B0CC0->unk288.x = dword_7B0CC0->unk27C.x;
     dword_7B0CC0->unk288.y = dword_7B0CC0->unk27C.y;
     dword_7B0CC0->unk288.z = dword_7B0CC0->unk27C.z;
@@ -2707,9 +2710,9 @@ void sub_CCAB0(void)
             if (dword_7B0CC0->room)
                 dword_7B0CC0->room2 = dword_7B0CC0->room;
             if (dword_7B0CC0->unk2A8->kind == 8) {
-                dword_7B0CC0->unk27C.y += F32(player, 0x90) * 0.7f;
+                dword_7B0CC0->unk27C.y += player->eyeHeight * 0.7f;
                 dword_7B0CC0->unk334.x = dword_7B0CC0->unk2A8->pos.x - dword_7B0CC0->unk27C.x;
-                dword_7B0CC0->unk334.y = F32(player, 0x90) * 0.5f + dword_7B0CC0->unk2A8->pos.y - dword_7B0CC0->unk27C.y;
+                dword_7B0CC0->unk334.y = player->eyeHeight * 0.5f + dword_7B0CC0->unk2A8->pos.y - dword_7B0CC0->unk27C.y;
                 dword_7B0CC0->unk334.z = dword_7B0CC0->unk2A8->pos.z - dword_7B0CC0->unk27C.z;
             } else {
                 dword_7B0CC0->unk334.x = dword_7B0CC0->unk2A8->pos.x - dword_7B0CC0->unk27C.x;
@@ -2756,8 +2759,8 @@ void sub_CCAB0(void)
             player->unk0C0 = dword_7B0CC0->unk334.x;
             player->unk0C4 = dword_7B0CC0->unk334.y;
             player->unk0C8 = dword_7B0CC0->unk334.z;
-            sub_153CD0((Vec3 *)&player->unk0C0, &player->unk104, &player->unk100);
-            dword_7B0CC0->unk384 = (viewGetFov(dword_7B0CC0) - dword_7B0CC0->unk2E4) * t + dword_7B0CC0->unk2E4;
+            sub_153CD0((Vec3 *)&player->unk0C0, &player->pitch, &player->yaw);
+            dword_7B0CC0->fov = (viewGetFov(dword_7B0CC0) - dword_7B0CC0->unk2E4) * t + dword_7B0CC0->unk2E4;
             dword_7B0CC0->unk27C.x += dword_7B0CC0->unk2C4.x;
             dword_7B0CC0->unk27C.y += dword_7B0CC0->unk2C4.y;
             dword_7B0CC0->unk27C.z += dword_7B0CC0->unk2C4.z;
@@ -2854,7 +2857,7 @@ void sub_CCAB0(void)
                 float frame, ticks, s, t, fov;
                 int i, j;
                 if (g_animFlags[g_animIndex[dword_7B0CC0->unkFD0]] & 1) {
-                    if (padGetButtons(dword_7B0C7C->num) & S32(dword_7B0C7C, 0x20)) {
+                    if (padGetButtons(dword_7B0C7C->num) & dword_7B0C7C->controls.button[2]) {
                         if (!(dword_7B0CC0->flags & 0x100000)) {
                             dword_7B0CC0->unkFD4 = end;
                             if (!(U8(anim, 8) & 2) || !dword_70E164) {
@@ -2926,21 +2929,21 @@ void sub_CCAB0(void)
                 up.y = dword_7B0CC0->unk364.y;
                 up.z = dword_7B0CC0->unk364.z;
                 if (dword_7B0CC0->flags & 0x1000000) {
-                    dword_7B0CC0->unk384 = viewGetFov(dword_7B0CC0);
-                    dword_7B0CC0->unk388 = dword_7B0CC0->unk384;
+                    dword_7B0CC0->fov = viewGetFov(dword_7B0CC0);
+                    dword_7B0CC0->wantedFov = dword_7B0CC0->fov;
                 } else {
                     float angle = FOV_OF_LENS(fov);
                     if ((char)sub_3C420())
                         angle *= 0.79f;
-                    dword_7B0CC0->unk384 = angle;
-                    dword_7B0CC0->unk388 = angle;
+                    dword_7B0CC0->fov = angle;
+                    dword_7B0CC0->wantedFov = angle;
                 }
             } else {
                 up.x = dword_7B0CC0->unk364.x;
                 up.y = dword_7B0CC0->unk364.y;
                 up.z = dword_7B0CC0->unk364.z;
             }
-            sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, dword_7B0CC0->unk384);
+            sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, dword_7B0CC0->fov);
             break;
         }
         case 3: {

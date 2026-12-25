@@ -151,7 +151,7 @@ int sub_25DD70(Chr *chr, Piece *ladder, float climb)
         }
     }
     if (slot->frame <= 0.0f || slot->frame >= header->numFrames) {
-        chr->unkBFC = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, &prop->unk21C, 0, 0);
+        chr->floorHeight = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, &prop->unk21C, 0, 0);
         sub_5F460(prop, 37, 0.0f, 1.0f);
         sub_159E50(prop, 0, 1);
         return 1;

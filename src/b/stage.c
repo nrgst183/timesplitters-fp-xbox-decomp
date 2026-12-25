@@ -68,9 +68,9 @@ int sub_230CC0(int mode), sub_25EEB0(), sub_9E730(int model);
 int sub_9BF90(Vec3 *pos, int *rooms, int count);
 void *sub_C0EB0(int kind, int type, int);
 
-struct SlotSrc;
+struct AlarmSetup;
 int sub_9A330(PathNode *node);
-void sub_240C50(LevelSetup *setup), sub_25F9C0(struct SlotSrc *src), sub_23FE50(void), sub_23FE80(void), sub_A8C40(void), sub_C5C40(void);
+void sub_240C50(LevelSetup *setup), sub_25F9C0(struct AlarmSetup *src), sub_23FE50(void), sub_23FE80(void), sub_A8C40(void), sub_C5C40(void);
 void sub_119AB0(int, int), sub_AFF10(), sub_2292B0(void), sub_36CDF0(void), sub_340A60(void);
 void  sub_160820(Prop *obj, int name), sub_1608E0(Prop *obj, int name), sub_160910(Prop *obj, int name), sub_160940(Prop *obj, int name);
 Prop *sub_B8FA0(SwitchSetup *setup);
@@ -417,9 +417,9 @@ static void sub_69F30(LevelSetup *setup)
         S32(setup, 0x100) = file[67];
     }
     if (file[52]) {
-        ScriptSteps *list = (ScriptSteps *)((char *)file + file[51]);
-        ScriptStep *steps = (ScriptStep *)((char *)file + file[2]);
-        setup->stepLists = list;
+        PatrolRoute *list = (PatrolRoute *)((char *)file + file[51]);
+        RouteStep *steps = (RouteStep *)((char *)file + file[2]);
+        setup->patrolRoutes = list;
         S32(setup, 0x38) = file[52];
         for (i = 0; i < (unsigned int)file[52]; i++) {
             int count = list->count;
@@ -468,17 +468,17 @@ static void sub_69F30(LevelSetup *setup)
         setup->objectives[i].unk6C = (void *)dword_4D29C8[(int)setup->objectives[i].unk6C];
         setup->objectives[i].findTarget = (Prop *(*)(Prop *))dword_4D2A5C[(int)setup->objectives[i].findTarget];
         setup->objectives[i].unk7C = (void *)dword_4D2A88[(int)setup->objectives[i].unk7C];
-        if ((setup->objectives[i].unk00 & 0x82000) && setup->objectives[i].stepList) {
+        if ((setup->objectives[i].unk00 & 0x82000) && setup->objectives[i].patrolRoute) {
             for (j = 0; j < setup->numChrs; j++) {
-                if (setup->objectives[i].stepList == setup->chrs[j].id) {
-                    setup->objectives[i].stepList = j;
+                if (setup->objectives[i].patrolRoute == setup->chrs[j].id) {
+                    setup->objectives[i].patrolRoute = j;
                     break;
                 }
             }
         }
         def = &setup->objectives[i];
-        if ((def->unk00 & 0x80000) && def->stepList) {
-            ChrSetup *chr = &setup->chrs[def->stepList];
+        if ((def->unk00 & 0x80000) && def->patrolRoute) {
+            ChrSetup *chr = &setup->chrs[def->patrolRoute];
             if (chr->type == 5 && def->anim48 == -1)
                 def->anim48 = chr->anim;
         }
@@ -1930,10 +1930,65 @@ static __forceinline void propsMake(LevelSetup *setup)
     }
 }
 
+/* the places of the two halves of a pair of doors or props, moved by its angle. A guess: the original has these steps twice, in sub_6D7A0, so they were one function written in at both places or stood there
+   twice; as one function the sums over a portal's corners get the original's order. With __inline the compiler calls it, and the original has no such call */
+static __forceinline void pairPlaces(Vec3 *a, Vec3 *b, Vec3 *pos, float angle)
+{
+    float ax, az, bx, bz;
+    a->x = ax = pos->x;
+    a->y = pos->y;
+    a->z = az = pos->z;
+    b->x = bx = pos->x;
+    b->y = pos->y;
+    b->z = bz = pos->z;
+    switch ((int)angle) {
+    case 0:
+        a->z = az;
+        b->z = bz;
+        break;
+    case 90:
+        a->x = ax;
+        b->x = bx;
+        break;
+    case 180:
+        a->z = az;
+        b->z = bz;
+        break;
+    case 270:
+        a->x = ax;
+        b->x = bx;
+        break;
+    case 45:
+        a->x = ax - 0.551f;
+        b->x = bx - 0.551f;
+        a->z = az - 0.551f;
+        b->z = bz - 0.551f;
+        break;
+    case 135:
+        a->x = ax + 0.551f;
+        b->x = bx + 0.551f;
+        a->z = az - 0.551f;
+        b->z = bz - 0.551f;
+        break;
+    case 225:
+        a->x = ax + 0.551f;
+        b->x = bx + 0.551f;
+        a->z = az + 0.551f;
+        b->z = bz + 0.551f;
+        break;
+    case 315:
+        a->x = ax - 0.551f;
+        b->x = bx - 0.551f;
+        a->z = az + 0.551f;
+        b->z = bz + 0.551f;
+        break;
+    }
+}
+
 /* makes everything a level is made of: props, pick-ups, doors, units, vehicles, switches and lifts */
-/* NONMATCHING: 63 of 1,366 instructions, 46 without registers and places on the stack: at the heads of the loops over the pick-ups and the doors p is added up before it is read (0x6D990, 0x6DD31); the sum of a portal's corners, which the original keeps in
-   registers behind its loop, with y of a corner loaded first (0x6E270); when the pair of props moved by its angle is stored (0x6E5DE). The six limits lie apart in the frame (0x6E164 to 0x6E1C5), so they are floats
-   and no vectors. Both doors of a pair are made in each arm: the original cleans the two calls up together (0x6E0F1).
+/* NONMATCHING: 26 of 1,366 instructions differ (registers and places on the stack left out), at two places: the sum of a portal's corners, which the original keeps in registers behind its loop
+   (0x6E270 to 0x6E36D; the order of its three additions is right); when the pair of props moved by its angle is stored (0x6E5DE to 0x6E661). The six limits lie apart in the frame
+   (0x6E164 to 0x6E1C5), so they are floats and no vectors. Both doors of a pair are made in each arm: the original cleans the two calls up together (0x6E0F1).
    On made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict). All calls agree. Differential test: INCOMPLETE (1% of the code executed) */
 void sub_6D7A0(int unused)
 {
@@ -1952,7 +2007,7 @@ void sub_6D7A0(int unused)
     }
     sub_6C620();
     for (i = 0; i < S32(setup, 0xA0); i++) {
-        struct SlotSrc *p = (struct SlotSrc *)(PTR(setup, 0x9C) + i * 24);
+        struct AlarmSetup *p = (struct AlarmSetup *)(PTR(setup, 0x9C) + i * 24);
         if (filterFits(S32(p, 4)))
             sub_25F9C0(p);
     }
@@ -1961,8 +2016,8 @@ void sub_6D7A0(int unused)
     propsMake(setup);
     sub_A8C40();
     for (i = 0; i < setup->numPickups; i++) {
-        int gun = 0, gun2 = 0, count = 0, count2 = 0;
         PickupSetup *p = &setup->pickups[i];
+        int gun = 0, gun2 = 0, count = 0, count2 = 0;
         if (p->nodeId != -1 && p->node != -1 && sub_9A330(pathGetNode(p->node)) && filterFits(p->filter)
                 && (p->kind != 128 || (g_gameFlags & 0x40000)) && !(byte_7DE456 == 8 && p->kind == 128 && p->type == 2)) {
             int type = sub_6BF10(p->kind, p->type);
@@ -2047,9 +2102,9 @@ void sub_6D7A0(int unused)
         }
     }
     for (i = 0; i < setup->numDoors; i++) {
+        Prop *prop = 0;
         DoorSetup *p = &setup->doors[i];
         int type = p->type;
-        Prop *prop = 0;
         if (type != 15 && type != 16) {
             Vec3 rot;
             if (p->unk04 & 0x10000000)
@@ -2091,60 +2146,12 @@ void sub_6D7A0(int unused)
                 } else {
                     Vec3 a, b;
                     Vec3 *pos = &p->pos;
-                    float ax, az, bx, bz;
                     Prop *other;
                     Door *door;
                     int *list;
                     int count;
                     float middleX, middleY, middleZ, lowX, lowY, lowZ, highX, highY, highZ;
-                    a.x = ax = pos->x;
-                    a.y = pos->y;
-                    a.z = az = pos->z;
-                    b.x = bx = pos->x;
-                    b.y = pos->y;
-                    b.z = bz = pos->z;
-                    switch ((int)rot.y) {
-                    case 0:
-                        a.z = az;
-                        b.z = bz;
-                        break;
-                    case 90:
-                        a.x = ax;
-                        b.x = bx;
-                        break;
-                    case 180:
-                        a.z = az;
-                        b.z = bz;
-                        break;
-                    case 270:
-                        a.x = ax;
-                        b.x = bx;
-                        break;
-                    case 45:
-                        a.x = ax - 0.551f;
-                        b.x = bx - 0.551f;
-                        a.z = az - 0.551f;
-                        b.z = bz - 0.551f;
-                        break;
-                    case 135:
-                        a.x = ax + 0.551f;
-                        b.x = bx + 0.551f;
-                        a.z = az - 0.551f;
-                        b.z = bz - 0.551f;
-                        break;
-                    case 225:
-                        a.x = ax + 0.551f;
-                        b.x = bx + 0.551f;
-                        a.z = az + 0.551f;
-                        b.z = bz + 0.551f;
-                        break;
-                    case 315:
-                        a.x = ax - 0.551f;
-                        b.x = bx - 0.551f;
-                        a.z = az + 0.551f;
-                        b.z = bz + 0.551f;
-                        break;
-                    }
+                    pairPlaces(&a, &b, pos, rot.y);
                     if (p->model != 2170 && p->model != 2172 && p->model != 2174 && p->model != 2176 && p->model != 2178 && p->model != 2180) {
                         prop = sub_B05E0(p->model, p->key, &a, &rot, node, 15, p->travel, p->speed, (int)p->holdTime, p->flags,
                                          p->range, p->unk44, -1);
@@ -2161,8 +2168,9 @@ void sub_6D7A0(int unused)
                         other->flags |= 0x40000000;
                     }
                     /* the portal between them */
-                    list = (int *)g_rooms[prop->rooms[0]].unk04[0];
                     door = prop->door;
+                    list = (int *)g_rooms[prop->rooms[0]].unk04[0];
+                    count = list[0];
                     middleX = (other->pos.x + prop->pos.x) * 0.5f;
                     middleY = (other->pos.y + prop->pos.y) * 0.5f;
                     middleZ = (other->pos.z + prop->pos.z) * 0.5f;
@@ -2172,7 +2180,6 @@ void sub_6D7A0(int unused)
                     highY = middleY + 0.5f;
                     lowZ = middleZ - 0.5f;
                     highZ = middleZ + 0.5f;
-                    count = list[0];
                     for (j = 0; j < count; j++) {
                         Vec3 sum = { 0.0f, 0.0f, 0.0f };
                         Vec3 least = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
@@ -2242,56 +2249,8 @@ void sub_6D7A0(int unused)
                 } else {
                     Vec3 a, b;
                     Vec3 *pos = &p->pos;
-                    float ax, az, bx, bz;
                     Prop *other;
-                    a.x = ax = pos->x;
-                    a.y = pos->y;
-                    a.z = az = pos->z;
-                    b.x = bx = pos->x;
-                    b.y = pos->y;
-                    b.z = bz = pos->z;
-                    switch ((int)rot.y) {
-                    case 0:
-                        a.z = az;
-                        b.z = bz;
-                        break;
-                    case 90:
-                        a.x = ax;
-                        b.x = bx;
-                        break;
-                    case 180:
-                        a.z = az;
-                        b.z = bz;
-                        break;
-                    case 270:
-                        a.x = ax;
-                        b.x = bx;
-                        break;
-                    case 45:
-                        a.x = ax - 0.551f;
-                        b.x = bx - 0.551f;
-                        a.z = az - 0.551f;
-                        b.z = bz - 0.551f;
-                        break;
-                    case 135:
-                        a.x = ax + 0.551f;
-                        b.x = bx + 0.551f;
-                        a.z = az - 0.551f;
-                        b.z = bz - 0.551f;
-                        break;
-                    case 225:
-                        a.x = ax + 0.551f;
-                        b.x = bx + 0.551f;
-                        a.z = az + 0.551f;
-                        b.z = bz + 0.551f;
-                        break;
-                    case 315:
-                        a.x = ax - 0.551f;
-                        b.x = bx - 0.551f;
-                        a.z = az + 0.551f;
-                        b.z = bz + 0.551f;
-                        break;
-                    }
+                    pairPlaces(&a, &b, pos, rot.y);
                     prop = propCreate(p->model, &a, &rot, 0, 0);
                     other = propCreate(p->model + 1, &b, &rot, 0, 0);
                     if (dword_79094C == 100) {
@@ -2338,7 +2297,7 @@ void sub_6D7A0(int unused)
             }
         }
     }
-    sub_119AB0(S32(setup, 0x98), S32(setup, 0x94));
+    sub_119AB0(setup->numWeather, (int)setup->weather);
     netIsActive();
     for (i = 0; i < setup->numUnkDC; i++) {
         Setup64 *p = &setup->unkDC[i];

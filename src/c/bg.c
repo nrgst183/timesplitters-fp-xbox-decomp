@@ -26,6 +26,7 @@
 #include "mapcalls.h"
 #include "effects.h"
 #include "worldcalls.h"
+#include "boxTree.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -1717,26 +1718,19 @@ void bgRequestBlock(int block, int wait)
     }
 }
 
-/* what one lamp reaches, 28 bytes */
-typedef struct LampBox {
-    short number;               /* 0x00 */
-    Vec3  least, most;          /* 0x04 */
-} LampBox;
-
 extern void *off_4D96F4;
-void  sub_157970(void *tree, int *depth, LampBox *boxes, int count, void *(*alloc)(int));
 
 /* sorts the lamps of the level by their place */
 void sub_86130(void)
 {
-    LampBox *boxes = sub_3D6E0(3);
+    BspItem *boxes = sub_3D6E0(3);
     int i, k, depth[2];
 
     for (i = 0; i < dword_70AAE0; i++) {
-        boxes[i].number = i;
+        boxes[i].index = i;
         for (k = 0; k < 3; k++) {
-            (&boxes[i].least.x)[k] = (&MODEL_LIGHTS[i].pos.x)[k] - MODEL_LIGHTS[i].def->range[1];
-            (&boxes[i].most.x)[k] = MODEL_LIGHTS[i].def->range[1] + (&MODEL_LIGHTS[i].pos.x)[k];
+            boxes[i].min[k] = (&MODEL_LIGHTS[i].pos.x)[k] - MODEL_LIGHTS[i].def->range[1];
+            boxes[i].max[k] = MODEL_LIGHTS[i].def->range[1] + (&MODEL_LIGHTS[i].pos.x)[k];
         }
     }
     depth[0] = 6;
@@ -1998,17 +1992,17 @@ void sub_86C40(void)
 void sub_86FC0(void)
 {
     int n = g_numRooms, i, depth[2];
-    LampBox *boxes = sub_3D6E0(3);
+    BspItem *boxes = sub_3D6E0(3);
 
     for (i = 1; i < n + 1; i++) {
-        LampBox *box = &boxes[i - 1];
-        box->number = i;
-        box->least.x = g_rooms[i].least.x;
-        box->least.y = g_rooms[i].least.y;
-        box->least.z = g_rooms[i].least.z;
-        box->most.x = g_rooms[i].most.x;
-        box->most.y = g_rooms[i].most.y;
-        box->most.z = g_rooms[i].most.z;
+        BspItem *box = &boxes[i - 1];
+        box->index = i;
+        box->min[0] = g_rooms[i].least.x;
+        box->min[1] = g_rooms[i].least.y;
+        box->min[2] = g_rooms[i].least.z;
+        box->max[0] = g_rooms[i].most.x;
+        box->max[1] = g_rooms[i].most.y;
+        box->max[2] = g_rooms[i].most.z;
     }
     depth[0] = 4;
     depth[1] = 6;
@@ -2216,7 +2210,7 @@ void sub_85880(BgFile *f)
         sub_8E920(r->model, (ObjPartTex *)dword_708780, f->firstTexture, dword_708784, f->firstMaterial);
         panes = mesh->panes;
         if (panes)
-            for (k = 0; k < mesh->unk54; k++)
+            for (k = 0; k < mesh->numPanes; k++)
                 panes[k]->unk04[0] += f->firstTexture;
     }
 }

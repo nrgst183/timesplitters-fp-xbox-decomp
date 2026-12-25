@@ -834,10 +834,10 @@ void sub_668F0(void)
                             TimeCheck *times = sub_69980(i, level);
                             float seconds = (1.0f / dword_4E8CEC) * dword_7DE328;
                             float best;
-                            if (times->seconds[difficulty + 3] > seconds)
-                                times->seconds[difficulty + 3] = seconds;
-                            else if (times->seconds[difficulty + 3] < 1.1920929e-7f)
-                                times->seconds[difficulty + 3] = seconds;
+                            if (times->best[difficulty] > seconds)
+                                times->best[difficulty] = seconds;
+                            else if (times->best[difficulty] < 1.1920929e-7f)
+                                times->best[difficulty] = seconds;
                             best = sub_17440(difficulty, times);
                             if (best > seconds || best < 1.1920929e-7f) {
                                 sub_173E0(dword_7DE328, difficulty, times);
@@ -1184,7 +1184,7 @@ void sub_674C0(void)
         memset(done, 0, sizeof(done));
         for (i = 0; i < g_numPlayers + dword_7A2958; i++) {
             int score = -1;
-            if (!netIsActive() || (U8(&unk_777240[i], 0x4C) & 2)) {
+            if (!netIsActive() || (unk_777240[i].flags & 2)) {
                 if (g_gameFlags & 1) {
                     int team = g_chrs[i].team;
                     if (!done[team]) {

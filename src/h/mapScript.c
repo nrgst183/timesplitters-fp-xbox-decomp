@@ -4125,7 +4125,7 @@ void sub_33AF40(void)
         SectionSetup *setup = &dword_74C36C->sections[i];
 
         if (setup->unk14 != 3) {
-            U8(&dword_78CECC[setup->unk04], 0x0B) = 5;
+            dword_78CECC[setup->unk04].state = 5;
             *setup = dword_74C36C->sections[nextSection(i + 1)];
         }
     }

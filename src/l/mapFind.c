@@ -1284,7 +1284,7 @@ void sub_2FE2B0(void)
     dword_7844A8->unk00218 = 1;
     dword_7844A8->unk0021C = 0;
     dword_7844A8->unk00220 = -1;
-    dword_7844A8->unk00224 = sub_3118A0(dword_784020);
+    dword_7844A8->weather = sub_3118A0(dword_784020);
     dword_7844A8->mission = 0;
     S32(dword_7844A8, 0x204) = dword_784020;
     S32(dword_7844A8, 0x208) = sub_3118F0();
@@ -1430,7 +1430,8 @@ MapItem *sub_2FE700(int id)
 
 WeaponInfo *sub_2FE780(int i)
 {
-    int weapon = sub_2D3A30(0)->item[i];
+    IdSet *set = sub_2D3A30(0);
+    int weapon = set->item[i];
 
     return &dword_4FB190[weapon];
 }
@@ -1812,7 +1813,7 @@ int sub_3006C0(void *map, int flags)
     header->numTiles = numTiles;
     header->song = dword_7844A8->unk00210;
     header->unk10 = dword_7844A8->unk00220;
-    header->unk12 = dword_7844A8->unk00224;
+    header->weather = dword_7844A8->weather;
     header->weaponSet = dword_784024;
     header->flags = 0;
     header->unk242 = dword_7844A8->unk00228;
@@ -2181,45 +2182,45 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
     if (item.type == 53 || item.type == 54 || item.type == 55) {
         unsigned int bits;
 
-        S32(&item, 0x18) = si->unk00;
-        S32(&item, 0x1C) = si->unk04;
-        S32(&item, 0x20) = si->unk08;
-        S32(&item, 0x2C) = (unsigned short)si->unk0A;
+        item.setting[0] = si->unk00;
+        item.setting[1] = si->unk04;
+        item.setting[2] = si->unk08;
+        item.setting[5] = (unsigned short)si->unk0A;
         item.drop = si->drop;
         bits = si->unk0C;
-        S32(&item, 0x24) = bits >> 4;
-        S32(&item, 0x28) = bits & 0xF;
+        item.setting[3] = bits >> 4;
+        item.setting[4] = bits & 0xF;
     } else if (item.type == 50 || item.type == 51 || item.type == 52) {
-        S32(&item, 0x18) = si->unk00;
-        S32(&item, 0x1C) = si->unk04;
-        S32(&item, 0x20) = si->unk08;
+        item.setting[0] = si->unk00;
+        item.setting[1] = si->unk04;
+        item.setting[2] = si->unk08;
     } else if (item.type >= 10 && item.type <= 14) {
-        S32(&item, 0x18) = si->unk00;
-        S32(&item, 0x1C) = si->unk04;
-        S32(&item, 0x20) = si->unk08;
+        item.setting[0] = si->unk00;
+        item.setting[1] = si->unk04;
+        item.setting[2] = si->unk08;
     } else if (item.type == 5 || item.type == 6) {
         item.number = si->unk00;
     } else if (item.type == 7 || item.type == 8) {
         item.number = si->unk00;
     } else if (def->category == 8 || def->category == 9 || def->category == 19 || def->category == 20
             || def->category == 21) {
-        S32(&item, 0x18) = si->unk00;
-        S32(&item, 0x1C) = si->unk04;
+        item.setting[0] = si->unk00;
+        item.setting[1] = si->unk04;
     } else if (item.type == 67) {
         unsigned int bits = si->unk00;
 
-        S32(&item, 0x20) = (bits >> 4) & 0xF;
-        S32(&item, 0x24) = bits & 0xF;
+        item.setting[2] = (bits >> 4) & 0xF;
+        item.setting[3] = bits & 0xF;
         bits = (unsigned short)si->unk0A;
-        S32(&item, 0x18) = bits & 0xF;
-        S32(&item, 0x1C) = (bits >> 4) & 0xF;
-        S32(&item, 0x2C) = si->unk08;
-        S32(&item, 0x28) = si->unk04;
+        item.setting[0] = bits & 0xF;
+        item.setting[1] = (bits >> 4) & 0xF;
+        item.setting[4] = si->unk04;
+        item.setting[5] = si->unk08;
     }
     mapItemAdd(tile, pos, &item);
 }
 
-/* NONMATCHING: 148 instructions, 55 without slots and registers: the original keeps 0 in edi over the whole loop and the counter of the items on the stack
+/* NONMATCHING: 135 instructions, 45 without slots and registers: the original keeps 0 in edi over the whole loop and the counter of the items on the stack
    (8 bytes more); registers and slots follow from that.
    Constants, calls and stores compared. Differential test, seeds 1, 77, 5303: INCOMPLETE (no conclusive run, instruction limit);
    on made-up map files 1,000 runs the same, 949 of 953 instructions executed */
@@ -2276,7 +2277,7 @@ int sub_301A90(void *map, int flags)
             }
             EDITOR->unk00210 = header->song;
             EDITOR->unk00220 = header->unk10;
-            EDITOR->unk00224 = header->unk12;
+            EDITOR->weather = header->weather;
             EDITOR->gameMode = 0;
             EDITOR->unk00214 = 0;
             dword_784028 = header->itemSet;
@@ -2312,8 +2313,8 @@ int sub_301A90(void *map, int flags)
             strcpy(byte_783F00, header->name);
             strcpy(byte_783E00, header->text);
             strcpy(byte_783CE0, header->text2);
-            EDITOR->unk00228 = header->unk242;
             numTiles = header->numTiles;
+            EDITOR->unk00228 = header->unk242;
             memcpy(EDITOR->unk11488, header->unk24C, sizeof(EDITOR->unk11488));
             break;
         }
@@ -2373,11 +2374,10 @@ int sub_301A90(void *map, int flags)
             ObjectTarget *target = NEW_OBJECT.target;
             int i;
 
-            for (i = 0; i < (unsigned short)in->numTargets; i++) {
+            for (i = 0; i < (unsigned short)in->numTargets; i++, target++) {
                 target->tile = tiles[in->target[i].tile];
                 sub_332330(target->tile, &target->pos, (unsigned short)in->target[i].node);
                 target->unk0C = in->target[i].unk03;
-                target++;
             }
             NEW_OBJECT.numTargets = (unsigned short)in->numTargets;
             NEW_OBJECT.unk5C = (unsigned short)in->unk2E;
@@ -2696,8 +2696,7 @@ char *sub_3031B0(int id)
     return 0;
 }
 
-/* name of something that can be placed, where the sets decide it.
-   NONMATCHING: esi and ecx in the first case, 3 instructions. Differential test, seeds 1, 77, 5303: INCOMPLETE (600 runs the same, but only 69% of the code) */
+/* name of something that can be placed, where the sets decide it */
 char *sub_303350(int item)
 {
     switch (item) {

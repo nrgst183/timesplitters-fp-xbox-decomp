@@ -550,7 +550,7 @@ static __forceinline void vecNormalize(Vec3 *v)
 }
 
 /* makes the lifts of the level */
-/* NONMATCHING: two loads from the stack after the unrolled loop over the nodes are in the other order; everything else is the same;
+/* NONMATCHING: the three loads from the stack after the unrolled loop over the nodes (0xB0394: n, p, nodes; ours p, nodes, n) are in another order; everything else is the same;
    differential test INCOMPLETE (26 runs the same, 9% executed) */
 void sub_AFF10(void)
 {
@@ -652,7 +652,7 @@ void sub_AFF10(void)
         }
         if (l->flags & 0x10) {
             p->flags |= 4;
-            p->unk260 = -0.8f;
+            p->useCosine = -0.8f;
             sub_A5CE0(p, 0, sub_AEED0);
         }
         sub_966E0(p->obj, 1, 0.0f);

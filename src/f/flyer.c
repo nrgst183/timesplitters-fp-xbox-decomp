@@ -148,9 +148,9 @@ static __forceinline void putPathCorner(PathCorner *corner, Vec3 *shift, unsigne
 
 /* the light with which the flyers search: a triangle in front of each, 15 metres long and 30 high, cut off at a height of 50, the colour by
    what it is doing, in four layers; and a line that runs up and down in it */
-/* NONMATCHING: 26 registers and stack places, all else is the same: the compiler puts sub_1899B0 in place in the
+/* NONMATCHING: 18 registers, all else is the same: the compiler puts sub_1899B0 in place in the
    second case only, as in the original. That needs the test of n in front of the loop. Left: `prop` and `i` have each
-   other's register, `cut` and `layer` (with `scroll`) each other's place. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; none different, 2% of the code);
+   other's register. The fraction of the seconds in one statement gives the stack places of `cut` and `layer`; with time -= .. they are exchanged. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; none different, 2% of the code);
    500 valid records the same, 99% of the code */
 void sub_189AA0(void)
 {
@@ -283,8 +283,7 @@ void sub_189AA0(void)
                 putPathCorner(&corner[3], &shift, rgb, light, edge, fades);
             sub_1D380();
         }
-        time = sub_153890() * (1.0f / dword_4E8CEC);
-        time -= (int)(sub_153890() * (1.0f / dword_4E8CEC));
+        time = sub_153890() * (1.0f / dword_4E8CEC) - (int)(sub_153890() * (1.0f / dword_4E8CEC));
         if ((int)(sub_153890() * (1.0f / dword_4E8CEC)) % 2)
             time = (1.0f - time - 0.5f) * 30.0f;
         else
@@ -948,11 +947,8 @@ static __forceinline float lenSqXZ(float x, float y, float z)
 /* a random number between -1 and 1. A macro is a guess: written out, the players' places are read as [ecx + edi] from 18C1A2 on, where the original has [edi + ecx] */
 #define RANDOM_BOTH_WAYS ((randomFloat() - 0.5f) * 2.0f)
 
-/* what it does: chooses a point to fly to by its state, fires, and turns towards the point.
-   NONMATCHING: 33 instructions, 15 without slots and registers: the slowing down of the turning (18CC51 to 18CDC3: spin.x is kept in a register and its factor comes first in the original,
-   the three branches of spin.y have an ending each), one faddp ten instructions earlier (18C778) and filling. The vectors `to` and `off` are variables of their blocks: with one for the
-   whole function the products at 18C479 begin with `forward` and `along` is not copied (18C4AD). Known deviation: the factors of spin.x at 18CC67. Seeds 1, 77, 5303: INCOMPLETE,
-   no difference; none with valid records either */
+/* what it does: chooses a point to fly to by its state, fires, and turns towards the point. The vectors `to` and `off` are variables of their blocks: with one for the whole function the
+   products at 18C479 begin with `forward` and `along` is not copied (18C4AD). */
 void sub_18B790(Prop *prop, Glider *flyer)
 {
     float oldTime = flyer->stateTime;
@@ -1016,7 +1012,8 @@ void sub_18B790(Prop *prop, Glider *flyer)
     }
     case 0:
     case 3: {
-        ScriptStep *steps = dword_74C36C->stepLists[flyer->path].steps;
+        RouteStep *steps = dword_74C36C->patrolRoutes[flyer->path].steps;
+        float dx, dz;
 
         if (steps[flyer->step].kind != 15)
             flyer->waited = 0;
@@ -1049,7 +1046,10 @@ void sub_18B790(Prop *prop, Glider *flyer)
                 at.z = NODE(steps[flyer->step].arg)->pos.z;
             }
         }
-        if (lenSq(at.x - flyer->pos.x, 0.0f, at.z - flyer->pos.z) < 9.0f) {
+        /* the two names, and z in front, are a guess: the original has both differences ready before it squares them (18BC73, 18BC7E); with x in front it makes z first there */
+        dz = at.z - flyer->pos.z;
+        dx = at.x - flyer->pos.x;
+        if ((dx * dx) + (dz * dz) < 9.0f) {
             if (steps[flyer->step].kind == 1 || steps[flyer->step].kind == 0) {
                 flyer->step++;
                 if (steps[flyer->step].kind == 18)
@@ -1069,8 +1069,9 @@ void sub_18B790(Prop *prop, Glider *flyer)
             float distance, up, old;
 
             old = flyer->unk4C;
-            /* y first, as in the original: the last bits follow the order */
-            distance = vecLen(at.y - flyer->pos.y, at.x - flyer->pos.x, at.z - flyer->pos.z);
+            /* y first, as in the original: the last bits follow the order. A guess: the length by lenSq and a root here, though 0x189040 has vecLen for it: that is another count of
+               brackets, and the text that matches was found with this one only */
+            distance = (float)sqrt(lenSq(at.y - flyer->pos.y, at.x - flyer->pos.x, at.z - flyer->pos.z));
             up = (clamp(distance, 1.0f, 6.0f) - 1.0f) * 0.2f;
             if (flyer->pos.y > at.y)
                 up = clamp(0.0f - (flyer->pos.y - at.y), -1.0f, 0.0f);
@@ -1088,7 +1089,7 @@ void sub_18B790(Prop *prop, Glider *flyer)
                 away.y = at.y - flyer->pos.y;
                 away.z = at.z - flyer->pos.z;
                 if (DOT(away, forward) > 0)
-                    flyer->tilt = (20.0f > FRAME * 10.0f + flyer->tilt ? FRAME * 10.0f + flyer->tilt : 20.0f);
+                    flyer->tilt = MIN(20.0f, FRAME * 10.0f + flyer->tilt);
                 else
                     flyer->tilt = MAX(flyer->tilt - FRAME * 10.0f, -20.0f);
             } else {
@@ -1221,10 +1222,13 @@ void sub_18B790(Prop *prop, Glider *flyer)
         float slow;
 
         if (flyer->state != 6) {
-            float lift, pitch, yaw, course, limit;
+            float lift, down, lean, pitch, yaw, course, limit;
 
             lift = clamp(9.8f / flyer->unk4C, -1.0f, 1.0f);
-            pitch = (float)atan2(sqrt(d.z * d.z + d.x * d.x), d.y) + (float)acos(lift) + 1.5707964f - flyer->tilt * 0.0174532924f;
+            /* down and lean are names of the two angles, each read once: a guess. With the sum in one line the original's faddp (18C778) stands in front of two loads */
+            down = (float)atan2(sqrt((d.z * d.z) + (d.x * d.x)), d.y);
+            lean = (float)acos(lift);
+            pitch = down + lean + 1.5707964f - flyer->tilt * 0.0174532924f;
             limit = 1.8f;
             if (flyer->flags & 4) {
                 limit = 0.5f;
@@ -1238,8 +1242,9 @@ void sub_18B790(Prop *prop, Glider *flyer)
                 else
                     flyer->spin.x -= FRAME * limit;
             }
+            /* written out for both: a guess. The original works it out once and stores it into course (18C862), then into yaw (18C866) */
+            course = (float)atan2(d.x, d.z);
             yaw = (float)atan2(d.x, d.z);
-            course = yaw;
             if ((flyer->flags & 4) || flyer->state == 7) {
                 if (!(flyer->flags & 2) && flyer->state != 7)
                     yaw = flyer->unk64 - wrapAngle(flyer->unk64 - yaw) * 0.5f;
@@ -1281,8 +1286,7 @@ void sub_18B790(Prop *prop, Glider *flyer)
                 }
             }
         }
-        slow = flyer->kind != 2 ? 0.99f : 0.95f;
-        flyer->spin.x *= slow;
+        flyer->spin.x *= flyer->kind != 2 ? 0.99f : 0.95f;
         if (flyer->state == 3 || flyer->state == 7) {
             flyer->spin.y *= flyer->kind != 2 ? 0.98f : 0.95f;
         } else if (flyer->state == 2) {
@@ -1345,7 +1349,7 @@ void sub_18D030(Prop *prop, Glider *flyer)
     int best = 0;
     Vec3 forward, up;
     Vec3 at;
-    ScriptStep *steps;
+    RouteStep *steps;
     float dt, pitch, yaw, along;
     Vec3 d;
     int i;
@@ -1353,7 +1357,7 @@ void sub_18D030(Prop *prop, Glider *flyer)
     forward.x = 0;
     forward.y = 0;
     forward.z = 1.0f;
-    steps = dword_74C36C->stepLists[flyer->path].steps;
+    steps = dword_74C36C->patrolRoutes[flyer->path].steps;
     if (steps[flyer->step].kind != 15)
         flyer->waited = 0;
     for (i = 0; i < g_numPlayers; i++) {

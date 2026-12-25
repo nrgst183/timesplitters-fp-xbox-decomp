@@ -4276,9 +4276,17 @@ static void sub_3261B0(int objective, int part)
     }
 }
 
+/* takes the objective away but keeps its result, and closes the menu.
+   A guess, the name too: the original has this code once, for the answers -1 and 2 together. Two cases that both call it give every byte; one body under both labels
+   exchanges the registers of objective and its offset (32629e) */
+static __forceinline void keepResult(Menu *menu, int objective)
+{
+    sub_3261B0(objective, 1);
+    sub_3261B0(objective, 0);
+    sub_2FB3C0(menu);
+}
+
 /* the answer to a question: 0 another result, 1 without the objective, 2 or none the same with its result kept */
-/* NONMATCHING: objective and its offset are in each other's registers.
-   Constants, calls and stores compared. Differential test INCOMPLETE (seeds 1, 77, 5303). */
 void sub_326280(Menu *menu)
 {
     int objective = -1;
@@ -4290,6 +4298,9 @@ void sub_326280(Menu *menu)
         objective = dword_7844A8->numObjectives - 1;
     if (objective != -1) {
         switch (menu->item) {
+        case -1:
+            keepResult(menu, objective);
+            break;
         case 0:
             sub_3261B0(objective, 2);
             sub_79B70(dword_7842A8, off_52EA58);
@@ -4305,11 +4316,8 @@ void sub_326280(Menu *menu)
             if (menu->parent)
                 sub_2FB3C0(menu);
             break;
-        case -1:
         case 2:
-            sub_3261B0(objective, 1);
-            sub_3261B0(objective, 0);
-            sub_2FB3C0(menu);
+            keepResult(menu, objective);
             break;
         }
     }

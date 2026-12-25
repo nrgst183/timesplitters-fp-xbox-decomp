@@ -215,8 +215,8 @@ typedef struct BreakData {
     int   leakKind;             /* 0x0AC what comes out: index of unk_7313F0, 5 has another sound */
     Vec3  unk0B0;               /* 0x0B0 an axis for matFromAxisAngle, sub_1DDE30 */
     Vec3  unk0BC;               /* 0x0BC a direction, sub_AB530 */
-    union { float unk0C8; int leakByte; };      /* 0x0C8 strength of a hit: a guess; for what leaks a number for its emitters, sub_10E780 */
-    float unk0CC;               /* 0x0CC strength of the wind: a guess */
+    union { float hitSensitivity; int leakByte; };  /* 0x0C8 how strongly a hit moves it: sub_1DDE30 (name: TS2 demo (A)); for what leaks a number for its emitters, sub_10E780 */
+    float windSensitivity;      /* 0x0CC how strongly the wind moves it: sub_1DDF10. Name: TS2 demo (A) */
     float gravity;              /* 0x0D0 */
     float damping;              /* 0x0D4 */
     float limit;                /* 0x0D8 largest angle, 0 = none */

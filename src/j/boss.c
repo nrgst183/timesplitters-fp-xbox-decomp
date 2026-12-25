@@ -1570,17 +1570,8 @@ void sub_250CD0(Prop *prop)
     }
 }
 
-static __inline void moveY(Prop *prop, float by)
-{
-    float *x = &prop->pos.x; *x += by;
-}
-
-static __inline void moveX(Prop *prop, float by)
-{
-    prop->pos.x += by;
-}
-
-/* made. NONMATCHING: one store (pos.x) two instructions early; seeds 1, 77, 5303: INCOMPLETE, instruction limit, 71-88% run, no difference */
+/* made. NONMATCHING: both moves of x are turned, 5 instructions: at 25158B the original has the added value first, at 2515C6 the field (the wreck's own x),
+   here it is the other way round at each; seeds 1, 77, 5303: INCOMPLETE, instruction limit, no difference */
 void sub_251450(Prop *prop, int unused)
 {
     int i;
@@ -1622,14 +1613,14 @@ void sub_251450(Prop *prop, int unused)
         dword_78B670 = 0;
         dword_78B664 = 13;
         dword_78B64C = platform->pos.x;
-        moveY(prop, dword_78B64C);
-        if (S32(prop, 0x22C) < 0) {
+        prop->pos.x += dword_78B64C;
+        if (prop->sound22C < 0) {
             sub_462B0(3);
-            S32(prop, 0x22C) = sub_217B0(0x390, &prop->pos);
+            prop->sound22C = sub_217B0(0x390, &prop->pos);
         }
         if (wreck) {
-            moveX(wreck, platform->pos.x);
-            S32(wreck->obj, 0x30) = 1;
+            wreck->pos.x += platform->pos.x;
+            wreck->obj->shownParts = 1;
             wreck->roomNum = 213;
             wreck->flags |= 0x40000000;
         }
@@ -1642,9 +1633,9 @@ void sub_251450(Prop *prop, int unused)
         dword_78B670 = 0;
         dword_78B664 = 0;
         dword_78B64C = 0;
-        if (S32(prop, 0x22C) < 0) {
+        if (prop->sound22C < 0) {
             sub_462B0(3);
-            S32(prop, 0x22C) = sub_217B0(0x390, &prop->pos);
+            prop->sound22C = sub_217B0(0x390, &prop->pos);
         }
     }
     dword_78B648 = 0;

@@ -64,8 +64,7 @@ struct NetMessage {                /* 20 bytes */
     char *data;
     unsigned int size;
     FeslAddress *address;
-    NetMessage() { kind = 0; target = 0; data = 0; size = 0; }
-    NetMessage(char *buffer, unsigned int length)
+    NetMessage(char *buffer = 0, unsigned int length = 0)
     {
         kind = 0;
         target = 0;

@@ -255,8 +255,8 @@ done:
     }
     if (chr->unkAA0 > 1.0f) {
         sub_153600(matrix, chr->unkAA0, chr->unkAA0, chr->unkAA0);
-        sub_153650(&prop->obj->mtx[prop->obj->bones->unk18 * 16], matrix);
-        sub_153650(&prop->obj->mtx[prop->obj->bones->unk54 * 16], matrix);
+        sub_153650(&prop->obj->mtx[prop->obj->bones->neck * 16], matrix);
+        sub_153650(&prop->obj->mtx[prop->obj->bones->head * 16], matrix);
     }
     if (chr->state != 6)
         chr->unk9DCf -= 0.005f;

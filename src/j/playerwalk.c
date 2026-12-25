@@ -88,8 +88,8 @@ void sub_25A7F0(float *turn)
                 if (found && dword_7B0C7C->state != 0x80) {
                     dword_7B0C7C->unkF78 = found;
                     matRotateVec(dword_7B0CC0->mtx208, &dir);
-                    x = ((1.0f / dir.z) * dir.x) / dword_7B0CC0->unk380 * -1.25f;
-                    y = ((1.0f / dir.z) * dir.y) / dword_7B0CC0->unk37C * 1.25f;
+                    x = ((1.0f / dir.z) * dir.x) / dword_7B0CC0->halfWidth * -1.25f;
+                    y = ((1.0f / dir.z) * dir.y) / dword_7B0CC0->halfHeight * 1.25f;
                     swayX = x;
                     swayY = y;
                 } else {
@@ -136,12 +136,12 @@ void sub_25A7F0(float *turn)
             lookY = dword_7B0C7C->unk0C4;
             lookZ = dword_7B0C7C->unk0C8;
         }
-        chr->unkB7C.x = (dword_7B0C7C->unkF6C * dword_7B0CC0->unk380 * dword_7B0CC0->unk370.x * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->unk37C * dword_7B0CC0->unk364.x * -0.8f) + lookX;
-        chr->unkB7C.y = (dword_7B0C7C->unkF6C * dword_7B0CC0->unk380 * dword_7B0CC0->unk370.y * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->unk37C * dword_7B0CC0->unk364.y * -0.8f) + lookY;
-        chr->unkB7C.z = (dword_7B0C7C->unkF6C * dword_7B0CC0->unk380 * dword_7B0CC0->unk370.z * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->unk37C * dword_7B0CC0->unk364.z * -0.8f) + lookZ;
-        chr->unkB88.x = chr->unkB7C.x * 10.0f + chr->unkBB4.x;
-        chr->unkB88.y = chr->unkB7C.y * 10.0f + chr->unkBB4.y + 0.2f;
-        chr->unkB88.z = chr->unkB7C.z * 10.0f + chr->unkBB4.z;
+        chr->unkB7C.x = (dword_7B0C7C->unkF6C * dword_7B0CC0->halfWidth * dword_7B0CC0->unk370.x * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->halfHeight * dword_7B0CC0->unk364.x * -0.8f) + lookX;
+        chr->unkB7C.y = (dword_7B0C7C->unkF6C * dword_7B0CC0->halfWidth * dword_7B0CC0->unk370.y * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->halfHeight * dword_7B0CC0->unk364.y * -0.8f) + lookY;
+        chr->unkB7C.z = (dword_7B0C7C->unkF6C * dword_7B0CC0->halfWidth * dword_7B0CC0->unk370.z * -0.8f) + (dword_7B0C7C->unkF70 * dword_7B0CC0->halfHeight * dword_7B0CC0->unk364.z * -0.8f) + lookZ;
+        chr->unkB88.x = chr->unkB7C.x * 10.0f + chr->neckPos.x;
+        chr->unkB88.y = chr->unkB7C.y * 10.0f + chr->neckPos.y + 0.2f;
+        chr->unkB88.z = chr->unkB7C.z * 10.0f + chr->neckPos.z;
 
         if (!dword_7B0C7C->unkF84 || chr->unkC14) {
             prop->flags &= ~0x60;
@@ -221,9 +221,9 @@ void sub_25A7F0(float *turn)
             chr->unkB7C.y = (dword_7B0C7C->unkF6C * 0.43f * side.y * -0.8f) + (dword_7B0C7C->unkF70 * 0.77f * up.y * -0.8f) + look.y;
             chr->unkB7C.z = (dword_7B0C7C->unkF6C * 0.43f * side.z * -0.8f) + (dword_7B0C7C->unkF70 * 0.77f * up.z * -0.8f) + look.z;
         }
-        chr->unkB88.x = chr->unkB7C.x * 10.0f + chr->unkBB4.x;
-        chr->unkB88.y = chr->unkB7C.y * 10.0f + chr->unkBC0 + 0.2f;
-        chr->unkB88.z = chr->unkB7C.z * 10.0f + chr->unkBB4.z;
+        chr->unkB88.x = chr->unkB7C.x * 10.0f + chr->neckPos.x;
+        chr->unkB88.y = chr->unkB7C.y * 10.0f + chr->neckHeight + 0.2f;
+        chr->unkB88.z = chr->unkB7C.z * 10.0f + chr->neckPos.z;
     }
 }
 
@@ -283,10 +283,10 @@ void sub_25C650(float x, float y, float more)
             play(prop, 46, 0.175f, 1.0f);
         else
             play(prop, 37, 0.175f, 1.0f);
-        heading = dword_7B0C7C->unk100;
+        heading = dword_7B0C7C->yaw;
     } else if (absFloat(x) > absFloat(y)) {
         axis = 2;
-        heading = (float)atan((-1.0f / x) * y) * 57.295776f + dword_7B0C7C->unk100;
+        heading = (float)atan((-1.0f / x) * y) * 57.295776f + dword_7B0C7C->yaw;
         if (x > 0.0f) {
             if (dword_7B0C7C->flags & 0x10)
                 play(prop, 47, 0.25f, 1.0f);
@@ -320,8 +320,8 @@ void sub_25C650(float x, float y, float more)
         } else {
             turn = 0.0f;
         }
-        prop->unk0C4 = dword_7B0C7C->unk100 + turn;
-        heading = dword_7B0C7C->unk100 + turn;
+        prop->unk0C4 = dword_7B0C7C->yaw + turn;
+        heading = dword_7B0C7C->yaw + turn;
         axis = 0;
         if (y > 0.0f) {
             if (dword_7B0C7C->flags & 0x10)

@@ -73,11 +73,12 @@ typedef struct Clock {
     CutsceneActor actors[60];   /* 0x30 numActors; the whole is 0xA80 bytes, sub_6EE10 */
 } Clock;
 
-/* times, kept twice so that a changed one shows: sub_173E0, sub_17440 */
+/* the best times for a level, one for each difficulty (sub_668F0). Kept twice so that a changed one shows: `seconds` beside `samples`, sub_173E0 and
+   sub_17440; `best` is the one without a check, which the page of statistics shows (sub_2CD7D0). The names are guesses */
 typedef struct TimeCheck {
-    float seconds[6];           /* 0x00 */
-    unsigned char changed;      /* 0x18 one bit for each of the first three, sub_35FA30 */
-    char  pad19[3];
+    float seconds[3];           /* 0x00 checked against samples */
+    float best[3];              /* 0x0C */
+    unsigned char changed;      /* 0x18 one bit for each of `seconds`, sub_35FA30 */
     int   samples[3];           /* 0x1C */
 } TimeCheck;
 ASSERT_SIZE(TimeCheck, 40);                                 /* the step in sub_69980 */

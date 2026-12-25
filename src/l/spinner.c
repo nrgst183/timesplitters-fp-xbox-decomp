@@ -3,6 +3,7 @@
 #include "menu.h"
 #include "draw.h"
 #include "maths.h"
+#include "random.h"
 #include "system.h"
 #include "spinner.h"
 
@@ -147,7 +148,7 @@ void sub_2DAD90(SpinPanel *panel, float radius, int numColumns, int numRows, flo
     panel->left = left;
     panel->seen = 0;
     panel->speed = speed;
-    panel->angle = ((float)syncRand() * 2.3283064e-10f) * 360.0f;
+    panel->angle = randomFloat() * 360.0f;
     panel->texture[0] = pictures->first;
     panel->texture[1] = pictures->second;
     panel->shown = 0;

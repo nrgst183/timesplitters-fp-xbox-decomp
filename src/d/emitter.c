@@ -18,6 +18,7 @@
 #include "spawn.h"
 #include "worldcalls.h"
 
+#define TO_FLOAT(x) ((float)(x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -635,7 +636,9 @@ static __forceinline float absf(float x)
 #define DOT(a, b) (((a).x * (b).x) + (((a).y * (b).y) + ((a).z * (b).z)))
 
 /* everything about the particles of an emitter that only some emitters need
-   NONMATCHING: 43 of 584 instructions, frame exact: the order of some loads and of a few x87 instructions. The way from the emitter is set and then moved, so that its
+   NONMATCHING: 31 of 584 instructions, 21 besides registers and slots, frame exact: the order of some loads and of a few x87 instructions.
+   TO_FLOAT is a guess: the four fmod ask for it (0x10EFE8, 0x10F00A, 0x10F049, 0x10F06E: the cast stands apart from the difference and sum behind it; without it 41 instructions
+   differ), at the two roots it leaves no trace. The way from the emitter is set and then moved, so that its
    parts are rounded to floats before they are squared, as in the original. All sums and products are grouped as in the original.
    The walls of the box are a loop over the three axes (shared slots, unrolled). Differential test: INCOMPLETE with seeds 1, 77 and 5303 (31, 60 and 72 runs the same, none different, 47 to 96% of the code run) */
 static void sub_10EE10(Emitter *e, float dt)
@@ -672,15 +675,15 @@ static void sub_10EE10(Emitter *e, float dt)
             if (e->flags & 0x80) {      /* keep it in a box that moves with the emitter */
                 p->pos.x -= e->pos.x;
                 if (p->pos.x > EMITTER_DEF(e)->scale.x)
-                    p->pos.x = (float)fmod(p->pos.x, EMITTER_DEF(e)->scale.x) - EMITTER_DEF(e)->scale.x;
+                    p->pos.x = TO_FLOAT(fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) - EMITTER_DEF(e)->scale.x;
                 if (p->pos.x < 0.0f - EMITTER_DEF(e)->scale.x)
-                    p->pos.x = (float)fmod(p->pos.x, EMITTER_DEF(e)->scale.x) + EMITTER_DEF(e)->scale.x;
+                    p->pos.x = TO_FLOAT(fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) + EMITTER_DEF(e)->scale.x;
                 p->pos.x += e->pos.x;
                 p->pos.z -= e->pos.z;
                 if (p->pos.z > EMITTER_DEF(e)->scale.z)
-                    p->pos.z = (float)fmod(p->pos.z, EMITTER_DEF(e)->scale.z) - EMITTER_DEF(e)->scale.z;
+                    p->pos.z = TO_FLOAT(fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) - EMITTER_DEF(e)->scale.z;
                 if (p->pos.z < 0.0f - EMITTER_DEF(e)->scale.z)
-                    p->pos.z = (float)fmod(p->pos.z, EMITTER_DEF(e)->scale.z) + EMITTER_DEF(e)->scale.z;
+                    p->pos.z = TO_FLOAT(fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) + EMITTER_DEF(e)->scale.z;
                 p->pos.z += e->pos.z;
             }
             if (e->flags & 0x2000) {    /* away from the emitter at a constant speed */
@@ -691,7 +694,7 @@ static void sub_10EE10(Emitter *e, float dt)
                 d.x -= e->pos.x;
                 d.y -= e->pos.y;
                 d.z -= e->pos.z;
-                len = (float)sqrt(d.z * d.z + d.y * d.y + d.x * d.x);
+                len = TO_FLOAT(sqrt(d.z * d.z + d.y * d.y + d.x * d.x));
                 if (len >= 0.1f) {
                     float step = ((1.0f / (float)dword_4E8CEC) * (float)dword_4E7944) / len;
                     d.x = step * d.x;
@@ -738,7 +741,7 @@ static void sub_10EE10(Emitter *e, float dt)
                 if ((cross.x * cross.x) + (cross.y * cross.y) + (cross.z * cross.z) != 0.0f) {
                     float m[16];
                     float len2 = (s->turn.x * s->turn.x) + (s->turn.y * s->turn.y) + (s->turn.z * s->turn.z);
-                    float angle = (float)sqrt(len2) * 0.005f;
+                    float angle = TO_FLOAT(sqrt(len2)) * 0.005f;
                     if (len2 > 0.0000001f) {
                         float inv = divSqrt(1.0f, len2);
                         s->turn.x *= inv;

@@ -559,7 +559,7 @@ void sub_129920(Prop *prop, int moving)
     sub_A14B0(&m, prop, 1, 0);
     for (i = 0; i < prop->obj->model->numParts; i++) {
         RoomMesh *part = partOf(prop->obj->model, i);
-        for (k = 0; k < part->unk54; k++) {
+        for (k = 0; k < part->numPanes; k++) {
             Pane *def = part->panes[k];
             Pane *pane = prop->panes[n++];
             Vec3  a, b;

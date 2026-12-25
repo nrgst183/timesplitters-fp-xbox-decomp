@@ -232,10 +232,10 @@ int sub_1C5E10(int event, Gun *gun, HeldGun *owner, int *out)
     case GUN_TICK:
         model = gun->model;
         if (model) {
-            volume = absf(dword_7B0CC0->unk384 - model->unk0E0) < 0.001f || !(dword_7B0C7C->flags & 0x20) ? 0.0f : 1.0f;
+            volume = absf(dword_7B0CC0->fov - model->unk0E0) < 0.001f || !(dword_7B0C7C->flags & 0x20) ? 0.0f : 1.0f;
             sub_1B8530(owner, &pos, 0);
             sub_468A0(&model->sound22C, &pos, 3248, dword_7E71F0 * volume, 50.0f, 1.0f, 0);
-            model->unk0E0 = dword_7B0CC0->unk384;
+            model->unk0E0 = dword_7B0CC0->fov;
             approachValue(&gun->spin, gun->mode == 1 ? 1.1f : 0.0f, (gun->mode == 1 ? 0.2f : 0.02f) * dword_4E794C);
             sub_468A0(&model->sound228, &pos, 3261, gun->spin, 50.0f, 1.0f, 0);
         }
@@ -285,10 +285,10 @@ int sub_1C6520(int event, Gun *gun, HeldGun *owner, int *out)
     case GUN_TICK:
         model = gun->model;
         if (model) {
-            volume = absf(dword_7B0CC0->unk384 - model->unk0E0) < 0.001f || !(dword_7B0C7C->flags & 0x20) ? 0.0f : 1.0f;
+            volume = absf(dword_7B0CC0->fov - model->unk0E0) < 0.001f || !(dword_7B0C7C->flags & 0x20) ? 0.0f : 1.0f;
             sub_1B8530(owner, &pos, 0);
             sub_468A0(&model->sound22C, &pos, 3212, dword_7E71F0 * volume, 50.0f, 1.0f, 0);
-            model->unk0E0 = dword_7B0CC0->unk384;
+            model->unk0E0 = dword_7B0CC0->fov;
         }
         return 1;
     }

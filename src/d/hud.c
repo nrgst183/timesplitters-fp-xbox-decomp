@@ -58,8 +58,6 @@
 #define SQUARE(a) ((a) * (a))
 #define ROOT(a) ((float)sqrt(a))
 #define SWAP_COLOUR(c) ((((c) >> 16 | ((c) & 0xFF0000)) >> 8) | ((((c) & 0xFF00) | (c) << 16) << 8))
-/* 0-360 */
-#define WRAP_ANGLE(a) ((a) - ((float)floor(((a) - -180.0f) * 0.0027777778f)) * 360.0f)
 /* where the hints of a player start, in their part of the screen */
 #define HUD_LIST_PLACE(list, player) \
     sub_147180(list, \
@@ -1130,7 +1128,7 @@ void sub_12E100(void)
                 overlayCurrent()->unk05C += (int)((1.0f - level) * 100.0f);
         }
         if (!prop->modelNum) {
-            float zoom = (dword_7B0C7C->view->unk384 - viewGetFov(dword_7B0CC0)) / (dword_7B0C7C->view->unk394 - viewGetFov(dword_7B0CC0));
+            float zoom = (dword_7B0C7C->view->fov - viewGetFov(dword_7B0CC0)) / (dword_7B0C7C->view->narrowestFov - viewGetFov(dword_7B0CC0));
 
             overlayCurrent()->addBlue += zoom * 127.0f;
             overlayCurrent()->unk018 += zoom * 30.0f;
@@ -1157,7 +1155,7 @@ void sub_12E2B0(float *size)
 /* the same for another kind of view: greener, by the zoom alone (guess) */
 void sub_12E2E0(void)
 {
-    float zoom = (dword_7B0C7C->view->unk384 - viewGetFov(dword_7B0CC0)) / (dword_7B0C7C->view->unk394 - viewGetFov(dword_7B0CC0));
+    float zoom = (dword_7B0C7C->view->fov - viewGetFov(dword_7B0CC0)) / (dword_7B0C7C->view->narrowestFov - viewGetFov(dword_7B0CC0));
 
     overlayCurrent()->blue += zoom * 127.0f;
     overlayCurrent()->green += zoom * 30.0f;
@@ -2130,7 +2128,8 @@ void sub_131B80(int ammo, AmmoLook *look, int x, int y, int second, float alpha)
 
 /* a bar with rounded ends that shows a part of the second picture over the first */
 /* NONMATCHING: 37 of 198 instructions, 4 besides slots and registers, size and frame exact: esi and edi exchanged, and eax and ecx in the arm for the right side.
-   Which uses write w - end out was found by a search. 400 runs on made-up valid records, all of the code executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: limits hit) */
+   Which uses write w - end out was found by a search. 400 runs on made-up valid records, all of the code executed: none different; difftest INCOMPLETE with seeds 1 and 77 (no run comes to an end),
+   DIFFERENT with 5303 in one run (6), a limit of the tester: made-up code reads registers no callee may rely on; with the original's registers at the calls nothing differs */
 void sub_131C60(int ammo, AmmoLook *look, int x, int y, float part, int fromRight, float alpha)
 {
     float scale = dword_4E68F0;
@@ -2625,7 +2624,7 @@ static int dword_7490F8;        /* number of marks */
 /* one mark more on the radar */
 static void sub_1339E0(Vec3 *pos, int colour, int texture)
 {
-    float heading = dword_7B0C7C->unk100 * 0.017453292f;
+    float heading = dword_7B0C7C->yaw * 0.017453292f;
     float x = pos->x - dword_7B0C7C->unk0A8;
     Blip *blip = &unk_7A5DC0[dword_7490F8];
     float z = 0.0f - (pos->z - dword_7B0C7C->unk0B0);
@@ -2703,9 +2702,12 @@ static __inline float wrap360(float a)
     return a - (float)floor(a * 0.0027777778f) * 360.0f;
 }
 
+#define TURN(from, to) (mathWrapDiff(from, to, 0.0f, 360.0f))    /* degrees, the short way round */
+
 /* the radar in the upper right corner: marks for the others and for what the mode is about, the arrow to the target. The result is half its height, nobody reads it */
-/* NONMATCHING: 79 of 1,155 instructions, 77 without the stack slots, 36 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
-   none different, limits hit, 1% executed); 500 made-up records, 99% of the code, none different */
+/* NONMATCHING: 77 of 1,155 instructions, 75 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
+   none different, limits hit, 1% executed); 500 made-up records, 99% of the code, none different. TURN at the arrow is a guess: this file names the step in sub_1353B0; with the call written out
+   here 36 instead of 34 differ (1344de: a copy of a register stands too early then) */
 int sub_133AB0(void)
 {
     Hud  *hud;
@@ -2849,15 +2851,15 @@ int sub_133AB0(void)
         Chr *his = target->chr;
         Vec3 way;
         if (!(his->flags24 & 8)) {
-        way.x = his->unkBB4.x - chr->unkBB4.x;
-        way.z = his->unkBB4.z - chr->unkBB4.z;
+        way.x = his->neckPos.x - chr->neckPos.x;
+        way.z = his->neckPos.z - chr->neckPos.z;
         if (way.x * way.x + way.z * way.z < 2500.0f)
-            goal = dword_7B0C7C->unk100 - (float)atan2(way.x, way.z) * 57.295776f;
+            goal = dword_7B0C7C->yaw - (float)atan2(way.x, way.z) * 57.295776f;
         }
     }
     turn = wrap360(dword_748000[dword_7B0C7C->controller]);
     goal = wrap360(goal - 45.0f);
-    angle = wrap360(mathWrapDiff(turn, goal, 0.0f, 360.0f) * (TICK * 8.0f) + turn);
+    angle = wrap360(TURN(turn, goal) * (TICK * 8.0f) + turn);
     dword_748000[dword_7B0C7C->controller] = angle;
     {
         unsigned int index = (unsigned int)((angle * 0.017453292f) * 325.94931f + 0.5f);
@@ -3040,8 +3042,6 @@ void sub_134EA0(void)
     }
 }
 
-#define TURN(from, to) (mathWrapDiff(from, to, 0.0f, 360.0f))    /* degrees, the short way round */
-
 /* the mark of where the unit he sits in aims, and its rounds */
 void sub_1353B0(void)
 {
@@ -3075,7 +3075,7 @@ void sub_1353B0(void)
             a = TURN(unit->unk24, pitch);
             x = (int)(((a * 0.017453292f) * 0.63661975f) * dword_7E71C8->width + cx);
             view = dword_7E71C8;
-            y = (int)(cy - ((TURN(unit->unk1C, 0.0f - dword_7B0C7C->unk104) * 0.017453292f) * 0.48228768f) * view->height);
+            y = (int)(cy - ((TURN(unit->unk1C, 0.0f - dword_7B0C7C->pitch) * 0.017453292f) * 0.48228768f) * view->height);
             sub_19D70(2);
             sub_1ED50(texture);
             sub_1F090(x - w, y - h, x + w, y + h, 0, 0, TEXTURE(texture).width << 4, TEXTURE(texture).height << 4, 0x192332DC);
@@ -3158,7 +3158,7 @@ void sub_1358A0(float x, float y)
             int weapon = chr->gun[1].weapon;
 
             if (weapon >= 0 && weapon < 66 && off_4F9BAC[weapon].viewScale[1] - off_4F9BAC[weapon].viewScale[2] > 0.00001f) {
-                zoom = (dword_7B0C7C->view->unk384 - dword_7B0C7C->view->unk390) / (dword_7B0C7C->view->unk394 - dword_7B0C7C->view->unk390);
+                zoom = (dword_7B0C7C->view->fov - dword_7B0C7C->view->widestFov) / (dword_7B0C7C->view->narrowestFov - dword_7B0C7C->view->widestFov);
                 zoom = zoom > 1.0f ? 1.0f : zoom < 0.0f ? 0.0f : zoom > 1.0f ? 1.0f : zoom;
             }
         }
@@ -4346,7 +4346,7 @@ static __inline void unit3(Vec3 *v)
     }
 }
 
-#define HEAD_HEIGHT(prop) ((prop)->obj->mtx[(prop)->obj->bones->unk18 * 16 + 13] + (prop)->pos.y)
+#define HEAD_HEIGHT(prop) ((prop)->obj->mtx[(prop)->obj->bones->neck * 16 + 13] + (prop)->pos.y)
 
 /* the bar with his health over the head of a character, turned to the viewer: a dark ground and the bar on it */
 void sub_13A400(Chr *chr, int a, int b, int c)
@@ -4449,7 +4449,7 @@ void sub_13A400(Chr *chr, int a, int b, int c)
 void sub_13AB10(int player, Vec3 *dir)
 {
     flt_7A5DA0[player].time = 1.0f;
-    flt_7A5DA0[player].angle = (float)atan2(dir->x, dir->z) - g_players[player].unk100 * 0.017453292f;
+    flt_7A5DA0[player].angle = (float)atan2(dir->x, dir->z) - g_players[player].yaw * 0.017453292f;
 }
 
 #define BAR_PIECES 20
@@ -4505,22 +4505,12 @@ static __forceinline void barVertex(float x, float y, unsigned int colour, float
 
 #define BAR_COLOUR(alpha, piece) ((((((alpha) << 8 | (piece)->blue) << 8) | (piece)->green) << 8) | (piece)->red)
 
-/* a square picture turned by an angle round the point x, y: along and aside are half its size in its two directions, flat is the height of the view against its width */
-static __inline void turnedPicture(float x, float y, float flat, float alongX, float asideX, float alongY, float asideY, int width, int height, unsigned int colour)
-{
-    sub_1C140(0.0f, x - asideX - alongX, ((0.0f - alongY) - asideY) * flat + y,
-              (asideX + x) - alongX, (asideY - alongY) * flat + y,
-              (x - asideX) + alongX, (alongY - asideY) * flat + y,
-              (alongX + asideX) + x, (alongY + asideY) * flat + y,
-              0, 0, width << 4, 0, 0, height << 4, width << 4, height << 4, colour, colour, colour, colour);
-}
-
 /* the two curved bars at the sides of the view, health on the left and armour on the right, in three layers: a glow, the bars and their light;
    and the mark that shows where a hit came from */
 /* NONMATCHING: 224 of 1,140 instructions, 84 without the stack slots, 13 without registers too, 4,749 of 4,769 bytes: at the head of the loop over the sides the original loads
    message and the height of the bars, and gives the height a second place (its frame has 4 bytes more). That sine and cosine are arrays is read from the frame: each pair lies side by side,
    and nothing else uses the place of the second.
-   turnedPicture is a guess: the original loads the four products by 32 as aside[1], along[1], aside[0], along[0], the order in which arguments are worked out; four plain statements in that order give the same code.
+   The four products by 32 stand in the order in which the original loads them.
    difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit); 300 runs on made-up records, 99% of the code executed: all the same */
 void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned int light, unsigned int dark, unsigned int glow, unsigned int glowDark)
 {
@@ -4537,6 +4527,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
     float rightEnd = right - half * 0.65f;
     int texture = 0;
     int number, picture, width, height, layer, side, i;
+    float alongX, alongY, asideX, asideY;
     float flat, radius, along[2], aside[2], at[2];  /* two directions as sine and cosine; the place of the picture */
     unsigned int colour;
 
@@ -4565,7 +4556,15 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
     sub_19650(0);
     sub_19D70(2);
     sub_1ED50(picture);
-    turnedPicture(at[0], at[1], flat, along[0] * 32.0f, aside[0] * 32.0f, along[1] * 32.0f, aside[1] * 32.0f, width, height, colour);
+    asideY = aside[1] * 32.0f;
+    alongY = along[1] * 32.0f;
+    asideX = aside[0] * 32.0f;
+    alongX = along[0] * 32.0f;
+    sub_1C140(0.0f, at[0] - asideX - alongX, ((0.0f - alongY) - asideY) * flat + at[1],
+              (asideX + at[0]) - alongX, (asideY - alongY) * flat + at[1],
+              (at[0] - asideX) + alongX, (alongY - asideY) * flat + at[1],
+              (alongX + asideX) + at[0], (alongY + asideY) * flat + at[1],
+              0, 0, width << 4, 0, 0, height << 4, width << 4, height << 4, colour, colour, colour, colour);
     sub_19650(12);
     for (layer = 0; layer < 3; layer++) {
         switch (layer) {
@@ -4913,7 +4912,7 @@ void sub_13C560(void)
                     Vec3 way;
 
                     sub_1534E0(&m, prop->pos.x, prop->pos.y, prop->pos.z, prop->heading * 0.017453292f);
-                    matMul(&bone, prop->obj->mtx + prop->obj->bones->unk18 * 16, &m);
+                    matMul(&bone, prop->obj->mtx + prop->obj->bones->neck * 16, &m);
                     way.x = bone.m[3][0] - dword_7B0C7C->unk0B4.x;
                     way.y = bone.m[3][1] - dword_7B0C7C->unk0B4.y;
                     way.z = bone.m[3][2] - dword_7B0C7C->unk0B4.z;
@@ -6238,7 +6237,9 @@ static __inline float hudTextLevel(void)
 }
 
 /* the row of weapons while the player chooses */
-/* NONMATCHING: 104 of 604 instructions, 6 besides slots and registers: x1 at the end of its limit.
+/* NONMATCHING: 89 of 604 instructions, 6 besides slots and registers: x1 at the end of its limit.
+   x is one variable for both loops: the original has it in one word of its frame in both (0x1421A7, 0x1424B9),
+   which does not prove it: x as one variable is a guess.
    500 runs on made-up valid records, 602 of the 604 instructions executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit) */
 void sub_141E30(void)
 {
@@ -6252,7 +6253,7 @@ void sub_141E30(void)
     int   after;
     int   n;
     float at;
-    float start, y, x0, x1, y0, y1;
+    float start, x, y, x0, x1, y0, y1;
     struct { int left, top, right, bottom; } old;
     int   i;
     float high = 10.5f, pitch = 14.625f;        /* in percent of the screen: height of a box, distance between two groups */
@@ -6315,7 +6316,8 @@ void sub_141E30(void)
         int picture = itemPicture(dword_7B0C7C->prop->chr, item);
         if ((unsigned char)dword_7B0C7C->itemOfGroup[group] == item && picture != -1) {
             float width = pictureWidth, box = boxWidth;
-            float x = (float)place[group] * pitch + start;
+
+            x = (float)place[group] * pitch + start;
             if (TEXTURE(texGetId(picture)).width == 128) {
                 width = wideWidth;
                 box = pitch;
@@ -6342,10 +6344,14 @@ void sub_141E30(void)
         int group = dword_4FA128[item].group;
         int picture = itemPicture(dword_7B0C7C->prop->chr, item);
         if (picture != -1) {
-            float x = (float)place[group] * pitch + start;
-            int   previous = item, next = item;
-            int   moving = 0;
-            float py = y;
+            int   previous, next, moving;
+            float py;
+
+            x = (float)place[group] * pitch + start;
+            previous = item;
+            next = item;
+            moving = 0;
+            py = y;
             if (seen[group] > 1) {
                 previous = sub_1BA9B0(chr, item, 1);
                 next = sub_1BA8F0(chr, item, 1);
@@ -6453,7 +6459,7 @@ void sub_1429B0(Hud *hud)
         pos.x = dword_7B0C7C->unk0A8;
         pos.y = dword_7B0C7C->unk0AC;
         pos.z = dword_7B0C7C->unk0B0;
-        heading = dword_7B0C7C->unk100;
+        heading = dword_7B0C7C->yaw;
     }
     if (byte_7DE455 == 3)
         dword_74519C = sub_233250(*node);
@@ -8208,8 +8214,8 @@ void sub_14B980(void)
         dword_7A614C = dword_7E71C8->y1 - y1;
         if (dword_7B0C7C->prop->chr && dword_7B0C7C->prop->chr->unkC14 && dword_7B0C7C->prop->chr->unkC14->data)
             textSetFont(18);
-        down = (int)(0.0f - (dword_7B0C7C->unk104 + 20.0f) * (high * 0.005f));
-        across = (int)(0.0f - (wide * (1.0f / 360.0f)) * dword_7B0C7C->unk100);
+        down = (int)(0.0f - (dword_7B0C7C->pitch + 20.0f) * (high * 0.005f));
+        across = (int)(0.0f - (wide * (1.0f / 360.0f)) * dword_7B0C7C->yaw);
         textSetFont(15);
         step = high * (1.0f / 13.0f);
         for (i = 0; i < 26; i++) {
@@ -8236,11 +8242,11 @@ void sub_14B980(void)
         }
         sub_1B090(x0, dword_7E71C8->cy, x1, dword_7E71C8->cy, GUIDE_COLOUR);
         sub_1B090(dword_7E71C8->cx, dword_7E71C8->cy - tickY, dword_7E71C8->cx, dword_7E71C8->cy + tickY, GUIDE_COLOUR);
-        text = strFormat("%.1f", dword_7B0C7C->unk100);
+        text = strFormat("%.1f", dword_7B0C7C->yaw);
         sub_41DC0(dword_7E71C8->cx - textWidth(text) * 0.5f, dword_7E71C8->cy - tickY - textHeight(text) - 4.0f, text, GUIDE_COLOUR);
-        text = strFormat("%.1f", 360.0f - dword_7B0C7C->unk100);
+        text = strFormat("%.1f", 360.0f - dword_7B0C7C->yaw);
         sub_41DC0(dword_7E71C8->cx - textWidth(text) * 0.5f, (float)(dword_7E71C8->cy + tickY + 4), text, GUIDE_COLOUR);
-        text = strFormat("%.1f", dword_7B0CC0->unk384 * 10.0f);
+        text = strFormat("%.1f", dword_7B0CC0->fov * 10.0f);
         sub_41DC0((float)(x0 + tickY + 4), (float)(y0 + 4), text, GUIDE_COLOUR);
         step = wide * 0.05f;
         for (i = 0; i < 40; i++) {

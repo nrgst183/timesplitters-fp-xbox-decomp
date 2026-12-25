@@ -707,7 +707,7 @@ static __forceinline int chrNearLine(Prop *prop)
         float angle = prop->heading * 0.017453292f;
         float z = (float)cos(angle) * 8.0f + prop->pos.z - prop->pos.z;
         float x = -((float)sin(angle) * 8.0f + prop->pos.x - prop->pos.x);
-        float length = (float)sqrt(x * x + z * z);
+        float length = (float)sqrt(SQ(x) + SQ(z));
 
         if (length > 0.0f) {
             float inv = 1.0f / length;
@@ -720,7 +720,7 @@ static __forceinline int chrNearLine(Prop *prop)
             float dz = prop->pos.z - other->pos.z;
             float dx = prop->pos.x - other->pos.x;
 
-            if (dx * dx + dz * dz > 36.0f)
+            if (SQ(dx) + SQ(dz) > 36.0f)
                 continue;
             if (absf(dx * z + dz * x) > 2.0f)
                 continue;
@@ -731,8 +731,9 @@ static __forceinline int chrNearLine(Prop *prop)
 }
 
 /* a beam: it goes off when a character stands near its line, and sets off the alarm when it hits a player.
-   NONMATCHING: the original keeps 36.0 in a register during the loop over the characters, and so has to load 1.0 again behind it.
-   Differential test INCOMPLETE with seeds 1, 77 and 5303: nothing different, 52% of the code ran at most */
+   NONMATCHING: the original keeps 36.0 in a register during the loop over the characters, and so has to load 1.0 again behind it:
+   33 of 275 instructions, 4 without registers and stack slots. SQ at the distance is a guess; with the squares written out 37 and 8 differ.
+   Differential test INCOMPLETE with seeds 1, 77 and 5303: nothing different, 52% of the code ran at most; 300 made-up valid records the same, 99% of the code */
 void sub_209680(Prop *prop)
 {
     BeamState *beam = prop->data;
@@ -786,8 +787,7 @@ void sub_209680(Prop *prop)
             middle.y *= 0.5f;
             middle.z *= 0.5f;
             volume = 1.0f;
-            prop->unk0D0 = ((float)sqrt((to.x - from.x) * (to.x - from.x) + (to.y - from.y) * (to.y - from.y)
-                + (to.z - from.z) * (to.z - from.z)));
+            prop->unk0D0 = ((float)sqrt(SQ(to.x - from.x) + SQ(to.y - from.y) + SQ(to.z - from.z)));
         }
     }
     if (!(g_gameFlags & 0x20000000)) {
@@ -1800,8 +1800,8 @@ void sub_20C300(Prop *prop, PropSetup *setup)
         prop->state = 0;
         prop->timer = 0.0f;
         prop->flags |= 4;
-        prop->unk25C = 1.0f;
-        prop->unk260 = 0.0f;
+        prop->useDistanceSq = 1.0f;
+        prop->useCosine = 0.0f;
         prop->unk0D0 = 0.0f;
         sub_966E0(prop->obj, 1, 0.0f);
         sub_A5CE0(prop, 2, sub_20BB70);

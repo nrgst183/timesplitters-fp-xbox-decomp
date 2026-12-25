@@ -114,31 +114,6 @@ void sub_2D2BC0(int flags)
     dword_78AD24 |= flags;
 }
 
-int sub_2D2BE0(int unused, int rules)
-{
-    int flags = 0;
-
-    if (byte_7DE455 != 10)
-        flags = 0x20000;
-    if (dword_4D1F78[rules].unk10 == 0)
-        flags |= 0x2000000;
-    return flags;
-}
-
-int sub_2D2C10(void)
-{
-    if (dword_78AD2C == 6 || dword_78AD2C == 7)
-        return gameModeGetDef(dword_78AD40)->kind;
-    return dword_78AD58.rules;
-}
-
-int sub_2D2C40(void)
-{
-    if (dword_78AD2C == 6 || dword_78AD2C == 7)
-        return gameModeGetDef(dword_78AD40)->stage;
-    return dword_78AD58.stage;
-}
-
 void sub_2D38C0(void)
 {
     int old = dword_78AD2C;
@@ -268,23 +243,18 @@ void sub_2D5F10(Menu *menu)
 }
 
 /* a kind of game was chosen: stage 27 is for the rules 16 and 17, 38 for all others */
-/* NONMATCHING: 1 instruction, movzx ecx, dl in the original and movzx ecx, cl here; mov dl, cl stands right in front of it, so both give the same.
-   Everything else is the same byte for byte. Differential test INCOMPLETE (seeds 1, 77, 5303: 5, 5 and 4 runs the same, none different, instruction limit) */
 void sub_2D6190(Menu *menu)
 {
     MenuItem *item = menu->list;
-    int id = item->id;
 
-    if (id < 20) {
-        unsigned char rules = item->id;
-
-        dword_78AD58.mode = dword_4D1F78[(unsigned char)id].mode;
-        dword_78AD58.rules = rules;
+    if (item->id < 20) {
+        dword_78AD58.rules = item->id;
+        dword_78AD58.mode = dword_4D1F78[dword_78AD58.rules].mode;
         if (dword_78AD58.stage == 38 || dword_78AD58.stage == 27)
             dword_78AD58.stage = item->id == 16 || item->id == 17 ? 27 : 38;
         if (!isNetKind()) {
             if (dword_78AD2C == 9) {
-                if (rules == 2)
+                if (dword_78AD58.rules == 2)
                     sub_2D4690();
                 else
                     sub_79B70(dword_7613E4, off_523800);

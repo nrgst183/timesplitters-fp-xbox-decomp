@@ -250,10 +250,35 @@ void sub_2196B0(Falling *thing)
     }
 }
 
+/* the lower and the upper corner of the box round a way */
+static __inline void lowerCorner(Vec3 *corner, Vec3 *from, Vec3 *way)
+{
+    int i;
+
+    for (i = 0; i < 3; i++)
+        if ((&from->x)[i] < (&from->x)[i] + (&way->x)[i])
+            (&corner->x)[i] = (&from->x)[i];
+        else
+            (&corner->x)[i] = (&from->x)[i] + (&way->x)[i];
+}
+
+static __inline void upperCorner(Vec3 *corner, Vec3 *from, Vec3 *way)
+{
+    int i;
+
+    for (i = 0; i < 3; i++)
+        if ((&from->x)[i] > (&from->x)[i] + (&way->x)[i])
+            (&corner->x)[i] = (&from->x)[i];
+        else
+            (&corner->x)[i] = (&from->x)[i] + (&way->x)[i];
+}
+
 #define TICK ((1.0f / dword_4E8CEC) * dword_4E794C)
 
-/* NONMATCHING: the original adds pos + step again after each comparison of the box, ours keeps the sum; difftest INCOMPLETE (seeds 1, 77, 5303: 200 runs the same,
-   none different, 52 to 54% of the code) */
+/* NONMATCHING: 38 of 248 instructions, 14 besides registers. Left: from 219d5c to 219da0 the original loads pos.x in front of the store of speed.y and multiplies speed.y by the tick,
+   ours loads it behind and multiplies the tick by speed.y; at 219de7, 219e41 and 219e57 ours copies pos.y and pos.z once more. lowerCorner and upperCorner are a guess, names and the
+   loop over the axes included: the original works pos + step out again behind each comparison; lines share the sum, and so does the same loop written in the case itself.
+   difftest INCOMPLETE (seeds 1, 77, 5303); 1,000 runs on made-up valid records, all of the code executed, are the same */
 /* one tick of it */
 void sub_219CA0(void)
 {
@@ -281,12 +306,8 @@ void sub_219CA0(void)
         step.x = TICK * dword_78D0E0.speed.x;
         step.y = TICK * dword_78D0E0.speed.y;
         step.z = TICK * dword_78D0E0.speed.z;
-        box[0].x = MIN(dword_78D0E0.pos.x, dword_78D0E0.pos.x + step.x);
-        box[0].y = MIN(dword_78D0E0.pos.y, dword_78D0E0.pos.y + step.y);
-        box[0].z = MIN(dword_78D0E0.pos.z, dword_78D0E0.pos.z + step.z);
-        box[1].x = MAX(dword_78D0E0.pos.x, dword_78D0E0.pos.x + step.x);
-        box[1].y = MAX(dword_78D0E0.pos.y, dword_78D0E0.pos.y + step.y);
-        box[1].z = MAX(dword_78D0E0.pos.z, dword_78D0E0.pos.z + step.z);
+        lowerCorner(&box[0], &dword_78D0E0.pos, &step);
+        upperCorner(&box[1], &dword_78D0E0.pos, &step);
         count = bgFindRooms(0, box, rooms, 10);
         for (i = 0; i < count; i++) {
             if (sub_88C60(rooms[i], &dword_78D0E0.pos, &step, 0, &hit, &normal, 0, 0x2000070, 0, 0)) {

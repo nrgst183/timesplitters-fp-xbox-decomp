@@ -734,9 +734,9 @@ void sub_37B3E0(Prop *prop)
         Vec3 dir, from;
 
         flyerGetPos(prop, &from);
-        dir.x = chr->target->chr->unkBB4.x - from.x;
-        dir.y = chr->target->chr->unkBB4.y - from.y;
-        dir.z = chr->target->chr->unkBB4.z - from.z;
+        dir.x = chr->target->chr->neckPos.x - from.x;
+        dir.y = chr->target->chr->neckPos.y - from.y;
+        dir.z = chr->target->chr->neckPos.z - from.z;
         sub_153CD0(&dir, &f->wantedPitch, &f->wantedYaw);
         f->wantedYaw -= prop->heading;
     }
@@ -1027,7 +1027,7 @@ void sub_37B720(Prop *prop)
         speed *= 3.0f;
         f->hurt = 0;
         sub_DAC00(prop);
-        height = prop->pos.y - chr->unkBFC;
+        height = prop->pos.y - chr->floorHeight;
         if (!(height <= 0.0f) && !(time <= 0.0f)) {
             f->dir.y -= (1.0f / dword_4E8CEC) * (height / time) * dword_4E794C;
             prop->pos.x += TICK * f->dir.x;
@@ -1035,7 +1035,7 @@ void sub_37B720(Prop *prop)
             prop->pos.z += TICK * f->dir.z;
         } else {
             sub_5F460(prop, 1888, 0.0f, 2.0f);
-            prop->pos.y = chr->unkBFC - prop->centre.y + prop->unk1C0.y;
+            prop->pos.y = chr->floorHeight - prop->centre.y + prop->unk1C0.y;
             prop->unk032 = 1;
             f->shotTime = 0.0f;
             chr->unkB30 = 0.0f;

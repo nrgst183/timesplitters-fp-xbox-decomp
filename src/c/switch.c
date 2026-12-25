@@ -41,8 +41,8 @@ void sub_B76B0(KeyedProp *k, int target)
         if (k->user->player->view) {
             UnitDef *def = sub_242C00(u->type);
             float fov = def->fov > 0.0f ? def->fov : viewGetFov(k->user->player->view);
-            k->user->player->view->unk388 = fov;
-            k->user->player->view->unk384 = fov;
+            k->user->player->view->wantedFov = fov;
+            k->user->player->view->fov = fov;
         }
     }
     chr->unkC14 = u->prop;
@@ -66,8 +66,8 @@ void sub_B7830(KeyedProp *k, int target)
                 k->user->player->unkF84 = 0;
                 if (k->user->player->view) {
                     sub_CBCF0(k->user->player->view, 0, k->user);
-                    k->user->player->view->unk388 = viewGetFov(k->user->player->view);
-                    k->user->player->view->unk384 = k->user->player->view->unk388;
+                    k->user->player->view->wantedFov = viewGetFov(k->user->player->view);
+                    k->user->player->view->fov = k->user->player->view->wantedFov;
                 }
                 chr->unk094 = k->weapon;
                 chr->unk098 = 0;
@@ -854,7 +854,7 @@ Prop *sub_B8FA0(SwitchSetup *setup)
         k->holdOn = setup->holdOn;
         k->holdOff = setup->holdOff;
         k->list = setup->list;
-        p->unk25C = setup->range;
+        p->useDistanceSq = setup->range;
         k->unk48 = setup->range;
         k->current = -1;
         dword_732D48++;

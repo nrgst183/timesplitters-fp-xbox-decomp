@@ -20,7 +20,7 @@
 #include "worldcalls.h"
 #include "contact.h"
 
-typedef struct SlotSrc { int id, unk04; float seconds; int unk0C, unk10, unk14; } SlotSrc;
+typedef struct AlarmSetup { int id, filter; float seconds; int alarms, setOffBy, flags; } AlarmSetup;  /* an alarm of a level, 0x9C of LevelSetup: sub_25F9C0 makes an AlarmState of it. Was SlotSrc */
 
 
 int  sub_1B7E30(Gun *);
@@ -246,7 +246,7 @@ int sub_258CE0(Player *player, Vec3 *move, float *forward, float ahead, MoveHit 
 {
     int result = 0;
 
-    if ((piece->unk04 & 0x20) && !(g_gameFlags & 0x200) && ahead > 0.02f && player->unk084 + player->unk0AC >= piece->a.y
+    if ((piece->unk04 & 0x20) && !(g_gameFlags & 0x200) && ahead > 0.02f && player->crouchHeight + player->unk0AC >= piece->a.y
         && piece->b.y > player->unk0B4.y && forward[1] * hit->t + forward[0] * hit->x < -0.866f) {
         float x = player->unk0C0, z = player->unk0C8;
         float square = z * z + x * x;
@@ -374,14 +374,14 @@ void sub_258F50(Vec3 *move, int b, float side, float *aside, float *forward, flo
         move->y -= dword_4E794C * 0.02f;
         height = move->y;
         if (!chr->unkC00 || !(chr->unkC00->unk08 & 0x2000))
-            sub_D9230(dword_7B0C7C->num, move, &dword_7B0C7C->unk100);
+            sub_D9230(dword_7B0C7C->num, move, &dword_7B0C7C->yaw);
         height -= move->y;
-        before = chr->unkBFC;
+        before = chr->floorHeight;
         if (dword_7B0C7C->flags & 0x10)
-            hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C,
+            hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist,
                             dword_7B0C7C->unk0A0, (int)&store, 1, 0);
         else
-            hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->unk094 + dword_7B0C7C->unk08C,
+            hit = sub_C5B50(dword_7B0C7C->num, &dword_7B0C7C->place, move, dword_7B0C7C->wantedEyeHeight + dword_7B0C7C->eyeDist,
                             dword_7B0C7C->unk0A0, (int)&store, 1, 0);
         if (hit & 14) {
             Piece *piece = store.piece;
@@ -390,10 +390,10 @@ void sub_258F50(Vec3 *move, int b, float side, float *aside, float *forward, flo
                 hit |= sub_258CE0(dword_7B0C7C, move, forward, ahead, &store, piece);
         }
         if (dword_7B0C7C->state == 2) {
-            float step = (before - chr->unkBFC) - height;
+            float step = (before - chr->floorHeight) - height;
 
             if (absFloat(step) <= 1.01f) {
-                move->y = chr->unkBFC;
+                move->y = chr->floorHeight;
                 F32(dword_7B0C7C, 0x9C) = step + F32(dword_7B0C7C, 0x9C);
                 hit |= 1;
             }
@@ -420,8 +420,8 @@ void sub_258F50(Vec3 *move, int b, float side, float *aside, float *forward, flo
             F32(dword_7B0C7C, 0x98) += chr->unkB1C * dword_4E794C * 0.4f;
             if (F32(dword_7B0C7C, 0x98) > 0.0f)
                 F32(dword_7B0C7C, 0x98) = 0.0f;
-            if (F32(dword_7B0C7C, 0x98) + dword_7B0C7C->unk090 < 0.5f)
-                F32(dword_7B0C7C, 0x98) = 0.5f - dword_7B0C7C->unk090;
+            if (F32(dword_7B0C7C, 0x98) + dword_7B0C7C->eyeHeight < 0.5f)
+                F32(dword_7B0C7C, 0x98) = 0.5f - dword_7B0C7C->eyeHeight;
         } else if (F32(dword_7B0C7C, 0x98) > 0.0f) {
             F32(dword_7B0C7C, 0x98) -= dword_4E794C * 0.03f;
             if (F32(dword_7B0C7C, 0x98) < 0.0f)
@@ -431,7 +431,7 @@ void sub_258F50(Vec3 *move, int b, float side, float *aside, float *forward, flo
     dword_7B0C7C->unk0A8 = move->x;
     dword_7B0C7C->unk0AC = move->y;
     dword_7B0C7C->unk0B0 = move->z;
-    sub_D1E20(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + F32(dword_7B0C7C, 0x98) + dword_7B0C7C->unk090, dword_7B0C7C->unk0B0);
+    sub_D1E20(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + F32(dword_7B0C7C, 0x98) + dword_7B0C7C->eyeHeight, dword_7B0C7C->unk0B0);
     chr->flags24 = chr->flags24 & ~8 | 1;
 }
 
@@ -531,15 +531,15 @@ void sub_25A570(int player, Camera *camera)
         switch (player) {
         case 0:
             sub_55D90(camera, 0, 0, dword_4E8CF0 - 1, halfH - 1);
-            g_players[n].view->unk384 = 45.0f;
+            g_players[n].view->fov = 45.0f;
             break;
         case 1:
             sub_55D90(camera, 0, halfH, halfW - 1, dword_4E8CF4 - 1);
-            g_players[n].view->unk384 = 55.0f;
+            g_players[n].view->fov = 55.0f;
             break;
         case 2:
             sub_55D90(camera, halfW, halfH, dword_4E8CF0 - 1, dword_4E8CF4 - 1);
-            g_players[n].view->unk384 = 55.0f;
+            g_players[n].view->fov = 55.0f;
             break;
         }
         break;
@@ -582,10 +582,10 @@ int sub_25B7B0(Prop *prop, int unused, int unused2, float range)
         v[0].y = prop->centre.y + prop->pos.y;
         v[0].z = prop->centre.z + prop->pos.z;
         if (prop->kind == 8) {
-                        v[1].x = prop->chr->unkBB4.x;
-            v[1].y = prop->chr->unkBB4.y;
+                        v[1].x = prop->chr->neckPos.x;
+            v[1].y = prop->chr->neckPos.y;
             n = 2;
-            v[1].z = prop->chr->unkBB4.z;
+            v[1].z = prop->chr->neckPos.z;
         }
         r2 = range * range;
         do {
@@ -635,15 +635,15 @@ void sub_25C440(int n, int node, int flags, int back, int draw)
     if (sub_246EA0() == player->prop)
         sub_246E40();
     sub_2488D0();
-    sub_D6F60(chr, node, flags, player->unk100);
+    sub_D6F60(chr, node, flags, player->yaw);
     if (back || (dword_79094C == 4 && byte_7DE455 == 10 && g_numPlayers > 1 && (g_gameFlags & 0x200))) {
         playerSetState(player, 2);
         if (player->view->flags & 0x10000)
             player->view->flags &= ~0x10000;
         sub_CBCF0(player->view, 0, player->prop);
     }
-    player->view->unk384 = viewGetFov(dword_7B0CC0);
-    player->view->unk388 = player->view->unk384;
+    player->view->fov = viewGetFov(dword_7B0CC0);
+    player->view->wantedFov = player->view->fov;
     if (draw) {
         sub_1B66A0();
         sub_1B6650(chr);
@@ -677,7 +677,7 @@ void sub_25F320(Prop *p)
 {
     Chr *c = p->chr;
     ChrDef *r = c->def;
-    LevelSlot *s;
+    AlarmState *s;
     if (r->unk6C && r->unk6C == sub_163830) {
         s = &dword_78B2E0[sub_25FA10(r->unk38)];
         if (s->prop && s->prop->kind == 8)
@@ -712,18 +712,18 @@ void sub_25F630(int n)
     sub_25F520(n);
 }
 
-void sub_25F9C0(SlotSrc *src)
+void sub_25F9C0(AlarmSetup *src)
 {
     if (dword_78B520 < 18) {
-        LevelSlot *s = &dword_78B2E0[dword_78B520];
+        AlarmState *s = &dword_78B2E0[dword_78B520];
         s->id = src->id;
-        s->unk04 = src->unk0C;
-        s->unk08 = src->unk10;
+        s->alarms = src->alarms;
+        s->setOffBy = src->setOffBy;
         s->seconds = src->seconds;
-        s->flags = src->unk14;
+        s->flags = src->flags;
         s->prop = 0;
         s->state = 0;
-        s->unk18 = 0;
+        s->time = 0;
         dword_78B520++;
     }
 }

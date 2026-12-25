@@ -109,7 +109,7 @@ static __forceinline void placeOnFloor(Prop *prop)
 {
     Chr *chr = prop->chr;
 
-    chr->unkBFC = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+    chr->floorHeight = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
     prop->roomNum = sub_C3C50(&prop->pos, 0.1f, 0.1f);
     chr->node = sub_9BCF0(&prop->pos, 0.0f);
 }
@@ -500,17 +500,17 @@ void sub_27C4A0(void)
 void sub_27C8C0(Chr *chr)
 {
     Prop *prop = chr->prop;
-    int ticks = dword_7DE318 - chr->unkA84;
+    int ticks = dword_7DE318 - chr->campTick;
     if (ticks < 1)
         return;
-    chr->unkA80 += (1.0f / dword_4E8CEC) * dword_4E794C;
-    if (SQ(prop->pos.x - chr->unkA74.x) + SQ(prop->pos.y - chr->unkA74.y) + SQ(prop->pos.z - chr->unkA74.z) > 36.0f || ticks > dword_4E794C) {
-        chr->unkA80 = 0.0f;
-        chr->unkA74.x = prop->pos.x;
-        chr->unkA74.y = prop->pos.y;
-        chr->unkA74.z = prop->pos.z;
+    chr->campTime += (1.0f / dword_4E8CEC) * dword_4E794C;
+    if (SQ(prop->pos.x - chr->campPos.x) + SQ(prop->pos.y - chr->campPos.y) + SQ(prop->pos.z - chr->campPos.z) > 36.0f || ticks > dword_4E794C) {
+        chr->campTime = 0.0f;
+        chr->campPos.x = prop->pos.x;
+        chr->campPos.y = prop->pos.y;
+        chr->campPos.z = prop->pos.z;
     }
-    chr->unkA84 = dword_7DE318;
+    chr->campTick = dword_7DE318;
 }
 
 /* stand about */
@@ -677,9 +677,9 @@ void sub_27EFB0(Prop *prop)
     if (chr->unkB38 < 0.75f)
         return;
     least = chr->flags2C & 8 ? 0.45f : 0.05f;
-    x = prop->pos.x - chr->unkBA0.x;
-    y = prop->pos.y - chr->unkBA0.y;
-    z = prop->pos.z - chr->unkBA0.z;
+    x = prop->pos.x - chr->progressPos.x;
+    y = prop->pos.y - chr->progressPos.y;
+    z = prop->pos.z - chr->progressPos.z;
     dist = (z * z) + (y * y) + (x * x);
     if (modelMainAnimHasFlags(prop, 0x200) && (!animStateIsBlending(prop->obj) || modelBlendAnimHasFlags(prop, 0x200))
         && !(chr->flags2C & 0x10000) && (dist < least * least || sub_160C60(prop))) {
@@ -689,9 +689,9 @@ void sub_27EFB0(Prop *prop)
             chr->flags28 |= 1;
     }
     chr->unkB38 = 0.0f;
-    chr->unkBA0.x = prop->pos.x;
-    chr->unkBA0.y = prop->pos.y;
-    chr->unkBA0.z = prop->pos.z;
+    chr->progressPos.x = prop->pos.x;
+    chr->progressPos.y = prop->pos.y;
+    chr->progressPos.z = prop->pos.z;
 }
 
 #define TICK ((1.0f / dword_4E8CEC) * dword_4E794C)

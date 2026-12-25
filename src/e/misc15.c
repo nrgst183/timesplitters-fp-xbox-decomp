@@ -8,6 +8,9 @@
 #include "level.h"
 #include "chrcalls.h"
 #include "system.h"
+#include "boxTree.h"
+
+ASSERT_SIZE(BspItem, 0x1C);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -15,12 +18,6 @@
 extern float dword_4E7C08[];        /* by the number of rows */
 
 int pointInBox(float *p, float *min, float *max);
-
-/* something in the tree, with its box */
-typedef struct BspItem {
-    unsigned short index;
-    float min[3], max[3];   /* 0x04 */
-} BspItem;                  /* 0x1C */
 
 /* node while the tree is being made */
 typedef struct BspNode {

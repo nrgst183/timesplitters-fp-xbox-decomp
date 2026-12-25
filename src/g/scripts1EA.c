@@ -177,7 +177,8 @@ extern struct { int model; unsigned int id; } dword_4FFE00[10];
 void  sub_363B20(void);
 extern float dword_500088, dword_50008C, dword_500090, dword_500094, dword_500098, dword_50009C, dword_5000A0, dword_5000A4, dword_5000A8,
              dword_5000AC, dword_5000B0, dword_5000B4, dword_5000B8, dword_5000BC;
-#define WRAP(a) ((a) - (float)floor(((a) - -180.0f) * (1.0f / 360.0f)) * 360.0f)
+#define DIFFERENCE(a, b) ((a) - (b))
+#define WRAP(a) ((a) - (((float)floor(((a) - -180.0f) * (1.0f / 360.0f))) * 360.0f))
 #define LIMIT(x, lo, hi) (MIN(hi, x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
 #define HANGER unk_78F000
 
@@ -1429,7 +1430,7 @@ void sub_1F3400(Prop *prop)
                 shot = sub_EA9C0(39, &at, &to, 1.0f, prop, 0, 6, 0, prop->roomNum, 0, -1, 0.0f);
                 soundPlayAt(3176, &at);
                 if (shot && aim) {
-                    FIELD(Prop *, shot, 0x19C) = aim;
+                    shot->goal = aim;
                     shot->flags |= 0x2000;
                     if ((int)popCount(data->unkC8) > 2)
                         shot->flags &= ~0x400000;
@@ -4291,8 +4292,10 @@ static __forceinline float limited(float x, float lo, float hi)
 }
 
 /* the helicopter in front of the silo (guess): follows a player, swings and fires from two pods in turn.
-   NONMATCHING: 19 instructions, size exact: at 1EEF95, 1EF04B and 1EF0A4 a few instructions stand one to three places away; at 1EF1D7 and 1EF1F5 the time and the thrust
-   (z and x) are multiplied the other way round, the same product (only which of two NaNs stays could differ).
+   NONMATCHING: 7 instructions, size exact: at 1EF1D7 and 1EF1F5 the time and the thrust (z and x) are multiplied the other way round,
+   the same product (only which of two NaNs stays could differ).
+   DIFFERENCE, the brackets of WRAP and those round the products of turn and tilt (as nod has them) are guesses: without them instructions at 1EEF95, 1EF04B and 1EF0AE stand
+   elsewhere. With the three axes of the thrust written out in place of vecScaleBy, 1EF1D7 and 1EF1F5 come right and the place of x, at 1EF244, is turned.
    Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303); 300 runs on made-up valid records the same, 12 of 12 mistakes planted in the damping and the motion seen */
 void sub_1EEBD0(Prop *prop)
 {
@@ -4304,10 +4307,10 @@ void sub_1EEBD0(Prop *prop)
     down.x = 0.0f;
     down.y = -0.979796f;
     down.z = -0.2f;
-    if (byte_7DE455 == 10 && g_numPlayers > 1 && FIELD(float, &g_players[0], 0xA8) > FIELD(float, &g_players[1], 0xA8))
+    if (byte_7DE455 == 10 && g_numPlayers > 1 && g_players[0].place.x > g_players[1].place.x)
         who = 1;
     if (!HANGER.unk4C) {
-        if (FIELD(float, &g_players[who], 0xA8) > dword_500088)
+        if (g_players[who].place.x > dword_500088)
             return;
         HANGER.unk4C = 1;
         g_players[0].target = prop;
@@ -4327,7 +4330,7 @@ void sub_1EEBD0(Prop *prop)
     pos.z -= down.z * 0.3f;
     emitterSetPos(HANGER.emitter, &pos);
     emitterSetRot(HANGER.emitter, &down);
-    thrust = (syncRand() * 2.3283064e-10f) * 6.0f - 3.0f + 9.8f;
+    thrust = randomFloat() * 6.0f - 3.0f + 9.8f;
     if (prop->health < 0.0f) {
         thrust *= 4.0f;
         sub_10EB10(HANGER.emitter, 12.0f, 4.0f);
@@ -4345,15 +4348,15 @@ void sub_1EEBD0(Prop *prop)
     dy = goal.y - HANGER.pos.y;
     dz = goal.z - HANGER.pos.z;
     yaw = (float)atan2(g_players[who].unk0B4.x - HANGER.pos.x, g_players[who].unk0B4.z - HANGER.pos.z) * 57.295776f;
-    pitch = (((float *)&m)[8] * dx + ((float *)&m)[9] * dy + ((float *)&m)[10] * dz) * dword_500098;
+    pitch = (m.m[2][0] * dx + m.m[2][1] * dy + m.m[2][2] * dz) * dword_500098;
     yaw = limited(yaw, 90.0f - dword_5000B8, dword_5000B8 + 90.0f);
-    nod = prop->unk0C0 - pitch;
-    roll = 0.0f - (((float *)&m)[0] * dx + ((float *)&m)[1] * dy + ((float *)&m)[2] * dz) * dword_50009C;
+    nod = DIFFERENCE(prop->unk0C0, pitch);
+    roll = 0.0f - (m.m[0][0] * dx + m.m[0][1] * dy + m.m[0][2] * dz) * dword_50009C;
     prop->unk0E0 -= (WRAP(nod) * (1.0f / dword_4E8CEC) * dword_4E794C) * dword_5000A0;
-    turn = prop->heading - yaw;
-    prop->unk0E4 -= WRAP(turn) * (1.0f / dword_4E8CEC) * dword_5000A4 * dword_4E794C;
-    tilt = prop->unk0C8 - roll;
-    prop->unk0E8 -= WRAP(tilt) * (1.0f / dword_4E8CEC) * dword_5000A8 * dword_4E794C;
+    turn = DIFFERENCE(prop->heading, yaw);
+    prop->unk0E4 -= (WRAP(turn) * (1.0f / dword_4E8CEC) * dword_5000A4) * dword_4E794C;
+    tilt = DIFFERENCE(prop->unk0C8, roll);
+    prop->unk0E8 -= (WRAP(tilt) * (1.0f / dword_4E8CEC) * dword_5000A8) * dword_4E794C;
     for (i = 0; i < dword_4E7944; i++) {
         float x = HANGER.speed.x * dword_5000AC;
         float y = HANGER.speed.y * dword_5000AC;
@@ -4428,7 +4431,7 @@ void sub_1EEBD0(Prop *prop)
         }
         soundPlayAt(915, &prop->pos);
         HANGER.nextPod = 1 - HANGER.nextPod;
-        HANGER.reload += (syncRand() * 2.3283064e-10f) * dword_50008C + dword_500090;
+        HANGER.reload += randomFloat() * dword_50008C + dword_500090;
     }
     sub_468A0(&prop->sound22C, sub_A5A60(prop), 916, 1.2f, 50.0f, 1.0f, 0);
 }

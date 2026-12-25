@@ -418,7 +418,7 @@ void sub_C4560(int num, ChrMove *m)
         Chr *chr = &g_chrs[num];
         m->num = num;
         m->room = chr->prop->roomNum;
-        m->floor = chr->unkBFC;
+        m->floor = chr->floorHeight;
         m->wall = chr->unkC00;
         m->touched = S32(chr, 0xC1C);
         m->who = S32(chr, 0xC20);
@@ -448,7 +448,7 @@ int sub_C45F0(Chr *chr)
             at.x += i * 0.2f;
             at.z += j * 0.2f;
             dword_733084 = 1;
-            y = sub_C3E60(&at, dword_53A3C8[S16(chr, 0x48)].unk1C, 0.0f, 0, 0, 0);
+            y = sub_C3E60(&at, dword_53A3C8[chr->type48].unk1C, 0.0f, 0, 0, 0);
             dword_733084 = 0;
             if (y != NOTHING)
                 return 0;
@@ -769,7 +769,7 @@ int sub_C53F0(int num, Vec3 *from, Vec3 *to, float height, float radius, Vec3 *s
     sub_C4560(num, &m);
     result = sub_C5310(&m, from, to, height, radius, slide, hit, store, flags, a, b);
     if (num != -1) {
-        chr->unkBFC = m.floor;
+        chr->floorHeight = m.floor;
         chr->unkC00 = m.wall;
         S32(chr, 0xC1C) = m.touched;
         S32(chr, 0xC20) = m.who;
@@ -895,7 +895,7 @@ int sub_C5A90(int num, Vec3 *from, Vec3 *to, float height, float radius, MoveHit
     result = sub_C54A0(&m, from, to, height, radius, hit, store, flags, a, b);
     if (num != -1 && store) {
         Chr *chr = &g_chrs[num];
-        chr->unkBFC = m.floor;
+        chr->floorHeight = m.floor;
         chr->unkC00 = m.wall;
         S32(chr, 0xC1C) = m.touched;
         S32(chr, 0xC20) = m.who;

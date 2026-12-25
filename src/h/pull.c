@@ -213,7 +213,7 @@ static int sub_34E6B0(Prop *prop, Player *player)
     to.y = way.y * 50.0f + from.y;
     to.z = way.z * 50.0f + from.z;
     for (i = 0; i < model[0]; i++) {
-        if (FIELD(int *, obj->bones, 0x5C)[i] == 4 && !(chr->unkBE8 & 0x40)) {
+        if (FIELD(int *, obj->bones, 0x5C)[i] == 4 && !(chr->limbsOff & 0x40)) {
             char *capsule = (char *)parts[i].box2;
 
             if (capsule) {

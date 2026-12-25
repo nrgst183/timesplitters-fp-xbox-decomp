@@ -335,9 +335,9 @@ static void sub_284070(Vec3 *out, Prop *prop)
         out->z *= scale;
     }
     target = chr->target->chr;
-    z = prop->pos.z - target->unkBB4.z;
-    y = prop->pos.y - target->unkBB4.y;
-    x = prop->pos.x - target->unkBB4.x;
+    z = prop->pos.z - target->neckPos.z;
+    y = prop->pos.y - target->neckPos.y;
+    x = prop->pos.x - target->neckPos.x;
     length = (float)sqrt(x * x + y * y + z * z) + 10.0f;
     out->x *= length;
     out->y *= length;
@@ -546,9 +546,9 @@ static __forceinline int hasArrived(Prop *prop, Chr *chr)
 #define AHEAD(d) ((((chr->unkAF4 > 10.0f ? 1.5f : 1.0f) * 1.7f) * clamp(chr->unkB30 * 0.625f, 0.0f, 1.0f)) * (d))
 
 #define TO_TARGET(d, who) { \
-    d.x = (who)->chr->unkBB4.x - prop->pos.x; \
-    d.y = (who)->chr->unkBB4.y - prop->pos.y; \
-    d.z = (who)->chr->unkBB4.z - prop->pos.z; \
+    d.x = (who)->chr->neckPos.x - prop->pos.x; \
+    d.y = (who)->chr->neckPos.y - prop->pos.y; \
+    d.z = (who)->chr->neckPos.z - prop->pos.z; \
     d.y -= 1.298f; \
 }
 
@@ -756,9 +756,9 @@ void sub_284A00(Prop *prop)
                 dir.y = scale * dir.y;
                 dir.z = scale * dir.z;
             }
-            at.x = chr->target->chr->unkBB4.x;
-            at.y = chr->target->chr->unkBB4.y;
-            at.z = chr->target->chr->unkBB4.z;
+            at.x = chr->target->chr->neckPos.x;
+            at.y = chr->target->chr->neckPos.y;
+            at.z = chr->target->chr->neckPos.z;
             at.x += AHEAD(dir.x);
             at.y += AHEAD(dir.y);
             at.z += AHEAD(dir.z);

@@ -27,9 +27,10 @@ extern float dword_783CD0, dword_783F24;        /* its size */
 extern float dword_783DC8, dword_783DD0;
 static struct { float cellW, cellH, inverseW, inverseH; } dword_762D58; /* kept while a tile is drawn in a menu */
 
-/* a cell of the map to a place on the screen */
-#define SCREEN_X(x) ((((x) - dword_783DD8) * dword_783F2C) + dword_783EE0)
-#define SCREEN_Y(y) ((((y) - dword_783CC0) * dword_783F28) + dword_783DC4)
+/* a cell of the map to a place on the screen; the cast is a guess, only sub_30B560 shows it:
+   without the cast and its brackets a few instructions round 0x30B679 and 0x30B768 stand at other places */
+#define SCREEN_X(x) (((float)(((x) - dword_783DD8) * dword_783F2C)) + dword_783EE0)
+#define SCREEN_Y(y) (((float)(((y) - dword_783CC0) * dword_783F28)) + dword_783DC4)
 
 #define SWAP_COLOUR(c) (((((c) << 16) | ((c) & 0xFF00)) << 8) | ((((c) & 0xFF0000) | ((c) >> 16)) >> 8))
 
@@ -555,7 +556,7 @@ static __inline int buttonOn(MenuButton *button)
 
 /* one of the four buttons with its text.
    NONMATCHING: registers: the original keeps the text on the stack and the flag for the scale in ebp.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (6% of the code reached) */
+   Differential test, 6% of the code reached: INCOMPLETE with seeds 1 and 77, none different; DIFFERENT with 5303 in one run of 128 (126), a limit of the tester: made-up code behind 0x81980 writes into the frame of its caller, where only the original keeps the text */
 static void sub_30AEA0(Menu *menu, int button, int y, int x, int textX, int mode)
 {
     int scaled = 0;
@@ -575,8 +576,8 @@ static void sub_30AEA0(Menu *menu, int button, int y, int x, int textX, int mode
             sub_81980(x, y, button, text && lit);
             if (text && lit) {
                 int at = textX;
-                int align = dword_7E7260;
                 int layout = dword_7844A8->unk00228;
+                int align = dword_7E7260;
                 int font = textSetFont(18);
                 int old = sub_3FA80(0);
                 int right = 0;
@@ -705,9 +706,7 @@ void sub_30B480(Menu *menu)
 
 #define MAP_LINE(x0, y0, x1, y1, colour) sub_1AFA0(SCREEN_X(x0), SCREEN_Y(y0), SCREEN_X(x1), SCREEN_Y(y1), colour)
 
-/* the frame that is drawn with the cursor to select tiles.
-   NONMATCHING: places of a few instructions round x87 additions; same constants and calls.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (invalid memory) */
+/* the frame that is drawn with the cursor to select tiles */
 void sub_30B560(void)
 {
     unsigned int colour = byte_7BA034 | 0x7F7F0000;

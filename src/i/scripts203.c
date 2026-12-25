@@ -1640,7 +1640,7 @@ void sub_206090(Prop *prop)
             dword_7B0C7C->unk0A8 -= prev.x;
             dword_7B0C7C->unk0AC -= prev.y;
             dword_7B0C7C->unk0B0 -= prev.z;
-            sub_D1E20(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + F32(dword_7B0C7C, 0x98) + dword_7B0C7C->unk090, dword_7B0C7C->unk0B0);
+            sub_D1E20(dword_7B0C7C, dword_7B0C7C->unk0A8, dword_7B0C7C->unk0AC + F32(dword_7B0C7C, 0x98) + dword_7B0C7C->eyeHeight, dword_7B0C7C->unk0B0);
             if (RANDOM < (1.0f / dword_4E8CEC) * dword_4E794C * 7.0f)
                 sub_217B0(1249 + (syncRand() & 3), sub_A5A60(prop));
         }

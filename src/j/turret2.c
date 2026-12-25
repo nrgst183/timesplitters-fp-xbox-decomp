@@ -577,7 +577,11 @@ void sub_24ABA0(void)
                     int here = turretPlayers();
 
                     if (dword_79094C == 1) {
-                        if (here || (target = sub_15BA10('VNMN'), away = 0, !target) || !turretRoom(target->roomNum))
+                        if (!here) {
+                            target = sub_15BA10('VNMN');
+                            away = 0;
+                        }
+                        if (!target || !turretRoom(target->roomNum))
                             target = g_players->prop;
                         if (!target || !turretRoom(target->roomNum))
                             target = sub_15BA10('JBTH');

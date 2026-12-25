@@ -119,8 +119,7 @@ extern int   dword_5237C4[7];                   /* the lines of the third list: 
 extern short word_5201D8[7];                    /* texts, */
 extern char *off_52378C[7][2];                  /* and what stands at the right */
 void  sub_2C00F0(BotSlot *slots);
-#define SETUP_UNK94 S32(&dword_78AD58, 0x94)
-int sub_2D2C10(void), sub_2D2C40(void);
+#define SETUP_UNK94 dword_78AD58.unk94
 void sub_2CB210(void), debugNull();
 extern int dword_78AD50, dword_78AD3C;
 extern int dword_5246E4;                        /* the recorded game that is shown next, 1 to 5 */
@@ -2263,7 +2262,7 @@ static void sub_2C4210(int player)
 
     if (prop && prop->kind == 8 && !(prop->flags & 0x80000000) && prop->data != (void *)-1 && prop->data) {
         Chr *chr = prop->chr;
-        Prop *held = chr->unkBC4;
+        Prop *held = chr->hat;
         int i;
 
         if (prop->chr->type48 == 160)
@@ -2278,7 +2277,7 @@ static void sub_2C4210(int player)
         }
         if (held) {
             propFree(held);
-            prop->chr->unkBC4 = 0;
+            prop->chr->hat = 0;
         }
         propFree(prop);
         dword_78A140[player].prop = 0;
@@ -2412,7 +2411,7 @@ static void sub_2C44D0(Menu *menu)
     matMul(dword_7B0CC0->mtx20C, dword_7B0CC0->mtx208, dword_7B0CC0->mtx204);
     sub_1C5D0((Mtx *)dword_7B0CC0->mtx204);
     sub_1C6F0((Mtx *)dword_7B0CC0->mtx208);
-    dword_7B0CC0->unk268 = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->unk384) * ((float)dword_7E71C8->height / (float)dword_4E8CF4);
+    dword_7B0CC0->unk268 = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->fov) * ((float)dword_7E71C8->height / (float)dword_4E8CF4);
 }
 
 /* draws the character */
@@ -2501,7 +2500,7 @@ static void sub_2C49B0(int x0, int y0, int x1, int y1, Prop *prop)
         matPerspective(dword_7B0CC0->mtx204, ASPECT * dword_7E71C8->width / dword_7E71C8->height, 60.0f * 0.017453292f, dword_4DCB08, dword_4DCB0C);
         matMul(dword_7B0CC0->mtx20C, dword_7B0CC0->mtx208, dword_7B0CC0->mtx204);
         sub_1C5D0((Mtx *)dword_7B0CC0->mtx204);
-        dword_7B0CC0->unk268 = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->unk384) * ((float)dword_7E71C8->height / (float)dword_4E8CF4);
+        dword_7B0CC0->unk268 = (viewGetFov(dword_7B0CC0) / dword_7B0CC0->fov) * ((float)dword_7E71C8->height / (float)dword_4E8CF4);
         prop->room |= 1;
         sub_A1DC0(prop);
         sub_A1B80(prop);
@@ -4124,9 +4123,8 @@ void sub_2CA330(Menu *menu)
         sub_79B70(dword_7613E4, off_523890);
 }
 
-/* an arcade stage: its name and its picture
-   NONMATCHING: xmm0, xmm1 and xmm2 exchanged in the sum for the width of the text, 15 of 160 instructions.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE (nothing reached) */
+/* an arcade stage: its name and its picture. The Rect for the two edges of the picture is a guess, after picture.x0 in sub_2CA9F0;
+   with two plain floats 15 of 160 instructions differ (xmm0, xmm1 and xmm2 exchanged); also when the left edge is worked out from the right one in this text: 15 of 657 bytes */
 void sub_2CA3B0(Menu *menu, MenuItem *item, Rect *rect)
 {
     int id = item->id;
@@ -4136,8 +4134,9 @@ void sub_2CA3B0(Menu *menu, MenuItem *item, Rect *rect)
     int y = (int)(height * 0.37f + rect->y0);
     unsigned int colour = ((unsigned int)(((light * 64.0f) + 64.0f) * menu->alpha) & 0xFF) | 0x64646400;
     int text = dword_4D2388[id].name;
-    float right, width;
+    float width;
     float scale;
+    Rect place;     /* of the picture, only its two sides */
 
     if (dword_4D2388[id].unk0C[0] != -1 && dword_79094C > 100) {
         if (item->id == 16)
@@ -4147,8 +4146,9 @@ void sub_2CA3B0(Menu *menu, MenuItem *item, Rect *rect)
         DRAW_LINE_PICTURE(dword_4D2388[id].unk0C[0]);
     }
     scale = dword_7BA038;
-    right = rect->x1 - scale * 5.0f - dword_4C0460 * height * 1.3333334f;
-    width = right - rect->x0 - menu->style->unk1C * scale * 2.0f;
+    place.x1 = rect->x1 - scale * 5.0f;
+    place.x0 = place.x1 - dword_4C0460 * height * 1.3333334f;
+    width = place.x0 - rect->x0 - menu->style->unk1C * scale * 2.0f;
     textSetFont(menu->style->font);
     sub_41DC0((float)x, (float)y, textToUpper(textWrap(sub_3D7B0(text), width)), colour);
 }
@@ -4504,6 +4504,31 @@ void sub_2CB700(Menu *menu)
     }
 }
 
+int sub_2D2BE0(int unused, int rules)
+{
+    int flags = 0;
+
+    if (byte_7DE455 != 10)
+        flags = 0x20000;
+    if (dword_4D1F78[rules].unk10 == 0)
+        flags |= 0x2000000;
+    return flags;
+}
+
+int sub_2D2C10(void)
+{
+    if (dword_78AD2C == 6 || dword_78AD2C == 7)
+        return gameModeGetDef(dword_78AD40)->kind;
+    return dword_78AD58.rules;
+}
+
+int sub_2D2C40(void)
+{
+    if (dword_78AD2C == 6 || dword_78AD2C == 7)
+        return gameModeGetDef(dword_78AD40)->stage;
+    return dword_78AD58.stage;
+}
+
 /* the characters for players without a choice of their own */
 static __inline ChrSet *levelChrs(void)
 {
@@ -4529,8 +4554,7 @@ static __inline int usesHandicap(void)
 }
 
 /* fills in the game that is being set up, by the kind of game.
-   NONMATCHING: registers of mode, rules and flags round the switch over the mode (the original reads mode and flags again, ours keeps them); the rest is the
-   same. Differential test: INCOMPLETE (instruction limit, 1 to 9% reached, none different), seeds 1, 77, 5303 */
+   NONMATCHING: hasGoals compares the mode as a number of four bytes, the original the byte (2d3300 to 2d3326); three fillers follow from that. Differential test: INCOMPLETE (instruction limit, 1 to 9% reached, none different), seeds 1, 77, 5303 */
 void sub_2D2C70(void)
 {
     int   teams[16];
@@ -4635,10 +4659,10 @@ void sub_2D2C70(void)
         dword_78AD58.mode = dword_4D1F78[dword_78AD58.rules].mode;
         dword_78AD58.difficulty = def->difficulty;
         dword_78AD58.flags = (dword_78AD2C == 7 ? 0x40 : 0x8000000) | def->gameFlags;
-        dword_78AD58.unk60 = S32(def, 0x90) * dword_4E8CEC;
-        dword_78AD58.unk68 = S32(def, 0x94);
-        dword_78AD58.unk64 = S32(def, 0x98);
-        dword_78AD58.unk74 = S32(def, 0x9C);
+        dword_78AD58.unk60 = def->seconds * dword_4E8CEC;
+        dword_78AD58.unk68 = def->unk94;
+        dword_78AD58.unk64 = def->unk98;
+        dword_78AD58.unk74 = def->unk9C;
         dword_78AD58.unk8C = 1.0f;
         dword_78AD58.stage = sub_2D2C40();
         dword_7613D0 = 0;
@@ -4770,15 +4794,15 @@ void sub_2D2C70(void)
                 if (dword_78AD2C == 9 && dword_78AD58.rules == 2)
                     dword_78AD58.chr[i] = 12;
                 else if (netIsActive()) {
-                    dword_78AD58.chr[i] = U8(&unk_777240[i], 0x104);
-                    if (sub_2BE270(U8(&unk_777240[i], 0x104)))
-                        dword_78AD58.unk44[i] = U8(&unk_777240[i], 0x105);
+                    dword_78AD58.chr[i] = unk_777240[i].unk104;
+                    if (sub_2BE270(unk_777240[i].unk104))
+                        dword_78AD58.unk44[i] = unk_777240[i].unk105;
                 } else {
                     PlayerSettings *settings = sub_69620(i);
 
-                    dword_78AD58.chr[i] = S32(settings, 0x60);
-                    if (sub_2BE270(S32(settings, 0x60)))
-                        dword_78AD58.unk44[i] = S32(settings, 0x64);
+                    dword_78AD58.chr[i] = settings->character;
+                    if (sub_2BE270(settings->character))
+                        dword_78AD58.unk44[i] = settings->variant;
                 }
                 dword_78AD58.team[i] = dword_78AD58.flags & 1 ? dword_78A0E0[i] + 1 : 0;
                 dword_78AD58.unk34[i] = 0;
@@ -4818,7 +4842,7 @@ void sub_2D2C70(void)
                         dword_78AD58.team[n] = bot->team % numTeams() + 1;
                     dword_78AD58.chr[n] = bot->chr;
                     dword_78AD58.unk44[n] = bot->unk18;
-                    dword_78AD58.unk34[n] = usesHandicap() ? (15 - S32(&dword_53A3C8[dword_78AD58.chr[n]], 0x14)) / 3 : bot->unk08;
+                    dword_78AD58.unk34[n] = usesHandicap() ? (15 - dword_53A3C8[dword_78AD58.chr[n]].unk14) / 3 : bot->unk08;
                     n++;
                 }
             }

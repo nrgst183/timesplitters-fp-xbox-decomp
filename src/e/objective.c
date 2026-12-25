@@ -119,7 +119,7 @@ void sub_160F80(Prop *prop, int hand, int kind)
         Prop *target;
 
         sub_1534E0(place, prop->pos.x, prop->pos.y, prop->pos.z, prop->heading * 0.017453292f);
-        matMul(m, prop->obj->mtx + prop->obj->bones->unk18 * 16, place);
+        matMul(m, prop->obj->mtx + prop->obj->bones->neck * 16, place);
         from.x = m[12];
         from.y = m[13];
         from.z = m[14];

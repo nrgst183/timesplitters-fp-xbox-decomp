@@ -702,14 +702,14 @@ void sub_2B0B80(void)
     if (chr && chr->target) {
         int flags = chr->prop->flags;
         chr->prop->flags &= ~0x60u;
-        from.x = chr->unkBB4.x;
-        from.y = chr->unkBB4.y;
-        from.z = chr->unkBB4.z;
+        from.x = chr->neckPos.x;
+        from.y = chr->neckPos.y;
+        from.z = chr->neckPos.z;
         switch (chr->target->kind) {
         case 8:
             other = chr->target->chr->index;
             dir.x = chr->target->pos.x - from.x;
-            dir.y = chr->target->chr->unkBB4.y - 0.2f - from.y;
+            dir.y = chr->target->chr->neckPos.y - 0.2f - from.y;
             dir.z = chr->target->pos.z - from.z;
             hit = sub_88C60(chr->prop->roomNum, &from, &dir, 0, 0, 0, 0, 0x2010270, 1, 0);
             break;
@@ -775,11 +775,11 @@ void sub_2B0B80(void)
             Prop *prop = g_chrs[best].prop;
             int flags = chr->prop->flags;
             chr->prop->flags &= ~0x60u;
-            from.x = chr->unkBB4.x;
-            from.y = chr->unkBB4.y;
-            from.z = chr->unkBB4.z;
+            from.x = chr->neckPos.x;
+            from.y = chr->neckPos.y;
+            from.z = chr->neckPos.z;
             dir.x = prop->pos.x - from.x;
-            dir.y = prop->chr->unkBB4.y - 0.2f - from.y;
+            dir.y = prop->chr->neckPos.y - 0.2f - from.y;
             dir.z = prop->pos.z - from.z;
             hit = sub_88C60(chr->prop->roomNum, &from, &dir, 0, 0, 0, 0, 0x2010070, 1, 0);
             if (hit == prop)
@@ -1115,7 +1115,7 @@ static Prop *sub_2B1BE0(Prop *prop)
     int i;
     for (i = 0; i < g_numPlayers; i++) {
         Chr *chr = &g_chrs[i];
-        if (chr->unkA80 > 4.0f && !(chr->fx.flags & 4)) {
+        if (chr->campTime > 4.0f && !(chr->fx.flags & 4)) {
             float dist = SQ(prop->pos.x - chr->prop->pos.x) + SQ(prop->pos.y - chr->prop->pos.y) + SQ(prop->pos.z - chr->prop->pos.z);
             if (least > dist) {
                 least = dist;
@@ -1340,7 +1340,7 @@ int sub_2B26F0(Prop *item)
 }
 
 /* the game with ball and pins: its fields are known only in i/gamemode.c */
-#define BALL FIELD(Prop *, dword_75CC98, S32(dword_75CC98, 0x28) * 4 + 0x34)
+#define BALL dword_75CC98->balls[dword_75CC98->laps]
 #define BALL_DIR(o) F32(dword_75CC98, 0x18 + (o))
 
 /* the player looks at the ball that is to be rolled next */
@@ -1449,17 +1449,17 @@ void sub_2B2750(Prop *prop)
         if (sub_15D500(prop, chr->unk684))
             askState(chr, 3);
         chr->unk9E0 = 1.0f;
-        F32(chr, 0x9DC) = 0.5f;
+        chr->unk9DCf = 0.5f;
         sub_15F0D0(prop);
         sub_15CD00(prop);
         return;
     case 3:
         prop->flags |= 0x70;
         START_IF_NOT(dword_520C50[chr->step], 0.0f, chr->unk9E0 * 2.0f)
-        F32(chr, 0x9DC) -= (1.0f / dword_4E8CEC) * dword_4E794C * 0.97087383f;
-        if (F32(chr, 0x9DC) <= 0.0f) {
+        chr->unk9DCf -= (1.0f / dword_4E8CEC) * dword_4E794C * 0.97087383f;
+        if (chr->unk9DCf <= 0.0f) {
             chr->unk9E0 -= (1.0f / dword_4E8CEC) * dword_4E794C;
-            F32(chr, 0x9DC) = 0.5f;
+            chr->unk9DCf = 0.5f;
             sub_58670(prop->obj, chr->unk9E0 * 2.0f);
         }
         if (chr->unk9E0 <= 0.01f) {
@@ -2013,7 +2013,7 @@ void sub_2B4C70(Prop *prop)
         prop->pos.x = to.x;
         prop->pos.y = to.y;
         prop->pos.z = to.z;
-        chr->unkBC0 = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
+        chr->neckHeight = chr->unkB70 = sub_C3E60(&prop->pos, dword_53A3C8[chr->type48].unk1C, dword_53A3C8[chr->type48].unk24, 0, 0, 0);
         chr->unkACC = node->flags & 0x800 ? node : 0;
     }
     prop->prevPos.x = prop->pos.x;
@@ -2024,9 +2024,9 @@ void sub_2B4C70(Prop *prop)
     chr->shotPos.z = prop->pos.z;
     if (chr->def && (chr->def->flags & 0x100) && chr->target)
         sub_158DB0(prop, 1);
-    chr->unkBA0.x = prop->pos.x;
-    chr->unkBA0.y = prop->pos.y;
-    chr->unkBA0.z = prop->pos.z;
+    chr->progressPos.x = prop->pos.x;
+    chr->progressPos.y = prop->pos.y;
+    chr->progressPos.z = prop->pos.z;
     chr->flagsAB0 = 0;
     chr->nextState = 0;
     chr->state = 0;
@@ -2202,10 +2202,11 @@ void sub_2B53F0(Prop *prop)
 }
 
 /* fetches a weapon, or goes from place to place until there is one.
-   NONMATCHING: 92 instructions (73 without slots and registers), 59 bytes more: the original keeps 2 in edi in the states 0 and 1, ours writes the number, and it joins the endings of
-   scriptSetState at the first copy (0x2B5884, 0x2B59C5), ours at the last or not at all. State 4 has an arm of its own for each kind of game: the original asks for 3, 2 and 6 one by one
-   (0x2B5B3C), and only so its 0 stays in ebx through the whole function.
-   difftest INCOMPLETE x3 (357 to 359 runs the same, none different, 52 to 65% executed); 1,500 own runs on made-up valid records are the same, all of the code executed */
+   A guess: the choice of the next state stands twice in state 0, for no weapon found and for one without a place; only so its 2 stays in edi, in state 1 as well (0x2B58B9, 0x2B5949).
+   Which copy of a joined ending stays (0x2B5884, 0x2B59C5) depends on how the states are left: every way of state 0 by its own break, state 1 by return, state 2 with the question for no place first,
+   the last state without a break. The bytes ask for this, the original does not show the words themselves;
+   where the return of state 1 stands is not shown either: behind its last arm alone it gives the same bytes.
+   State 4 has an arm of its own for each kind of game: the original asks for 3, 2 and 6 one by one (0x2B5B3C). */
 void sub_2B55D0(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -2232,26 +2233,31 @@ void sub_2B55D0(Prop *prop)
         }
     }
     if (chr->flags28 & 1) {
-        if (byte_7DE455 == 10)
-            chr->flagsAB8 = chr->flags10;
-        else
-            chr->flagsAB8 = chr->flags18;
+        scriptPutAside(chr);
         sub_17570(chr, 32);
         return;
     }
     switch (chr->state) {
     case 0:
         chr->unkAF0 = sub_2B12F0(prop, 0);
-        if (chr->unkAF0 && chr->unkAF0->pickup->node >= 0) {
-            SCRIPT_GO_TO(chr, chr->unkAF0->pickup->node);
-            scriptSetState(chr, 1);
-        } else {
-            int state = 4;
+        if (chr->unkAF0) {
+            Pickup *pickup = chr->unkAF0->pickup;
 
+            if (pickup->node >= 0) {
+                SCRIPT_GO_TO(chr, pickup->node);
+                scriptSetState(chr, 1);
+                break;
+            }
             if (!chr->unk094)
-                state = 2;
-            scriptSetState(chr, state);
+                scriptSetState(chr, 2);
+            else
+                scriptSetState(chr, 4);
+            break;
         }
+        if (!chr->unk094)
+            scriptSetState(chr, 2);
+        else
+            scriptSetState(chr, 4);
         break;
     case 1: {
         Prop *item = chr->unkAF0;
@@ -2260,46 +2266,49 @@ void sub_2B55D0(Prop *prop)
             if (sub_15D500(prop, pickup->node)) {
                 sub_15D470(prop);
                 scriptSetState(chr, 0);
-            } else {
-                if (chr->index == dword_7A3500)
-                    sub_2B4870(prop);
-                if (chr->target && sub_161730(prop, &chr->target->pos, chr->unk9BC)) {
-                    if (seen)
-                        chr->flags28 = (chr->flags28 & ~0x40000) | 2;
-                } else
-                    chr->flags28 |= 0x40000;
-                if (chr->unk094 && (U8(prop->obj, 0xD0) & 1))
-                    sub_5C1C0(prop->obj, 2, 0.4f);
+                break;
             }
+            if (chr->index == dword_7A3500)
+                sub_2B4870(prop);
+            if (chr->target && sub_161730(prop, &chr->target->pos, chr->unk9BC)) {
+                if (seen)
+                    chr->flags28 = (chr->flags28 & ~0x40000) | 2;
+            } else
+                chr->flags28 |= 0x40000;
+            if (chr->unk094 && (U8(prop->obj, 0xD0) & 1))
+                sub_5C1C0(prop->obj, 2, 0.4f);
         } else {
             chr->unkAF0 = 0;
             scriptSetState(chr, 0);
         }
-        break;
+        return;
     }
     case 2: {
         int count = sub_15BE50();
-        if (count > 0) {
-            NamedObj *place = sub_15BE60(syncRand() % count);
-            if (place->name >= 8000 && place->name < 8350) {
-                SCRIPT_GO_TO(chr, sub_9CC40(g_pathPickupNodes[place->name - 8000].index));
-            } else {
-                SCRIPT_GO_TO(chr, place->name);
-            }
-            if (chr->unk684 >= 0) {
-                sub_15B1B0(prop, 1);
-                scriptSetState(chr, 3);
-            }
-        } else
+        NamedObj *place;
+        if (count <= 0) {
             sub_17570(chr, 16);
+            break;
+        }
+        place = sub_15BE60(syncRand() % count);
+        if (place->name >= 8000 && place->name < 8350) {
+            SCRIPT_GO_TO(chr, sub_9CC40(g_pathPickupNodes[place->name - 8000].index));
+        } else {
+            SCRIPT_GO_TO(chr, place->name);
+        }
+        if (chr->unk684 >= 0) {
+            sub_15B1B0(prop, 1);
+            scriptSetState(chr, 3);
+        }
         break;
     }
     case 3:
         if (sub_15D500(prop, chr->unk684)) {
-            if (sub_2B2390())
+            if (sub_2B2390()) {
                 sub_17570(chr, 16);
-            else
-                scriptSetState(chr, 0);
+                break;
+            }
+            scriptSetState(chr, 0);
         }
         break;
     case 4:
@@ -2317,7 +2326,6 @@ void sub_2B55D0(Prop *prop)
             sub_17570(chr, 0x4000);
         else
             sub_17570(chr, 16);
-        break;
     }
 }
 
@@ -2716,7 +2724,7 @@ void sub_2B68B0(Prop *prop)
                     break;
                 case 5:
                     PLAY(1414);
-                    sub_161430(prop, &chr->unkA74);
+                    sub_161430(prop, &chr->campPos);
                     scriptSetState(chr, 4);
                     break;
                 case 6:
@@ -2735,9 +2743,9 @@ void sub_2B68B0(Prop *prop)
         }
         break;
     case 4:
-        chr->unk030.x = chr->unkA74.x;
-        chr->unk030.y = chr->unkA74.y;
-        chr->unk030.z = chr->unkA74.z;
+        chr->unk030.x = chr->campPos.x;
+        chr->unk030.y = chr->campPos.y;
+        chr->unk030.z = chr->campPos.z;
         sub_15CD00(prop);
         sub_15F0D0(prop);
         if (!modelIsPlaying(prop, 1414) && !modelIsPlaying(prop, 1419) && !modelIsPlaying(prop, 1407) && !modelIsPlaying(prop, 1406) && !modelIsPlaying(prop, 1417) && !modelIsPlaying(prop, 1408))
@@ -3516,7 +3524,8 @@ static __forceinline int propIsChr(Prop *prop)
 /* what a character should do in this kind of game: go to health or armour, a new target, or a weapon. 1 when the target or the request changed.
    In kind 1 the character with the bag (Chr.unk080) looks for the nearest enemy, the others hunt it. Meanings are guesses.
    NONMATCHING: the counter of the first loop and `any` have ebp and edi exchanged; with `!any || hostile` the registers are right and the two
-   tests are not. Constants, calls and offsets are the same. difftest not run (no free processor for it) */
+   tests are not. Constants, calls and offsets are the same. difftest INCOMPLETE: 358, 357 and 360 runs the same with the seeds 1, 77 and 5303, none different,
+   22 to 58%; on valid records 600 of 600 the same, all instructions */
 int sub_2B4870(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -3879,9 +3888,9 @@ void sub_2BA300(Prop *prop)
         chr->unkB30 = 2.0f;
         scriptSetState(chr, 1);
         playIfNot(prop, 585, 0.0f, 1.0f);
-        chr->unkA74.x = prop->pos.x;
-        chr->unkA74.y = prop->pos.y;
-        chr->unkA74.z = prop->pos.z;
+        chr->campPos.x = prop->pos.x;
+        chr->campPos.y = prop->pos.y;
+        chr->campPos.z = prop->pos.z;
         break;
     case 1: {
         Vec3 way, side, up;
@@ -3897,9 +3906,9 @@ void sub_2BA300(Prop *prop)
         }
         x = prop->pos.x;
         z = prop->pos.z;
-        prop->pos.x = chr->unkA74.x;
-        prop->pos.y = chr->unkA74.y;
-        prop->pos.z = chr->unkA74.z;
+        prop->pos.x = chr->campPos.x;
+        prop->pos.y = chr->campPos.y;
+        prop->pos.z = chr->campPos.z;
         if (SQ(x - chr->target->pos.x) + SQ(z - chr->target->pos.z) < SQ(5.0f)) {
             chr->unk030.x = chr->target->pos.x;
             chr->unk030.y = chr->target->pos.y;
@@ -3922,9 +3931,9 @@ void sub_2BA300(Prop *prop)
         prop->pos.x += (TICK * 4.0f) * way.x;
         prop->pos.y += (TICK * 4.0f) * way.y;
         prop->pos.z += (TICK * 4.0f) * way.z;
-        chr->unkA74.x = prop->pos.x;
-        chr->unkA74.y = prop->pos.y;
-        chr->unkA74.z = prop->pos.z;
+        chr->campPos.x = prop->pos.x;
+        chr->campPos.y = prop->pos.y;
+        chr->campPos.z = prop->pos.z;
         sub_15CD00(prop);
         sub_153C60(&way, 0.0f, prop->heading);
         up.x = 0.0f;
@@ -3945,9 +3954,9 @@ void sub_2BA300(Prop *prop)
         chr->unk030.x = chr->target->pos.x;
         chr->unk030.y = chr->target->pos.y;
         chr->unk030.z = chr->target->pos.z;
-        chr->unkA74.x = prop->pos.x;
-        chr->unkA74.y = prop->pos.y;
-        chr->unkA74.z = prop->pos.z;
+        chr->campPos.x = prop->pos.x;
+        chr->campPos.y = prop->pos.y;
+        chr->campPos.z = prop->pos.z;
         way.x = chr->unk030.x - prop->pos.x;
         way.y = chr->unk030.y - prop->pos.y;
         way.z = chr->unk030.z - prop->pos.z;

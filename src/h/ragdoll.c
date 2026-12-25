@@ -425,7 +425,7 @@ void sub_351AF0(Prop *prop, Ragdoll *r, float dt)
         int i, j;
 
         sub_A14B0(&world, prop, 1, 0);
-        matMul(&m, &prop->obj->mtx[prop->obj->bones->unk18 * 16], &world);
+        matMul(&m, &prop->obj->mtx[prop->obj->bones->neck * 16], &world);
         if (def->joint >= 0)
             sub_16B5D0(r->joints[def->joint], 1, (float *)&pos);
         else {

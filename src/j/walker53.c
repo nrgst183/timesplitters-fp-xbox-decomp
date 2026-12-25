@@ -89,10 +89,11 @@ static __inline float cosineOf(float x)
     return dword_7A38A0[((int)(x + 0.5f) + 512) & 0x7FF];
 }
 
+/* the outer brackets of the returned value group nothing and are a guess: without them 0x251F80 and 0x252620 differ */
 static __inline float wrapDegrees(float x)
 {
     float turns = floor((x - -180.0f) * (1.0f / 360.0f));
-    return x - (turns * 360.0f);
+    return (x - (turns * 360.0f));
 }
 
 /* the same for an angle that stays where it is */
@@ -294,9 +295,9 @@ void sub_251DD0(WalkerGun *gun)
     }
     if (dword_78B560.target) {
         Chr *c = dword_78B560.target->chr;
-        gun->target.x = c->unkBB4.x;
-        gun->target.y = c->unkBB4.y;
-        gun->target.z = c->unkBB4.z;
+        gun->target.x = c->neckPos.x;
+        gun->target.y = c->neckPos.y;
+        gun->target.z = c->neckPos.z;
     }
 done:
     dword_78B560.unk4C--;
@@ -315,9 +316,9 @@ void sub_251EF0(WalkerGun *gun)
             gun->target.y = g_players[chr->index].unk0B4.y;
             gun->target.z = g_players[chr->index].unk0B4.z;
         } else {
-            gun->target.x = chr->unkBB4.x;
-            gun->target.y = chr->unkBB4.y;
-            gun->target.z = chr->unkBB4.z;
+            gun->target.x = chr->neckPos.x;
+            gun->target.y = chr->neckPos.y;
+            gun->target.z = chr->neckPos.z;
         }
     }
 }
@@ -338,7 +339,7 @@ void sub_251F80(Prop *prop, WalkerGun *gun, float yaw, float pitch, int left)
     pos = sub_A5A60(prop);
     pos->y += 1.0f;
     sub_468A0(&prop->sound228, pos, 518, absFloat(old - gun->yaw) / step, 50.0f, 1.0f, 0);
-    gun->yaw = (wrapDegrees(gun->yaw));
+    gun->yaw = wrapDegrees(gun->yaw);
     dword_78B560.unk44++;
     if (absFloat(yaw - gun->yaw) < 5.0f)
         gun->timer += dword_4E7944;
@@ -405,8 +406,6 @@ static void sub_2522B0(int i, Prop *prop)
 }
 
 /* choose the player who is furthest from the front */
-/* NONMATCHING: two stores come after the stack adjustment; nothing else differs. difftest INCOMPLETE (seeds 1, 77, 5303: 31, 9 and 11 runs the same, none different, instruction limit).
-   On 200 made-up sets of players (97% of the code run) it is the same; 35 of 39 planted mistakes were seen */
 void sub_252620(Prop *prop)
 {
     float best = 0.0f;

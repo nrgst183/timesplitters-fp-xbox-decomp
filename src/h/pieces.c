@@ -413,6 +413,7 @@ static void sub_366820(LoosePiece *p)
 }
 
 #define SQ(x) ((x) * (x))
+#define DIST_SQ(a, b) (SQ((a)->x - (b)->x) + SQ((a)->y - (b)->y) + SQ((a)->z - (b)->z))
 #define DOT(a, b) (((a)->x * (b)->x) + ((a)->y * (b)->y) + ((a)->z * (b)->z))
 /* the part of a vector product along the floor */
 #define DOT_FLAT(a, b) (((a)->x * (b)->x) + ((a)->z * (b)->z))
@@ -1070,9 +1071,10 @@ void sub_368A10(void)
 
 /* the tick of the pieces themselves. Those of a group follow the way it has gone, each some ticks behind it, along the walls or on the floor.
    When its time is up a piece flies at the nearest player, or at the character FOOD, and hurts whom it reaches; hit ones fall and go to dust.
-   NONMATCHING: 415 instructions, 118 without registers and slots: sub_3675E0 inside it twice (it matches by itself; its two copies of from share a slot in the
-   original), the copy of the place of FOOD. One sum is added in another order: the length of normal in the first sub_366130 inside it (x and y first in the original, at 0x369FFC;
-   the later copies from the same line begin with y and z there too);
+   NONMATCHING: 291 instructions, 105 without registers and slots: sub_3675E0 inside it twice (it matches by itself; its two copies of from share a slot in the
+   original), the copy of the place of FOOD. DIST_SQ is a guess, spelled as in h/flyer.c, where the matching sub_379E30 asks in both arms as well: with the squares
+   written out the last of the four copies of the search for the nearest player (0x36AE28) adds y and z first. sub_368A10 writes its own distance out, from three single fields.
+   No sum is known to be added in another order; 400 runs on made-up records of rooms, walls and pieces the same;
    differential test INCOMPLETE (3, 5, 2 runs the same with seeds 1, 77, 5303, none different, up to 60% executed) */
 void sub_369940(void)
 {
@@ -1098,9 +1100,9 @@ void sub_369940(void)
 
         dword_76C238->foodTicks = dword_4E8CEC * 3;
         chr = food->chr;
-        dword_76C238->food.x = chr->unkBB4.x;
-        dword_76C238->food.y = chr->unkBB4.y;
-        dword_76C238->food.z = chr->unkBB4.z;
+        dword_76C238->food.x = chr->neckPos.x;
+        dword_76C238->food.y = chr->neckPos.y;
+        dword_76C238->food.z = chr->neckPos.z;
     }
     for (i = 0; i < 8; i++) {
         dword_76C238->group[i].sum.x = 0.0f;
@@ -1126,9 +1128,8 @@ void sub_369940(void)
             int at;
 
             if (!p->onWall) {
-                normal.x = 0.0f;
+                normal.x = normal.z = 0.0f;
                 normal.y = 1.0f;
-                normal.z = 0.0f;
             } else {
                 Vec3 up, side;
 
@@ -1147,10 +1148,10 @@ void sub_369940(void)
             to.x = dword_76C238->group[p->group].trail[at].x;
             to.y = dword_76C238->group[p->group].trail[at].y;
             to.z = dword_76C238->group[p->group].trail[at].z;
+            turn = 0.0f;
             to.x -= p->pos.x;
             to.y -= p->pos.y;
             to.z -= p->pos.z;
-            turn = 0.0f;
             if (normal.y == 1.0f) {
                 there = (float)atan2(to.x, to.z);
                 here = (float)atan2(p->way.x, p->way.z);
@@ -1221,13 +1222,8 @@ void sub_369940(void)
             }
             if (dword_76C238->unk0008 == 0) {
                 for (k = 0; k < g_numPlayers; k++) {
-                    float square;
-
-                    if (!food)
-                        square = SQ(g_players[k].unk0B4.x - p->pos.x) + SQ(g_players[k].unk0B4.y - p->pos.y) + SQ(g_players[k].unk0B4.z - p->pos.z);
-                    else
-                        square = SQ(dword_76C238->food.x - p->pos.x) + SQ(dword_76C238->food.y - p->pos.y) + SQ(dword_76C238->food.z - p->pos.z);
-                    if (square < 81.0f) {
+                    if (!food ? DIST_SQ(&g_players[k].unk0B4, &p->pos) < 81.0f
+                              : DIST_SQ(&dword_76C238->food, &p->pos) < 81.0f) {
                         p->unk34 -= dword_4E7944;
                         break;
                     }
@@ -1243,7 +1239,7 @@ void sub_369940(void)
                     float best = FLT_MAX;
 
                     for (k = 0; k < g_numPlayers; k++) {
-                        square = SQ(g_players[k].unk0B4.x - p->pos.x) + SQ(g_players[k].unk0B4.y - p->pos.y) + SQ(g_players[k].unk0B4.z - p->pos.z);
+                        square = DIST_SQ(&g_players[k].unk0B4, &p->pos);
                         if (best > square) {
                             best = square;
                             goal.x = g_players[k].unk0B4.x - p->pos.x;
@@ -1277,7 +1273,7 @@ void sub_369940(void)
                 p->way.y *= speed;
                 p->way.z *= speed;
                 p->rot.x = 0.0f;
-                p->rot.z = -(float)atan2(p->way.y, sqrt(p->way.x * p->way.x + p->way.z * p->way.z));
+                p->rot.z = -(float)atan2(p->way.y, (float)sqrt(p->way.x * p->way.x + p->way.z * p->way.z));
                 p->rot.y = (float)atan2(p->way.x, p->way.z) + 1.5707964f;
                 p->unk34 = (int)((RANDOM + 0.5f) * (dword_4E8CEC * 4.0f));
             } else if (p->state == 2) {

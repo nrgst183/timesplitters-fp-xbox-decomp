@@ -150,12 +150,12 @@ void sub_8DF60(ObjModel *m, int *data)
         }
         REL(S32(&parts[i], 0x84));
         if (S32(&parts[i], 0x84)) {
-            for (k = 0; k < parts[i].unk54; k++)
+            for (k = 0; k < parts[i].numPanes; k++)
                 REL(FIELD(int *, &parts[i], 0x84)[k]);
         }
         REL(S32(&parts[i], 0x88));
         if (S32(&parts[i], 0x88)) {
-            for (k = 0; k < parts[i].unk56; k++) {
+            for (k = 0; k < parts[i].numEmitters; k++) {
                 REL(FIELD(int *, &parts[i], 0x88)[k]);
                 REL(FIELD(int **, &parts[i], 0x88)[k][19]);
             }
@@ -294,7 +294,7 @@ void *sub_8E590(char *name, int n)
 void sub_8E800(ObjModel *m, int part, int materials, int textures)
 {
     RoomMesh *mesh = (RoomMesh *)m + (part - m->numParts);
-    MeshGlow *surfaces = mesh->unk6C;
+    MeshGlow *surfaces = mesh->lights;
     char *records = (char *)mesh->unkB4;
     int i;
     for (i = 0; i < 3; i++) {
@@ -307,19 +307,19 @@ void sub_8E800(ObjModel *m, int part, int materials, int textures)
     }
     {
         char *e = (char *)surfaces;
-        for (i = 0; i < mesh->numUnk6C; e += 180, i++)
+        for (i = 0; i < mesh->numLights; e += 180, i++)
             if (S32(e, 8) >= 0)
                 S32(e, 8) += materials;
     }
     for (i = 0; i < mesh->unk5A; i++)
         if (S32(records, i * 48 + 4) >= 0)
             S32(records, i * 48 + 4) += materials;
-    for (i = 0; i < mesh->unk56; i++) {
+    for (i = 0; i < mesh->numEmitters; i++) {
         char *e = FIELD(char *, mesh->unk88[i], 0x4C);
         if (S32(e, 0x10) >= 0)
             S32(e, 0x10) += textures;
     }
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_8E800(m, mesh->child, materials, textures);
     if (mesh->next >= 0)
         sub_8E800(m, mesh->next, materials, textures);
@@ -399,7 +399,7 @@ void sub_8F5E0(ObjInst *o, int part, int pass, int arg)
         RoomMesh *mesh = &meshes[part];
         if (!mesh->parts || (mesh->parts & o->shownParts))
             sub_18EA90(o, part, pass, arg);
-        if (mesh->child >= 0 && mesh->unk48 != 3)
+        if (mesh->child >= 0 && mesh->type != 3)
             sub_8F5E0(o, mesh->child, pass, arg);
         if (mesh->next >= 0)
             sub_8F5E0(o, mesh->next, pass, arg);
@@ -508,14 +508,14 @@ void sub_8FAA0(int *out, int part, RoomMesh *meshes, int count)
 {
     RoomMesh *mesh = &meshes[part], *m;
     int own = count;
-    if (mesh->unk48 == 0) {
+    if (mesh->type == 0) {
         count = 0;
         for (m = meshes; m != mesh; m++)
-            if (m->unk48 == 0)
+            if (m->type == 0)
                 count++;
     }
     out[part] = count;
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_8FAA0(out, mesh->child, meshes, count);
     if (mesh->next >= 0)
         sub_8FAA0(out, mesh->next, meshes, own);
@@ -571,15 +571,15 @@ static void sub_8FB20(Skeleton *skeleton, Bones *bones, ObjModel *model)
                 case 15: bones->part[17] = part->matrix; break;
                 case 19: bones->jaw = part->matrix; break;
                 }
-                if (part->unk48 == 0) {
+                if (part->type == 0) {
                     if (n == count - 1)
                         done = 1;
                     else if (n < count - 1)
                         n++;
                 }
             }
-            if (part->unk48 == 3 || part->unk48 == 1) {
-                if (parts[part->unk4A].matrix == bones->part[18] || parts[part->child].matrix == bones->part[18])
+            if (part->type == 3 || part->type == 1) {
+                if (parts[part->parent].matrix == bones->part[18] || parts[part->child].matrix == bones->part[18])
                     bones->nodes[i] = 4;
             }
         }
@@ -1106,7 +1106,7 @@ static void sub_8FF30(RoomMesh *part, void *matrix)
     int i;
     unsigned int k;
 
-    if (part->numPoints || part->unk52 || part->unk50 || part->unk56 || part->numShapes) {
+    if (part->numPoints || part->unk52 || part->unk50 || part->numEmitters || part->numShapes) {
         if (matrix) {
             sub_1531D0(&place, matrix);
         } else {
@@ -1193,8 +1193,8 @@ static void sub_8FF30(RoomMesh *part, void *matrix)
                 }
             }
         }
-        if (part->unk56) {
-            for (i = 0; i < part->unk56; i++) {
+        if (part->numEmitters) {
+            for (i = 0; i < part->numEmitters; i++) {
                 char *def = part->unk88[i];
 
                 TO_PART(FIELD(Vec3, def, 0x08), place)
@@ -1264,10 +1264,10 @@ static void sub_903D0(ObjInst *obj, RoomMesh *part, Vec3 *origin, void *matrix)
 
         if (!cmd)
             continue;
-        if (part->unk48 == 1 || part->unk48 == 2 || part->unk48 == 3) {
+        if (part->type == 1 || part->type == 2 || part->type == 3) {
             ObjModel *model = obj->model;
             RoomMesh *parts = (RoomMesh *)model - model->numParts;
-            RoomMesh *before = &parts[part->unk4A], *behind = &parts[part->child];
+            RoomMesh *before = &parts[part->parent], *behind = &parts[part->child];
             Mtx places[3], inverses[3];
 
             if (before->matrix >= 0) {
@@ -1279,7 +1279,7 @@ static void sub_903D0(ObjInst *obj, RoomMesh *part, Vec3 *origin, void *matrix)
                 sub_1531D0(&places[1], sub_59CD0());
             }
             if (part->matrix >= 0) {
-                if (part->unk48 == 3)
+                if (part->type == 3)
                     sub_5C2B0(part->matrix);
                 else
                     sub_5C2B0(behind->matrix);
@@ -1521,7 +1521,7 @@ void sub_96860(ObjInst *o, int part, void *c)
 {
     RoomMesh *mesh = (RoomMesh *)o->model + (part - o->model->numParts);
     sub_903D0(o, mesh, c, 0);
-    if (mesh->child >= 0 && mesh->unk48 != 3)
+    if (mesh->child >= 0 && mesh->type != 3)
         sub_96860(o, mesh->child, c);
     if (mesh->next >= 0)
         sub_96860(o, mesh->next, c);
@@ -1592,7 +1592,7 @@ static void sub_8FE30(int *next, ObjInst *o, Mtx *mtx)
     int i;
     for (i = 0; i < o->model->numParts; i++) {
         RoomMesh *part = &parts[i];
-        if (part->unk48 == 0) {
+        if (part->type == 0) {
             if (mtx)
                 sub_1531D0((Mtx *)o->mtx + part->matrix, &mtx[*next]);
             o->bones->unk04[i] = *next;
@@ -1602,7 +1602,7 @@ static void sub_8FE30(int *next, ObjInst *o, Mtx *mtx)
     }
     for (i = 0; i < o->model->numParts; i++) {
         RoomMesh *part = &parts[i];
-        if (part->unk48 == 2) {
+        if (part->type == 2) {
             if (mtx)
                 sub_1531D0((Mtx *)o->mtx + part->matrix, (Mtx *)o->mtx + parts[part->child].matrix);
             o->bones->unk04[i] = o->bones->unk04[part->child];
