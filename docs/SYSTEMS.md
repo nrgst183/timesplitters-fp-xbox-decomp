@@ -38,4 +38,4 @@ The total sizes of `ObjInst`, `Bones`, `LevelSetup`, `MapHeader`, `PlacedProp` a
 
 ## Archives
 
-The game's `.pak` archives start with `P5CK`, the offset of the directory and its size. The directory has entries of 16 bytes: CRC-32 of the file name, offset, size, and a fourth field that is not understood yet. `python tools/pak.py list file.pak` lists one.
+The game's `.pak` archives start with `P5CK`, the offset of the directory and its size. The directory has entries of 16 bytes: CRC-32 of the file name, offset, size, and the packed size, which is 0 for a file that is not packed. `python tools/pak.py list file.pak` lists one.

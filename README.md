@@ -109,7 +109,25 @@ Contributions are welcome, from a single better name to a large function. Start 
 | [docs/QUIRKS.md](docs/QUIRKS.md) | oddities of the original that are kept on purpose |
 | [docs/KNOWN_DEVIATIONS.md](docs/KNOWN_DEVIATIONS.md) | where our source is known to differ in behaviour |
 | [docs/UNFINISHED.md](docs/UNFINISHED.md) | every function that is still open |
+| [docs/REFERENCES.md](docs/REFERENCES.md) | sources, related projects, how to cite outside work |
 | [CHANGELOG.md](CHANGELOG.md) | what changed between the published states |
+
+## Sources and related projects
+
+The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed one field name so far, `PakEntry.packedSize`, which was confirmed in our own bytes. No code was taken from other projects.
+
+These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not mean that they contributed.
+
+| Project | Subject |
+|---|---|
+| [timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp) | *Future Perfect*, PS2: matching decompilation. Consulted for the field name above |
+| [timesplitters-future-perfect-pc](https://github.com/TheDoffman/timesplitters-future-perfect-pc) | *Future Perfect*, Xbox: static recompilation for PC. Consulted, nothing taken |
+| [TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp) | *TimeSplitters* 1, PS2: matching decompilation |
+| [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), continued as [OpenMonkey](https://codeberg.org/OpenMonkey/ts-ps2-decomp) | *TimeSplitters 2*, PS2 demo: debugging information |
+| [OpenRadical](https://github.com/OpenRadical) | community tools. Its `tspak` was consulted for the field name above |
+| [perfect_dark](https://github.com/n64decomp/perfect_dark) | *Perfect Dark*, Nintendo 64: historical context only, no shared code assumed |
+
+[docs/REFERENCES.md](docs/REFERENCES.md) has the full list, the origin and reliability of outside information, and how to cite it.
 
 ## Legal
 
