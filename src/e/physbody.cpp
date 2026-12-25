@@ -19,6 +19,7 @@ extern "C" {
 #include "effects.h"
 #include "random.h"
 #include "scenes.h"
+#include "vecCross.h"
 }
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -61,7 +62,7 @@ extern Timer dword_7A20E0[75];
 
 void sub_2572A0(Prop *prop, int);
 void sub_1747D0(Prop *prop, Damage *hit);
-int  sub_3533F0(void);
+int  netIsActive(void);
 void sub_BC670(Prop *prop);
 void memFree(void *p);
 int sub_165700(void);
@@ -76,13 +77,6 @@ static __inline float fastSqrt(float x)
     int bits = *(int *)&x;
     bits = (bits >> 1) + 0x1FC00000;
     return *(float *)&bits;
-}
-
-static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = (a->y * b->z) - (a->z * b->y);
-    out->y = (a->z * b->x) - (a->x * b->z);
-    out->z = (a->x * b->y) - (a->y * b->x);
 }
 
 static __inline void vecAdd(Vec3 *out, Vec3 *a, Vec3 *b)
@@ -231,11 +225,20 @@ static __forceinline int bodyIsStill(Body *b)
     return 1;
 }
 
+/* is the tick of its last touch set: a guess, asked at all three places of the file (0x1656D0 asks nothing else, 0x168040 and its copy below).
+   With the comparison written out, or with one return, three sums and two products of 0x1719E0 are turned */
+static __inline int hasTick(Body *b)
+{
+    if (b->unk1D0 > 0)
+        return 1;
+    return 0;
+}
+
 /* sub_168040 */
 static __forceinline float restSeconds(int body)
 {
     Body *p = BODY(body);
-    if (p->unk1D0 > 0)
+    if (hasTick(p))
         return (dword_7DE318 - p->unk1D0) * (1.0f / dword_4E8CEC);
     return 3.4028235e38f;
 }
@@ -434,7 +437,7 @@ Prop *sub_1656B0(int body)
 
 int sub_1656D0(int body)
 {
-    return BODY(body)->unk1D0 > 0;
+    return hasTick(BODY(body));
 }
 
 /* body waiting the longest */
@@ -1393,7 +1396,7 @@ void sub_167F90(Prop *p)
 float sub_168040(int body)
 {
     Body *p = BODY(body);
-    if (p->unk1D0 > 0)
+    if (hasTick(p))
         return (dword_7DE318 - p->unk1D0) * (1.0f / dword_4E8CEC);
     return 3.4028235e38f;
 }
@@ -3263,7 +3266,7 @@ Prop *sub_16EAB0(Prop *prop, unsigned int parts, char kind, int flags, Vec3 *pos
     Prop *piece = 0;
     int i;
 
-    if (sub_3533F0())
+    if (netIsActive())
         return 0;
     flags |= 0x400000;
     for (i = 0; parts; i++, parts >>= 1) {
@@ -3941,9 +3944,7 @@ static void sub_171560(Contact **list, int count, float time, float dt)
     }
 }
 
-/* end of a tick for every active body: impacts, the room of its prop, props that have left the level, and bodies that have come to rest
-   NONMATCHING: 2 instructions: y and z of the last place are read through the pointer that is handed to sub_888A0, in the original from the body itself.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (2 or 3 runs each the same, none different, 2, 57 and 60% of the code) */
+/* end of a tick for every active body: impacts, the room of its prop, props that have left the level, and bodies that have come to rest */
 void sub_1719E0(void)
 {
     Body *b, *next;
@@ -3972,7 +3973,9 @@ void sub_1719E0(void)
                     prop->unk0B4 = b->velocity[0];
                     prop->unk0B8 = b->velocity[1];
                     prop->unk0BC = b->velocity[2];
-                    vecSub(&d, (Vec3 *)b->pos, (Vec3 *)b->lastPos);
+                    d.x = b->pos[0] - b->lastPos[0];
+                    d.y = b->pos[1] - b->lastPos[1];
+                    d.z = b->pos[2] - b->lastPos[2];
                     if (!prop->roomNum || prop->roomNum > 200) {
                         prop->roomNum = 0;
                         sub_9FBE0(prop);

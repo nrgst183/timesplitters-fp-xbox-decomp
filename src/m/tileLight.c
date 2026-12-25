@@ -20,16 +20,16 @@
 #define BUTTONS() (menuGetFocused(dword_7BA260[dword_7BA9E0].root)->buttons)
 #define RADIANS(degrees) ((degrees) * 0.017453292f)
 
-extern MenuDef off_52DFE0[], off_52DFF0[];
+extern MenuDef off_52DFE0[1], off_52DFF0[1];
 
 extern float flt_783B80[3];             /* hue, saturation, value of the colour being edited */
 static float flt_762F84[3];              /* the same in red, green and blue */
-extern MenuDef off_52E000[];
+extern MenuDef off_52E000[1];
 
 
 extern Colours   dword_52DEE0;          /* default palette */
 static TileLight *dword_762F7C;
-extern MenuDef off_52E020[], off_52E030[], off_52E040[];
+extern MenuDef off_52E020[1], off_52E030[], off_52E040[1];
 
 void  sub_311900(int);
 void  groupPickTiles(void);
@@ -578,7 +578,7 @@ void sub_31AA00(TileLight *light)
 }
 
 /* keep a copy of a light, to see later whether it was changed */
-void sub_31AAA0(TileLight *src)
+void tileLightClone(TileLight *src)
 {
     dword_762F7C = memAlloc(sizeof(TileLight), 0);
     *dword_762F7C = *src;

@@ -17,7 +17,7 @@ typedef struct {        /* 40 bytes */
     Vec3  vel;          /* 0x0C */
     float life;         /* 0x18 */
     float spin;         /* 0x1C */
-    int   size;         /* 0x20 */
+    unsigned int size;  /* 0x20 */
     float angle;        /* 0x24 */
 } Ember;
 
@@ -432,21 +432,27 @@ void sub_2A7D60(Vec3 *source0, Vec3 *source1, Vec3 *source2, Vec3 *source3, Vec3
 #define SINE(a)   dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
 #define COSINE(a) dword_7A38A0[((int)((a) * 325.94931f + 0.5f) + 512) & 0x7FF]
 
-/* the corners of a square that faces the screen, turned by an angle; see pillars.c */
-#define CORNERS(m, s, c) { \
-    float a = c - s, b = c + s, d = s - c, e = 0.0f - s - c; \
-    corners[0].x = (a * m[0]) + (b * m[1]); \
-    corners[0].y = (a * m[4]) + (b * m[5]); \
-    corners[0].z = (a * m[8]) + (b * m[9]); \
-    corners[1].x = (b * m[0]) + (d * m[1]); \
-    corners[1].y = (b * m[4]) + (d * m[5]); \
-    corners[1].z = (b * m[8]) + (d * m[9]); \
-    corners[2].x = (d * m[0]) + (e * m[1]); \
-    corners[2].y = (d * m[4]) + (e * m[5]); \
-    corners[2].z = (d * m[8]) + (e * m[9]); \
-    corners[3].x = (e * m[0]) + (a * m[1]); \
-    corners[3].y = (e * m[4]) + (a * m[5]); \
-    corners[3].z = (e * m[8]) + (a * m[9]); \
+/* the corners of a square that faces the screen, turned by an angle; size: half of its side. The step is that of turnSquare in smoke.c (0x2A8FC0).
+   s - c stands in two locals because the original copies it into a second register (0x2A8098): the y of corner 1 and the x of corner 2; that the other
+   coordinates are shared between two corners is a guess. A macro, because with the inline function of smoke.c the terms of the corners are loaded in
+   another order; its local for half is a guess too: without it ours loads
+   pos.y first in the four sums of y in DRAW_SQUARE, the original the corner (0x2A81F0, 0x2A822C, 0x2A826B, 0x2A82AD) */
+#define TURN_SQUARE(m, angle, size) { \
+    float half = (size); \
+    float s = SINE(angle) * half, c = COSINE(angle) * half; \
+    float x0 = c - s, y0 = c + s, y1 = s - c, x2 = s - c, y2 = 0.0f - s - c; \
+    corners[0].x = x0 * m[0] + y0 * m[1]; \
+    corners[0].y = x0 * m[4] + y0 * m[5]; \
+    corners[0].z = x0 * m[8] + y0 * m[9]; \
+    corners[1].x = y0 * m[0] + y1 * m[1]; \
+    corners[1].y = y0 * m[4] + y1 * m[5]; \
+    corners[1].z = y0 * m[8] + y1 * m[9]; \
+    corners[2].x = x2 * m[0] + y2 * m[1]; \
+    corners[2].y = x2 * m[4] + y2 * m[5]; \
+    corners[2].z = x2 * m[8] + y2 * m[9]; \
+    corners[3].x = y2 * m[0] + x0 * m[1]; \
+    corners[3].y = y2 * m[4] + x0 * m[5]; \
+    corners[3].z = y2 * m[8] + x0 * m[9]; \
 }
 
 #define DRAW_SQUARE(at) \
@@ -457,8 +463,7 @@ void sub_2A7D60(Vec3 *source0, Vec3 *source1, Vec3 *source2, Vec3 *source3, Vec3
 
 #define COLOUR(r, g, b, a) ((((r) & 0xFF) << 16) | (((g) & 0xFF) << 8) | ((b) & 0xFF) | ((a) << 24))
 
-/* draws the embers; they grow and fade, from yellow to red: a guess.
-   NONMATCHING: 137 of 223 instructions: order and registers in the corners (the original copies s - c), in the colour the blue part is worked out before the green one; the product of bright now goes as in the original, (size * life) * life. difftest INCOMPLETE x3 (2% executed) */
+/* draws the embers; they grow and fade, from yellow to red: a guess. The size has no local: the original reads its field twice (0x2A811E, 0x2A8127) */
 void sub_2A7F30(float *mtx, float scale)
 {
     int i;
@@ -469,15 +474,11 @@ void sub_2A7F30(float *mtx, float scale)
     sub_1D0B0(146, 0, dword_78B0CC * 4, dword_78B0EC);
     for (i = 0; i < NUM_EMBERS; i++) {
         if (dword_78B0D0[i].life > 0.0f) {
-            float half = (1.0f - dword_78B0D0[i].life) * scale;
-            float s = SINE(dword_78B0D0[i].angle) * half;
-            float c = COSINE(dword_78B0D0[i].angle) * half;
-            unsigned int size = dword_78B0D0[i].size;
             float bright;
             unsigned int colour;
-            CORNERS(mtx, s, c)
-            bright = ((float)size * dword_78B0D0[i].life) * dword_78B0D0[i].life;
-            colour = COLOUR((unsigned int)(0.2f * size), size - (unsigned int)(bright * -0.6f), (unsigned int)bright - (unsigned int)(size * -0.3f), (unsigned int)(dword_78B0D0[i].life * 96.0f));
+            TURN_SQUARE(mtx, dword_78B0D0[i].angle, (1.0f - dword_78B0D0[i].life) * scale)
+            bright = ((float)dword_78B0D0[i].size * dword_78B0D0[i].life) * dword_78B0D0[i].life;
+            colour = COLOUR((unsigned int)(0.2f * dword_78B0D0[i].size), dword_78B0D0[i].size - (unsigned int)(bright * -0.6f), (unsigned int)bright - (unsigned int)(dword_78B0D0[i].size * -0.3f), (unsigned int)(dword_78B0D0[i].life * 96.0f));
             DRAW_SQUARE(dword_78B0D0[i].pos)
         }
     }

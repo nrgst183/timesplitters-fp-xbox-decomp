@@ -6,6 +6,7 @@
 #include "maths.h"
 #include "game.h"
 #include "draw.h"
+#include "frontvars.h"
 #include <stdio.h>
 
 /* registration form: text fields, e-mail addresses and date of birth */
@@ -21,7 +22,7 @@ typedef struct KeyboardPage {
 } KeyboardPage;
 
 static void *dword_75F7F8;      /* screen to return to */
-extern MenuDef off_52466C[], off_52464C[], off_52463C[];
+extern MenuDef off_52466C[1], off_52464C[1], off_52463C[1];
 void  sub_2D1BA0(Menu *menu), sub_2D1B80(Menu *menu);
 
 int   menuGetSelected(Menu *, int id);
@@ -41,7 +42,7 @@ void sub_2D0700(Menu *menu)
         frontGoto(menu, 225);
     } else {
         dword_762CBC = 1;
-        dword_78AD2C = 8;
+        frontVars.kind = 8;
         sub_79B70(dword_7613E4, off_5236DC);
     }
 }

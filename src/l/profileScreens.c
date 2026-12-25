@@ -9,22 +9,22 @@
 #include "panels.h"
 #include "rules.h"
 #include "menucalls.h"
+#include "frontvars.h"
 
 void sub_2CE160(Menu *menu, MenuItem *item, Rect *rect);
 void sub_2CE250(Menu *menu, MenuItem *item, Rect *rect);
 
-extern int dword_78AD3C;
 int sub_1CD560(int feature);
 void sub_191DB0(Menu *menu, int a2);
 
-/* profile editing screens; dword_78AD34 is the profile's player slot */
+/* profile editing screens; frontVars.profile is the profile's player slot */
 
 
-extern MenuDef off_523910[];
+extern MenuDef off_523910[1];
 void  sub_2CBE50(void), sub_2CBEE0(Menu *menu, MenuItem *item);
 int   sub_1CD120(void);
 extern char byte_47602C[];
-extern MenuDef off_52377C[], off_523930[], off_524488[], off_5244A8[];
+extern MenuDef off_52377C[1], off_523930[1], off_524488[1], off_5244A8[1];
 void  sub_2CBFA0(Menu *menu), sub_2CBE10(Menu *menu), sub_2CBE30(Menu *menu), sub_2CBEC0(Menu *menu);
 
 void  sub_1CD0D0(int cheat), sub_1CD0F0(int cheat);
@@ -32,15 +32,15 @@ void  sub_2E8C00(void), sub_2E7DF0(void);
 
 int sub_2CBCE0(void)
 {
-    PlayerSettings *saved = sub_69620(dword_78AD34);
+    PlayerSettings *saved = sub_69620(frontVars.profile);
 
     return memcmp(saved, &dword_7BA260[dword_7BA9E0].controls, sizeof(PlayerSettings)) != 0;
 }
 
 void sub_2CBD20(void)
 {
-    *sub_69620(dword_78AD34) = dword_7BA260[dword_7BA9E0].controls;
-    dword_78AD24 |= 0x10000;
+    *sub_69620(frontVars.profile) = dword_7BA260[dword_7BA9E0].controls;
+    frontVars.changed |= 0x10000;
     sub_79B70(dword_7613E4, off_523910);
 }
 
@@ -55,7 +55,7 @@ void sub_2CBD80(void)
 /* anything changed that matters? */
 int sub_2CBDA0(void)
 {
-    PlayerSettings *saved = sub_69620(dword_78AD34);
+    PlayerSettings *saved = sub_69620(frontVars.profile);
 
     if (dword_7BA260[dword_7BA9E0].controls.unk02 != saved->unk02 || dword_7BA260[dword_7BA9E0].controls.unk74 != saved->unk74
             || dword_7BA260[dword_7BA9E0].controls.unk68 != saved->unk68 || dword_7BA260[dword_7BA9E0].controls.unk78 != saved->unk78)
@@ -78,7 +78,7 @@ void sub_2CBE30(Menu *menu)
 
 void sub_2CBE50(void)
 {
-    dword_7BA260[dword_7BA9E0].controls = *sub_69620(dword_78AD34);
+    dword_7BA260[dword_7BA9E0].controls = *sub_69620(frontVars.profile);
     dword_78963C = 0;
     playSound(3358);
     sub_79B70(dword_7613E4, off_524A40);
@@ -91,7 +91,7 @@ void sub_2CBEC0(Menu *menu)
 
 void sub_2CBEE0(Menu *menu, MenuItem *item)
 {
-    dword_78AD34 = item->current;
+    frontVars.profile = item->current;
 }
 
 void sub_2CBF00(Menu *menu)
@@ -101,10 +101,10 @@ void sub_2CBF00(Menu *menu)
     if (!sub_71DE0(menu)) {
         item = menuFindItem(menu, 1);
         if (item)
-            item->text = sub_3D7B0((sub_69750(dword_78AD34) != 11) + 3750);
+            item->text = sub_3D7B0((sub_69750(frontVars.profile) != 11) + 3750);
         item = menuFindItem(menu, 2);
         if (item)
-            sub_75430(item, sub_69900(dword_78AD34)->unk004);
+            sub_75430(item, sub_69900(frontVars.profile)->unk004);
     }
     if (menu->item == 0)
         sub_74910(menu, 0, 1);
@@ -114,7 +114,7 @@ void sub_2CBF00(Menu *menu)
 
 void sub_2CBFA0(Menu *menu)
 {
-    dword_78AD34 = 0;
+    frontVars.profile = 0;
     sub_193BB0(dword_7613E4, off_524598);
 }
 
@@ -138,7 +138,7 @@ void sub_2CBFC0(Menu *menu)
         for (i = 0; i < dword_5236C4; i++)
             menuAddOption((int)sub_69720(i));
         sub_71CF0(sub_71630(), sub_2CBEE0);
-        sub_75430(sub_71630(), dword_78AD34);
+        sub_75430(sub_71630(), frontVars.profile);
     }
     sub_79D60(sub_3D7B0(6052), -1, 0, 0.0f, sub_2CBE50, 0);
     sub_79D60(byte_47602C, 1, 0, 0.0f, sub_2CBEC0, 0);
@@ -147,8 +147,8 @@ void sub_2CBFC0(Menu *menu)
 
 void sub_2CC140(Menu *menu)
 {
-    dword_78AD2C = 14;
-    dword_78AD3C = menu->item;
+    frontVars.kind = 14;
+    frontVars.unk1C = menu->item;
     sub_79B70(dword_7613E4, off_5236DC);
 }
 
@@ -278,7 +278,7 @@ void sub_2CC830(Menu *menu)
 void sub_2CD150(Menu *menu)
 {
     if (!sub_71DE0(menu)) {
-        dword_78AD34 = menuFindItem(menu, 0)->current;
+        frontVars.profile = menuFindItem(menu, 0)->current;
         if (menu->item == 0)
             sub_74910(menu, 0, 1);
         else
@@ -289,7 +289,7 @@ void sub_2CD150(Menu *menu)
 void sub_2CD1A0(Menu *unused)
 {
     if (((Menu *)sub_79C00(dword_7613E4))->def != off_523910)
-        dword_78AD34 = 0;
+        frontVars.profile = 0;
 }
 
 /* medals won */
@@ -298,7 +298,7 @@ int sub_2CE120(void)
     int i, count = 0;
 
     for (i = 0; i < 59; i++)
-        if (sub_69900(dword_78AD34)->totals.medals[i])
+        if (sub_69900(frontVars.profile)->totals.medals[i])
             count++;
     return count;
 }
@@ -319,7 +319,7 @@ void sub_2CE460(Menu *menu)
     } else
         sub_75B70(0x2000, sub_3D7B0(1205), 70.0f, 0, 0);
     menu->unk218 = 8;
-    sub_79D60(sub_69720(dword_78AD34), -1, 0x4604, 2.0f, 0, sub_2CE160);
+    sub_79D60(sub_69720(frontVars.profile), -1, 0x4604, 2.0f, 0, sub_2CE160);
     sub_79710(1);
     menu->unk6C = menu->unk68;
     sub_793E0(1, height, sub_2CE250);

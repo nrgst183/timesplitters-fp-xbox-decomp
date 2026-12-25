@@ -10,7 +10,7 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 |---|---|---|
 | [Primary technical references](#primary-technical-references) | the retail executable and the original SDK with its compiler | yes, everything rests on them |
 | [Development and verification tools](#development-and-verification-tools) | capstone, unicorn, clang, Python, IDA Pro | as tools |
-| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, no code |
+| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, ideas about the compiler, no code |
 | [Related projects](#related-projects) | other work on the series | no, unless named under [What outside work has contributed](#what-outside-work-has-contributed) |
 | [Historical and architectural references](#historical-and-architectural-references) | earlier games and the studio's history | no |
 | [Community research and documentation](#community-research-and-documentation) | archive tools, symbol maps, file formats, online services | one of them, for one field name |
@@ -50,6 +50,28 @@ These records were read to answer specific questions about our source.
 | [MoAttic/TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp), [symbol list](https://github.com/MoAttic/TimeSplittersDecomp/blob/d6a5f9e/versions/us-2.0/symbols.tsv) of the retail game | `d6a5f9e` | what the lists of a level are called | no name taken. It also has the words patrol route |
 | [OpenRadical/symbol_maps](https://github.com/OpenRadical/symbol_maps) | `3e8da41` | original names of functions | nothing usable: mostly placeholders |
 
+### Compiler research
+
+Two projects study the compiler itself. Their documents were read, their tools and code were not used. Agreement between the two may be one witness, not two, because it is not known how far they share their sources.
+
+| Source | State read | What it is | Limits |
+|---|---|---|---|
+| [NoahBPeterson/c2scope](https://github.com/NoahBPeterson/c2scope) | `c53f4cdc` | a study of the code generator of Visual C++. Its copy of 13.10.3077 has the same SHA-256 as the one used here | about 20 documents read, most in part. Many statements are about later versions or x87 code |
+| [kirklandsig/halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled) | `253afec` | decompilation of *Halo 2* (Xbox). It names the same compiler version, without a hash | compiler documents only. The game is built with whole-program optimisation, which ours is not |
+
+An outside statement about the compiler is a question to us, never a rule. This is what became of them:
+
+| Class | Examples |
+|---|---|
+| **Known here before, found by them independently** | the order of operands, stack places and saved registers follows running numbers and weights; the formula for inlining |
+| **Reproduced by our own tests** | instructions that read memory are placed first in whole-number code; a constant that is also stored as a byte is kept in `ebx`; `0 < n` in front of a loop. See the [figures](MATCHING_GUIDE.md#measured-behaviour) |
+| **Held in part** | which locals share a stack place: the newest free one is preferred, but whole frames could not be predicted |
+| **Hypothesis, not confirmed here** | the exact rank of a product of two fields; most of the other statements, which were read but not tested |
+| **Contradicted by our experiments** | that `0` and `0.0f` are one constant; that of two equally weighted values the one set in the later block gets its register first; that the cycle counts for x87 also explain SSE code. The first and last were stated for x87 code, so this may be a difference of the flags |
+| **Withdrawn** | our reading that only plain loads are placed first. It was too narrow |
+
+No match rests on these documents. *Halo 2* is used for compiler behaviour only: the project itself says that some of its names once came from unreleased builds, so none of its names, comments or file divisions are used here.
+
 ### What outside work has contributed
 
 | Our name | Outside term | Source | Our own evidence |
@@ -79,7 +101,7 @@ The words of the following names come from the debugging information of the *Tim
 
 A few neighbouring names are our own words for something the demo also has, such as `Prop.useDistanceSq` and `useCosine` (its `activationdistsq` and `activationdot`).
 
-That is the complete list so far. No code was copied or translated from any project. No match, compiler rule or test comes from outside, and no outside match, test or percentage is counted here.
+That is the complete list so far. No code was copied or translated from any project. No match and no test comes from outside. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
 
 ## Related projects
 
@@ -109,7 +131,7 @@ Independent projects. None of them is part of this one, and this one does not sp
 
 ### The same method elsewhere
 
-The PS2 project also names [Open-Ape/ae3-decomp](https://github.com/Open-Ape/ae3-decomp) (*Ape Escape 3*) and [whirl-tour-ps2-decomp](https://github.com/ManoloEightBits/whirl-tour-ps2-decomp), which share its compiler or tools, and the compiler collection [decompme/compilers](https://github.com/decompme/compilers). They have no technical connection to this project.
+The PS2 project also names [Open-Ape/ae3-decomp](https://github.com/Open-Ape/ae3-decomp) (*Ape Escape 3*) and [whirl-tour-ps2-decomp](https://github.com/ManoloEightBits/whirl-tour-ps2-decomp), which share its compiler or tools, and the compiler collection [decompme/compilers](https://github.com/decompme/compilers). They have no technical connection to this project. For projects with the same compiler as ours see [Compiler research](#compiler-research).
 
 ## Historical and architectural references
 

@@ -18,7 +18,7 @@ typedef struct RenderState {
 } RenderState;
 ASSERT_SIZE(RenderState, 24);
 
-extern RenderState dword_4B8D28[];
+extern RenderState dword_4B8D28[35];
 static RenderState unk_563014;          /* the ends of the list */
 
 int stateGet(int state) { return dword_4B8D28[state].value; }

@@ -16,6 +16,7 @@
 #include "nearby.h"
 #include "menucalls.h"
 #include "gamecalls.h"
+#include "frontvars.h"
 
 void sub_2D75B0(void), sub_2D95B0(void);
 void sub_2D9300(Menu *menu), sub_2D9370(Menu *menu);
@@ -207,7 +208,7 @@ void sub_2DA0E0(int texture)
     eye[0] += SINE_OF(dword_789834->time * 0.75f) * 0.05f;
     eye[1] += SINE_OF((dword_789834->time + 0.5f) * 0.25f) * 0.02f;
     matLookAt(dword_789834->view, eye, target, up);
-    if (dword_78AE00 >= 0)
+    if (frontVars.titleState >= 0)
         sub_2D75B0();
     top = sub_774B0();
     below = (Menu *)sub_746E0();

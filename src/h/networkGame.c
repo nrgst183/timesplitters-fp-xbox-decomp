@@ -34,8 +34,8 @@ typedef int (*DropClient)(int address);     /* entry 0x18 of a NetDriver */
 extern int dword_7A20C4;
 
 
-static int dword_541EA0;
-static int dword_541EA4;
+static int dword_541EA0 = -1;
+static int dword_541EA4 = -1;
 extern int dword_76B164, dword_76B184;
 static unsigned char byte_76B15C;
 extern int    dword_76B178;

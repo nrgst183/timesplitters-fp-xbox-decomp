@@ -158,7 +158,7 @@ static __inline float lengthOf(float x, float y, float z)
 /* take out the part along the normal */
 static __inline void alongFace(Vec3 *v, float x, float y, float z, Vec3 *normal)
 {
-    float along = (x * normal->x + y * normal->y) + z * normal->z;     /* in the original's order: it goes into the speed */
+    float along = ((x * normal->x) + (y * normal->y)) + (z * normal->z);     /* in the original's order: it goes into the speed */
 
     v->x = (0.0f - along) * normal->x + x;
     v->y = (0.0f - along) * normal->y + y;
@@ -166,9 +166,11 @@ static __inline void alongFace(Vec3 *v, float x, float y, float z, Vec3 *normal)
 }
 
 /* a ball that turns and throws sparks at the walls around it; two switches decide which way.
-   NONMATCHING: same size, about 60 of 659 instructions: where the part along the normal is taken out the products are loaded in another order,
-   which moves registers. The sums are added in the original's order: (y + z) + x for the new speed, (x + y) + z for the push. Differential test INCOMPLETE with the seeds 1, 77 and 5303 (instruction limit, 13% executed);
-   on made-up valid records 250 runs the same, 99% of the code (evidence, not a verdict) */
+   NONMATCHING: same size, 22 of 659 instructions: where the part along the normal is taken out some products are loaded in another order (y and z of the
+   speed, x of the push), as are base and index of the room's flag. The sums are added in the original's order: (y + z) + x for the new speed, (x + y) + z for
+   the push; both orders are stated by a pair of brackets.
+   Differential test: INCOMPLETE with the seeds 1, 77 and 5303 (instruction limit, none different, at most 13% executed); on 1,000 made-up valid records
+   the same, 99% of the code (evidence, not a verdict) */
 void sub_2007D0(Prop *prop)
 {
     float turn = (1.0f / dword_4E8CEC) * dword_4E794C * 8.0f;
@@ -192,7 +194,6 @@ void sub_2007D0(Prop *prop)
             if (s->time <= 0.0f) {
                 Vec3 dir, at;
                 Prop *hit;
-                float length;
 
                 s->pitch = RANDOM * 3.1415927f - 1.5707964f;
                 s->yaw = RANDOM * 6.2831855f - 3.1415927f;
@@ -220,10 +221,9 @@ void sub_2007D0(Prop *prop)
                         axis.z = 1.0f;
                     along = ((axis.x * dir.x) + (axis.y * dir.y) + (axis.z * dir.z));
                     if (along > 0.0f) {
-                        length = along * 7.5f + 2.5f;
-                        dir.x = length * dir.x;
-                        dir.y = length * dir.y;
-                        dir.z = length * dir.z;
+                        dir.x = (along * 7.5f + 2.5f) * dir.x;
+                        dir.y = (along * 7.5f + 2.5f) * dir.y;
+                        dir.z = (along * 7.5f + 2.5f) * dir.z;
                     } else {
                         dir.x *= 2.5f;
                         dir.y *= 2.5f;
@@ -264,10 +264,11 @@ void sub_2007D0(Prop *prop)
 
                     s->velocity.x = randomSigned();
                     s->velocity.y = randomSigned();
+                    s->velocity.z = randomSigned();
                     x = s->velocity.x;
                     y = s->velocity.y;
-                    z = randomSigned();
-                    along = x * s->normal.x + y * s->normal.y + z * s->normal.z;       /* the compiler adds y and z first, as in the original */
+                    z = s->velocity.z;
+                    along = (x * s->normal.x) + ((y * s->normal.y) + (z * s->normal.z));     /* a guess: the pair states the original's order, it goes when a plain text gives it */
                     s->velocity.x = (0.0f - along) * s->normal.x + x;
                     s->velocity.y = (0.0f - along) * s->normal.y + y;
                     s->velocity.z = (0.0f - along) * s->normal.z + z;

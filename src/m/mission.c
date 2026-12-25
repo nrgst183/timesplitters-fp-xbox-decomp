@@ -20,11 +20,10 @@
 void sub_31D4C0(int object, void (*chosen)(Menu *), void (*other)(Menu *));
 void sub_325140(Menu *menu);
 
-extern int dword_52E6A8[][13];
 int mapCountObject(EditorGroup *obj, int variant);
 int snprintf(char *, unsigned int, const char *, ...);
 
-extern MenuDef off_52E9C8[];
+extern MenuDef off_52E9C8[1];
 
 
 typedef struct ActionText {     /* 32 bytes, 4 entries */
@@ -57,12 +56,13 @@ typedef struct MissionType {    /* 68 bytes */
 ASSERT_SIZE(MissionType, 68);
 
 typedef struct CategoryInfo {   /* 52 bytes, by EditorAction.category */
-    int   titles[2];            /* 0x00 heading of the list by mission type, 0 = none: sub_3268C0 */
-    int   text;                 /* 0x08 */
-    int   full[2];              /* 0x0C why there can be no more, by mission type */
-    int (*size)(int type);      /* 0x14 bytes in the map file */
-    unsigned int colour, colour2;   /* 0x18 */
-    int   unk20[5];
+    int   name;                 /* 0x00 text of its line in the overview, the first three: sub_3278D0 */
+    int   users[4];             /* 0x04 of the first: heading of the screen of the users by mission type, sub_31FDC0 */
+    int   titles[2];            /* 0x14 heading of the list by mission type, 0 = none: sub_3268C0 */
+    int   text;                 /* 0x1C */
+    int   full[2];              /* 0x20 why there can be no more, by mission type */
+    int (*size)(int type);      /* 0x28 bytes in the map file */
+    unsigned int colour, colour2;   /* 0x2C */
 } CategoryInfo;
 ASSERT_SIZE(CategoryInfo, 52);
 
@@ -132,7 +132,7 @@ extern void *dword_7630B0;
 extern EditorAction *dword_7630AC;
 extern ActionText  unk_52E948[4];
 extern MissionType unk_52E8C0[];
-extern CategoryInfo dword_52E6BC[];
+extern CategoryInfo dword_52E6A8[7];
 extern TreeHelp dword_52E818[];
 extern TreeNode dword_783A20[2];
 static int dword_763068;                        /* the cursor is in the tree */
@@ -140,28 +140,27 @@ static float dword_763074[2];                   /* y of the last line of each le
 static int dword_763080;                        /* draw, not only measure */
 static int dword_763084;                        /* level */
 static Rect flt_7630B8;
-extern MenuDef off_52E9D8[], off_52E9E8[];
-extern int dword_52E6AC[];
-extern GroupKind dword_52E0B8[];
+extern MenuDef off_52E9D8[1], off_52E9E8[1];
+extern GroupKind dword_52E0B8[16];
 extern KindCheck unk_52E5B4[3];
-extern MenuDef off_52EA28[], off_52EA18[], off_52EA08[];
+extern MenuDef off_52EA28[1], off_52EA18[1], off_52EA08[1];
 static int dword_76306C;
 extern int       dword_763070;
 extern GroupLights unk_77D860[];
 extern char      unk_778D40[][64];              /* name shown, second name, text */
 extern ItemPos   word_782E60[];
-extern int dword_52E5D8[], dword_52E640[];      /* texts of EditorAction.verb: category 1 and 2 */
+extern int dword_52E5D8[26], dword_52E640[26];      /* texts of EditorAction.verb: category 1 and 2 */
 extern int dword_762FA0[50];
-extern MenuDef off_52DE4C[];
+extern MenuDef off_52DE4C[1];
 
 void  sub_322D40(EditorAction *action);         /* removes it */
 extern ItemVerbs unk_52E578[3];
 int   sub_323690(EditorAction *action);
 static ObjectiveMarks *dword_7630B4;
 static float unk_763088[8];                     /* the places of the marks */
-extern MenuDef off_52E9F8[];
+extern MenuDef off_52E9F8[1];
 #define SWAP(c) (((((c) << 16) | ((c) & 0xFF00)) << 8) | ((((c) & 0xFF0000) | ((c) >> 16)) >> 8))   /* as in src/a/prims.c */
-extern MenuDef off_52E8B0[];
+extern MenuDef off_52E8B0[1];
 int   sub_3257A0(EditorGroup *group, int unused);
 void  sub_326480(Menu *menu, int unused, int type, EditorAction *action);
 void  sub_319E60(), sub_31AD90(), sub_31A600();
@@ -444,7 +443,7 @@ static void sub_31DF80(int category, Menu *menu)
 {
     int type = category == 0 ? dword_7844A8->mission : 0;
 
-    sprintf(dword_7844A8->text, sub_3D7B0(dword_52E6BC[category].full[type]), unk_52E8C0[type].max);
+    sprintf(dword_7844A8->text, sub_3D7B0(dword_52E6A8[category].full[type]), unk_52E8C0[type].max);
     sub_7A270(menu, dword_7844A8->text, 0);
 }
 
@@ -900,7 +899,7 @@ static void sub_31EC90(Menu *menu)
 void sub_31ECD0(Menu *menu, EditorAction *action)
 {
     if (action && (!action->category || action->type != 8) && kindRemovable(action->type)) {
-        sub_74990(menu, 3, sub_3D7B0(dword_52E6BC[action->category].text), 0, 0);
+        sub_74990(menu, 3, sub_3D7B0(dword_52E6A8[action->category].text), 0, 0);
         if (menu->buttons & 0x80) {
             MissionType *type = &unk_52E8C0[dword_7844A8->objectives[action->objective].type];
             char *question, *full, *text;
@@ -1259,9 +1258,17 @@ static __inline EditorObjective *currentObjective(void)
     return &dword_7844A8->objectives[dword_762F98->objective];
 }
 
+/* a guess as a function: says that a mission of this kind has no room for one more condition, or result. Three places say it */
+static __forceinline void sayFull(Menu *menu, int kind, int conditions)
+{
+    MissionType *type = &unk_52E8C0[kind];
+
+    sprintf(dword_7844A8->text, sub_3D7B0(conditions ? type->conditionsText : type->resultsText),
+            conditions ? type->maxConditions : type->maxResults);
+    sub_7A270(menu, dword_7844A8->text, 0);
+}
+
 /* is the objective full? With a menu, says so */
-/* NONMATCHING: objective and mission type are in each other's registers.
-   Constants, calls and stores compared. Differential test INCOMPLETE (seeds 1, 77, 5303). */
 static int sub_31F950(Menu *menu, int category)
 {
     if (dword_762F98) {
@@ -1272,11 +1279,8 @@ static int sub_31F950(Menu *menu, int category)
         int max = conditions ? type->maxConditions : type->maxResults;
 
         if (count >= max) {
-            if (menu) {
-                max = conditions ? type->maxConditions : type->maxResults;
-                sprintf(dword_7844A8->text, sub_3D7B0(conditions ? type->conditionsText : type->resultsText), max);
-                sub_7A270(menu, dword_7844A8->text, 0);
-            }
+            if (menu)
+                sayFull(menu, objective->type, conditions);
             return 1;
         }
     }
@@ -1428,7 +1432,7 @@ EditorUser *sub_31FD60(unsigned char flag, int *type, int *n)
 /* screen: the users of a mission type */
 void sub_31FDC0(Menu *menu)
 {
-    int title = dword_52E6AC[dword_7844A8->mission];
+    int title = dword_52E6A8[0].users[dword_7844A8->mission];
     int i;
 
     sub_75B70(0x8400, sub_3D7B0(title), 50.0f, 0, sub_361710);
@@ -1643,7 +1647,7 @@ void sub_320580(Menu *menu, MenuItem *line, Rect *rect)
     Rect box;
 
     pictureBox(&box, rect);
-    sub_315E50(menu->alpha, sub_757E0(line), &box.x0, sub_81C10(66), editorObjectModel(dword_7844A8->editAction->target), 0xA0A0A20, 0);
+    sub_315E50(menu->alpha, sub_757E0(line), &box.x0, sub_81C10(66), editorObjectColour(dword_7844A8->editAction->target), 0xA0A0A20, 0);
 }
 
 /* back to the map, to place the group or to select it */
@@ -3276,8 +3280,8 @@ static float sub_323C30(Menu *menu, int category, int type, void *object, float 
     height = dword_7BA188 * 2.5f + textH;
     if (dword_763080) {
         unsigned int textColour = colourScaleAlpha(0x6464647F, menu->alpha);
-        unsigned int colour = colourScaleAlpha(dword_52E6BC[category].colour, menu->alpha);
-        unsigned int colour2 = colourScaleAlpha(dword_52E6BC[category].colour2, menu->alpha);
+        unsigned int colour = colourScaleAlpha(dword_52E6A8[category].colour, menu->alpha);
+        unsigned int colour2 = colourScaleAlpha(dword_52E6A8[category].colour2, menu->alpha);
         unsigned int border = colourScaleAlpha(0x7F7F7F7F, menu->alpha);
         float round = 0.0f;
         int hot = 0;
@@ -3566,13 +3570,9 @@ void sub_3248D0(Menu *menu)
             sprintf(dword_7844A8->text, sub_3D7B0(3002), 10);
             sub_7A270(menu, dword_7844A8->text, 0);
             break;
-        case 1: {
-            MissionType *type = &unk_52E8C0[dword_7844A8->mission];
-
-            sprintf(dword_7844A8->text, sub_3D7B0(type->conditionsText), type->maxConditions);
-            sub_7A270(menu, dword_7844A8->text, 0);
+        case 1:
+            sayFull(menu, dword_7844A8->mission, 1);
             break;
-        }
         case 0:
             sub_3247C0(menu);
             break;
@@ -3652,17 +3652,13 @@ void sub_324C90(Menu *menu)
         case 0:
             sub_324B60(menu);
             break;
-        case 1: {
-            MissionType *type = &unk_52E8C0[dword_7844A8->objectives[dword_762F98->objective].type];
-
-            sprintf(dword_7844A8->text, sub_3D7B0(type->resultsText), type->maxResults);
-            sub_7A270(menu, dword_7844A8->text, 0);
+        case 1:
+            sayFull(menu, dword_7844A8->objectives[dword_762F98->objective].type, 0);
             break;
-        }
         }
         sub_78980(menu);
     }
-    sub_71C90(menu, 0, !n && !sub_31F8D0());
+    menuSetItemHidden(menu, 0, !n && !sub_31F8D0());
 }
 
 /* may the selected item be used for the group that is chosen on the map? */
@@ -4359,7 +4355,7 @@ void sub_326480(Menu *menu, int unused, int type, EditorAction *action)
 /* goes on to a new action, if there is room in the map file */
 void sub_326550(Menu *menu, int category, int type)
 {
-    if (sub_300670(dword_52E6BC[category].size(type)))
+    if (sub_300670(dword_52E6A8[category].size(type)))
         sub_322AC0(category, type, menu);
     else
         sub_2FB750(menu);
@@ -4423,7 +4419,7 @@ static float sub_3267C0(Menu *menu, int type, float x, float y, float indent, un
 static float sub_3268C0(Menu *menu, int type, float x, float indent, float y, unsigned int colour)
 {
     float x1 = x + indent;
-    int size = (int)sub_323C30(menu, dword_7844A8->unk00244, type, 0, 0.0f, sub_3D7B0(dword_52E6BC[dword_7844A8->unk00244].titles[type]),
+    int size = (int)sub_323C30(menu, dword_7844A8->unk00244, type, 0, 0.0f, sub_3D7B0(dword_52E6A8[dword_7844A8->unk00244].titles[type]),
                                           x1, y, 0, 1, dword_52E818[type].heading[dword_7844A8->unk00244], (LineClick)sub_326550, sub_31ECD0);
 
     dword_763074[dword_763084] = size * 0.5f + y;
@@ -4620,7 +4616,7 @@ static __inline int hasBothTitles(void)
     int i;
 
     for (i = 0; i < 2; i++)
-        if (dword_52E6BC[dword_7844A8->unk00244].titles[i] <= 0)
+        if (dword_52E6A8[dword_7844A8->unk00244].titles[i] <= 0)
             return 0;
     return 1;
 }
@@ -4691,16 +4687,16 @@ void sub_327830(Menu *menu, MenuItem *line, Rect *rect)
 
     switch (line->id) {
     case 0:
-        colours[0] = dword_52E6BC[2].colour;
-        colours[1] = dword_52E6BC[2].colour2;
+        colours[0] = dword_52E6A8[2].colour;
+        colours[1] = dword_52E6A8[2].colour2;
         break;
     case 1:
-        colours[0] = dword_52E6BC[1].colour;
-        colours[1] = dword_52E6BC[1].colour2;
+        colours[0] = dword_52E6A8[1].colour;
+        colours[1] = dword_52E6A8[1].colour2;
         break;
     case 2:
-        colours[0] = dword_52E6BC[0].colour;
-        colours[1] = dword_52E6BC[0].colour2;
+        colours[0] = dword_52E6A8[0].colour;
+        colours[1] = dword_52E6A8[0].colour2;
         break;
     }
     sub_3276F0(menu, line, rect, colours, 1);
@@ -4710,8 +4706,8 @@ void sub_327890(Menu *menu, MenuItem *line, Rect *rect)
 {
     unsigned int colours[2];
 
-    colours[0] = dword_52E6BC[3].colour;
-    colours[1] = dword_52E6BC[3].colour2;
+    colours[0] = dword_52E6A8[3].colour;
+    colours[1] = dword_52E6A8[3].colour2;
     sub_3276F0(menu, line, rect, colours, 0);
 }
 
@@ -4727,7 +4723,7 @@ void sub_3278D0(Menu *menu)
     sub_71B10(0, 0.0f, 1, 1);
     sub_71C50(0x30000);
     for (i = 0; i < 3; i++) {
-        char *text = sub_3D7B0(dword_52E6A8[i][0]);
+        char *text = sub_3D7B0(dword_52E6A8[i].name);
 
         sub_79D60(text, i, 0x4000600, 0.0f, sub_31F640, sub_327830);
         sub_716D0(i + 195);

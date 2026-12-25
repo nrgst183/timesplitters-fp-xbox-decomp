@@ -43,11 +43,11 @@ int  sub_35EAB0(int stat);                      /* it belongs to the clan (guess
 struct StatSlot { int kind; const char *name; union { float f; int i; } value; char *text; };       /* 16 bytes, as in src/n/globals.cpp */
 struct StatUpload { BlobOwner owner; int count; StatSlot *slots; StatUpload() { count = 0; slots = 0; } };
 
-static int dword_4C0278, dword_68BAA0;          /* ours are being sent */
-static int dword_4C027C;                        /* 1 = asked, 0 = answered */
+static int dword_4C0278 = 1, dword_68BAA0;      /* ours are being sent */
+static int dword_4C027C = 1;                    /* 1 = asked, 0 = answered */
 extern const char *dword_4BFD00[350];           /* names of the statistics */
 extern const char *dword_4C0280[];
-static int dword_4C02C0, dword_4C02C4;          /* what the ranking is of; 1 = asked */
+static int dword_4C02C0 = -1, dword_4C02C4 = 1; /* what the ranking is of; 1 = asked */
 static StatRow dword_68A958[16];                /* the answer; how many */
 static int dword_68B1D8, dword_68B1DC;          /* 0x68B1DC: the last one asked for */
 static StatRow dword_68B1E0[16];                /* the ranking */

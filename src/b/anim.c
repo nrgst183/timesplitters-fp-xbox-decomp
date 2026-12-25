@@ -28,12 +28,12 @@
 #include "menucalls.h"
 #include "worldcalls.h"
 #include "vertexPut.h"
+#include "frontvars.h"
 
 extern struct AnimEvents *dword_7E1BE0[];                   /* by index; the record is in csanim.c */
 static int dword_6D77F8, dword_6D77FC, dword_6D6E14, dword_6D77E4;
 extern int dword_7E3F6C, dword_6D613C;
-typedef struct { int unk00, anim, data; } AnimRequest;
-extern AnimRequest dword_7E3960[];
+extern Skeleton dword_7E3960[];
 
 extern int dword_7E71C4, dword_7E71CC, dword_7E71D0, dword_7E71D4, dword_7E71D8, dword_7E71DC, dword_7E71E0, dword_7E71E4, dword_7E71E8, dword_7E71EC;
 extern int dword_6B7A94, dword_6B7A98, dword_6B7A9C, dword_6B7AA0, dword_6B7AA4, dword_4C0468;
@@ -185,11 +185,11 @@ int modelBlendAnimHasFlags(Prop *model, unsigned __int64 flags)
 
 void sub_5A0E0(int i, int a, char *name, int unused, int keep)
 {
-    AnimRequest *req = &dword_7E3960[i];
-    req->anim = i;
+    Skeleton *req = &dword_7E3960[i];
+    req->type = i;
     req->unk00 = 1;
     if (!keep)
-        req->data = a;
+        req->anim = a;
     sub_57F30(name, a, 0);
 }
 
@@ -2022,7 +2022,7 @@ void sub_57C40(char *name)
     sub_60050();
 }
 
-void sub_3EE20(void);
+void blockForgetPool(void);
 
 void sub_5FC90(int load)
 {
@@ -2032,7 +2032,7 @@ void sub_5FC90(int load)
         dword_6D7810 = 0;
     } else {
         if ((byte_7DE455 == 10 || dword_79094C == 102) && !dword_6D781C)
-            sub_3EE20();
+            blockForgetPool();
         sub_5C420(0);
         dword_6D7810 = 0;
     }
@@ -2336,7 +2336,7 @@ void sub_5AFB0(Prop *prop, AnimFrame *out, int part)
 static float dword_6D7808;                                  /* angle of the head(?) with cheat 0x800 */
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define CHEAT(bit) ((sub_1CD040() & dword_790954 & dword_790958 & (bit)) && (dword_79094C != 101 || dword_78AD2C == 5))
+#define CHEAT(bit) ((sub_1CD040() & dword_790954 & dword_790958 & (bit)) && (dword_79094C != 101 || frontVars.kind == 5))
 
 /* a new animation begins at event 0x100: the flags 0x800, 0x400 and 0x1000 of the old one turn the prop */
 static float sub_57250(ObjInst *obj, int *turned, float t)
@@ -2465,7 +2465,7 @@ static void sub_5A6B0(ObjInst *obj, Chr *chr, void *actor)
         }
     }
     if (chr)
-        sub_1CB350(chr);
+        lipSyncApply(chr);
 }
 
 /* v = b * kb + v * ka */

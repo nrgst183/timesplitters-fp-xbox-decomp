@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-241 functions have source that does not compile to the original's bytes, and 64 have no source yet. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+229 functions have source that does not compile to the original's bytes, and 64 have no source yet. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -57,7 +57,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x050630 | `sub_50630` | [src/b/capsule.c](../src/b/capsule.c) | 7,867 | written |
 | 0x05cef0 | `sub_5CEF0` | [src/b/anim.c](../src/b/anim.c) | 8,403 | written |
 
-### `src/c`: 33
+### `src/c`: 32
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -85,7 +85,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x0b4680 | `sub_B4680` | [src/c/unittick.c](../src/c/unittick.c) | 1,233 | written |
 | 0x0a3e40 | `sub_A3E40` | [src/c/prop.c](../src/c/prop.c) | 1,261 | written |
 | 0x0c54a0 | `sub_C54A0` | [src/c/chrmove.c](../src/c/chrmove.c) | 1,450 | written |
-| 0x094a00 | `sub_94A00` | [src/c/proplight.c](../src/c/proplight.c) | 1,500 | written |
 | 0x0aff10 | `sub_AFF10` | [src/c/lift.c](../src/c/lift.c) | 1,592 | written |
 | 0x085030 | `sub_85030` | [src/c/bg.c](../src/c/bg.c) | 1,756 | written |
 | 0x0bb850 | `sub_BB850` | [src/c/damage.c](../src/c/damage.c) | 2,274 | written |
@@ -95,7 +94,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x08a780 | `sub_8A780` | [src/c/bg.c](../src/c/bg.c) | 5,247 | written |
 | 0x0ccab0 | `sub_CCAB0` | [src/c/view.c](../src/c/view.c) | 8,878 | written |
 
-### `src/d`: 37
+### `src/d`: 35
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -113,8 +112,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x0e81b0 | `sub_E81B0` | [src/d/projmove.cpp](../src/d/projmove.cpp) | 724 | written |
 | 0x0fba60 | `sub_FBA60` | [src/d/hud_overlay.c](../src/d/hud_overlay.c) | 780 | written |
 | 0x104870 | `sub_104870` | [src/d/fx.c](../src/d/fx.c) | 856 | written |
-| 0x11bcd0 | `sub_11BCD0` | [src/d/clouds.c](../src/d/clouds.c) | 863 | written |
-| 0x12bdc0 | `sub_12BDC0` | [src/d/streak.c](../src/d/streak.c) | 875 | written |
 | 0x13e090 | `sub_13E090` | [src/d/hud.c](../src/d/hud.c) | 919 | written |
 | 0x108780 | `sub_108780` | [src/d/fx.c](../src/d/fx.c) | 993 | written |
 | 0x126de0 | `sub_126DE0` | [src/d/misc12.c](../src/d/misc12.c) | 1,008 | written |
@@ -137,7 +134,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x13ab60 | `sub_13AB60` | [src/d/hud.c](../src/d/hud.c) | 4,769 | written |
 | 0x0edd40 | `sub_EDD40` | [src/d/explosion.c](../src/d/explosion.c) | 7,637 | written |
 
-### `src/e`: 19
+### `src/e`: 16
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -150,18 +147,15 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x157600 | `sub_157600` | [src/e/misc15.c](../src/e/misc15.c) | 872 | written |
 | 0x145890 | `sub_145890` | [src/e/lockView.c](../src/e/lockView.c) | 1,092 | written |
 | 0x16da90 | `sub_16DA90` | [src/e/physbody.cpp](../src/e/physbody.cpp) | 1,227 | written |
-| 0x15f8c0 | `sub_15F8C0` | [src/e/chrstate.c](../src/e/chrstate.c) | 1,342 | written |
 | 0x17e010 | `sub_17E010` | [src/e/vehicle.c](../src/e/vehicle.c) | 1,395 | written |
-| 0x1719e0 | `sub_1719E0` | [src/e/physbody.cpp](../src/e/physbody.cpp) | 1,485 | written |
 | 0x174120 | `sub_174120` | [src/e/vehicle.c](../src/e/vehicle.c) | 1,702 | written |
 | 0x170690 | `sub_170690` | [src/e/physbody.cpp](../src/e/physbody.cpp) | 1,910 | written |
 | 0x16df60 | `sub_16DF60` | [src/e/physbody.cpp](../src/e/physbody.cpp) | 2,066 | written |
-| 0x175910 | `sub_175910` | [src/e/vehicle.c](../src/e/vehicle.c) | 2,101 | written |
 | 0x173790 | `sub_173790` | [src/e/vehicle.c](../src/e/vehicle.c) | 2,442 | written |
 | 0x17aee0 | `sub_17AEE0` | [src/e/vehicle.c](../src/e/vehicle.c) | 3,114 | written |
 | 0x181d40 | `sub_181D40` | [src/e/vehicleMake.c](../src/e/vehicleMake.c) | 3,209 | written |
 
-### `src/f`: 13
+### `src/f`: 12
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -173,7 +167,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x189040 | `sub_189040` | [src/f/flyer.c](../src/f/flyer.c) | 1,631 | written |
 | 0x192770 | `sub_192770` | [src/f/saveData.c](../src/f/saveData.c) | 1,703 | written |
 | 0x1be870 | `sub_1BE870` | [src/f/gun.c](../src/f/gun.c) | 1,930 | written |
-| 0x186990 | `sub_186990` | [src/f/pools.c](../src/f/pools.c) | 3,049 | written |
 | 0x189aa0 | `sub_189AA0` | [src/f/flyer.c](../src/f/flyer.c) | 3,181 | written |
 | 0x1b2ff0 | `sub_1B2FF0` | [src/f/sharedMaps.c](../src/f/sharedMaps.c) | 3,204 | written |
 | 0x18ea90 | `sub_18EA90` | [src/f/objDraw.c](../src/f/objDraw.c) | 3,653 | written |
@@ -227,12 +220,11 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x347fe0 | `sub_347FE0` | [src/h/flare.c](../src/h/flare.c) | 4,834 | written |
 | 0x369940 | `sub_369940` | [src/h/pieces.c](../src/h/pieces.c) | 7,364 | written |
 
-### `src/i`: 15
+### `src/i`: 14
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x21bca0 | `sub_21BCA0` | [src/i/props21.c](../src/i/props21.c) | 392 | written |
-| 0x21c580 | `sub_21C580` | [src/i/props21.c](../src/i/props21.c) | 454 | written |
 | 0x2249e0 | `sub_2249E0` | [src/i/scripts223.c](../src/i/scripts223.c) | 946 | written |
 | 0x22a580 | `sub_22A580` | [src/i/gamemode.c](../src/i/gamemode.c) | 959 | written |
 | 0x209680 | `sub_209680` | [src/i/scripts207.c](../src/i/scripts207.c) | 1,074 | written |
@@ -267,14 +259,13 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x24aba0 | `sub_24ABA0` | [src/j/turret2.c](../src/j/turret2.c) | 6,507 | written |
 | 0x2784d0 | `sub_2784D0` | [src/j/hostage2.c](../src/j/hostage2.c) | 13,007 | written |
 
-### `src/k`: 15
+### `src/k`: 13
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x28e650 | `sub_28E650` | [src/k/arena28E.c](../src/k/arena28E.c) | 156 | tested |
 | 0x2bae00 | `sub_2BAE00` | [src/k/rings2BA.cpp](../src/k/rings2BA.cpp) | 532 | tested |
 | 0x28da10 | `sub_28DA10` | [src/k/arena28E.c](../src/k/arena28E.c) | 821 | written |
-| 0x2a7f30 | `sub_2A7F30` | [src/k/embers.c](../src/k/embers.c) | 972 | written |
 | 0x2b4870 | `sub_2B4870` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 976 | written |
 | 0x2b9990 | `sub_2B9990` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 1,077 | written |
 | 0x295530 | `sub_295530` | [src/k/boss81.cpp](../src/k/boss81.cpp) | 1,275 | written |
@@ -282,12 +273,11 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x28ca40 | `sub_28CA40` | [src/k/boss1.c](../src/k/boss1.c) | 1,632 | written |
 | 0x28e9e0 | `sub_28E9E0` | [src/k/arena28E.c](../src/k/arena28E.c) | 2,656 | written |
 | 0x2aa6a0 | `sub_2AA6A0` | [src/k/pillars.c](../src/k/pillars.c) | 2,803 | written |
-| 0x28aaa0 | `sub_28AAA0` | [src/k/boss1.c](../src/k/boss1.c) | 2,893 | written |
 | 0x2ae400 | `sub_2AE400` | [src/k/pillars.c](../src/k/pillars.c) | 2,979 | written |
 | 0x2b2750 | `sub_2B2750` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 5,825 | written |
 | 0x2ab550 | `sub_2AB550` | [src/k/pillars.c](../src/k/pillars.c) | 7,567 | written |
 
-### `src/l`: 10
+### `src/l`: 9
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -299,17 +289,15 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x2e5f20 | `sub_2E5F20` | [src/l/pauseMenu.c](../src/l/pauseMenu.c) | 1,284 | written |
 | 0x2d2c70 | `sub_2D2C70` | [src/l/setupMenu.c](../src/l/setupMenu.c) | 3,066 | written |
 | 0x301a90 | `sub_301A90` | [src/l/mapFind.c](../src/l/mapFind.c) | 3,914 | written |
-| 0x2dcfd0 | `sub_2DCFD0` | [src/l/padPicture.c](../src/l/padPicture.c) | 7,656 | written |
 | 0x2e0a20 | `sub_2E0A20` | [src/l/padPicture.c](../src/l/padPicture.c) | 7,794 | written |
 
-### `src/m`: 10
+### `src/m`: 9
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x308340 | `mapCountItemsOf` | [src/m/mapTiles.c](../src/m/mapTiles.c) | 114 | written |
 | 0x31e490 | `sub_31E490` | [src/m/mission.c](../src/m/mission.c) | 124 | written |
 | 0x31a130 | `sub_31A130` | [src/m/tileLight.c](../src/m/tileLight.c) | 127 | written |
-| 0x31f950 | `sub_31F950` | [src/m/mission.c](../src/m/mission.c) | 161 | written |
 | 0x32ef60 | `sub_32EF60` | [src/m/preview.c](../src/m/preview.c) | 369 | written |
 | 0x316b50 | `sub_316B50` | [src/m/itemMenus.c](../src/m/itemMenus.c) | 444 | written |
 | 0x32e8e0 | `sub_32E8E0` | [src/m/preview.c](../src/m/preview.c) | 531 | written |

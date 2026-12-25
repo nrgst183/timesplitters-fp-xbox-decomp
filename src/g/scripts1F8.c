@@ -24,6 +24,7 @@
 #include "propcalls.h"
 #include "worldcalls.h"
 #include "soundcalls.h"
+#include "vecCross.h"
 
 
 /* level scripts, 0x1F74B0 to 0x1FE960; levelScripts2.c was part of this file (dword_78DD98) */
@@ -60,7 +61,7 @@ extern CsPak dword_502CE0[3], dword_502D28[3];
 extern int   dword_75C030;      /* ticks */
 extern float dword_502D74;
 extern Vec3  dword_502D78[4];
-static float dword_502DA8, dword_502DAC, dword_502DB0, dword_502DB4;
+static float dword_502DA8 = 0.02f, dword_502DAC = -0.2f, dword_502DB0 = 0.001f, dword_502DB4 = -0.2f;
 
 static __forceinline void normalize(Vec3 *v)
 {
@@ -2086,26 +2087,27 @@ void sub_1FD950(Prop *unused)
 
 /* 0 to 1. The brackets are seen at 0x1FE551: without them the number is stored four instructions earlier */
 #define RANDOM() (syncRand() * 2.3283064e-10f)
-/* that it was a macro is a guess: without its outer brackets products of CROSS and the first vertices turn as well (54 instructions differ for 27) */
-#define LENGTH(v) ((float)sqrt(SQ((v).x) + SQ((v).y) + SQ((v).z)))
+/* a guess that this was a macro, as in d/hud.c and d/glass.c */
+#define ROOT(a) ((float)sqrt(a))
 
 /* a beam between two places, turned to the camera; its texture starts at random.
-   NONMATCHING: 25 of 237 instructions: order of the stores to the vertex buffer; in the two products with unk334.z the operands are exchanged (0x1FE5B3, 0x1FE5D4):
-   the count of the compiler is two steps off in front of CROSS. vecSet and CROSS are guesses.
+   NONMATCHING: 15 of 237 instructions, size exact: the order of loads and stores around the vertex buffer (0x1FE67D, 0x1FE743, 0x1FE7AB to 0x1FE7E3).
+   vecSet, vecCross, square as a value of its own (0x1FACF0 has one too) and the division by the length are guesses: the six products of the cross product come right with them;
+   without square, or with the macro CROSS in place of vecCross, two of them are exchanged.
    Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
 void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigned int colour, unsigned int colour2, float width, float width2)
 {
     float shift = RANDOM();
     Vec3 way, side;
-    float length, inv;
+    float square, length;
 
     vecSet(&way, x2 - x, y2 - y, z2 - z);
-    length = LENGTH(way);
-    inv = 1.0f / length;
-    way.x *= inv;
-    way.y *= inv;
-    way.z *= inv;
-    CROSS(&side, &way, &dword_7B0CC0->unk334);
+    square = SQ(way.x) + SQ(way.y) + SQ(way.z);
+    length = ROOT(square);
+    way.x /= length;
+    way.y /= length;
+    way.z /= length;
+    vecCross(&side, &way, &dword_7B0CC0->unk334);
     sub_1CD90(2, 146, 0, 4, texGetId(829));
     x += (width * 0.05f) * side.x;
     y += (width * 0.05f) * side.y;

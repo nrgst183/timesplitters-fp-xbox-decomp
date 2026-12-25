@@ -473,7 +473,7 @@ MenuItem *sub_719D0(Menu *menu, int row, int column);
 void sub_71D00(Menu *menu);
 void sub_78720(Menu *menu);
 void sub_758B0(Menu *page);
-void sub_71C90(Menu *menu, int, int);
+void menuSetItemHidden(Menu *menu, int, int);
 int sub_70EF0(void *menu, int flags);
 int menuCursorInRect(Rect *rect);                                  /* is the cursor in it? */
 void sub_2BF4E0(int player, int x, int y, int w, int h, float alpha);

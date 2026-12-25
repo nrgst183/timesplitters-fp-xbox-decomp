@@ -36,10 +36,10 @@ extern float dword_75FB4C;
 extern char  dword_75FEA8[6][64];               /* names of the player's own sets */
 extern int   dword_789E80[122];                 /* the screen the front end starts with: shorter than a Menu, other variables follow */
 extern PropLight dword_7B6930;
-extern MenuDef off_523840[], off_4E92C4[], off_523940[], off_523910[], off_4E97E4[], off_4E9944[], off_4E98B4[], off_4E9574[], off_4E99C4[], off_4E99D4[];
+extern MenuDef off_523840[1], off_4E92C4[1], off_523940[1], off_523910[1], off_4E97E4[1], off_4E9944[1], off_4E98B4[1], off_4E9574[1], off_4E99C4[1], off_4E99D4[1];
 extern Prop *dword_75FCBC, *dword_7613EC;
-extern MenuDef off_5238E0[], off_5238A0[], off_523850[], off_524588[], off_524578[];
-extern MenuDef off_5238F0[], off_523900[];
+extern MenuDef off_5238E0[1], off_5238A0[1], off_523850[1], off_524588[1], off_524578[1];
+extern MenuDef off_5238F0[1], off_523900[1];
 
 void debugNull(), sub_64E50(void), sub_191BA0(Menu *menu), sub_1957C0(void);
 void sub_2FE200(void), sub_1979F0(void), sub_2DB420(int a), sub_81470(void), sub_3AAC0(int a);
@@ -236,7 +236,7 @@ void sub_2D2780(void)
         dword_75FC08[i + 12] = (int)dword_75FEA8[i];
     dword_75FD48[0] = (int)sub_3D7B0(1062);
     for (i = 0; i < 9; i++)
-        dword_75FD48[i + 1] = (int)sub_3D7B0(unk_518F28[i + 1].id);
+        dword_75FD48[i + 1] = (int)sub_3D7B0(unk_518BF8[i + 13].id);
     for (i = 0; i < 6; i++)
         dword_75FD48[i + 10] = (int)dword_75FEA8[i];
 }

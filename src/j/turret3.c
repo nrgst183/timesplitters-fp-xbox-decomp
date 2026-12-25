@@ -20,7 +20,7 @@
 #include "gamecalls.h"
 #include "contact.h"
 
-extern CameraDef unk_51AE50[];
+extern CameraDef unk_51AE50[1];
 
 /* the three kinds, MountedGun.unk00 */
 typedef struct MountKind {

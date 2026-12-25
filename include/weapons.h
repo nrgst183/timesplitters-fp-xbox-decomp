@@ -233,7 +233,7 @@ typedef struct WeaponReach {
     float wait[6];              /* 0x0C */
 } WeaponReach;
 ASSERT_SIZE(WeaponReach, 36);
-extern WeaponReach dword_4ECA78[];
+extern WeaponReach dword_4ECA78[66];
 
 /* pictures of an item, 20 bytes */
 typedef struct ItemPicture {
@@ -244,8 +244,8 @@ typedef struct ItemPicture {
 ASSERT_SIZE(ItemPicture, 20);
 extern ItemPicture dword_4F9BB0[70];
 extern ItemInfo dword_4FA128[70];
-extern WeaponDef *off_4F9BAC;
-extern AmmoDef dword_4EA3F8[];
+extern WeaponDef *off_4F9BAC;                               /* 66 of them, at 0x4EEF74 */
+extern AmmoDef dword_4EA3F8[44];
 extern PartChange dword_759EE0[20];
 extern DamageType dword_4DEB28[54];
 extern WeaponInfo dword_4FB190[70];
@@ -279,7 +279,7 @@ void sub_BD650(Damage *hit);
 void sub_12A590(Prop *prop, Damage *hit, float force, Vec3 *box);
 void sub_1BB2F0(Player *unused, Gun *gun, int which);
 
-extern GunDef dword_4DDAE8[];                               /* by Pickup.type */
+extern GunDef dword_4DDAE8[31];                             /* by Pickup.type; the count is what fits, 52 bytes of something else are left, as in dword_4DAD48; no loop shows it */
 extern int dword_4FC9A0[47];                                /* animation frames at which a charge ticks: a guess */
 extern float dword_759ED0;
 extern int dword_759ED8;

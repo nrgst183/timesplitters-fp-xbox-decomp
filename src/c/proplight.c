@@ -36,13 +36,22 @@ void  sub_A1450(Vec3 *out, Prop *prop);
 #define SINE(a)   dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
 #define COSINE(a) dword_7A38A0[((int)((a) * 325.94931f + 0.5f) + 512) & 0x7FF]
 
+/* does a lamp belong to an object? As a function this is a guess: the original asks it at 94A53 and 94B1D, and the operands of sub_94A00 hang on it.
+   Its two returns and the first loop's own counter k (sub_94A00) are guesses too, they rest on the count */
+static __forceinline int lampInUse(int n)
+{
+    if (MODEL_LIGHTS[n].obj)
+        return 1;
+    return 0;
+}
+
 /* lamps without a prop get the part 0 */
 void sub_8C8E0(void)
 {
     int i;
 
     for (i = 0; i < dword_70AAE0; i++) {
-        if (!MODEL_LIGHTS[i].obj && MODEL_LIGHTS[i].part == -1)
+        if (!lampInUse(i) && MODEL_LIGHTS[i].part == -1)
             MODEL_LIGHTS[i].part = 0;
     }
 }
@@ -448,25 +457,24 @@ static __forceinline int lampShown(int n)
     return 0;
 }
 
-/* NONMATCHING: one instruction: the operands of i + more (lea ebx, [ecx+edi]) are exchanged. Differential test: INCOMPLETE (limits, 69 to 90% reached), no difference found
-   The three lamps nearest to a place, from out[first] on. An object looks for new ones every eighth tick */
+/* The three lamps nearest to a place, from out[first] on. An object looks for new ones every eighth tick, else it works the kept three out again */
 void sub_94A00(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out, int first)
 {
-    unsigned short *kept;                   /* numbers of lamps, 0xFFFF none; read as signed */
+    short *kept;                            /* numbers of lamps, -1: none */
     NearLight *l;
     NearLight *near5[5];
-    int i;
+    int i, k;
     near5[0] = &unk_70A920;
     near5[1] = &unk_70A954;
     near5[2] = &unk_70A988;
     near5[3] = &unk_70A9BC;
     near5[4] = &unk_70A9F0;
-    kept = (unsigned short *)o->prop->closestLight;
-    for (i = 0; i < 3; i++)
+    kept = o->prop->closestLight;
+    for (k = 0; k < 3; k++)
     {
-        int n = (short)kept[i];
-        if (n >= 0 && !MODEL_LIGHTS[n].obj)
-            kept[i] = 0xFFFF;
+        int n = kept[k];
+        if (n >= 0 && !lampInUse(n))
+            kept[k] = -1;
     }
     if (!((number ^ dword_6B7AF0) & 7) && !o->prop->parent) {
         unsigned short *list;
@@ -482,10 +490,8 @@ void sub_94A00(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out, int
         total = dword_70AAE0 - dword_70AAE4 + count;
         for (i = 0; i < total; i++) {
             int n = i < count ? list[i] : i + more;
-            ObjInst *obj = MODEL_LIGHTS[n].obj;
-            if (obj) {
-                RoomMesh *part = lampPart(obj, MODEL_LIGHTS[n].part);
-                if (!part->parts || (part->parts & obj->shownParts)) {
+            if (lampInUse(n)) {
+                if (lampShown(n)) {
                     l->light = n;
                     l->dir.x = MODEL_LIGHTS[n].pos.x - pos->x;
                     l->dir.y = MODEL_LIGHTS[n].pos.y - pos->y;
@@ -517,7 +523,7 @@ void sub_94A00(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out, int
     } else {
         for (i = 0; i < 3; i++) {
             l = near5[i];
-            l->light = (short)kept[i];
+            l->light = kept[i];
             if (l->light >= 0) {
                 if (!lampShown(l->light))
                     l->light = -1;
@@ -1200,7 +1206,7 @@ void sub_8C910(ObjInst *obj)
                     stage->skyDir.z = 0.0f - glow->way.z;
                 }
             } else {
-                while (MODEL_LIGHTS[n].obj || MODEL_LIGHTS[n].part == -1)
+                while (lampInUse(n) || MODEL_LIGHTS[n].part == -1)
                     n++;
                 if (n >= dword_70AAE0)
                     n = dword_70AAE0;

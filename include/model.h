@@ -149,7 +149,7 @@ ASSERT_OFFSET(ObjInst, slot, 0xD4);
 ASSERT_OFFSET(ObjInst, blend, 0x198);
 ASSERT_OFFSET(ObjInst, unk1F6, 0x1F6);
 
-typedef struct Skeleton { int unk00; int type; int anim; } Skeleton;    /* anim: the number of an animation; size unknown; type 124 has a jaw */
+typedef struct Skeleton { int unk00; int type; int anim; } Skeleton;    /* 12 bytes: the step in sub_97A00 and sub_5A0E0. type: its own number, anim: the number of an animation; type 124 has a jaw */
 typedef struct Bones {          /* size unknown; indices of special parts */
     int  *parts;                /* 0x00 part numbers, sub_57040 */
     int  *unk04;                /* 0x04 by part */

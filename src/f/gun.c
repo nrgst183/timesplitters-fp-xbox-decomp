@@ -29,6 +29,7 @@
 #include "hits.h"
 #include "matchvars.h"
 #include "worldcalls.h"
+#include "frontvars.h"
 
 extern int   dword_6D6114, dword_6D6118;
 extern int   dword_759ED4;
@@ -245,12 +246,6 @@ static __inline void gunChangeState(Gun *gun, int state)
     }
 }
 
-/* the character is no player and out of sight */
-static __forceinline int chrIsAway(Chr *chr)
-{
-    return chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF));
-}
-
 #define CROSS_UP(out, a) { \
     Vec3 axis; \
     axis.x = 0.0f; \
@@ -437,7 +432,7 @@ void sub_1B5C70(int weapon, int create, int noModels)
             for (i = 0; i < 2; i++) {
                 WeaponMode *mode = weaponMode(def, i);
                 ShotSound *shot;
-                if ((sub_1CD040() & dword_790954 & dword_790958 & 4) && (dword_79094C != 101 || dword_78AD2C == 5))
+                if ((sub_1CD040() & dword_790954 & dword_790958 & 4) && (dword_79094C != 101 || frontVars.kind == 5))
                     shot = &mode->shot[1];
                 else
                     shot = &mode->shot[0];
@@ -1081,7 +1076,7 @@ void sub_1B6FF0(HeldGun *held, int mode, Vec3 *pos, int looped)
     m = weaponMode(&off_4F9BAC[held->weapon], mode);
     reach = 50.0f;
     volume = dword_7E71F0;
-    if ((dword_790954 & (dword_790958 & sub_1CD040()) & 4) && (dword_79094C != 101 || dword_78AD2C == 5))
+    if ((dword_790954 & (dword_790958 & sub_1CD040()) & 4) && (dword_79094C != 101 || frontVars.kind == 5))
         shot = &m->shot[1];
     else
         shot = &m->shot[0];
@@ -2361,7 +2356,7 @@ void sub_1BA300(Chr *chr, HeldGun *held, Gun *gun, int ammo, int rounds, int cli
     WeaponDef *def = &off_4F9BAC[held->weapon];
     WeaponMode *mode = weaponMode(def, gun->fireMode);
     Player *player = chr->prop->player;
-    if (((!(dword_790954 & (dword_790958 & sub_1CD040()) & 0x10) || (dword_79094C == 101 && dword_78AD2C != 5))
+    if (((!(dword_790954 & (dword_790958 & sub_1CD040()) & 0x10) || (dword_79094C == 101 && frontVars.kind != 5))
             && !(g_gameFlags & 0x100) && !(player->flags & 0x4000))
         || (netIsActive() && dword_7B0C7C->controller >= 0)) {
         if (!dword_6D6114 && (byte_7DE455 != 10 || !(mode->flags & 0x40)))
@@ -2854,7 +2849,7 @@ int sub_1BB5C0(Prop *prop, int hand, int mode, int looped)
         at.y = way.y + at.y;
         at.z = way.z + at.z;
     }
-    if (chr->target->kind == 8 && chr->prop && chrIsAway(chr) && chr->target && chr->target->chr && chr->target->chr->index >= g_numPlayers
+    if (chr->target->kind == 8 && chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF)) && chr->target && chr->target->chr && chr->target->chr->index >= g_numPlayers
         && ((chr->target->flags & 0x100) || !(chr->target->room & 0xFFFF))) {
         m = (WeaponMode *)sub_1B5660(&off_4F9BAC[held->weapon], mode);
         if (byte_7DE455 != 10) {
@@ -3558,34 +3553,14 @@ void sub_1BE7D0(Chr *chr)
         sub_1BACA0(chr);
 }
 
-/* the gun in a hand of a character, each tick: where its shots leave it and which way, and another model when the item has changed */
-/* NONMATCHING: 10 of 478 instructions (2 without slots): `turn` and `place` are exchanged on the stack, and chr->unkB7C.x * inv is loaded the other way round.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit, 7, 8 and 9 runs the same, none different, 45 to 50% executed). 400 own runs on made-up valid
-   records are the same, every instruction executed; 159 of 162 planted mistakes seen */
-void sub_1BE870(Prop *prop, int hand)
+/* where the shots of a gun leave it, and which way. A guess: that this is a function of its own; written in the caller, `turn` and `place` are exchanged on the stack.
+   __forceinline because __inline leaves a call */
+static __forceinline void gunAim(Prop *prop, Chr *chr, HeldGun *held)
 {
-    Chr *chr = prop->chr;
-    HeldGun *held = &chr->gun[0];
-    ItemInfo *item = &dword_4FA128[chr->unk094];
-    int weapon;
-    Mtx turn;
     WeaponDef *def;
     Prop *model;
-    if (hand)
-        held = &chr->gun[1];
-    weapon = item->weapons[hand];
-    held->chr = chr;
-    if (!chr->unkBAC && held->heat > 0.0f) {
-        if (held->unkF0 <= 5) {
-            held->heat = 0.0f;
-        } else {
-            held->heat -= tickSeconds() * 0.1f;
-            if (held->heat < 0.0f)
-                held->heat = 0.0f;
-            if (held->heat > 1.0f)
-                held->heat = 1.0f;
-        }
-    }
+    float at[16], place[16];
+
     model = held->prop;
     def = &off_4F9BAC[held->weapon];
     if (sub_D6EC0(chr->type48) && !sub_65250()) {
@@ -3595,12 +3570,14 @@ void sub_1BE870(Prop *prop, int hand)
         held->muzzle.y += 1.0f;
         sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
     } else if (held->weapon == 61) {
-        if (chr->prop && chrIsAway(chr)) {
+        if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
             held->muzzle.x = prop->pos.x;
             held->muzzle.y = prop->pos.y;
             held->muzzle.z = prop->pos.z;
             held->muzzle.y += 1.8f;
         } else {
+            Mtx turn;
+
             sub_153440(&turn, prop->heading * 0.017453292f);
             held->muzzle.x = PARTPOINT(prop, 11 << 16)->pos.x;
             held->muzzle.y = PARTPOINT(prop, 11 << 16)->pos.y;
@@ -3614,12 +3591,14 @@ void sub_1BE870(Prop *prop, int hand)
         }
         sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
     } else if (held->weapon == 56) {
-        if (chr->prop && chrIsAway(chr)) {
+        if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
             held->muzzle.x = prop->pos.x;
             held->muzzle.y = prop->pos.y;
             held->muzzle.z = prop->pos.z;
             held->muzzle.y += 1.8f;
         } else {
+            Mtx turn;
+
             sub_153440(&turn, prop->heading * 0.017453292f);
             held->muzzle.x = PARTPOINT(prop, 11 << 16 | 3)->pos.x;
             held->muzzle.y = PARTPOINT(prop, 11 << 16 | 3)->pos.y;
@@ -3646,7 +3625,7 @@ void sub_1BE870(Prop *prop, int hand)
                 else
                     chr->unkB7C.y = target->pos.y - prop->pos.y;
                 chr->unkB7C.z = target->pos.z - prop->pos.z;
-                square = (chr->unkB7C.x * chr->unkB7C.x) + chr->unkB7C.y * chr->unkB7C.y + chr->unkB7C.z * chr->unkB7C.z;
+                square = chr->unkB7C.x * chr->unkB7C.x + chr->unkB7C.y * chr->unkB7C.y + chr->unkB7C.z * chr->unkB7C.z;
                 if (square > 0.0000001f) {
                     float inv = divSqrt(1.0f, square);
                     chr->unkB7C.x *= inv;
@@ -3655,7 +3634,6 @@ void sub_1BE870(Prop *prop, int hand)
                 }
             }
         } else {
-            float at[16], place[16];
             sub_1534E0(place, model->pos.x, model->pos.y, model->pos.z, model->heading * 0.017453292f);
             matMul(at, model->obj->mtx, place);
             if (def->points[0] != -1) {
@@ -3672,6 +3650,35 @@ void sub_1BE870(Prop *prop, int hand)
             NORMALISE(chr->unkB7C);
         }
     }
+}
+
+/* the gun in a hand of a character, each tick: where its shots leave it and which way, and another model when the item has changed */
+/* NONMATCHING: 2 of 478 instructions, one byte short: at 0x1BEE35 the original loads chr->unkB7C.x and multiplies by inv, ours copies inv and multiplies by the field.
+   Differential test, seeds 1, 77 and 5303: INCOMPLETE (15, 10 and 10 conclusive runs, 45 to 50% executed).
+   1,000 own runs on made-up valid
+   records are the same, every instruction executed; 157 of 162 planted mistakes seen */
+void sub_1BE870(Prop *prop, int hand)
+{
+    Chr *chr = prop->chr;
+    HeldGun *held = &chr->gun[0];
+    ItemInfo *item = &dword_4FA128[chr->unk094];
+    int weapon;
+    if (hand)
+        held = &chr->gun[1];
+    weapon = item->weapons[hand];
+    held->chr = chr;
+    if (!chr->unkBAC && held->heat > 0.0f) {
+        if (held->unkF0 <= 5) {
+            held->heat = 0.0f;
+        } else {
+            held->heat -= tickSeconds() * 0.1f;
+            if (held->heat < 0.0f)
+                held->heat = 0.0f;
+            if (held->heat > 1.0f)
+                held->heat = 1.0f;
+        }
+    }
+    gunAim(prop, chr, held);
     sub_1BC890(held);
     if (chr->unk080 && (!hand || (g_gameFlags & 0x1000)))
         weapon = -1;

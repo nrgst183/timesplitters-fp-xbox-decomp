@@ -52,7 +52,7 @@
 0x31A5A0 lightPaletteReset
 0x31A860 lightEditSelected
 0x31AAA0 tileLightClone
-0x308AF0 editorObjectModel
+0x308AF0 editorObjectColour
 0x31BA80 editorObjectCurrent
 0x31BA90 editorObjectSetCurrent
 0x31BAA0 editorObjectGet

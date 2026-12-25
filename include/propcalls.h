@@ -25,7 +25,7 @@ void sub_9E4B0(void);
 void casingSetScale(float scale);
 void sub_12B940(float a);
 void fxSetPos(Fx *fx, Vec3 *pos);
-Contact *sub_1665A0(void);
+Contact *contactAlloc(void);
 void sub_1665F0(Contact *c, Vec3 *pos, Vec3 *normal, float depth, float unk18, int flags, Prop *a, Prop *b, int part);
 void sub_167C00(int body, float *v);
 void sub_167CE0(int body, Vec3 *speed);

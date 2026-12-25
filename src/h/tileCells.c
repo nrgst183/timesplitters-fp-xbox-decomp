@@ -1016,7 +1016,7 @@ int sub_333BA0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
     } else if ((other & 0x1000) && !(other & 0x40)) {
         Vec3 at;
         unsigned short from;
-        if (!dword_529510[there->type].cells[4])
+        if (!dword_529510[there->type].cost[0])
             return 0;
         next.z = z - 1.0f;
         other = sub_2F8140(next.x, next.y, next.z);

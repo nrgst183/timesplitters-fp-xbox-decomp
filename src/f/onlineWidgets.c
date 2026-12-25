@@ -14,10 +14,12 @@
 #include "menu.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "../h/online.h"
+#include "frontvars.h"
 
-extern MenuDef off_523870[];
+extern MenuDef off_523870[1];
 extern int dword_7509E8, dword_75233C;
-extern MenuDef off_4E8EA0[], off_4E92A0[], off_4E9574[];
+extern MenuDef off_4E8EA0[1], off_4E92A0[1], off_4E9574[1];
 int __stdcall XNetGetEthernetLinkStatus(void);
 void sub_2D39B0(Menu *menu);
 void sub_32070(void);
@@ -25,15 +27,14 @@ void sub_372B0(Menu *menu);
 
 extern int   dword_75231C, dword_756E78;
 /* screen definitions */
-extern MenuDef off_4E92B0[], off_5246BC[];
+extern MenuDef off_4E92B0[1], off_5246BC[1];
 
 extern __int64 dword_4E9278[5];                 /* sessions that were left(?), the oldest is replaced */
 extern int   dword_756F08;
 extern char word_4787EC[], unk_47E058[], off_47791C[];
 extern float dword_74FDF8, dword_750A34;
 extern int   dword_750918, dword_756ECC, dword_756ED0;
-extern int   unk_7538A0[];
-extern char  unk_7991C9[];                      /* names in records of 1080 bytes */
+extern StatRow unk_7538A0[];
 
 int   sub_35DE70(void);
 int   sub_38F80(void);
@@ -420,7 +421,7 @@ void sub_1A1420(Menu *menu)
     setup.unk60 = 0;
     setup.unk64 = 0;
     setup.unk68 = 0;
-    dword_78AD20 = 19;
+    frontVars.back = 19;
     dword_756E78 = 0;
     sub_658D0(&setup);
 }
@@ -434,12 +435,12 @@ void sub_1A1490(Menu *menu)
     setup.stage = 101;
     setup.mode = 9;
     setup.rules = 3;
-    setup.difficulty = dword_78AD58.difficulty;
+    setup.difficulty = frontVars.setup.difficulty;
     setup.flags = 0;
     setup.unk60 = 0;
     setup.unk64 = 0;
     setup.unk68 = 0;
-    dword_78AD20 = 17;
+    frontVars.back = 17;
     dword_756E78 = 1;
     sub_658D0(&setup);
 }
@@ -869,7 +870,7 @@ void sub_1A23B0(Menu *menu)
     sub_78540();
     sub_780E0(36.0f, 0);
     for (i = 0; i < dword_7973D0; i++)
-        if (sub_1A1FD0(unk_7991C9 + i * 1080, i, 0, sub_19E120))
+        if (sub_1A1FD0(dword_7991A0[i].name, i, 0, sub_19E120))
             menuAddOptionValue((int)sub_3D7B0(7037), 5);
     sub_781A0();
     sub_78540();

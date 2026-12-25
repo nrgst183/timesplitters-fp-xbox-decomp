@@ -15,7 +15,7 @@
 
 
 
-extern int   dword_4EECC0[];    /* emitters of the flame, -1 ends */
+extern int   dword_4EECC0[2];   /* emitters of the flame, -1 ends */
 
 void  sub_FB970(int player, Vec3 *pos, Vec3 *dir, float a, float unused);
 

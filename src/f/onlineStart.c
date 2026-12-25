@@ -11,6 +11,7 @@
 #include "uicalls.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 void sub_37300(Menu *menu);
 void sub_373E0(void);
@@ -21,7 +22,7 @@ extern int dword_756E7C;
 extern int dword_756E64[4], dword_756E50;
 extern int   dword_756E74;
 extern int dword_756EA0;
-extern MenuDef off_4E8E58[];
+extern MenuDef off_4E8E58[1];
 
 static float dword_752334, dword_750B10;        /* the stick at the last tick */
 extern int   dword_756E48;                      /* there was a pass code at the last tick (guess) */
@@ -31,7 +32,7 @@ extern char  dword_756E90[4][4];                /* and which */
 MenuOption *menuFindOption(MenuItem *item, int value);
 int   sub_373F0(char *code, int player);
 char *sub_31C20(void);
-void  sub_24E00(void);
+void  saveCloseAll(void);
 void  sub_35E710(void);
 void  sub_37330(int player, int name);
 int   sub_35E950(void);
@@ -228,7 +229,7 @@ void sub_196000(Menu *menu)
 
 void sub_196030(Menu *menu)
 {
-    sub_24E00();
+    saveCloseAll();
     dword_7509F0 = 1;
     sub_35E710();
 }
@@ -320,7 +321,7 @@ void sub_1961C0(Menu *menu)
                 dword_7509F0 = 0;
             }
             if (next == 75 && dword_774020) {
-                dword_78AD24 |= 0x10000;
+                frontVars.changed |= 0x10000;
                 if (!sub_1922D0(dword_7613E4, off_4E9824, 0) && dword_74FE24 >= 4.0f)
                     frontGoto(menu, next);
             } else if (dword_74FE24 >= 4.0f)
@@ -559,8 +560,8 @@ void sub_196AD0(Menu *menu)
 
     if (!dword_756EA0 && sub_353660()) {
         memset(&dword_79E620, 0, sizeof(dword_79E620));
-        dword_79E620.stage = dword_78AD58.stage;
-        dword_79E620.rules = dword_78AD58.rules;
+        dword_79E620.stage = frontVars.setup.stage;
+        dword_79E620.rules = frontVars.setup.rules;
         dword_79E620.privateSlots = 0;
         dword_79E620.publicSlots = 16 - dword_5236C4;
         dword_79E620.filledSlots = 0;

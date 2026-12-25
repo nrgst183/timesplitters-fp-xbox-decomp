@@ -31,7 +31,7 @@ int   sub_28180(int player, float volume, float least, float factor, int flags);
 int   streamIsDone(int id);
 long __stdcall IDirectSoundStream_SetVolume(DSoundStream *, int);
 int   sub_45B60(int);
-int   sub_62E20(char *name, int mode, char *file, int line);
+int   pakGetSortKey(char *name, int mode, char *file, int line);
 int   pakFileSize(char *name);
 int   sub_350C40(int track);
 long __stdcall IDirectSoundStream_SetFormat(DSoundStream *, WaveFormat *);

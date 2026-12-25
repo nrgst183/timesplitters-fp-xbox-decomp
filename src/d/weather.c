@@ -18,11 +18,8 @@
 #include "drawcalls.h"
 #include "nearby.h"
 #include "drawstate.h"
+#include "weather.h"
 
-typedef struct {            /* 40 bytes: one weather definition */
-    int   type;             /* 1 rain, 2 rain with splashes, 3 snow, 5 other (docs/REFERENCES.md) */
-    int   unk04[9];
-} WeatherDef;
 
 extern int   dword_7AC800, dword_7AC808, dword_7AC80C;
 extern float dword_7AC810;
@@ -890,7 +887,7 @@ void sub_119960(void)
     g_weather5On = 0;
     if (level)
         for (i = 0; i < level->numWeather; i++)
-            switch (level->weather[i * 10]) {
+            switch (((WeatherDef *)level->weather)[i].type) {
             case 1:
                 g_rainOn = 1;
                 break;

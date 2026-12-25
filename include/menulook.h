@@ -3,7 +3,10 @@
 /* builds the looks of menustyle.h, src/c/menustyle.c. Not in menustyle.h, which every menu sees */
 #include "menustyle.h"
 
+MenuStyleSet *menuStyleGetCurrent(void);
 ItemStyle *itemStyleGetCurrent(void);
+FrameStyle *frameStyleGetCurrent(void);
+BoxStyle *boxStyleGetCurrent(void);
 ItemStyle *itemStyleFind(int id);
 BoxStyle *boxStyleFind(int id);
 ItemStyle *itemStyleCreate(int id, int copyFrom);

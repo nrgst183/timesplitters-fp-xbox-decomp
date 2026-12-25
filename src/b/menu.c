@@ -58,7 +58,6 @@ static __inline void menuFlushItem(void);
 static void sub_75B00(Menu *menu);
 void sub_73110(Menu *menu, MenuItem *item, Rect *r);
 void  menuFreePage(Menu *page), menuFreeItems(Menu *page);
-void *sub_80350(void);
 int   sub_7B360(MenuItem *item, int test), sub_7B3B0(MenuItem *item);
 void sub_79790();
 
@@ -72,8 +71,6 @@ extern Menu unk_6FEBE8[20];                                 /* the menus that ar
 extern int dword_7018AC;                                    /* pad that takes the menus with flag 0x1000000 */
 
 int   sub_70C90(int *list, int value), sub_80430(int style), menuStyleGetState(void);
-void *menuStyleGetCurrent(void);
-unsigned int *boxStyleGetCurrent(void);
 void sub_774E0(Menu *menu), sub_797F0();
 
 MenuItem *sub_71A40(Menu *p, int a);
@@ -1291,7 +1288,7 @@ void sub_783D0(void)
     menuFlushItem();
     dword_7BB1D4->unk50[2] = dword_7BA248;
     dword_7BB1D4->height = F32(PTR(dword_7BB1D4, 0x58), 0x70) + F32(PTR(dword_7BB1D4, 0x58), 0x68) - F32(PTR(dword_7BB1D4, 0x54), 0x68) + dword_7BB1D4->height;
-    height = F32(sub_80350(), 0xC);
+    height = frameStyleGetCurrent()->unk0C;
     group = dword_7BB1D4;
     menu = dword_7BB1E8;
     if (group->flags & 0x40)
@@ -1698,10 +1695,10 @@ void sub_74860(void *p, int a)
     if (S32(p, 344) == a) S32(p, 344) = -1;
 }
 
-void menuScrollToEnd(void *p)
+void menuScrollToEnd(Menu *menu)
 {
-    F32(p, 132) = F32(p, 136);
-    F32(p, 192) = F32(p, 132) * dword_7BA188;
+    menu->scrollNow = menu->scroll;
+    menu->unkC0 = menu->scrollNow * dword_7BA188;
 }
 
 void menuSetScroll(void *p, float a)
@@ -1949,8 +1946,8 @@ void sub_75B70(int flags, char *text, float height, void *callback, void *draw)
         menuStyleSetState(2);
     dword_7BB1E8->unk08[4] = (int)menuStyleGetCurrent();
     dword_7BB1E8->style = itemStyleGetCurrent();
-    dword_7BB1E8->colours = boxStyleGetCurrent();
-    dword_7BB1E8->unk24[0] = (int)sub_80350();
+    dword_7BB1E8->colours = (unsigned int *)boxStyleGetCurrent();
+    dword_7BB1E8->unk24[0] = (int)frameStyleGetCurrent();
     menuStyleSetState(state);
     if (dword_7BB1E8->flags & 0x8000000) {
         if (sub_80430((int)dword_7BB1E8) & 0x4000)
@@ -2754,17 +2751,14 @@ static void sub_73CC0(Menu *menu)
     menu->unk104 = 1.0f;
 }
 
-void *sub_802E0(void);
-unsigned int *sub_80360(void);
-
 /* the end of a menu: the last items are laid out, and the styles taken that are in use now */
 void sub_75E70(void)
 {
     if (!S32(dword_7BB1E0, 0x20)) {
-        dword_7BB1E8->unk08[4] = (int)sub_802E0();
+        dword_7BB1E8->unk08[4] = (int)menuStyleGetCurrent();
         dword_7BB1E8->style = itemStyleGetCurrent();
-        dword_7BB1E8->colours = sub_80360();
-        dword_7BB1E8->unk24[0] = (int)sub_80350();
+        dword_7BB1E8->colours = (unsigned int *)boxStyleGetCurrent();
+        dword_7BB1E8->unk24[0] = (int)frameStyleGetCurrent();
     }
     if (S32(dword_7BB1E0, 0x20) == 1) {
         menuFlushItem();

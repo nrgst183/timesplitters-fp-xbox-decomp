@@ -16,7 +16,7 @@
 
 typedef struct { int font; int unk4; float scaleX, scaleY; int spacing; } TextStyle;
 
-extern TextStyle  g_textStyles[];
+extern TextStyle  g_textStyles[30];
 extern int        g_textStyleIndex;
 extern Font      *g_font;
 extern TextStyle *g_textStyle;
@@ -39,6 +39,7 @@ typedef struct LetterShape {
     unsigned short u, v, w, h;
     float y;                    /* 0x08 below the top of the line */
 } LetterShape;
+extern LetterShape unk_4C9FA0[107], unk_4CA4A8[107];     /* of the first two fonts */
 /* a picture in a text, behind the letter 11: 'A' to 'Z', 28 bytes */
 typedef struct TextPicture {
     int   texture;              /* 0x00 */

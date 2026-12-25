@@ -74,7 +74,7 @@ static int   dword_75C000, dword_75C004, dword_75C00C, dword_75C010;
 extern int   dword_5000CC, dword_5000D0, dword_5000D4, dword_5000D8, dword_5000DC, dword_5000E0, dword_5000E4, dword_5000E8,
              dword_5000EC, dword_5000F0, dword_5000F4, dword_5000F8, dword_5000FC, dword_500100, dword_500104;
 
-extern SceneryDef dword_4FFD60[];
+extern SceneryDef dword_4FFD60[10];
 static short word_75BCEC[20], word_75BD14[20];          /* kinds on the two sides, a ring of 20 */
 static short word_75BE70[20][3], word_75BDF8[20][3];    /* what stands on them, -1 nothing */
 static int   dword_75BDA0[20], dword_75BD40[20];
@@ -88,7 +88,7 @@ void sub_C5B90(Vec3 *v);
 void sub_C5BE0(Vec3 *v);
 extern Emitter *dword_78DF50, *dword_78E464, *dword_78F14C;
 extern float dword_500080, dword_500084, dword_75C008;
-static int   dword_500078;
+static int   dword_500078 = -1;
 extern int   dword_50007C;                /* the second a texture */
 extern int   dword_4FFB98[];
 void  emitterSetBounds(Emitter *e, int room, Vec3 *box);

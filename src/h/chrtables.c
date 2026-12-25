@@ -11,7 +11,7 @@
 typedef struct LanguageFiles { char *folder, *pak; } LanguageFiles;     /* for sounds */
 
 extern int dword_535B80[202];           /* sample rate of each track */
-extern LanguageFiles off_5373E0[];
+extern LanguageFiles off_5373E0[5];     /* by g_language */
 extern unsigned char byte_7DE434[16];
 
 int sub_350C40(int track)

@@ -46,7 +46,7 @@ typedef struct LobbyMember {        /* 64 bytes */
 } LobbyMember;
 ASSERT_SIZE(LobbyMember, 64);
 
-/* the lobby or clan shown in the online menus; the name is a guess and the size unknown */
+/* the lobby or clan shown in the online menus, 1080 bytes: the step in sub_19E120 and sub_1A23B0; the name is a guess */
 typedef struct Lobby {
     Xuid  id;                       /* 0x00 */
     Xuid  leader;                   /* 0x08 compared with the player's own id in sub_1A2470 */
@@ -54,7 +54,7 @@ typedef struct Lobby {
     char  tag[9];                   /* 0x20 */
     char  name[11];                 /* 0x29 */
     int   count;                    /* 0x34 */
-    LobbyMember members[1];         /* 0x38 the length is unknown */
+    LobbyMember members[16];        /* 0x38 */
 } Lobby;
 ASSERT_OFFSET(Lobby, members, 0x38);
 

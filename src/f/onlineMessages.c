@@ -20,25 +20,24 @@
 #include "menucalls.h"
 
 extern Xuid dword_74FA70;
-extern MenuDef off_4E97F4[];
+extern MenuDef off_4E97F4[1];
 void sub_19E800(Menu *menu);
 
 extern int dword_756F04, dword_752330;
 static int dword_75230C;                        /* step of sending a recording, sub_19FF60 */
 extern char *dword_74FE30;
 extern unsigned short word_75237C;
-extern MenuDef off_4E9244[], off_4E9B54[];
+extern MenuDef off_4E9244[1], off_4E9B54[1];
 extern char byte_74FB80[][32], byte_74FE00[];
 extern Friend byte_74FC20;                      /* copy of the friend that was chosen */
 extern char  byte_74FDC0[], byte_74FE40[], byte_750920[];
-extern int dword_7991A0[];
 extern char  byte_74FA90[80], byte_74FAE0[80], byte_74FB30[80];
 
 /* texts in the friend's record: a game(?) and the number of a session or map */
 #define FRIEND_GAME ((char *)&byte_74FC20 + 0x39)
 #define FRIEND_SESSION ((char *)&byte_74FC20 + 0x5A)
 
-extern MenuDef off_4E9484[];
+extern MenuDef off_4E9484[1];
 
 void  sub_38F50(Friend *out, int i);
 void  sub_361950(char *name, OnlineId *id, int back);
@@ -49,7 +48,7 @@ void  sub_39720(int);
 void  sub_3AB20(int, char *to, char *subject, char *body, int);
 int   sub_352B40(int);
 int   sub_352A90(void);
-int   sub_3BD10(int *, void *, int *);
+int   sub_3BD10(int *, Lobby *, int *);
 int   sub_3BCA0(int *, Xuid *);
 int   sub_3BF40(int *, Lobby *);
 int   sub_3C150(int *);
@@ -128,8 +127,8 @@ void sub_19E0C0(Menu *menu)
 /* the chosen friend (guess) */
 void sub_19E120(Menu *menu)
 {
-    dword_750B18 = *(Xuid *)&dword_7991A0[menu->list->id * 270];
-    dword_74FA70 = *(Xuid *)&dword_7991A0[menu->list->id * 270];
+    dword_750B18 = dword_7991A0[menu->list->id].id;
+    dword_74FA70 = dword_7991A0[menu->list->id].id;
     frontGoto(menu, 85);
 }
 
@@ -564,7 +563,7 @@ void sub_19FF20(Menu *menu)
     sub_79D60(sub_360090(), -1, 0x804, 0, 0, 0);
 }
 
-extern MenuDef off_4E9254[], off_4E9264[], off_4E9CD4[];
+extern MenuDef off_4E9254[1], off_4E9264[1], off_4E9CD4[1];
 static int dword_4E9274 = -1;                   /* challenge the record below belongs to */
 static int dword_752340;                        /* ticks in the present step */
 static int dword_756F00;                        /* send the recording although it is no record */

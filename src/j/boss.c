@@ -40,7 +40,13 @@ typedef struct SmokePair { Emitter *front, *back; } SmokePair;
 
 extern FlightRoute dword_51B778[17];
 extern FlightEvent dword_51B848[9];
-extern FlightKey dword_51B0A0, dword_51B2C8[3], dword_51B3B0;
+extern FlightStep unk_51B008[5], unk_51B0B0[1], unk_51B0C8[1], unk_51B1C0[3], unk_51B208[2], unk_51B238[1], unk_51B250[2], unk_51B280[1],
+    unk_51B298[2], unk_51B2E8[2], unk_51B338[1], unk_51B4A0[6], unk_51B530[4], unk_51B590[9], unk_51B698[2], unk_51B708[1], unk_51B760[1];
+/* the other lists of keys */
+extern FlightKey unk_51AF88[8], unk_51B0E0[14], unk_51B318[2], unk_51B668[3], unk_51B6C8[4], unk_51B720[4];
+/* keys of the routes 1 and 2, 9, and 10, 12 and 13 of dword_51B778. The list of route 9 has only two and its step lies behind them: sub_24F010 reads a third
+   (0x24F2EC), as the original does */
+extern FlightKey dword_51B080[3], dword_51B2C8[2], dword_51B350[21];
 extern FlightKey dword_75EE60, dword_75EE70, dword_75EE80, dword_75EE90;
 extern SmokePair dword_75EB10[2];
 extern Emitter *dword_75EB20;
@@ -422,10 +428,10 @@ int sub_24D290(int stage)
     case 1:
         p = propFindByName('TRCP');
         if (p) {
-            p->pos.x = dword_51B0A0.pos.x;
-            p->pos.y = dword_51B0A0.pos.y;
-            p->pos.z = dword_51B0A0.pos.z;
-            p->heading = dword_51B0A0.heading;
+            p->pos.x = dword_51B080[2].pos.x;
+            p->pos.y = dword_51B080[2].pos.y;
+            p->pos.z = dword_51B080[2].pos.z;
+            p->heading = dword_51B080[2].heading;
         } else
             return 0;
         dword_78B600 = 1;
@@ -951,10 +957,10 @@ static void sub_24F010(Prop *prop)
             case 5:
                 switch (sub_9A4C0(chr->node)) {
                 case 1072:
-                    prop->pos.x = dword_51B0A0.pos.x;
-                    prop->pos.y = dword_51B0A0.pos.y;
-                    prop->pos.z = dword_51B0A0.pos.z;
-                    prop->heading = dword_51B0A0.heading;
+                    prop->pos.x = dword_51B080[2].pos.x;
+                    prop->pos.y = dword_51B080[2].pos.y;
+                    prop->pos.z = dword_51B080[2].pos.z;
+                    prop->heading = dword_51B080[2].heading;
                     setState(1, 2);
                     break;
                 case 1071:
@@ -1028,10 +1034,10 @@ static void sub_24F010(Prop *prop)
             case 8:
                 if (dword_78B600 == 6)
                     break;
-                prop->pos.x = dword_51B3B0.pos.x;
-                prop->pos.y = dword_51B3B0.pos.y;
-                prop->pos.z = dword_51B3B0.pos.z;
-                prop->heading = dword_51B3B0.heading;
+                prop->pos.x = dword_51B350[6].pos.x;
+                prop->pos.y = dword_51B350[6].pos.y;
+                prop->pos.z = dword_51B350[6].pos.z;
+                prop->heading = dword_51B350[6].heading;
                 dword_78B664 = 12;
                 dword_78B600 = 6;
                 dword_78B670 = 0;
@@ -1042,10 +1048,10 @@ static void sub_24F010(Prop *prop)
             case 20:
                 if (dword_78B600 == 6)
                     break;
-                prop->pos.x = dword_51B3B0.pos.x;
-                prop->pos.y = dword_51B3B0.pos.y;
-                prop->pos.z = dword_51B3B0.pos.z;
-                prop->heading = dword_51B3B0.heading;
+                prop->pos.x = dword_51B350[6].pos.x;
+                prop->pos.y = dword_51B350[6].pos.y;
+                prop->pos.z = dword_51B350[6].pos.z;
+                prop->heading = dword_51B350[6].heading;
                 dword_78B664 = 13;
                 dword_78B600 = 6;
                 dword_78B670 = 0;
@@ -1605,10 +1611,10 @@ void sub_251450(Prop *prop, int unused)
         Prop *platform = propFindByName('LPTR');
         Prop *wreck = propFindByName('HLC2');
         dword_78B678 = 1;
-        prop->pos.x = dword_51B3B0.pos.x;
-        prop->pos.y = dword_51B3B0.pos.y;
-        prop->pos.z = dword_51B3B0.pos.z;
-        prop->heading = dword_51B3B0.heading;
+        prop->pos.x = dword_51B350[6].pos.x;
+        prop->pos.y = dword_51B350[6].pos.y;
+        prop->pos.z = dword_51B350[6].pos.z;
+        prop->heading = dword_51B350[6].heading;
         dword_78B600 = 6;
         dword_78B670 = 0;
         dword_78B664 = 13;

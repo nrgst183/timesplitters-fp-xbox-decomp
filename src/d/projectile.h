@@ -28,7 +28,7 @@ typedef struct Projectile { /* 0x22C bytes */
     float unk0A4;
     Prop *prop;             /* 0A8 */
     struct Fx *fx[15];      /* 0AC */
-    int   unk0E8[2];        /* 0E8 handles for sub_10E2A0 */
+    struct Emitter *unk0E8[2];  /* 0E8 each is let go by emitterRelease, sub_DC2F0 */
     int   room;             /* 0F0 */
     float unk0F4, unk0F8;
     char  unk0FC[4];

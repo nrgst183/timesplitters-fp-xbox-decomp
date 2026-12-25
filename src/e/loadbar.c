@@ -25,6 +25,7 @@
 #include "worldcalls.h"
 #include "sound.h"
 #include "model.h"
+#include "frontvars.h"
 
 static int dword_74A9A8;                        /* the tip that comes next */
 void sub_1550F0(int text);
@@ -183,7 +184,6 @@ extern int dword_74A99C, dword_74A9A0, dword_74A9A4, dword_74A994;
 extern Mtx *dword_749A94, *dword_749A98;
 extern char dword_749890[];
 extern float dword_7497DC;
-extern int dword_78AD3C, dword_78AD40;
 int   sub_64D60(int id);
 
 void sub_155040(void)
@@ -200,9 +200,9 @@ void sub_155040(void)
 int sub_155430(void)
 {
     if (dword_7DE340.flags & 0x8000040)
-        return gameModeGetDef(dword_78AD40)->unk8C;
+        return gameModeGetDef(frontVars.challenge)->unk8C;
     if (dword_7DE340.flags & 0x80000000)
-        return word_4D1AC0[sub_64D60(sub_257A40(dword_51FC30[dword_78AD3C].stage))].texture;
+        return word_4D1AC0[sub_64D60(sub_257A40(dword_51FC30[frontVars.unk1C].stage))].texture;
     if (dword_7DE340.mode == 10 && dword_7DE340.stage == 56)
         return 419;
     else {
@@ -221,8 +221,8 @@ int sub_155430(void)
         }
         default:
             if (dword_7DE340.mode == 10)
-                return word_4D1AC0[dword_78AD48].texture;
-            return dword_4D2388[dword_78AD4C].unk0C[1];
+                return word_4D1AC0[frontVars.mission].texture;
+            return dword_4D2388[frontVars.unk2C].unk0C[1];
         }
     }
 }

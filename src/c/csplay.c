@@ -586,7 +586,7 @@ static void sub_99340(Pose *pose, SkinGroup *group)
 /* one of the three lights of the vertex shader */
 static __inline void setLight(int i, float x, float y, float z, float r, float g, float b)
 {
-    Vec4 *light = &dword_665318 + i * 3;
+    Vec4 *light = &dword_665308[1 + i * 3];
     light[0].x = x;
     light[0].y = y;
     light[0].z = z;

@@ -174,7 +174,7 @@ __inline void sub_366130(Vec3 *normal, Vec3 *up, Vec3 *side)
     }
     normal->x *= scale;
     normal->y *= scale;
-    normal->z = scale * normal->z;
+    normal->z *= scale;
 }
 
 void sub_3661F0(void)

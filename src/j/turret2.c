@@ -537,16 +537,18 @@ static __forceinline void turretCross(Vec3 *out, float x, float y, float z, Vec3
 #define SQ(x) ((x) * (x))
 #define SQ_(x) (x) * (x)            /* only inside a sum: without the parentheses the terms are read in another order */
 
-/* NONMATCHING: 151 instructions, 83 without slots and registers: the pointer to the players stands 4 bytes further on than in the original, the order of loads in the box and in the cross product, slots of
+/* NONMATCHING: 131 instructions, 97 without stack places, 79 without registers too: the pointer to the players stands 4 bytes further on than in the original, the order of loads in the box and in the cross product, slots of
    single floats. All sums add in the original's order, also the first copy of the unrolled loop over the players (0x24AFA0: y, z, x; it decides which of two players equally far away is chosen).
    Differential test INCOMPLETE (seeds 1, 77, 5303: none different, 2% of the code); on made-up valid records, with the 24 bits the game
-   sets, 500 of 500 runs the same, 98% of the code, 33 of 36 planted mistakes seen */
+   sets, 500 of 500 runs the same, 98% of the code, 486 of 518 planted mistakes seen, the 32 others read one by one: they change nothing
+   these records can show (evidence, not a verdict) */
 /* the turrets fly: towards a player, or to the place they are to destroy */
 void sub_24ABA0(void)
 {
     int i, j;
     Prop *target;
     int away;
+    Vec3 lo, hi;        /* here or in the block of the test of `started`, not in the loop: only so they lie below v in the frame, as in the original */
 
     if (!propFindByName('WRTH')) {
         if (dword_78B6A0.started) {
@@ -592,8 +594,6 @@ void sub_24ABA0(void)
                 }
                 for (i = 0; i < dword_78B6A0.numTurrets; i++) {
                     Turret *t = &dword_78B718[i];
-                    Vec3 lo, hi;
-
                     if (t->state == 2)
                         continue;
                     turretPlace(t);
@@ -677,8 +677,8 @@ void sub_24ABA0(void)
                             if (dword_78B6A0.unk4C > 0.0f) {
                                 Vec3 way;
                                 float square;
-                                /* x, z, y: the original adds the squares in this order */
-                                square = SQ_(dword_78B6A0.unk50.x - t->pos.x) + SQ(dword_78B6A0.unk50.z - t->pos.z)
+                                /* z, x, y: the original adds the squares in this order; in plain order they come out as (x + y) + z */
+                                square = SQ_(dword_78B6A0.unk50.z - t->pos.z) + SQ_(dword_78B6A0.unk50.x - t->pos.x)
                                     + SQ_(dword_78B6A0.unk50.y - t->pos.y);
                                 if (square < 64.0f) {
                                     way.x = t->pos.x - dword_78B6A0.unk50.x;

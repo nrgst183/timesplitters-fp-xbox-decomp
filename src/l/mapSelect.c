@@ -33,11 +33,10 @@ static int dword_762CB0;                    /* ticks towards the next step from 
 
 
 
-extern int   dword_529400[][80];
 extern int   dword_762AE0[80];              /* item types already in memory */
 extern int   unk_7842C0;
 
-extern MenuDef off_52DE8C[];
+extern MenuDef off_52DE8C[1];
 extern IdSet dword_52D3F8;
 
 
@@ -59,7 +58,7 @@ void  sub_324E80(int group, int target);
 int   sub_2FBDE0(void);
 void  sub_2FBAB0(void), sub_2FBBC0(void), sub_2FEB50(void);
 MapItem *sub_303460(MapTile *tile, ItemPos pos, MapItem *item, MenuCallback ok);
-void  sub_62490(int);
+void  pakSetSearchOnly(int);
 void  sub_32F8E0(void);
 void  sub_32F4C0(MapTile *tile);
 void  sub_32D440(int type, float angle);
@@ -74,11 +73,11 @@ void  lightFadeSelected(int up);
 int   tileLightDiffers();
 int sub_31A1B0(MapTile *tile);
 void tileLightClone(TileLight *light);
-extern MenuDef off_52E010[];
+extern MenuDef off_52E010[1];
 extern float dword_783F2C, dword_783F28, dword_783DC0, dword_783DCC;
 extern float dword_528C98[4];               /* angle for each direction */
 extern signed char byte_783CC8;
-extern MenuDef off_52E098[], off_52E0A8[];
+extern MenuDef off_52E098[1], off_52E0A8[1];
 int   sub_3226C0(MapTile *tile);
 int   sub_316200(MapTile *tile, int type);
 MapTile *sub_3163D0(MapTile *tile, int kind);
@@ -93,11 +92,11 @@ Menu *sub_79E40(Menu *parent, char *text, char **choices, int *values, int userD
 #define FOCUSED() menuGetFocused(dword_7BA260[dword_7BA9E0].root)
 
 void  sub_331AB0(ItemPos *);
-void  sub_308480(MapTile *);
+void  mapTileDelete(MapTile *);
 void sub_32F680(void), sub_32F420(void), sub_3356A0(void);
 
 void  debugNull();
-MapTile *sub_307EC0(void);
+MapTile *mapTileAlloc(void);
 void  sub_308120(MapTile *from, MapTile *to);
 void  mapTileListDelete(MapTile *);
 void  sub_2FB0D0(int);
@@ -860,7 +859,7 @@ void sub_2F9590(void)
     for (t = dword_78400C; t; t = next) {
         next = t->next;
         if (t->selected)
-            sub_308480(t);
+            mapTileDelete(t);
     }
     dword_7844A8->numSelected = 0;
 }
@@ -1016,7 +1015,7 @@ void sub_2F9920(int move)
         mapTileListDelete(dword_7844A8->held);
     dword_7844A8->held = 0;
     if (!(tile->flags & 2)) {
-        dword_7844A8->held = sub_307EC0();
+        dword_7844A8->held = mapTileAlloc();
         if (dword_7844A8->held) {
             *dword_7844A8->held = *tile;
             dword_7844A8->held->next = 0;
@@ -1030,7 +1029,7 @@ void sub_2F9920(int move)
                 tile->items = 0;
                 sub_2F95E0(tile, dword_7844A8->held);
                 sub_2F9650(tile, dword_7844A8->held);
-                sub_308480(tile);
+                mapTileDelete(tile);
             } else {
                 dword_7844A8->held->items = 0;
                 sub_308120(tile, dword_7844A8->held);
@@ -1045,7 +1044,7 @@ void sub_2F9920(int move)
                 break;
         if (!t)
             return;
-        dword_7844A8->held = copy = sub_307EC0();
+        dword_7844A8->held = copy = mapTileAlloc();
         *dword_7844A8->held = *t;
         dword_7844A8->held->next = 0;
         if (move) {
@@ -1063,7 +1062,7 @@ void sub_2F9920(int move)
             if (!t) {
                 next = 0;
             } else {
-                next = sub_307EC0();
+                next = mapTileAlloc();
                 if (next) {
                     *next = *t;
                     if (move) {
@@ -1147,12 +1146,12 @@ void sub_2F9E90(void)
     int i;
 
     for (i = 0; i < 50; i++)
-        dword_7844A8->unk02FA0[i] = unk_53E41C[2].slot[i % unk_53E41C[2].count].weapon;
+        dword_7844A8->unk02FA0[i] = WEAPON_SETS[2].slot[i % WEAPON_SETS[2].count].weapon;
     for (i = 0; i < 6; i++)
         dword_52D3F8.item[i] = itemAllowed(i + 1);
     dword_52D3F8.count = 6;
-    dword_7844A8->weapons = unk_53E41C[dword_784024];
-    dword_7844A8->characters = unk_518F28[dword_784028];
+    dword_7844A8->weapons = WEAPON_SETS[dword_784024];
+    dword_7844A8->characters = unk_518BF8[dword_784028 + 12];
 }
 
 /* moves the view back when its middle has left the map */
@@ -1610,7 +1609,7 @@ int sub_3037A0(void)
     at.x = (float)(int)(x + dword_7844A8->held->x);
     sub_2F9DE0((int)at.x, (int)at.y, floor);
     for (t = dword_7844A8->held; t; t = t->next) {
-        MapTile *tile = sub_307EC0();
+        MapTile *tile = mapTileAlloc();
         float v;
 
         if (!tile)
@@ -1655,7 +1654,7 @@ int sub_2FA030(MapTile *t)
     int total = 0;
 
     for (; t; t = t->next)
-        total += dword_529400[t->shape[0]->type][0];
+        total += dword_529510[t->shape[0]->type - 1].cost[0];
     return total;
 }
 
@@ -1680,7 +1679,7 @@ static __inline int costOf(MapTile *list, int which)
 
     if (list) {
         for (t = list; t; t = t->next)
-            total += dword_529400[t->shape[0]->type][which];
+            total += dword_529510[t->shape[0]->type - 1].cost[which];
     }
     return total;
 }
@@ -1705,7 +1704,7 @@ static int sub_2FA060(MapTile *list)
     MapItem *item;
 
     if (list) for (t = list; t; t = t->next) {
-        size += dword_529400[t->shape[0]->type][4];
+        size += dword_529510[t->shape[0]->type - 1].cost[4];
         if (t->items) for (item = t->items; item; item = item->next) {
             if (dword_762AE0[item->type] == 1 && item->type != 69) {
                 size += 1024;
@@ -1961,7 +1960,7 @@ void sub_2FB830(Menu *menu)
     if (dword_7844A8->selTile->selected)
         sub_2F9590();
     else
-        sub_308480(dword_7844A8->selTile);
+        mapTileDelete(dword_7844A8->selTile);
     sub_325E80();
 }
 
@@ -3094,7 +3093,7 @@ void sub_306460(void)
         if (sub_3004E0(1)) {
             sub_78D80(FOCUSED());
             dword_7844A8->flags &= ~0x2000;
-            sub_62490(-1);
+            pakSetSearchOnly(-1);
         }
         return;
     }

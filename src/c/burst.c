@@ -6,7 +6,7 @@
 
 /* 0xDFEC0-0xE0072: small bursts of the particles at 0x735B08. The names are guesses. */
 
-extern ParticleDef unk_735B08[];                /* 132 bytes each */
+extern ParticleDef unk_735B08[4];               /* by WeaponMode.unk68, 0 to 3 */
 
 void lastEmitterSetRadius(float radius);
 

@@ -296,7 +296,7 @@ void sub_23F1E0(void)
 
 /* 20 bytes each */
 typedef struct Rec514710 { int unk00[5]; } Rec514710;
-extern Rec514710 unk_514710[], unk_514990;
+extern Rec514710 unk_514710[32], unk_514990;
 
 void *sub_23F2E0(int i)
 {

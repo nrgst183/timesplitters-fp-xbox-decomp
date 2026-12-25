@@ -81,6 +81,7 @@ void  sub_35FBA0(void);
 void  sub_35E980(void);
 void  sub_36C00(int, StatRow *);
 int   sub_36820(int, StatRow *rows, int, int *count);
+extern Lobby dword_7991A0[];        /* the list that sub_3BD10 fills, dword_7973D0 of them */
 int   sub_35F110(int *outCount, int max, StatRow *out);
 void  onlineStatSet(int player, int stat, int value, __int64 *session);
 int   sub_35DE70(void);

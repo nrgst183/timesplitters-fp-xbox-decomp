@@ -29,7 +29,8 @@ extern SoundSlot unk_6D5868[25];
 
 void debugNull();
 void musicStartStage(void);
-int sub_28A40(void), sub_28A50(void), sub_28AE0(void);
+int sub_28A40(void), sub_28A50(void);
+void musicAlloc(void);
 void sub_27980(void);
 int sub_45E60(void);
 void sub_273E0(int handle);
@@ -60,7 +61,7 @@ extern int dword_4CAA00;
 extern int dword_6B9938[100], dword_6D5EAC;     /* sounds started in this tick */
 extern int dword_6D5EB4;
 extern int dword_5236BC, dword_5236C0;  /* volume of the music and of the sounds, to 16 */
-extern int dword_535858[], dword_4CB548;
+extern int dword_535858[202], dword_4CB548;
 
 /* 1 when a sound may start: each only once in a tick, without the flags 0x510 */
 static int sub_45190(SoundRequest *request)
@@ -447,7 +448,7 @@ void sub_45390(SoundRequest *p)
 void sub_459B0(void)
 {
     pakOpen("pak/musicts.pak", 0, 1);
-    sub_28AE0();
+    musicAlloc();
     musicStartStage();
 }
 

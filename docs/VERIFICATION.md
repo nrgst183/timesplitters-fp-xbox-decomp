@@ -31,6 +31,17 @@ The command ends with exit code 1 as long as any function in the file does not m
 
 `python tools/check.py -v src/x/file.c function` prints the bytes of both sides.
 
+`python tools/check.py src/x/file.c` compiles one file and takes a second or less. `--all` compares everything.
+
+## Initial values
+
+A function matches whatever its variables start with, so initial values need a check of their own.
+
+- `check.py` compares every variable that has an initial value in our source and a known address in the original, from its first byte to the next symbol. A difference is reported as `DATA`.
+- **It does not compare variables without an initial value in our source.** They start with 0, and if the original starts with something else, nothing says so. When you define a variable, look at its bytes in the original.
+- For each published state, all definitions with a known address are compared by a separate program, including those without a value. That program is not in this repository yet.
+- Variables that are only declared are not compared at all. [Build readiness](BUILD_READINESS.md) says how many there are.
+
 ## Differential tests
 
 ```
@@ -68,12 +79,13 @@ One seed is not enough: use 1, 77 and 5303. `SAME` with all three is evidence th
 
 Development happens in a separate working repository. Before a set of changes is accepted there, it is compiled again in full and compared with the original, and it goes through a review that is separate from the work that produced it. The review can refuse a match because of its source, and has done so. The published lists and figures come only from accepted states.
 
-For publication, the accepted state is compiled and compared again with the untouched retail executable, both with the tools in this repository and with a second program that derives every match without sharing code with them.
+For publication, the accepted state is compiled and compared again with the untouched retail executable, both with the tools in this repository and with a second program that derives every match without sharing code with them. A third compares the initial values of our variables.
 
 You can repeat the main part yourself with `python tools/verify.py`.
 
 ## What this does not show
 
-- Matching code can have wrong names, types and comments.
+- Matching code can have wrong names, types and comments. One case is known and not corrected yet: the names for sets of weapons and sets of characters are probably exchanged. `botSet`, `bots` and `sets` seem to hold weapons, `WeaponSet` and `weaponSets` characters.
+- Data that is only declared is not verified, and nothing has been linked. See [BUILD_READINESS.md](BUILD_READINESS.md).
 - No reconstructed code has run in the game or on a console.
 - The emulator calculates `rsqrtss` and `rcpss` more precisely than the console's processor. Both sides get the same values, so comparisons hold, but the size of a difference can be another one on the console.

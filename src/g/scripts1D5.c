@@ -119,9 +119,9 @@ static __inline void vecLerp(Vec3 *out, Vec3 *a, Vec3 *b, float t)
 }
 
 #define RANDS() (((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f)
-int   sub_61610(Prop *prop);
+int   modelGetAnimFrameInt(Prop *prop);
 
-int   sub_5A020(ObjInst *obj, float frames);
+int   animStateNearEnd(ObjInst *obj, float frames);
 #define DISTSQ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 
 
@@ -1274,7 +1274,7 @@ void sub_1D7B80(void)
 void sub_1D7B90(Prop *prop)
 {
     if (prop->state && !animSlotIsFinished(prop->obj)) {
-        int anim = sub_61610(prop);
+        int anim = modelGetAnimFrameInt(prop);
 
         switch (anim) {
         case 206:
@@ -1358,7 +1358,7 @@ void sub_1D80D0(Prop *prop)
 {
     int i;
 
-    if (prop->state && sub_5A020(prop->obj, 2.0f)) {
+    if (prop->state && animStateNearEnd(prop->obj, 2.0f)) {
         Vec3 pos, dir;
 
         dir.x = 0.0f;

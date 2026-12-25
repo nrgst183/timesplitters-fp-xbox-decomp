@@ -83,7 +83,7 @@ typedef struct {
 
 /* the data of types 25 and 26; of 25 only the first two are used */
 typedef struct FxFlash {
-    int   kind;                 /* 0x00 index into dword_4E0FA4 */
+    int   kind;                 /* 0x00 index into unk_4E0FA0 */
     unsigned int colour;        /* 0x04 */
     float size;                 /* 0x08 */
     Vec3  p[14];
@@ -139,7 +139,7 @@ extern Fx *g_fxFree;
 extern Fx *g_fxLists[];             /* first entry of each type */
 extern int g_fxCounts[];
 extern int dword_4E60E0;
-extern FxType g_fxTypes[];
+extern FxType g_fxTypes[131];                               /* the count rests on one sign: 131 end exactly at the next object. 129 is the highest that is used, the last one is all 0 */
 extern FxLimit g_fxLimits[];
 
 

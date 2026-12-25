@@ -19,14 +19,9 @@
 #include "pose.h"
 #include "propcalls.h"
 #include "animcalls.h"
+#include "scenelists.h"
 
 /* a text shown during a cut-scene, 24 bytes */
-typedef struct Subtitle {
-    float start, length;        /* 0x00 frames(?), as Clock.unk08 */
-    unsigned int colour, shadow;        /* 0x08 */
-    int   text;                 /* 0x10 */
-    int   flags;                /* 0x14 1 it scrolls */
-} Subtitle;
 
 /* 276 bytes, 60 at 0x6F3300; the names are guesses */
 typedef struct CsModel {
@@ -52,7 +47,7 @@ extern char byte_7BBCE0[28][80];                            /* names of the file
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 void sub_2581C0(Cutscene *scene);
-void sub_63AF0(char *name), sub_151160(char *text, char *from, char *to), debugNull();
+void sub_63AF0(char *name), strReplaceTail(char *text, char *from, char *to), debugNull();
 void sub_F8BB0(int, float, float, float, float, float, int, int, int, int, int, int);
 void  sub_607A0(AnimSlot *slot, int next, float *unk20, float *unk24, int *unk2C, int *unk30, int *unk28);
 
@@ -296,7 +291,7 @@ void sub_6F6F0(void)
     while (parseToken(&cursor, word) > -1) {
         if (!strncmp(word, "PROP", 4)) {
             parseToken(&cursor, word);
-            sub_151160(word, ".raw", ".xbr");
+            strReplaceTail(word, ".raw", ".xbr");
             sprintf(byte_7BBCE0[i], "%s%s%s/%s", "assets/ts/cutscenes/", name, "/xbox/output", word);
             sub_63AF0(byte_7BBCE0[i]);
             i++;
@@ -367,7 +362,7 @@ void *sub_6F960(void)
         if (!strncmp(word, "STREAM", 6)) {
             parseToken(&cursor, word);
             parseToken(&cursor, word);
-            sub_151160(word, ".raw", ".raw");
+            strReplaceTail(word, ".raw", ".raw");
             sprintf(path, "%s%s%s/%s", "assets/ts/cutscenes/", name, "/xbox/output", word);
             if (pakGetFile(path, 0)) {
                 dword_7BB260.unk28 = 1;
@@ -378,7 +373,7 @@ void *sub_6F960(void)
             frames = parseInt(&cursor);
         } else if (!strncmp(word, "CAMERA", 6)) {
             parseToken(&cursor, word);
-            sub_151160(word, ".raw", ".raw");
+            strReplaceTail(word, ".raw", ".raw");
             sprintf(path, "%s/%s", name, word);
             dword_7BB260.actors[0].anim = dword_7BB260.unk28 ? 5 : cutsceneLoadAnim(path, 0);
             dword_7BB260.actors[0].data = dword_7DE560[0];
@@ -386,22 +381,22 @@ void *sub_6F960(void)
         } else if (!strncmp(word, "CHR", 3)) {
             dword_6F3300[dword_6F32F8].loaded = 1;
             parseToken(&cursor, dword_6F3300[dword_6F32F8].name);
-            sub_151160(dword_6F3300[dword_6F32F8].name, ".raw", ".xbr");
+            strReplaceTail(dword_6F3300[dword_6F32F8].name, ".raw", ".xbr");
             sprintf(path, "%s%s%s/%s", "assets/ts/cutscenes/", name, "/xbox/output", dword_6F3300[dword_6F32F8].name);
             dword_6F3300[dword_6F32F8].skin = sub_97FC0(path);
             dword_7BB260.actors[n].pose = sub_984D0(0);
             parseToken(&cursor, dword_6F3300[dword_6F32F8].second);
-            sub_151160(dword_6F3300[dword_6F32F8].second, ".raw", ".raw");
+            strReplaceTail(dword_6F3300[dword_6F32F8].second, ".raw", ".raw");
             dword_7BB260.numPoses++;
             dword_6F32F8++;
         } else if (!strncmp(word, "PROP", 4)) {
             dword_6F3300[dword_6F32F8].loaded = 2;
             parseToken(&cursor, dword_6F3300[dword_6F32F8].name);
-            sub_151160(dword_6F3300[dword_6F32F8].name, ".raw", ".xbr");
+            strReplaceTail(dword_6F3300[dword_6F32F8].name, ".raw", ".xbr");
             dword_6F32F8++;
         } else if (!strncmp(word, "ANIM", 4)) {
             parseToken(&cursor, word);
-            sub_151160(word, ".raw", ".raw");
+            strReplaceTail(word, ".raw", ".raw");
             sprintf(path, "%s/%s", name, word);
             if (dword_7BB260.unk28)
                 dword_7BB260.actors[n].anim = n + 5;
@@ -409,7 +404,7 @@ void *sub_6F960(void)
                 dword_7BB260.actors[n].anim = cutsceneLoadAnim(path, n);
             dword_7BB260.actors[n].data = dword_7DE560[n];
             parseToken(&cursor, path);
-            sub_151160(path, ".raw", ".xbr");
+            strReplaceTail(path, ".raw", ".xbr");
             if (strcmp(path, "NONE")) {
                 int m = sub_6F530(dword_6F3300, dword_6F32F8, path);
 

@@ -29,12 +29,14 @@
 #include "netcalls.h"
 #include "worldcalls.h"
 #include "contact.h"
+#include "weather.h"
+#include "frontvars.h"
 
 
 
 
 
-extern StageSetB  off_515778[];
+extern StageSetB  off_515778[31];
 extern SlotInfo   unk_7BC9C0[144];                          /* profiles that are loaded */
 extern ReplayHeader *dword_6F1E14;
 static PropSetup *dword_6F32F4;                             /* the prop that is being made */
@@ -48,7 +50,6 @@ static int dword_6F2EE0[256];                               /* start places that
 extern Prop **dword_7BC5A0;                                 /* pick-ups of the level */
 static int *dword_6F32E0;                                   /* their flags at the checkpoint */
 extern int dword_4D2CF0[8][3];                              /* by row and difficulty */
-extern int dword_524F64[][7][7];
 
 int memGetDebug(void);
 void  sub_695C0(PlayerSettings *settings), sub_2C7010(GameSettings *settings);
@@ -69,9 +70,9 @@ int sub_9BF90(Vec3 *pos, int *rooms, int count);
 void *sub_C0EB0(int kind, int type, int);
 
 struct AlarmSetup;
-int sub_9A330(PathNode *node);
-void sub_240C50(LevelSetup *setup), sub_25F9C0(struct AlarmSetup *src), sub_23FE50(void), sub_23FE80(void), sub_A8C40(void), sub_C5C40(void);
-void sub_119AB0(int, int), sub_AFF10(), sub_2292B0(void), sub_36CDF0(void), sub_340A60(void);
+int pathNodeValid(PathNode *node);
+void sub_240C50(LevelSetup *setup), sub_25F9C0(struct AlarmSetup *src), propNamesClear(void), propGroupsClear(void), sub_A8C40(void), sub_C5C40(void);
+void sub_AFF10(), sub_2292B0(void), sub_36CDF0(void), sub_340A60(void);
 void  sub_160820(Prop *obj, int name), sub_1608E0(Prop *obj, int name), sub_160910(Prop *obj, int name), sub_160940(Prop *obj, int name);
 Prop *sub_B8FA0(SwitchSetup *setup);
 Prop *sub_C2D40(int a, int b, int c, int d, int node, PickupRule *rule, int g, int h, int i, int j);
@@ -353,14 +354,14 @@ void sub_69EA0(int a) { dword_6F1E10->size = a; }
 void sub_69EB0(void)
 {
     if (dword_6F1E10->size > 0) {
-        dword_78AD2C = 16;
+        frontVars.kind = 16;
         sub_2BEAA0();
     }
 }
 void sub_69ED0(void) { sub_65470(); sub_668F0(); }
 
 /* tables that turn the numbers in a level file into addresses */
-extern int dword_4D29C8[], dword_4D2A5C[], dword_4D2A88[], dword_4D2AEC[], dword_4D2ACC[], dword_4D2B10[], dword_4D2CA0[], dword_4D2CD8[], dword_4D2CC8[];
+extern int dword_4D29C8[37], dword_4D2A5C[11], dword_4D2A88[17], dword_4D2AEC[8], dword_4D2ACC[8], dword_4D2B10[100], dword_4D2CA0[10], dword_4D2CD8[3], dword_4D2CC8[4];      /* 0 stands for none */
 extern int dword_6F32E4[];
 
 /* the parts of a level that are in a file (its name is at 0x11C): offset and number of each list */
@@ -1379,7 +1380,7 @@ int sub_6C090(void *def, int which)
         return -1;
     if (gameFlag20()) {
         if (item->fn)
-            return dword_524F64[item->arg][which][0];
+            return word_524F58[item->arg].variant[which].unk00;
         return item->arg;
     }
     return sub_DB2C0(item);
@@ -2011,14 +2012,14 @@ void sub_6D7A0(int unused)
         if (filterFits(S32(p, 4)))
             sub_25F9C0(p);
     }
-    sub_23FE50();
-    sub_23FE80();
+    propNamesClear();
+    propGroupsClear();
     propsMake(setup);
     sub_A8C40();
     for (i = 0; i < setup->numPickups; i++) {
         PickupSetup *p = &setup->pickups[i];
         int gun = 0, gun2 = 0, count = 0, count2 = 0;
-        if (p->nodeId != -1 && p->node != -1 && sub_9A330(pathGetNode(p->node)) && filterFits(p->filter)
+        if (p->nodeId != -1 && p->node != -1 && pathNodeValid(pathGetNode(p->node)) && filterFits(p->filter)
                 && (p->kind != 128 || (g_gameFlags & 0x40000)) && !(byte_7DE456 == 8 && p->kind == 128 && p->type == 2)) {
             int type = sub_6BF10(p->kind, p->type);
             if (type != -1) {
@@ -2109,7 +2110,7 @@ void sub_6D7A0(int unused)
             Vec3 rot;
             if (p->unk04 & 0x10000000)
                 continue;
-            if (p->node != -1 && p->node != -5 && !sub_9A330(sub_9CCA0(p->node)))
+            if (p->node != -1 && p->node != -5 && !pathNodeValid(sub_9CCA0(p->node)))
                 continue;
             if (!filterFits(p->unk04))
                 continue;
@@ -2297,7 +2298,7 @@ void sub_6D7A0(int unused)
             }
         }
     }
-    sub_119AB0(setup->numWeather, (int)setup->weather);
+    weatherSetDefs(setup->numWeather, setup->weather);
     netIsActive();
     for (i = 0; i < setup->numUnkDC; i++) {
         Setup64 *p = &setup->unkDC[i];

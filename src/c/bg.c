@@ -2287,7 +2287,7 @@ static void sub_83E30(Wall **walls, int count)
     }
 }
 
-void  sub_A8FF0(Prop *p), sub_10EC20(Prop *prop);
+void  sub_A8FF0(Prop *p);
 
 /* makes the prop of each room. In a level from the editor (tiles) the rooms are placed and turned one by one, and may be mirrored */
 void sub_85CC0(int tiles)
@@ -2311,7 +2311,7 @@ void sub_85CC0(int tiles)
             g_roomObjs[i + 1]->obj->shownParts = dword_703460[i];
             g_roomObjs[i + 1]->nodes = (struct PropNodes *)dword_703140[i];
             if (!(g_roomObjs[i + 1]->obj->shownParts & 0x2000000) && sub_32A5B0(g_mapData, MAP_CHUNK_HEADER)->tileSet == 2)
-                sub_10EC20(g_roomObjs[i + 1]);
+                ownerDisableEmitters(g_roomObjs[i + 1]);
             if (dword_708138[i]) {
                 Wall **walls = g_roomObjs[i + 1]->unk1F0;
                 Piece **pieces = g_roomObjs[i + 1]->unk1F4;
@@ -2371,7 +2371,7 @@ typedef struct LevelRec192 { char pad00[0xA8]; char *unkA8; char padAC[0x14]; } 
 extern int dword_7330F8;                /* how many of the next */
 extern LevelRec192 *dword_7330F4;
 extern int **dword_7330FC;              /* a list for each room */
-extern void **dword_708794;
+extern struct OccluderDef **dword_708794;
 extern int *dword_708798;
 extern int dword_7B9788, dword_7B9758;
 void  sub_1CF6C0(void);
@@ -2401,7 +2401,7 @@ void sub_8A330(char *name)
         dword_7B9788 = *list++;
         dword_708790 = (int)list;
     }
-    dword_708794 = file->unk2C;
+    dword_708794 = (struct OccluderDef **)file->unk2C;
     dword_708798 = file->unk20;
     if (file->blocks) {
         int *blocks = file->blocks;
@@ -2554,7 +2554,7 @@ typedef struct TileFile {
 #define IN_FILE(place, file) ((void *)((place) ? (char *)(file) + (place) : 0))
 #define ALIGN16(n) (((n) + 15) & ~15)
 
-extern char byte_7844C0[][64], byte_7850C0[][64];       /* names of the files of the tiles, and of their path nodes; both from 1 on */
+extern char byte_7844C0[45][64], byte_7850C0[6][45][64];       /* names of the files of the tiles, and of their path nodes; both from 1 on */
 extern int dword_703840[];              /* how many times each tile is still needed */
 extern Mtx unk_528CA8[4], unk_528DA8[4];                /* by turn; the second for mirrored tiles */
 extern float dword_528C98[];            /* degrees, by turn */
@@ -2568,7 +2568,7 @@ typedef struct RoomBox { Vec3 least, most; } RoomBox;       /* one of the boxes 
 void sub_85030(BgFile *out, PlacedTile *tile, int unused, unsigned char model, unsigned char nodes)
 {
     LoadFile *load = sub_631C0(byte_7844C0[model - 1]);
-    LoadFile *second = sub_630C0(byte_7850C0[nodes - 1]);
+    LoadFile *second = sub_630C0(byte_7850C0[0][nodes - 1]);
     float turns[4];
     Mtx matrix;
     TileFile *file;
@@ -2734,7 +2734,7 @@ static __inline void placeBox(Vec3 *box, PlacedTile *tile)
 void sub_83F80(BgFile *out, PlacedTile *tile, int unused, unsigned char model, unsigned char nodes)
 {
     LoadFile *load = sub_631C0(byte_7844C0[model - 1]);
-    LoadFile *second = sub_630C0(byte_7850C0[nodes - 1]);
+    LoadFile *second = sub_630C0(byte_7850C0[0][nodes - 1]);
     float turns[4];
     Mtx matrix;
     TileFile *file;
@@ -3599,7 +3599,6 @@ void sub_897D0(void)
 
 extern int dword_703780[45];            /* the same for the path nodes of the tiles */
 extern char byte_704278[];
-int   sub_62CA0(char *name);
 void  sub_639E0(char *name, void *data), sub_63A40(char *name, void *data);
 
 /* Asks for the file of the level, or for those of the tiles of a map: how often each is needed is counted first.
@@ -3657,10 +3656,10 @@ void sub_85920(void)
             if (dword_703780[i]) {
                 char *name = strFormat("pad/data/tile%d_%d.raw", tileSet + 1, i + 1);
 
-                if (sub_62CA0(name) <= 0)
+                if (pakFileSize(name) <= 0)
                     name = strFormat("pad/data/tile%d_%d.raw", 1, i + 1);
-                strcpy(byte_7850C0[i], name);
-                sub_639E0(byte_7850C0[i], 0);
+                strcpy(byte_7850C0[0][i], name);
+                sub_639E0(byte_7850C0[0][i], 0);
             }
         }
     } else {

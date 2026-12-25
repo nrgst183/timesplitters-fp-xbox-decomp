@@ -9,12 +9,13 @@
 #include "rules.h"
 #include "uicalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 /* player and spectator limits of a network game, and texts that name a pad button */
 
 extern int   g_slotsReset;                  /* next update takes the limits from the session */
 extern int   g_lastPrivate, g_lastPublic;   /* values shown last time, -1 at start */
-extern MenuDef off_4FCB14[];
+extern MenuDef off_4FCB14[1];
 extern char  g_buttonText[];                /* text built by the functions below */
 
 void  sub_30BD0(void);
@@ -176,7 +177,7 @@ void sub_1CCAC0(Menu *menu)
 
 void sub_1CCBA0(Menu *menu)
 {
-    if (dword_78AD2C == 12)
+    if (frontVars.kind == 12)
         sub_79B70(dword_7613E4, off_4E9994);
     else if (netIsHost()) {
         sub_2CA880();
@@ -186,7 +187,7 @@ void sub_1CCBA0(Menu *menu)
 
 void sub_1CCBE0(Menu *menu)
 {
-    if (dword_78AD2C == 12 || !netIsClient())
+    if (frontVars.kind == 12 || !netIsClient())
         sub_74A00(3, sub_3D7B0(305), 0, 0);
 }
 

@@ -100,11 +100,16 @@ void sub_12B9D0(Fx *fx, float length, int kind, int colour)
     }
 }
 
+/* kinds 2 and 6 hang on the far end and run back from it (a guess) */
+static __inline int fromFarEnd(Streak *s)
+{
+    return s->kind == 2 || s->kind == 6;
+}
+
 /* moves one with what it hangs on: from and to are its ends, the rest the directions of that */
-/* NONMATCHING: 26 instructions, 4 without registers and slots. The original adds pos.y as (ahead + up) + side + origin; written as one chain the compiler makes (ahead + side) + up + origin of it,
-   one unit in the last place apart. A part in brackets of its own keeps its order, so ahead + up stand in one: that states the order
-   and is for the rounding. The original's source probably had one form for x, y and z; this goes when it is found. It turns the operands of three products. difftest with 360 runs: 2 of 648 (seed 1), 3 of 646 (77) and 3 of 648 (5303) differ, each in one word, a NaN on
-   both sides, at the store of pos.y (0x12BFE6); 200 runs on made-up valid records the same */
+/* Guesses: that the question for kinds 2 and 6 is a function (the original asks it at 0x12BE34 and 0x12BEC0, and goes on into the arm of the other kinds first at both),
+   and the pair round square * 127.0f. With the question written out the sums of the
+   points are added in another order; so they are without the pair, seen with the question asked the other way round (!= 2 && != 6) */
 void sub_12BDC0(Fx *fx, Vec3 *from, Vec3 *to, Vec3 *ahead, float light, Vec3 *side, Vec3 *up)
 {
     Streak *s = ((Streak *)fx->data);
@@ -119,37 +124,37 @@ void sub_12BDC0(Fx *fx, Vec3 *from, Vec3 *to, Vec3 *ahead, float light, Vec3 *si
         fxFree(fx);
         return;
     }
-    if (s->kind == 2 || s->kind == 6) {
-        s->origin.x = to->x;
-        s->origin.y = to->y;
-        s->origin.z = to->z;
-    } else {
+    if (!fromFarEnd(s)) {
         s->origin.x = from->x;
         s->origin.y = from->y;
         s->origin.z = from->z;
+    } else {
+        s->origin.x = to->x;
+        s->origin.y = to->y;
+        s->origin.z = to->z;
     }
     fx->time = 10;
     for (i = 0; i < fx->time; i++) {
         float part = i * 0.1f;
         float at;
         alpha = 0;
-        if (s->kind == 2 || s->kind == 6)
-            at = (life - part);
-        else
+        if (!fromFarEnd(s))
             at = part + life - 1.0f;
+        else
+            at = life - part;
         if (at > 0.0f && at < 1.0f) {
             float shown = 1.0f;
             if (at < 0.1f)
                 shown = at * 10.0f;
             else if (at > 0.7f)
                 shown = (1.0f - at) * 3.3333333f;
-            alpha = (unsigned int)(127.0f - square * 127.0f);
+            alpha = (unsigned int)(127.0f - (square * 127.0f));
             alpha = (unsigned int)(alpha * shown);
         }
         s->colours[i] = ((alpha << 24) | colour);
-        s->pos[i].x = ((((ahead->x) * s->place[i].z) + (side->x * (s->place[i].x))) + (up->x * s->place[i].y)) + s->origin.x;
-        s->pos[i].y = ((side->y * s->place[i].x) + (ahead->y * s->place[i].z + up->y * s->place[i].y)) + s->origin.y;
-        s->pos[i].z = ((ahead->z * s->place[i].z) + (side->z * s->place[i].x) + (up->z * s->place[i].y) + s->origin.z);
+        s->pos[i].x = ahead->x * s->place[i].z + side->x * s->place[i].x + up->x * s->place[i].y + s->origin.x;
+        s->pos[i].y = ahead->y * s->place[i].z + side->y * s->place[i].x + up->y * s->place[i].y + s->origin.y;
+        s->pos[i].z = ahead->z * s->place[i].z + side->z * s->place[i].x + up->z * s->place[i].y + s->origin.z;
     }
     a.x = side->x;
     a.y = side->y;

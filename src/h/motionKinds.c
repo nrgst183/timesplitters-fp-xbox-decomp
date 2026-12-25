@@ -14,7 +14,7 @@ typedef struct MotionKind {         /* 12 bytes */
 ASSERT_SIZE(MotionKind, 12);
 
 static MotionKind *dword_76E33C, *dword_76E340;     /* the first and the last one */
-static int dword_549124;            /* next number */
+static int dword_549124 = 1;        /* next number */
 extern ParticleDef unk_76DB78;
 
 /* the first number of a function, new or known */

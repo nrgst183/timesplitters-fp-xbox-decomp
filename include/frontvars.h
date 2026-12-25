@@ -1,7 +1,7 @@
 #ifndef FRONTVARS_H
 #define FRONTVARS_H
-/* The variables that the menus keep, one record of 324 bytes at 0x78AD20: 0x2D2520 clears it with one memset. game.h and several files of src/l
-   still declare its members one by one, dword_78AD20 to dword_78AE60; new code takes them from here. */
+/* The variables that the menus keep, one record of 324 bytes at 0x78AD20: 0x2D2520 clears it with one memset. The names dword_78AD20 to
+   dword_78AE00 in game.h are its members once more and used by nobody: without them there sub_65040, sub_34C0F0 and sub_30D7B0 have other code. */
 #include "game.h"
 
 typedef struct FrontVars {
@@ -24,7 +24,14 @@ typedef struct FrontVars {
     float titleTime;            /* 0xDC seconds */
     int   titleState;           /* 0xE0 0 running, 1 timed out, 2 finished */
     float waveTime;             /* 0xE4 of the light over the pictures (guess) */
-    int   unkE8[22];            /* 0xE8 floats at 0x108 and 0x110 */
+    int   unkE8;                /* 0xE8 */
+    char  padEC[0x10];
+    char  unkFC, unkFD;         /* 0xFC */
+    char  padFE[0xA];
+    float unk108;               /* 0x108 */
+    char  pad10C[4];
+    float unk110[4];            /* 0x110 by player */
+    char  pad120[0x20];
     int   unk140;
 } FrontVars;
 ASSERT_SIZE(FrontVars, 324);

@@ -49,9 +49,9 @@ void sub_CCA90(CameraDef *a, Prop *b);
 #define NUM_MODES 21
 
 extern ModeDef *off_510788[NUM_MODES];
-extern ModeDef *dword_513D58[];         /* custom modes */
+extern ModeDef *dword_513D58[27];         /* custom modes */
 extern ChallengeSet unk_5107E0[7];
-extern ChallengeSet unk_513B60[];
+extern ChallengeSet unk_513B60[9];
 
 typedef struct HordeState {
     int   score;
@@ -208,7 +208,7 @@ extern int   dword_75C97C, dword_75C980;
 
 /* what a cannon has to do next: 32 bytes, tables for each of the three modes */
 typedef struct GunStep { Vec3 from, to; int unk18; int node; } GunStep;
-extern GunStep dword_50E930[], dword_50E9F0[], dword_50EA70[];
+extern GunStep dword_50E930[6], dword_50E9F0[4], dword_50EA70[7];
 
 /* dword_75CC90: a record of 52 bytes for each player at its start, and the rest lies in the second of them */
 typedef struct GunPlayer {

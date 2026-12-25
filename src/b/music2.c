@@ -21,7 +21,6 @@
 
 extern float dword_4D1844;
 
-extern struct { int track; int unk04; } dword_537210[];
 extern int dword_5371B0[];
 extern int dword_4CB548;
 

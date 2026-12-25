@@ -2,7 +2,7 @@
 
 extern "C" {
 int   sub_45B60(int slot);
-int   sub_62E20(char *name, int mode, char *file, int line);
+int   pakGetSortKey(char *name, int mode, char *file, int line);
 int   pakFileSize(char *name);
 int   sub_350C40(int track);
 int   streamClose(int id);
@@ -11,7 +11,7 @@ extern int   g_musicSize[20];
 extern int   g_musicRate[20];
 extern int   g_musicSlot;
 extern float g_musicVolume;
-extern char *g_musicNames[];
+extern char *g_musicNames[202];
 extern int   dword_6B7AA8;
 }
 
@@ -24,7 +24,7 @@ void musicOpen(int slot, int track)
 {
     if (track) {
         char *name = g_musicNames[track];
-        g_musicStream[slot] = sub_62E20(name, 0, "d:/build/game/sound/musicXB.cpp", 37);
+        g_musicStream[slot] = pakGetSortKey(name, 0, "d:/build/game/sound/musicXB.cpp", 37);
         g_musicSize[slot] = pakFileSize(name);
         g_musicRate[slot] = sub_350C40(track);
     } else {

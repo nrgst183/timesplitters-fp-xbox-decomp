@@ -37,8 +37,9 @@
 #include "netcalls.h"
 #include "worldcalls.h"
 #include "vertexPut.h"
+#include "frontvars.h"
 
-extern MenuDef off_524A00[];
+extern MenuDef off_524A00[1];
 
 void sub_64EF0(char *dst, int i);
 
@@ -48,9 +49,9 @@ static int       dword_761BB8;          /* player that stopped the game, -1 = no
 static int       dword_761C64;
 extern char      unk_761418[4][0x1E8];
 extern PausePage dword_5247C0[12];
-extern MenuDef unk_524A90[];
-extern MenuDef off_4E97F4[], off_524700[], off_524740[], off_524750[];
-static float     dword_524868;
+extern MenuDef unk_524A90[1];
+extern MenuDef off_4E97F4[1], off_524700[1], off_524740[1], off_524750[1];
+static float     dword_524868 = 60.0f;          /* degrees, the angle of view */
 extern float     unk_762A0C[], unk_52485C[], unk_524850[];
 extern int dword_789640;
 
@@ -74,10 +75,10 @@ extern int   dword_524870[NUM_BUTTONS];     /* name of each use of a button */
 extern int   dword_5248D8[7];               /* order of the uses in the lists */
 extern StickChoice dword_5248F8[NUM_BUTTONS];
 static int   dword_761BF0[NUM_BUTTONS];     /* number of a use in the lists, -1 = not in them */
-extern int   dword_4DD4C0[];                /* names of the layouts */
+extern int   dword_4DD4C0[7];               /* names of the layouts */
 extern int   dword_7894F8, dword_789500;
 extern PadPicture unk_789520;
-extern MenuDef off_524A10[], off_524A30[], off_5248C8[];
+extern MenuDef off_524A10[1], off_524A30[1], off_5248C8[1];
 
 Menu *sub_2CF4F0(void);
 void  sub_CF2D0(Player *player);
@@ -96,7 +97,7 @@ static int   dword_762A08;
 extern int   dword_762A04;
 Menu *sub_78FB0(int player, MenuDef *def, int a, int b);
 int   sub_403D0(char *text, int style, float width);
-static int   dword_524AA0;                  /* ticks until the menu closes by itself */
+static int   dword_524AA0 = 600;            /* ticks until the menu closes by itself */
 extern int   dword_524AA4;                  /* text of that screen */
 extern int   dword_524B18;
 static int   dword_762A18;
@@ -104,8 +105,8 @@ extern int   dword_762A1C;    /* texts of the question */
 extern MenuCallback dword_761C5C, dword_761C60;     /* yes and no */
 extern int   dword_761C78;                  /* first line of the results */
 static TabArrows dword_7629F8;              /* the arrows of the results: right = down */
-extern MenuDef unk_524A50[];
-extern MenuDef off_52377C[], off_524700[], off_524740[], off_524790[], off_5247A0[], off_5247B0[], off_524A60[], off_524A70[], off_524A80[], off_524AA8[], off_524AB8[], off_524AC8[], off_524AD8[], off_524AE8[], off_524AF8[], off_524B08[], off_524B1C[], off_524B2C[], off_524B3C[], off_524B4C[], off_524B5C[], off_524B6C[], off_524B7C[], off_524B8C[], off_524BA0[];
+extern MenuDef unk_524A50[1];
+extern MenuDef off_52377C[1], off_524700[1], off_524740[1], off_524790[1], off_5247A0[1], off_5247B0[1], off_524A60[1], off_524A70[1], off_524A80[1], off_524AA8[1], off_524AB8[1], off_524AC8[1], off_524AD8[1], off_524AE8[1], off_524AF8[1], off_524B08[1], off_524B1C[1], off_524B2C[1], off_524B3C[1], off_524B4C[1], off_524B5C[1], off_524B6C[1], off_524B7C[1], off_524B8C[1], off_524BA0[];
 
 int   sub_358E50(void);
 void  sub_359160(void);
@@ -125,7 +126,7 @@ void  sub_2F2C60(void);
 typedef struct GridPoint { Vec3 pos; float u, v; } GridPoint;          /* 20 bytes */
 typedef struct Grid { int cols, rows; GridPoint *points; } Grid;
 
-extern MenuDef off_524710[], off_524720[];
+extern MenuDef off_524710[1], off_524720[1];
 extern int dword_761BCC[];
 static GridPoint unk_761C80[11 * 11];         /* the sheet behind the menu */
 static char  byte_7625F8[1024];             /* line of the results being built */
@@ -1349,10 +1350,10 @@ void sub_2E7AD0(int inGame)
         *dword_7B0C7C->settings = CONTROLS;
         sub_CF2D0(dword_7B0C7C);
     } else {
-        PlayerSettings *saved = sub_69620(dword_78AD34);
+        PlayerSettings *saved = sub_69620(frontVars.profile);
 
         *saved = CONTROLS;
-        dword_78AD24 |= 0x10000;
+        frontVars.changed |= 0x10000;
     }
 }
 
@@ -3797,9 +3798,9 @@ void sub_2EF9F0(Menu *menu)
 {
     int stage = menu->item;
 
-    dword_78AD58 = *(GameSetup *)&byte_7DE400;
-    dword_78AD58.stage = dword_4D2388[stage].id;
-    dword_78AD4C = stage;
+    frontVars.setup = *(GameSetup *)&byte_7DE400;
+    frontVars.setup.stage = dword_4D2388[stage].id;
+    frontVars.unk2C = stage;
     sub_79B70(dword_761BBC[menu->player], off_524AF8);
 }
 
@@ -3819,12 +3820,12 @@ void sub_2EFA40(Menu *menu)
 /* a kind of game was chosen */
 void sub_2EFAE0(Menu *menu)
 {
-    dword_78AD58.rules = menu->item;
-    dword_78AD58.mode = dword_4D1F78[dword_78AD58.rules].mode;
-    switch (dword_78AD58.stage) {
+    frontVars.setup.rules = menu->item;
+    frontVars.setup.mode = dword_4D1F78[frontVars.setup.rules].mode;
+    switch (frontVars.setup.stage) {
     case 27:
     case 38:
-        dword_78AD58.stage = dword_78AD58.mode != 3 ? 38 : 27;
+        frontVars.setup.stage = frontVars.setup.mode != 3 ? 38 : 27;
         break;
     }
     sub_79B70(dword_761BBC[menu->player], off_524B08);

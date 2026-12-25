@@ -12,7 +12,7 @@ typedef struct BlockLink { unsigned int count; BlockRoom *rooms; } BlockLink;
 
 /* g_numBlocks * g_numBlocks of them, by block */
 static BlockLink *dword_75AF1C;
-static int dword_4FCE70;      /* the block of the view, -1 none */
+static int dword_4FCE70 = 255;      /* the block of the view, -1 none, 255 all rooms are shown */
 
 static __inline float absFloat(float x)
 {

@@ -32,55 +32,55 @@ extern int   dword_4FCE6C, dword_75AF10;        /* last result of sub_1CEB00 */
 
 
 void sub_5FC90(int);
-void sub_3E740(int);
+void dbInit(int);
 int sub_24A150(void);
 void sub_1F6660(int, int);
-void sub_6EE00(void), sub_352680(void), sub_62700(void), sub_18340(void), sub_17680(void);
-void sub_165490(void), sub_156E90(void), sub_8DBB0(void), sub_A5AF0(void), sub_46210(void);
+void sub_6EE00(void), sub_352680(void), pakResetCache(void), sub_18340(void), sub_17680(void);
+void sub_165490(void), levelTimerReset(void), sub_8DBB0(void), sub_A5AF0(void), sub_46210(void);
 void sub_464A0(void), sub_2573E0(void), sub_46B80(void), sub_DB520(void), sub_164960(void);
 void sub_1CB240(void), sub_1252B0(void);
 void sub_8C8C0(void), sub_C6150(void), sub_55F50(void), sub_45970(void), sub_165840(void);
-void sub_23EFC0(void), sub_349560(void), sub_3535C0(void), sub_62790(void), sub_158080(void);
-void sub_187D40(void), sub_62FF0(void), sub_17730(void), sub_81420(void);
-void sub_11C9F0(void), sub_185DE0(void), sub_82E80(void), sub_8DBF0(void), sub_A5C00(void);
+void igcsReset(void), sub_349560(void), sub_3535C0(void), pakOpenLevel(void), sub_158080(void);
+void sub_187D40(void), sub_62FF0(void), sub_17730(void), texInit(void);
+void sub_11C9F0(void), poolAllocAll(void), popupReset(void), sub_8DBF0(void), sub_A5C00(void);
 void sub_C61D0(void), sub_56040(void), sub_45930(void), sub_165390(void), sub_16C430(void);
 void sub_379680(void), sub_126240(void), sub_D6960(void), sub_15E7C0(void), sub_351950(void);
 void sub_36CDB0(void), sub_2FE420(void), sub_389B0(void), sub_18200(void);
 void sub_175D0(void), sub_2D2710(void), sub_2FE230(void), sub_70400(void), sub_1271D0(void);
-void sub_11D3F0(void), sub_11C9B0(void), sub_119960(void), sub_AC8A0(void), sub_CF230(void);
+void sub_11D3F0(void), cloudsLoad(void), sub_119960(void), sub_AC8A0(void), sub_CF230(void);
 void sub_85920(void), sub_9A140(void), sub_1B60F0(void), sub_158BC0(void), sub_351210(void);
 void sub_2E6560(void), sub_148310(void), sub_97FB0(void), sub_6C920(void);
-void sub_5FC60(void), sub_D6920(void), sub_276120(void), sub_238340(void);
+void sub_5FC60(void), chrsClear(void), sub_276120(void), statsClear(void);
 void sub_404E0(void), sub_3796A0(void), sub_A9090(void);
-void sub_127210(void), sub_11B310(void), sub_126A60(void);
-void sub_9DD60(void), sub_148400(void), sub_1B61F0(void), sub_F8A60(void);
-void sub_F6B90(void), sub_FD840(void);
+void sub_127210(void), sub_11B310(void), sparksReset(void);
+void sub_9DD60(void), sub_148400(void), sub_1B61F0(void), puffFreeAll(void);
+void slotsClear(void), sub_FD840(void);
 void sub_B75E0(void), sub_1121E0(void), sub_98DD0(void), sub_2498C0(void);
 void sub_188870(void), sub_81470(void);
 void sub_405B0(void), sub_56EC0(void), sub_11D3C0(void), sub_D3B00(void), sub_17790(void);
-void sub_FECA0(void), sub_FF1B0(void), sub_188900(void), sub_346240(void), sub_347B80(void);
+void sub_FECA0(void), fxInit(void), sub_188900(void), sub_346240(void), sub_347B80(void);
 void sub_3DB80(void), sub_2D6E10(void), sub_459B0(void), sub_8BC10(void), sub_E8EB0(void);
 int  sub_70360(void);
 void sub_302A60(void), sub_341630(void), sub_1280D0(void), sub_98E40(void);
-void sub_11B430(void), sub_126AA0(void), sub_F8A70(void), sub_238DD0(void), sub_A92A0(void);
-void sub_115E60(void), sub_9DEB0(void), sub_450E0(void), sub_BEEE0(void), sub_148660(void);
+void weatherInit(void), sub_126AA0(void), puffInit(void), statsAlloc(void), sub_A92A0(void);
+void roomLightsInit(void), sub_9DEB0(void), sub_450E0(void), pickupsInit(void), sub_148660(void);
 void sub_112310(void), sub_1B6250(void), sub_2F4300(void), sub_36C740(void), sub_24A180(void);
-void sub_2287E0(void), sub_237480(void), sub_158BA0(void), sub_D1C80(void);
-void sub_2D2B90(void), sub_3F690(void), sub_2FE430(void), sub_10A1E0(void), sub_F6BB0(void);
-void sub_9A260(void), sub_45160(void), sub_115EA0(void), sub_86240(void), sub_2F4370(void);
-void sub_1123A0(void), sub_119A80(void), sub_352750(void), sub_11CB20(void);
-void sub_158D90(void), sub_1273E0(void), sub_BDB80(void), sub_D6A50(void), sub_9E5C0(void);
+void sub_2287E0(void), actionsAlloc(void), sub_158BA0(void), sub_D1C80(void);
+void sub_2D2B90(void), blockShutdown(void), sub_2FE430(void), fxFreeAll(void), slotsFree(void);
+void pathReset(void), sub_45160(void), roomLightsShutdown(void), sub_86240(void), sub_2F4370(void);
+void trackedShutdown(void), weatherShutdown(void), sub_352750(void), sub_11CB20(void);
+void sub_158D90(void), flagsShutdown(void), pickupsFree(void), chrsFree(void), sub_9E5C0(void);
 void sub_3495D0(void), sub_F8B00(void), sub_177D0(void), sub_45640(void), sub_227B30(void);
-void sub_233FB0(void), sub_62A90(void), sub_3EA20(void), sub_3DF70(void), sub_89B90(void);
+void sub_233FB0(void), pakCloseFiles(void), heapShutdown(void), sub_3DF70(void), sub_89B90(void);
 void sub_1CE6A0(void), sub_2E4CB0(void), sub_D5EB0(void);
 void sub_D1F80(void), sub_F7690(void), sub_14B090(void);
 int  sub_A0D90(void);
 void sub_34B700(void), sub_A4CE0(void), sub_13BE10(void), sub_C9CE0(void), sub_FED20(void);
 void sub_14FF20(void), sub_6EEA0(void);
 void emptyViewStart(int), sub_10A760(void), sub_1154E0(void), sub_116410(void), sub_11B4A0(void);
-void sub_11BBC0(void), sub_11BC60(void), sub_11CB30(void), sub_126560(void), sub_126BA0(void), sub_126DE0(void);
-void sub_127500(void), sub_128530(void), sub_13A110(void), sub_14CC40(void), sub_14D1F0(void), sub_153C00(int save);
-void sub_156EA0(void), sub_158C80(void), sub_15BB50(void), sub_15E830(void), sub_164E00(void), sub_1651C0(void);
+void sub_11BBC0(void), weatherDraw(void), sub_11CB30(void), sub_126560(void), sparksTick(void), sub_126DE0(void);
+void sub_127500(void), flagsDraw(void), sub_13A110(void), sub_14CC40(void), sub_14D1F0(void), sub_153C00(int save);
+void levelTimerUpdate(void), sub_158C80(void), sub_15BB50(void), sub_15E830(void), sub_164E00(void), sub_1651C0(void);
 void sub_165540(void), sub_17810(void), sub_185EB0(void), sub_187580(void), sub_189AA0(void), sub_1B8C40(void);
 void sub_1B9120(void), sub_1D1310(void), sub_1D1960(void), sub_1DA990(void), sub_1ECB00(void), sub_1FB170(void);
 void sub_24A1A0(void), sub_259930(void), sub_28D710(void), sub_292650(void), sub_29CCB0(void), sub_29CE00(void);
@@ -88,8 +88,8 @@ void sub_2D2930(void), sub_2D2AE0(void), sub_2E6980(int player), sub_2E6AD0(int 
 void sub_2FB4C0(void), sub_306460(void), sub_3111F0(void), sub_341650(void), sub_341690(void), sub_344400(void);
 void sub_3456D0(void), sub_346200(void), sub_347CC0(void), sub_3492D0(void), sub_3493D0(void);
 void sub_36B610(void), sub_3F050(void), sub_44AC0(void), sub_458B0(void), sub_459F0(void), sub_46350(void), sub_46610(void);
-void sub_68830(void), sub_6F150(void), sub_70410(void), sub_70720(void), sub_82EE0(void);
-void sub_897D0(void), sub_8BD10(void), sub_99990(void), sub_99EE0(void);
+void sub_68830(void), sub_6F150(void), sub_70410(void), sub_70720(void), popupTickAll(void);
+void sub_897D0(void), bgTick(void), sub_99990(void), sub_99EE0(void);
 void sub_9FF10(void), sub_A0130(void), sub_A1EA0(void), sub_A7670(void), sub_A7870(void), sub_BED40(void);
 void sub_C9C20(void), sub_DB810(void), sub_DC7B0(void), sub_DC960(void), sub_DC9E0(void), sub_F6D50(void), sub_F7B10(void);
 void sub_F89E0(void), sub_F8A30(void), sub_FE000(void), sub_FE990(void), sub_FECB0(void);
@@ -102,11 +102,11 @@ void sub_1CDAF0(void)
 {
     sub_6EE00();
     sub_352680();
-    sub_62700();
+    pakResetCache();
     sub_18340();
     sub_17680();
     sub_165490();
-    sub_156E90();
+    levelTimerReset();
     sub_8DBB0();
     sub_A5AF0();
     sub_46210();
@@ -125,14 +125,14 @@ void sub_1CDAF0(void)
     sub_55F50();
     sub_45970();
     sub_165840();
-    sub_23EFC0();
+    igcsReset();
     sub_349560();
 }
 
 void sub_1CDB80(void)
 {
     sub_3535C0();
-    sub_62790();
+    pakOpenLevel();
     sub_6EE00();
     sub_158080();
     sub_187D40();
@@ -140,7 +140,7 @@ void sub_1CDB80(void)
     sub_5FC90(0);
     sub_62FF0();
     sub_17730();
-    sub_81420();
+    texInit();
     sub_11C9F0();
     sub_46210();
     sub_464A0();
@@ -149,8 +149,8 @@ void sub_1CDB80(void)
     sub_DB520();
     sub_164960();
     sub_1CB240();
-    sub_185DE0();
-    sub_82E80();
+    poolAllocAll();
+    popupReset();
     sub_165490();
     sub_8DBF0();
     sub_A5C00();
@@ -165,7 +165,7 @@ void sub_1CDB80(void)
     sub_15E7C0();
     sub_351950();
     sub_8C8C0();
-    sub_23EFC0();
+    igcsReset();
     sub_36CDB0();
     if (dword_79094C == 100)
         sub_2FE420();
@@ -207,7 +207,7 @@ void sub_1CDC50(void)
         sub_1271D0();
         sub_11D3F0();
         sub_389B0();
-        sub_11C9B0();
+        cloudsLoad();
         sub_119960();
         sub_389B0();
         sub_AC8A0();
@@ -234,13 +234,13 @@ void sub_1CDC50(void)
 
 void sub_1CDD60(void)
 {
-    sub_3E740(3);
+    dbInit(3);
     sub_5FC60();
-    sub_D6920();
+    chrsClear();
     sub_15E4F0();
     sub_276120();
     sub_351950();
-    sub_238340();
+    statsClear();
     sub_404E0();
     sub_FEEA0();
     sub_3796A0();
@@ -250,15 +250,15 @@ void sub_1CDD60(void)
     sub_127210();
     sub_89700();
     sub_11B310();
-    sub_126A60();
+    sparksReset();
     sub_115D00();
     sub_9DD60();
     sub_BEE60();
     sub_148400();
     sub_1B61F0();
-    sub_F8A60();
+    puffFreeAll();
     sub_E8D00();
-    sub_F6B90();
+    slotsClear();
     sub_D2FD0();
     sub_FD840();
     sub_2E65E0();
@@ -290,7 +290,7 @@ void sub_1CDE30(void)
         sub_D3B00();
         sub_17790();
         sub_FECA0();
-        sub_FF1B0();
+        fxInit();
         sub_188900();
         sub_346240();
         sub_347B80();
@@ -307,7 +307,7 @@ void sub_1CDE30(void)
         sub_3DB80();
         sub_459B0();
         sub_E8EB0();
-        sub_FF1B0();
+        fxInit();
         sub_188900();
         sub_302A60();
         break;
@@ -350,16 +350,16 @@ void sub_1CDE30(void)
             sub_11D3C0();
             sub_17790();
             sub_459B0();
-            sub_FF1B0();
+            fxInit();
             sub_346240();
             sub_347B80();
             sub_1280D0();
             sub_8BC10();
             sub_98E40();
             sub_115D00();
-            sub_11B430();
+            weatherInit();
             sub_126AA0();
-            sub_F8A70();
+            puffInit();
             sub_E8EB0();
             sub_B75E0();
             sub_FECA0();
@@ -368,29 +368,29 @@ void sub_1CDE30(void)
         } else {
             sub_3E820(3);
             sub_5FC90(0);
-            sub_238DD0();
-            sub_FF1B0();
+            statsAlloc();
+            fxInit();
             sub_349560();
             sub_346240();
             sub_347B80();
             sub_11D3C0();
             sub_17790();
-            sub_F8A70();
+            puffInit();
             sub_A92A0();
             sub_1280D0();
             sub_8BC10();
-            sub_11B430();
+            weatherInit();
             sub_126AA0();
-            sub_115E60();
+            roomLightsInit();
             sub_9DEB0();
             sub_450E0();
             sub_389B0();
-            sub_BEEE0();
+            pickupsInit();
             sub_148660();
             sub_112310();
             sub_1B6250();
             sub_E8EB0();
-            sub_F6B90();
+            slotsClear();
             sub_D3B00();
             sub_3DB80();
             sub_FECA0();
@@ -402,7 +402,7 @@ void sub_1CDE30(void)
             if (sub_24A150())
                 sub_24A180();
             sub_2287E0();
-            sub_237480();
+            actionsAlloc();
             sub_CEDE0();
             sub_188900();
             sub_341630();
@@ -420,13 +420,13 @@ void sub_1CE180(void)
         sub_459E0();
         sub_D1C80();
         sub_2D2B90();
-        sub_3F690();
+        blockShutdown();
         break;
     case 102:
         sub_459E0();
         sub_D1C80();
         sub_2FE430();
-        sub_10A1E0();
+        fxFreeAll();
         break;
     case 103:
         sub_459E0();
@@ -446,22 +446,22 @@ void sub_1CE180(void)
         sub_2D2B90();
         break;
     default:
-        sub_3F690();
+        blockShutdown();
         sub_459E0();
-        sub_F6BB0();
+        slotsFree();
         sub_389B0();
         sub_D1C80();
         sub_389B0();
         sub_389B0();
         sub_389B0();
         sub_389B0();
-        sub_9A260();
+        pathReset();
         sub_45160();
-        sub_115EA0();
+        roomLightsShutdown();
         sub_86240();
         sub_2F4370();
-        sub_1123A0();
-        sub_119A80();
+        trackedShutdown();
+        weatherShutdown();
         sub_389B0();
         if (!dword_6B7AA8)
             sub_352750();
@@ -471,13 +471,13 @@ void sub_1CE180(void)
     sub_11CB20();
     sub_158D90();
     sub_389B0();
-    sub_1273E0();
-    sub_BDB80();
-    sub_D6A50();
+    flagsShutdown();
+    pickupsFree();
+    chrsFree();
     sub_9E5C0();
     sub_389B0();
     sub_3495D0();
-    sub_10A1E0();
+    fxFreeAll();
     sub_F8B00();
     sub_389B0();
     sub_177D0();
@@ -486,8 +486,8 @@ void sub_1CE180(void)
     sub_227B30();
     sub_233FB0();
     sub_389B0();
-    sub_62A90();
-    sub_3EA20();
+    pakCloseFiles();
+    heapShutdown();
     sub_3DF70();
 }
 
@@ -567,7 +567,7 @@ void sub_1CE2E0(void)
 /* and those behind them */
 void sub_1CE420(void)
 {
-    sub_82EE0();
+    popupTickAll();
     switch (dword_79094C) {
     case 101:
         sub_55D80(&dword_7B0CC0->camera);
@@ -577,7 +577,7 @@ void sub_1CE420(void)
         sub_459F0();
         sub_56F30();
         sub_389B0();
-        sub_156EA0();
+        levelTimerUpdate();
         sub_10A760();
         break;
     case 103:
@@ -596,7 +596,7 @@ void sub_1CE420(void)
         sub_459F0();
         sub_56F30();
         sub_389B0();
-        sub_156EA0();
+        levelTimerUpdate();
         sub_10A760();
         break;
     case 104:
@@ -616,7 +616,7 @@ void sub_1CE420(void)
         break;
     default:
         sub_55D80(&dword_7B0CC0->camera);
-        sub_8BD10();
+        bgTick();
         if (g_gameFlags & 0x20000000) {
             sub_DC960();
             sub_127500();
@@ -628,13 +628,13 @@ void sub_1CE420(void)
             sub_F7B10();
             sub_459F0();
             sub_165540();
-            sub_156EA0();
+            levelTimerUpdate();
         } else {
             sub_127500();
             sub_10A760();
             sub_BED40();
             sub_11BBC0();
-            sub_126BA0();
+            sparksTick();
             sub_389B0();
             sub_A7870();
             sub_1B8C40();
@@ -645,7 +645,7 @@ void sub_1CE420(void)
             sub_458B0();
             sub_459F0();
             sub_165540();
-            sub_156EA0();
+            levelTimerUpdate();
             sub_389B0();
             sub_9DA10();
             sub_44AC0();
@@ -957,7 +957,7 @@ void sub_1CEBC0(void)
                 sub_347CC0();
             sub_346200();
             sub_F8A30();
-            sub_11BC60();
+            weatherDraw();
             sub_126DE0();
             sub_11B4A0();
             sub_389B0();
@@ -974,7 +974,7 @@ void sub_1CEBC0(void)
                 sub_86C40();
             sub_389B0();
             sub_185EB0();
-            sub_128530();
+            flagsDraw();
             if (sub_24A150())
                 sub_24A1A0();
             if (dword_79094C == 11) {
@@ -1004,7 +1004,7 @@ void sub_1CEBC0(void)
                 sub_29CCB0();
             if (!(dword_7B0CC0->flags & 8))
                 sub_17810();
-            sub_11BC60();
+            weatherDraw();
             sub_126DE0();
             sub_347CC0();
             if (!(dword_7B0CC0->flags & 8)) {

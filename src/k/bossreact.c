@@ -20,7 +20,7 @@
 #include "drawcalls.h"
 #include "angles.h"
 
-extern int dword_520838[][8], dword_520840[][8];
+extern int dword_520838[3][8];
 extern int dword_520898[4];         /* its four muzzles: part << 16 | point */
 extern int unk_5208A8[4];
 
@@ -273,8 +273,8 @@ void sub_283ED0(Prop *prop)
         if (!modelIsPlaying(prop, dword_520838[kind][0]))
             sub_5F460(prop, dword_520838[kind][0], 0.333f, 1.0f);
     } else if (chr->flags24 & 1) {
-        if (!modelIsPlaying(prop, dword_520840[kind][0]))
-            sub_5F460(prop, dword_520840[kind][0], 0.333f, 1.0f);
+        if (!modelIsPlaying(prop, dword_520838[kind][2]))
+            sub_5F460(prop, dword_520838[kind][2], 0.333f, 1.0f);
     }
 }
 

@@ -36,7 +36,7 @@ void  sub_D4EA0(Player *player, float x, float y, float z);
 void  sub_D9050(Vec3 *pos, float angle, void *dst, int unused, void *mtx);
 void  sub_D9080(Prop *p, Vec3 *pos, void *matrix);
 void  sub_3797B0(Prop *prop, Vec3 *dir);
-extern Prop *(*dword_520648[])(Prop *prop);                 /* who a step of a script aims at, by ChrSetup.aim */
+extern Prop *(*dword_520648[6])(Prop *prop);                /* who a step of a script aims at, by ChrSetup.aim */
 extern unsigned int dword_7A3520[16];                       /* flags by team: 1 took a bag, 2 its own, 4 and 8 the others */
 extern Vec3 unk_7A37C0[17];                                 /* the line that sub_1580A0 lays */
 int sub_D6DC0(int type);

@@ -23,7 +23,7 @@ static unsigned int dword_74C670;                           /* how many are free
 extern int dword_7A20C4;
 extern EmitterDef unk_74C5A0;
 extern ParticleDef unk_74C518;
-extern VehicleDef unk_4E84A8[];
+extern VehicleDef unk_4E84A8[6];
 extern WheelDef unk_4E8270[];
 extern UnitSetup unk_4E8300[];
 

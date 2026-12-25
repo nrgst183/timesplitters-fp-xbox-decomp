@@ -218,7 +218,7 @@ static __forceinline float randomSigned(void)
 }
 
 #define NORMALISE(v) { \
-        float len = ((v)->z * (v)->z) + ((v)->x * (v)->x) + ((v)->y * (v)->y); \
+        float len = (v)->z * (v)->z + (v)->x * (v)->x + (v)->y * (v)->y; \
         if (len > 0.0000001f) { \
             float scale = divSqrt(1.0f, len); \
             (v)->x *= scale; \
@@ -230,7 +230,7 @@ static __forceinline float randomSigned(void)
 /* the same with the parts read first, y before x: this decides the order in which the compiler adds the squares (z, x, y) */
 #define NORMALISE_READ(v) { \
         float ny = (v)->y, nx = (v)->x, nz = (v)->z; \
-        float len = (nx * nx) + (ny * ny) + (nz * nz); \
+        float len = nx * nx + ny * ny + nz * nz; \
         if (len > 0.0000001f) { \
             float scale = divSqrt(1.0f, len); \
             (v)->x *= scale; \

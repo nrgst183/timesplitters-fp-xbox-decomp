@@ -50,7 +50,7 @@ ASSERT_SIZE(GunDamage, 60);
 extern int   dword_732DF0;              /* props that the running step of an explosion has seen in more than one room */
 extern Prop *dword_732D50[40];
 extern int dword_6D6130, dword_6D6134;
-extern GunDamage dword_4DAD48[];
+extern GunDamage dword_4DAD48[31];      /* the count is what fits, as in dword_4DDAE8; no loop shows it */
 extern float flt_4DACE8[3], flt_4DACF4[15];     /* health by difficulty and by strength */
 extern float flt_4DAD30, flt_4DAD34;
 extern float flt_4DAD38[3], flt_732DF4[3], flt_4DAD44;

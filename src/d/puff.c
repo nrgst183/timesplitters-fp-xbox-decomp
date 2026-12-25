@@ -58,7 +58,7 @@ extern int   g_maxPuffs;
 static int   g_nextPuff;
 extern Puff *dword_739C40[];
 extern Puff *dword_739AA0[][3];
-extern PuffType unk_4DFB40[];
+extern PuffType unk_4DFB40[19];
 extern int dword_739C20[7];     /* puffs in each state */
 extern float dword_739C3C;
 

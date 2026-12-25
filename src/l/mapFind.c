@@ -47,11 +47,11 @@ int   sub_2F7880(int item, void *map), sub_2F78D0(int item, void *map);
 int   sub_334950(MapTile *, ItemPos);
 int sub_331DD0(int);
 void sub_336600(void), sub_32CAB0(void);
-int sub_3118A0(int);
+int stageUnk0E(int);
 int   sub_6A660(int);
 void  sub_331CA0(ItemPos *);
-void  sub_320EF0(EditorGroup *);
-int   sub_31E910(EditorAction *), sub_31E8C0(int, int), sub_31E6E0(int);
+void  groupSaveLights(EditorGroup *);
+int   actionIndex(EditorAction *), objectiveHasAction(int, int), sub_31E6E0(int);
 void  sub_2FB8D0(void), sub_2F92E0(void);
 void  sub_2FB7B0(), sub_2FB830(), sub_2FB6B0(), sub_2FB5E0(), sub_2FB6D0(), sub_2FB5C0(), sub_2FB700(), sub_2FB670();
 
@@ -92,9 +92,9 @@ extern Colours dword_52DEE0;                /* the colours a new map starts with
 extern TileLight dword_783A60;
 
 
-int sub_3082D0(MapItem *item, int kind);
+int mapCountItemsInList(MapItem *item, int kind);
 int sub_311910(void);
-EditorObject *sub_31D310(void);
+EditorObject *editorObjectFindPlayer(void);
 void  sub_31DA60(void), sub_31DA90(void);
 unsigned char sub_31DCD0(int *in);
 void  sub_320E50(TileLight *out, int n), sub_321000(ItemPos *out, int n);
@@ -105,7 +105,7 @@ int   sub_331E50(MapTile *tile, ItemPos pos);
 int   sub_3346E0(SavedLink *link);
 void  mapReset(void), sub_2F9E90(void), sub_321D10(void), sub_70C50(int *list);
 void sub_31E160(void);
-void sub_320F50(void);
+void groupSaveAllLights(void);
 int   sub_321C00(void);
 void  sub_325610(void);
 void  sub_332330(MapTile *tile, ItemPos *pos, int node);
@@ -128,7 +128,7 @@ static __inline void viewStore(void)
     dword_7840A0.floor = dword_7844A8->floor;
 }
 
-extern char  byte_7850C0[][64];             /* names of the files */
+extern char  byte_7850C0[6][45][64];        /* names of the files by tile set */
 extern Mtx   unk_528CA8[4], unk_528DA8[4];
 extern char  dword_7B67A0[];                /* by node: reached by sub_9A630 */
 int   sub_332490(int id, MapTile *tile);
@@ -159,7 +159,7 @@ static int sub_2FA150(SavedTile *saved, MapTile *tile)
     int joined = sub_331A20(saved->type, saved->open);
     int closed = joined && sub_331920(saved->type, saved->open);
     int first = sub_332490(1001, tile) - 1001;
-    TileNodes *file = sub_630C0(byte_7850C0[s->unk11 - 1])->data;
+    TileNodes *file = sub_630C0(byte_7850C0[0][s->unk11 - 1])->data;
     int numNodes = file->numNodes;
     int numLinks = file->numLinks;
     PathNode *fromNode = file->node;
@@ -322,7 +322,7 @@ void sub_2FBC60(EditorGroup *action, MapTile *tile)
             i--;
         }
     }
-    sub_320EF0(action);
+    groupSaveLights(action);
 }
 
 void sub_2FBD00(MapTile *tile)
@@ -340,12 +340,12 @@ void sub_2FBD00(MapTile *tile)
 int sub_2FBDE0(void)
 {
     int found[8];
-    int id = sub_31E910(dword_7844A8->editAction);
+    int id = actionIndex(dword_7844A8->editAction);
     int count = 0;
     int i;
 
     for (i = 0; i < dword_7844A8->numObjectives; i++)
-        if (sub_31E8C0(id, i))
+        if (objectiveHasAction(id, i))
             found[count++] = i;
     for (i = 0; i < count; i++)
         if (sub_31E6E0(found[i]) >= 10)
@@ -1284,7 +1284,7 @@ void sub_2FE2B0(void)
     dword_7844A8->unk00218 = 1;
     dword_7844A8->unk0021C = 0;
     dword_7844A8->unk00220 = -1;
-    dword_7844A8->weather = sub_3118A0(dword_784020);
+    dword_7844A8->weather = stageUnk0E(dword_784020);
     dword_7844A8->mission = 0;
     S32(dword_7844A8, 0x204) = dword_784020;
     S32(dword_7844A8, 0x208) = sub_3118F0();
@@ -1921,7 +1921,7 @@ int sub_3006C0(void *map, int flags)
             saved->unk22 = t->light.unk04;
             saved->unk14 = t->light.unk10;
             saved->unk18 = t->light.unk0C;
-            saved->numItems = sub_3082D0(t->items, -1);
+            saved->numItems = mapCountItemsInList(t->items, -1);
             step = (sub_333700(saved->type) + sub_2FDF50(saved->type)) * 8 + 40;
             saved->size = step;
             pos += step;
@@ -1980,7 +1980,7 @@ int sub_3006C0(void *map, int flags)
                         out->unk00 = number;
                         out->unk04 = sub_2FD9A0(number, 7) != 0;
                         if (sub_31BDB0())
-                            out->unk08 = sub_31D310()->numTargets;
+                            out->unk08 = editorObjectFindPlayer()->numTargets;
                     } else if (def->category == 8 || def->category == 9 || def->category == 19 || def->category == 20
                             || def->category == 21) {
                         out->unk00 = S32(item, 0x18);
@@ -2470,7 +2470,7 @@ int sub_301A90(void *map, int flags)
     if (sub_31BDB0())
         EDITOR->flags |= 1;
     sub_325610();
-    sub_320F50();
+    groupSaveAllLights();
     sub_31E160();
     return 1;
 }

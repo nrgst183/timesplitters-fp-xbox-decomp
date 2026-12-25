@@ -17,6 +17,6 @@ Functions that do not match and are known to calculate something slightly differ
 
 If two operands are both NaN, the processor keeps the first one, so exchanged operands store a different NaN. With ordinary numbers these functions showed no difference from this cause:
 
-`0xE8490`, `0x101B80`, `0x108780`, `0x10D5E0`, `0x11BCD0`, `0x12BDC0`, `0x175910`, `0x1EEBD0`, `0x1FE500`, `0x251450`
+`0x777E0`, `0xC66F0`, `0xE8490`, `0x101B80`, `0x1028E0`, `0x108780`, `0x10D5E0`, `0x1EEBD0`, `0x251450`
 
 This list holds what is known. The other functions that are written but not verified may differ in ways nobody has noticed. If you find a case, please [report it](../CONTRIBUTING.md#reporting-a-mistake).

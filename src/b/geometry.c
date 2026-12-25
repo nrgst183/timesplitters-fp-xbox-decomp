@@ -957,10 +957,11 @@ static __inline void mix(Vec3 *out, Vec3 *a, Vec3 *b, float t)
     out->z = (b->z - a->z) * t + a->z;
 }
 
+/* the point where the edge from one corner to the next cuts the plane; da, db: how far they lie from it */
 static __inline void addCut(Polygon *out, Vec3 *a, Vec3 *b, float *da, float *db)
 {
-    float t = *da / (*da - *db);
-    mix(&out->points[out->count], a, b, t);
+    float t = *db / (*db - *da);
+    mix(&out->points[out->count], b, a, t);
     out->count++;
 }
 
@@ -971,7 +972,8 @@ static __inline void addPoint(Polygon *out, Polygon *in, int i)
 }
 
 /* cuts off the part of a polygon in front of a plane; 0: nothing is left, or nothing was cut */
-/* NONMATCHING: 4 bytes less stack (the original keeps the address of dist[i] there), the copy of a point and addressing, 48 of 152 instructions with registers. Differential test: INCOMPLETE
+/* NONMATCHING: 4 bytes less stack (the original keeps the address of dist[i] there), the copy of a point and addressing, 41 of 152 instructions with registers.
+   A guess: the cut goes from the point behind to this one: the original sets up the offset of points[last] in front of that of points[i] (4b892, 4b895). Differential test: INCOMPLETE
    (instruction limit), 11, 35 and 12 runs the same with seeds 1, 77 and 5303, 98 and 99% of the code executed */
 int sub_4B7E0(Polygon *out, Vec4 *plane, Polygon *in)
 {
@@ -996,12 +998,12 @@ int sub_4B7E0(Polygon *out, Vec4 *plane, Polygon *in)
     for (i = 0; i < in->count; i++) {
         if (dist[i] >= 0.0f) {
             if (dist[last] < 0.0f) {
-                addCut(out, &in->points[i], &in->points[last], &dist[i], &dist[last]);
+                addCut(out, &in->points[last], &in->points[i], &dist[last], &dist[i]);
             }
             out->points[out->count] = in->points[i];
             out->count++;
         } else if (dist[last] >= 0.0f) {
-            addCut(out, &in->points[i], &in->points[last], &dist[i], &dist[last]);
+            addCut(out, &in->points[last], &in->points[i], &dist[last], &dist[i]);
         }
         last = i;
     }
@@ -1145,8 +1147,8 @@ static __forceinline int clipLine(Vec3 *a, Vec3 *b, Vec4 *planes, int num)
 
     for (i = 0; i < num; i++) {
         Vec4 *p = &planes[i];
-        float da = (p->x * a->x) + (p->y * a->y) + (p->z * a->z) + p->w;
-        float db = (p->x * b->x) + (p->y * b->y) + (p->z * b->z) + p->w;
+        float da = p->x * a->x + p->y * a->y + p->z * a->z + p->w;
+        float db = p->x * b->x + p->y * b->y + p->z * b->z + p->w;
         if (da < 0.0f && db < 0.0f)
             break;
         if (da >= 0.0f && db >= 0.0f)
@@ -1158,13 +1160,13 @@ static __forceinline int clipLine(Vec3 *a, Vec3 *b, Vec4 *planes, int num)
             d.x = b->x - a->x;
             d.y = b->y - a->y;
             d.z = b->z - a->z;
-            along = (p->x * d.x) + (p->y * d.y) + (p->z * d.z);
+            along = p->x * d.x + p->y * d.y + p->z * d.z;
             if (along == 0.0f)
                 break;
             /* the original works the factor out once (0x4F730 to 0x4F73C), which does not show whether it had a name; with a local t ours copies the factor in front of each product in 0x4E2F0 */
-            out->x = (d.x * ((-1.0f / along) * da)) + a->x;
-            out->y = (d.y * ((-1.0f / along) * da)) + a->y;
-            out->z = (d.z * ((-1.0f / along) * da)) + a->z;
+            out->x = d.x * ((-1.0f / along) * da) + a->x;
+            out->y = d.y * ((-1.0f / along) * da) + a->y;
+            out->z = d.z * ((-1.0f / along) * da) + a->z;
         }
     }
     return i == num;
@@ -1190,8 +1192,8 @@ static __forceinline void planeThrough(Vec4 *plane, Vec3 *a, Vec3 *b, Vec3 *c)
 }
 
 /* a turned box against a face: up to max points, how deep each is and the direction */
-/* NONMATCHING: registers, stack slots and the order of two sums, 545 instructions, 276 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
-   in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 772 lines differ with the true stack words, 669 with two locals. Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
+/* NONMATCHING: registers, stack slots and the order of two sums, 481 instructions, 258 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
+   in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 719 lines differ with the true stack words (it was 772 before, and 669 with two locals). Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
    the w of planes in the page of corners; the result is the same
    The compiler unrolls the loops and orders the sum of their one line anew in each pass, and in two places ours comes out otherwise: the first corner of the box against the side (0x4D422) and the w of the plane in pass 2 (0x4D885)
    are (x + z) + y in the original, (y + z) + x here. Of 1,000 made-up valid records 41 differ: 32 only in the page of planes, 8 by 6e-5 at most in a point or depth, and in one a point of contact lies 8 cm elsewhere,

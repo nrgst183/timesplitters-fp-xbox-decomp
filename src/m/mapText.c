@@ -12,13 +12,13 @@
 #include "mapcalls.h"
 #include "worldcalls.h"
 
-extern MenuDef off_52EC78[];
+extern MenuDef off_52EC78[1];
 
 typedef struct TextSetter { int unk00; void (*set)(char *map, int *text); } TextSetter;
 
 extern BuiltInMap dword_52EBB0[8];
 extern TextSetter dword_52EB98[3];
-extern CsPak dword_52EC88[];
+extern CsPak dword_52EC88[6];
 extern int   dword_765E3C;              /* built-in map in use, -1 = none */
 extern int   dword_765E4C;
 

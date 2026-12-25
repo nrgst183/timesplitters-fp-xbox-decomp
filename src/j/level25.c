@@ -30,7 +30,7 @@
 extern float dword_7B0CB8;                    /* how fast the view turns, degrees per second (guess) */
 extern float dword_7B0C80;                                  /* the greatest pitch */
 extern int dword_75F5CC;
-static int dword_5201E8, dword_5201EC;        /* the pair that sub_259930 looked at last: player, and what he could aim at */
+static int dword_5201E8 = -1, dword_5201EC = -1;      /* the pair that sub_259930 looked at last: player, and what he could aim at */
 
 int    sub_25DD70(Chr *chr, struct Piece *ladder, float climb);
 int    sub_33E620(int);

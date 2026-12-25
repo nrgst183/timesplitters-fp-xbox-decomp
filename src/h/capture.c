@@ -147,7 +147,7 @@ void sub_340260(Prop *prop)
     }
 }
 
-extern int dword_524F64[][7][7], dword_784020;
+extern int dword_784020;
 
 /* which parts a mounted weapon shows by its kind, whole and broken; 104 bytes. Names are guesses */
 typedef struct GunLook { int weapon, whole, broken; } GunLook;    /* parts of the model, -1 none */
@@ -207,7 +207,7 @@ void sub_340900(Prop *prop)
         int part = -1;
         ObjModel *model = prop->obj->model;
 
-        switch (dword_524F64[dword_778D34->item][dword_784020][1]) {
+        switch (word_524F58[dword_778D34->item].variant[dword_784020].unk04) {
         case 24:
             part = 11;
             break;
@@ -227,7 +227,7 @@ void sub_340970(Prop *prop)
         int part = -1;
         ObjModel *model = prop->obj->model;
 
-        switch (dword_524F64[dword_778D34->item][dword_784020][1]) {
+        switch (word_524F58[dword_778D34->item].variant[dword_784020].unk04) {
         case 27:
             part = 7;
             break;

@@ -198,13 +198,13 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
             float *light = (float *)o->unk078;
             int k;
 
-            vec4Set(&dword_665308, o->ambient.x, o->ambient.y, o->ambient.z, 0.5f);
+            vec4Set(&dword_665308[0], o->ambient.x, o->ambient.y, o->ambient.z, 0.5f);
             for (k = 0; k < 3; k++) {
-                vec4Set(&(&dword_665318)[k * 3], light[0], light[1], light[2], light[3]);
+                vec4Set(&dword_665308[1 + k * 3], light[0], light[1], light[2], light[3]);
                 light += 4;
-                vec4Set(&(&dword_665318)[k * 3 + 1], light[0], light[1], light[2], light[3]);
+                vec4Set(&dword_665308[1 + k * 3 + 1], light[0], light[1], light[2], light[3]);
                 light += 4;
-                vec4Set(&(&dword_665318)[k * 3 + 2], light[0], light[1], light[1] - light[0] < NO_NEAR ? 1.0f : 1.0f / (light[1] - light[0]), 0.0f);
+                vec4Set(&dword_665308[1 + k * 3 + 2], light[0], light[1], light[1] - light[0] < NO_NEAR ? 1.0f : 1.0f / (light[1] - light[0]), 0.0f);
                 light += 2;
             }
         }
@@ -288,13 +288,13 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
                     RoomLight *light = roomLightGet(prop->roomNum);
 
                     if (light) {
-                        vec4Set(&dword_665308, BYTE_OF(light->unk10, 0) * 0.001953125f, BYTE_OF(light->unk10, 1) * 0.001953125f,
+                        vec4Set(&dword_665308[0], BYTE_OF(light->unk10, 0) * 0.001953125f, BYTE_OF(light->unk10, 1) * 0.001953125f,
                                 BYTE_OF(light->unk10, 2) * 0.001953125f, 1.0f);
-                        vec4Set(&dword_665318, BYTE_OF(light->colour, 0) * 0.0039215689f, BYTE_OF(light->colour, 1) * 0.0039215689f,
+                        vec4Set(&dword_665308[1], BYTE_OF(light->colour, 0) * 0.0039215689f, BYTE_OF(light->colour, 1) * 0.0039215689f,
                                 BYTE_OF(light->colour, 2) * 0.0039215689f, 1.0f);
                     }
                 } else if (effect == 41 || effect == 42) {
-                    vec4Set(&dword_665308, dark, 1.0f - dark, 0.0f, 0.0f);
+                    vec4Set(&dword_665308[0], dark, 1.0f - dark, 0.0f, 0.0f);
                 }
             } else {
                 dword_6652E0[0] = -1;
@@ -401,11 +401,11 @@ void sub_18F8E0(ObjInst *obj, int pass, int unused)
 void sub_18FA20(ObjInst *obj, int pass, Vec3 *dir, int unused, unsigned int colour)
 {
     sub_94290(obj, 32);
-    dword_665308.x = (colour >> 24) * 0.0039215689f;
-    dword_665308.y = ((colour >> 16) & 0xFF) * 0.0039215689f;
-    dword_665308.z = ((colour >> 8) & 0xFF) * 0.0039215689f;
-    dword_665308.w = 1.0f;
-    vec4Set(&dword_665318, dir->x, dir->y, dir->z, 10.0f / 255.0f);
+    dword_665308[0].x = (colour >> 24) * 0.0039215689f;
+    dword_665308[0].y = ((colour >> 16) & 0xFF) * 0.0039215689f;
+    dword_665308[0].z = ((colour >> 8) & 0xFF) * 0.0039215689f;
+    dword_665308[0].w = 1.0f;
+    vec4Set(&dword_665308[1], dir->x, dir->y, dir->z, 10.0f / 255.0f);
     sub_18F8E0(obj, pass, unused);
 }
 

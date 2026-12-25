@@ -1205,8 +1205,16 @@ int sub_15B240(Prop *prop)
 #define CHR_HEIGHT(chr) dword_53A3C8[(chr)->type48].unk1C
 #define CHR_RADIUS(chr) dword_53A3C8[(chr)->type48].unk24
 
-/* puts a character that was made into the game, at its first path node
-   NONMATCHING: ecx and edx are used in turn one place further on, from the copy of unkB14 to the second sub_C5A50 (31 instructions). Differential test: INCOMPLETE with seeds 1, 77 and 5303 (5% of the code run), none differs */
+/* takes a character that has no place back out of the game, for good. A guess, name included: written out in both places it gives every byte as well. The original has the body once (0x15FC5E), entered from 0x15F975
+   and out of the test in front of it. That it is called in two places shows in the scratch registers: the load at 0x15FACB takes edx only if the values of a copy
+   stand in the source between 0x15FA9E and 0x15FAA7, where the else of sub_6C890 ends; with a goto it is ecx, with the copy in front of sub_15B830 the registers from 0x15F981 on are others */
+static __inline void removeChr(Prop *prop)
+{
+    dword_7A3580[dword_74C37C++] = prop->chr;
+    sub_15DDA0(prop);
+}
+
+/* puts a character that was made into the game, at its first path node */
 void sub_15F8C0(Prop *prop)
 {
     Chr      *chr = prop->chr;
@@ -1228,32 +1236,35 @@ void sub_15F8C0(Prop *prop)
         if (!chr->target)
             chr->target = sub_15A540(prop, g_players->prop, 0);
         debugNull(prop);
-        if (!sub_6C890(def->unk0C, def->unk2C))
-            goto remove;
-        sub_15B830(chr);
-        if ((chr->def->flags & 8) || sub_17510(chr, (__int64)0x4000000 << 32))
-            chr->unkAE8 = sub_B7600(def->target)->prop;
-        {
-            __int64 flags = chr->flags10;
-            if (flags & 0x800000) {
-                chr->flagsAC0 = flags & ~(__int64)0x10800000;
-                chr->flags10 = flags & ~chr->flagsAC0;
-            } else if (sub_17510(chr, 0x100000)) {
-                chr->flagsAC0 = flags & ~(__int64)0x10100000;
-                chr->flags10 = flags & ~chr->flagsAC0;
+        if (sub_6C890(def->unk0C, def->unk2C)) {
+            sub_15B830(chr);
+            if ((chr->def->flags & 8) || sub_17510(chr, (__int64)0x4000000 << 32))
+                chr->unkAE8 = sub_B7600(def->target)->prop;
+            {
+                __int64 flags = chr->flags10;
+                if (flags & 0x800000) {
+                    chr->flagsAC0 = flags & ~(__int64)0x10800000;
+                    chr->flags10 = flags & ~chr->flagsAC0;
+                } else if (sub_17510(chr, 0x100000)) {
+                    chr->flagsAC0 = flags & ~(__int64)0x10100000;
+                    chr->flags10 = flags & ~chr->flagsAC0;
+                }
             }
-        }
-        if (chr->flags10 & 0x10000000) {
-            chr->flags10 &= ~(__int64)0x10000000;
-            chr->flagsAB8 = 0;
-            chr->flagsAA8 = chr->flags10;
+            if (chr->flags10 & 0x10000000) {
+                chr->flags10 &= ~(__int64)0x10000000;
+                chr->flagsAB8 = 0;
+                chr->flagsAA8 = chr->flags10;
+            } else {
+                chr->flagsAB8 = chr->flags10;
+                chr->flagsAA8 = chr->flags10 = 0x4000000;
+            }
+            if (!chr->flags10)
+                chr->flags10 = 4;
+            sub_15A2E0(prop);
         } else {
-            chr->flagsAB8 = chr->flags10;
-            chr->flagsAA8 = chr->flags10 = 0x4000000;
+            removeChr(prop);
+            return;
         }
-        if (!chr->flags10)
-            chr->flags10 = 4;
-        sub_15A2E0(prop);
     }
     chr->flags24 = 1;
     prop->health = prop->maxHealth = sub_B9A90(prop);
@@ -1287,9 +1298,7 @@ void sub_15F8C0(Prop *prop)
     chr->shotPos.y = prop->pos.y;
     chr->shotPos.z = prop->pos.z;
     if (chr->unkB70 < -1.7014117e38f) {
-remove:
-        dword_7A3580[dword_74C37C++] = prop->chr;
-        sub_15DDA0(prop);
+        removeChr(prop);
         return;
     }
     if ((chr->def->flags & 0x100) && chr->target)

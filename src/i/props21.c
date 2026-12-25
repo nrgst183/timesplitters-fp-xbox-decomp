@@ -125,7 +125,7 @@ typedef struct Boss {
 typedef struct Chatter { int handle, last; float time; } Chatter;     /* one line after the other, sub_21AF90 */
 static Chatter *dword_75C0F0;
 void debugNull(char *text, Vec3 *pos, float size, unsigned int back, unsigned int colour);
-extern CsPak dword_508D50[], dword_508DF8[];
+extern CsPak dword_508D50[7], dword_508DF8[7];
 void sub_21C900(int unused, struct Player *player);
 void sub_21D520(void);
 extern AutoGun dword_508EF8[4];
@@ -720,6 +720,8 @@ void sub_217030(void)
 #define HEADING_OF(x, z) ((float)atan2((x), (z)) * 57.2957764f)
 
 /* a puff of smoke somewhere on the ship that falls */
+#define RANDOM() (syncRand() * 2.3283064e-10f)     /* 0 to 1 */
+
 static __forceinline void shipSmoke(Prop *prop)
 {
     Vec3 up, at;
@@ -730,8 +732,8 @@ static __forceinline void shipSmoke(Prop *prop)
     up.y = 1.0f;
     up.z = 0.0f;
     dword_75C0DC -= 0.025f;
-    angle = (syncRand() * 2.3283064e-10f) * 6.2831855f;
-    away = (syncRand() * 2.3283064e-10f) * 170.0f;
+    angle = RANDOM() * 6.2831855f;
+    away = RANDOM() * 170.0f;
     at.x = COSINE(angle) * away;
     at.y = 10.0f;
     at.z = SINE(angle) * away;
@@ -878,10 +880,10 @@ void sub_217050(Prop *prop)
             struct Projectile *shot;
             float half;
 
-            dir.x += ((syncRand() * 2.3283064e-10f) - 0.5f) * 1.2f;
-            dir.z += ((syncRand() * 2.3283064e-10f) - 0.5f) * 1.2f;
+            dir.x += (RANDOM() - 0.5f) * 1.2f;
+            dir.z += (RANDOM() - 0.5f) * 1.2f;
             normalizeBy(&dir, dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
-            prop->timer = (syncRand() * 2.3283064e-10f) * 4.0f;
+            prop->timer = RANDOM() * 4.0f;
             half = prop->unk1C0.y * 0.5f;
             from.x = half * dir.x + prop->pos.x;
             from.y = half * dir.y + prop->pos.y;
@@ -929,7 +931,7 @@ void sub_217050(Prop *prop)
             Player *player = &g_players[i];
 
             if (player->prop && player->prop->health > 0.0f) {
-                player->unkFBC = syncRand() * 2.3283064e-10f;
+                player->unkFBC = RANDOM();
                 player->unkFC0 = 0.85f;
             }
         }
@@ -955,7 +957,7 @@ void sub_217050(Prop *prop)
         if (prop->timer > 3.0f) {
             for (i = 0; i < 10; i++) {
                 Vec3 fire, up;
-                float away = (syncRand() * 2.3283064e-10f) * prop->unk1C0.x * 0.4f;
+                float away = RANDOM() * prop->unk1C0.x * 0.4f;
 
                 fire.x = sineOf((i * 0.1f) * 6.2831855f) * away;
                 fire.y = 20.0f;
@@ -2181,16 +2183,25 @@ static __inline float squareSum(float x, float y, float z)
     return (y * y + z * z) + x * x;
 }
 
-static __inline void addTo(Vec3 *out, Vec3 *in)
+/* adds a part of in; the brackets round the product are a guess: without them the sum of z in sub_21C580 is turned.
+   moveAlong further down is the same step without them: with them 0x21DCA0 is 8 bytes shorter */
+static __inline void addScaled(Vec3 *out, Vec3 *in, float part)
 {
-    out->x += in->x;
-    out->y += in->y;
-    out->z += in->z;
+    out->x += (in->x * part);
+    out->y += (in->y * part);
+    out->z += (in->z * part);
 }
 
-/* parts of model 1367 that come too near to each other are pushed apart.
-   NONMATCHING: one byte shorter; the last of the three sums (z of the first part) loads its two values the other way round, 3 instructions. Differential test INCOMPLETE with
-   seeds 1, 77 and 5303: 360 runs the same each, none different, 15% executed; on made-up valid records 800 runs the same, all of the code (evidence, not a verdict) */
+/* a guess: the original compares the same distance with 900 and then with 49 (21C64A, 21C65B); as one question asked twice every byte is right,
+   with both comparisons written out all three sums of its first part are turned */
+static __inline int nearer(float distSq, float range)
+{
+    if (distSq < range * range)
+        return 1;
+    return 0;
+}
+
+/* parts of model 1367 that come too near to each other are pushed apart: nearer than 30 is asked first, then nearer than 7 */
 void sub_21C580(void)
 {
     Prop *all[8];
@@ -2214,7 +2225,7 @@ void sub_21C580(void)
             float distSq;
 
             distSq = squareSum(a->pos.x - b->pos.x, a->pos.y - b->pos.y, a->pos.z - b->pos.z);
-            if (distSq < 900.0f && distSq < 49.0f) {
+            if (nearer(distSq, 30.0f) && nearer(distSq, 7.0f)) {
                 float s;
 
                 d.x = a->pos.x - b->pos.x;
@@ -2227,13 +2238,10 @@ void sub_21C580(void)
                 push.x -= d.x;
                 push.y -= d.y;
                 push.z -= d.z;
-                push.x *= 0.5f;
-                push.y *= 0.5f;
-                push.z *= 0.5f;
-                addTo(&a->pos, &push);
-                b->pos.x -= push.x;
-                b->pos.y -= push.y;
-                b->pos.z -= push.z;
+                addScaled(&a->pos, &push, 0.5f);
+                b->pos.x -= (push.x * 0.5f);
+                b->pos.y -= (push.y * 0.5f);
+                b->pos.z -= (push.z * 0.5f);
             }
         }
     }
@@ -2786,13 +2794,6 @@ static __inline float wayAlong(BossPart *part, Prop *prop, Vec3 *goal)
 }
 
 #define SECONDS_PER_TICK (1.0f / dword_4E8CEC)
-/* seconds since the last tick. STEP as a function: the first factor in a local */
-static __inline float tickSeconds(void)
-{
-    float seconds = SECONDS_PER_TICK;
-
-    return seconds * dword_4E794C;
-}
 
 /* what is left of the speed upwards after a tick: less near its height */
 static __inline float partDrag(BossPart *part, Prop *prop, float want)
@@ -2803,9 +2804,10 @@ static __inline float partDrag(BossPart *part, Prop *prop, float want)
 }
 
 /* a part of the machine of sub_220350 on its own: state 1 it drops and another prop takes its place, 2 it catches itself, 3 it flies, 4 it goes.
-   NONMATCHING: order of loads and stores and SSE registers at four places: the light, the way to the goal (0x21F8B2), the factors of facing, the 0.8 of aim.y. `way` is a guess: with `to` alone the
-   way to the player is stored part by part and the square takes other registers (0x21F880 to 0x21F955). Differential test,
-   seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 98% of the code (evidence, not a verdict).
+   NONMATCHING: order of loads and stores and SSE registers at three places: the light (0x21E77C to 0x21E7C1), state 2 (1.0 lies in another register, 0x21EB7F to 0x21ECED), the spread of the
+   shot (y with its 0.8 in front of x, 0x21FC30 to 0x21FCAF). `dir` by vecSet is a guess: in lines the square of `to` (0x21F90C) adds in another order; with up, ahead and aim by vecSet too, sums of
+   states 2 and 3 do. Differential test,
+   seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 99% of the code (evidence, not a verdict).
    HEADING_OF is a guess: with the angle written out the load of pos.y (0x21FF3D) comes in front of fpatan. In sub_217050 it changes no byte */
 void sub_21E6D0(Prop *prop)
 {
@@ -2817,17 +2819,13 @@ void sub_21E6D0(Prop *prop)
     int i;
 
     if (prop->state == 3)
-        glow = ((syncRand() * 2.3283064e-10f) + 1.0f) * 0.5f;
+        glow = (syncRand() * 2.3283064e-10f + 1.0f) * 0.5f;
     else
         glow = 0.0f;
     memset(&part->light, 0, sizeof(part->light));
     light = &part->light;
-    light->ambient.x = -1.0f;
-    light->ambient.y = -1.0f;
-    light->ambient.z = -1.0f;
-    light->colour[0].x = -1.0f;
-    light->colour[0].y = -1.0f;
-    light->colour[0].z = -1.0f;
+    for (i = 0; i < 6; i++)
+        ((float *)light)[i] = -1.0f;            /* ambient and colour[0], as in sub_21DB50 */
     light->colour[1].y = 0.33f;
     light->colour[1].z = 0.5f;
     vecSet(&light->colour[2], glow, glow * 0.12f, glow * 0.0f);
@@ -2846,13 +2844,13 @@ void sub_21E6D0(Prop *prop)
     case 1:
         prop->unk0C8 = 0.0f;
         prop->unk032 = 2;
-        prop->unk0E0 += tickSeconds() * 67.5f;
+        prop->unk0E0 += STEP * 67.5f;
         prop->unk0C0 += SECONDS_PER_TICK * prop->unk0E0 * dword_4E794C * SLOW;
-        prop->unk0B8 -= tickSeconds() * (9.8f * SLOW);
-        prop->pos.x += (tickSeconds() * SLOW) * prop->unk0B4;
-        prop->pos.y += (tickSeconds() * SLOW) * prop->unk0B8;
-        prop->pos.z += (tickSeconds() * SLOW) * prop->unk0BC;
-        prop->timer += tickSeconds() * SLOW;
+        prop->unk0B8 -= STEP * (9.8f * SLOW);
+        prop->pos.x += (STEP * SLOW) * prop->unk0B4;
+        prop->pos.y += (STEP * SLOW) * prop->unk0B8;
+        prop->pos.z += (STEP * SLOW) * prop->unk0BC;
+        prop->timer += STEP * SLOW;
         if (prop->timer > 1.25f) {
             Boss *boss = objFromId(&part->owner)->data;
             Vec3 angles;
@@ -2898,14 +2896,14 @@ void sub_21E6D0(Prop *prop)
         for (i = 0; i < dword_4E7944; i++)
             prop->unk0E0 *= 0.9f;
         prop->unk0C0 += SECONDS_PER_TICK * prop->unk0E0 * dword_4E794C * SLOW;
-        prop->unk0B8 -= tickSeconds() * (9.8f * SLOW);
-        along = ((prop->unk0BC * up.z + prop->unk0B4 * up.x) + prop->unk0B8 * up.y) * -0.2f;
+        prop->unk0B8 -= STEP * (9.8f * SLOW);
+        along = (prop->unk0BC * up.z + prop->unk0B8 * up.y + prop->unk0B4 * up.x) * -0.2f;
         prop->unk0B4 += along * up.x;
         prop->unk0B8 += along * up.y;
         prop->unk0BC += along * up.z;
-        prop->pos.x += (tickSeconds() * SLOW) * prop->unk0B4;
-        prop->pos.y += (tickSeconds() * SLOW) * prop->unk0B8;
-        prop->pos.z += (tickSeconds() * SLOW) * prop->unk0BC;
+        prop->pos.x += (STEP * SLOW) * prop->unk0B4;
+        prop->pos.y += (STEP * SLOW) * prop->unk0B8;
+        prop->pos.z += (STEP * SLOW) * prop->unk0BC;
         if (prop->unk0B8 > -5.0f && halfTurn(0.0f - prop->unk0C0) < 0.0f) {
             prop->state = 3;
             partLight(prop, part);
@@ -2913,7 +2911,7 @@ void sub_21E6D0(Prop *prop)
         break;
     }
     case 3: {
-        Vec3 up, ahead, aim, to;
+        Vec3 up, ahead;
         float along, roll;
 
         ahead.x = 0.0f;
@@ -2939,9 +2937,9 @@ void sub_21E6D0(Prop *prop)
             prop->unk0BC *= 0.99f;
         }
         prop->unk0B8 = 0.0f;
-        prop->pos.x += (tickSeconds() * SLOW) * prop->unk0B4;
-        prop->pos.y += (tickSeconds() * SLOW) * prop->unk0B8;
-        prop->pos.z += (tickSeconds() * SLOW) * prop->unk0BC;
+        prop->pos.x += (STEP * SLOW) * prop->unk0B4;
+        prop->pos.y += (STEP * SLOW) * prop->unk0B8;
+        prop->pos.z += (STEP * SLOW) * prop->unk0BC;
         switch (part->unk06) {
         case 0:
             if (dword_7B0C7C->place.x > 175.0f)
@@ -3020,9 +3018,7 @@ void sub_21E6D0(Prop *prop)
                 if (part->state && dword_508F98[part->to].pos.y - 1.0f > prop->pos.y) {
                     Vec3 dir;
 
-                    dir.x = 0.0f;
-                    dir.y = 1.0f;
-                    dir.z = 0.0f;
+                    vecSet(&dir, 0.0f, 1.0f, 0.0f);
                     sub_EFBD0(38, 23, &prop->pos, &dir, 0, 0, 0.0f, 1);
                     emitterRelease(part->emitter);
                     fxFree(part->fx);
@@ -3042,14 +3038,12 @@ void sub_21E6D0(Prop *prop)
             break;
         }
         if (part->state) {
-            part->unk0C -= tickSeconds() * SLOW;
+            part->unk0C -= STEP * SLOW;
             emitterSetPos(part->emitter, &prop->pos);
             if (part->unk0C < 0.0f) {
                 Vec3 dir;
 
-                dir.x = 0.0f;
-                dir.y = 1.0f;
-                dir.z = 0.0f;
+                vecSet(&dir, 0.0f, 1.0f, 0.0f);
                 sub_E0080();
                 sub_EFBD0(38, 23, &prop->pos, &dir, 0, 0, 0.0f, 1);
                 emitterRelease(part->emitter);
@@ -3061,43 +3055,34 @@ void sub_21E6D0(Prop *prop)
         } else {
             int inside = 1;
             Player *player;
+            Vec3 aim, to;
 
             if (part->unk06 != 6 && (g_players->place.x < 144.0f || g_players->place.x > 385.0f || prop->pos.x < 144.0f || prop->pos.x > 385.0f))
                 inside = 0;
             player = g_players;
             if (inside && (part->unk06 == 4 || part->unk06 == 3 || part->unk06 == 6)) {
                 float square, facing;
-                Vec3 way;               /* as `to`, before that is made one long */
 
-                vecSet(&aim, 0.0f, 0.0f, 1.0f);
-                way.x = player->place.x - prop->pos.x;
-                way.y = player->place.y - prop->pos.y;
-                way.z = player->place.z - prop->pos.z;
-                to.x = way.x;
-                to.y = way.y;
-                to.z = way.z;
+                aim.x = 0.0f;
+                aim.y = 0.0f;
+                aim.z = 1.0f;
+                to.x = player->place.x - prop->pos.x;
+                to.y = player->place.y - prop->pos.y;
+                to.z = player->place.z - prop->pos.z;
                 if (part->unk06 == 6) {
                     to.x = goal.x - prop->pos.x;
                     to.y = goal.y - prop->pos.y;
                     to.z = goal.z - prop->pos.z;
-                    way.x = to.x;
-                    way.y = to.y;
-                    way.z = to.z;
                 }
-                square = way.z * way.z + way.y * way.y + way.x * way.x;
-                if (square > 0.0000001f) {
-                    float scale = divSqrt(1.0f, square);
-
-                    to.x = scale * way.x;
-                    to.y = scale * way.y;
-                    to.z = scale * way.z;
-                }
+                square = to.z * to.z + to.y * to.y + to.x * to.x;
+                normalizeBy(&to, square);
                 matRotateVec(m, &aim);
                 facing = ((to.z * aim.z) + (to.y * aim.y)) + (to.x * aim.x);
                 if ((facing > 0.9f && square < 8100.0f) || (facing > 0.86f && part->unk06 == 6)) {
-                    part->unk0C -= tickSeconds() * SLOW;
+                    part->unk0C -= STEP * SLOW;
                     if (part->unk0C < 0.0f) {
                         int point = 0;
+                        Vec3 muzzle;            /* name guessed */
 
                         part->unk07 = (part->unk07 + 1) % 4;
                         switch (part->unk07) {
@@ -3109,34 +3094,34 @@ void sub_21E6D0(Prop *prop)
                         aim.x += to.x;
                         aim.y += to.y;
                         aim.z += to.z;
-                        normalizeBy(&aim, ((aim.y * aim.y) + (aim.z * aim.z)) + (aim.x * aim.x));
-                        to.x = ((Vec3 *)sub_12E90(prop, point))->x;
-                        to.y = ((Vec3 *)sub_12E90(prop, point))->y;
-                        to.z = ((Vec3 *)sub_12E90(prop, point))->z;
-                        to.x = mathSign(to.x) * 3.1f;
-                        to.y = mathSign(to.y) * 2.4f;
-                        matTransformPoint(m, &to);
+                        normalizeBy(&aim, aim.z * aim.z + aim.y * aim.y + aim.x * aim.x);
+                        muzzle.x = ((Vec3 *)sub_12E90(prop, point))->x;
+                        muzzle.y = ((Vec3 *)sub_12E90(prop, point))->y;
+                        muzzle.z = ((Vec3 *)sub_12E90(prop, point))->z;
+                        muzzle.x = mathSign(muzzle.x) * 3.1f;
+                        muzzle.y = mathSign(muzzle.y) * 2.4f;
+                        matTransformPoint(m, &muzzle);
                         if (part->unk06 != 6) {
                             Vec3 spread;
 
-                            aim.x = g_players->place.x - to.x;
-                            aim.y = g_players->place.y - to.y;
-                            aim.z = g_players->place.z - to.z;
-                            spread.x = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
-                            spread.y = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
-                            spread.z = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
+                            aim.x = g_players->place.x - muzzle.x;
+                            aim.y = g_players->place.y - muzzle.y;
+                            aim.z = g_players->place.z - muzzle.z;
+                            spread.x = randomSigned();
+                            spread.y = randomSigned();
+                            spread.z = randomSigned();
                             aim.x += spread.x * 1.5f;
                             aim.y += spread.y * 1.5f;
                             aim.z += spread.z * 1.5f;
                             aim.y += 0.8f;
-                            normalizeBy(&aim, aim.x * aim.x + (aim.z * aim.z + aim.y * aim.y));
+                            normalizeBy(&aim, aim.z * aim.z + aim.y * aim.y + aim.x * aim.x);
                         }
-                        sub_DFFA0(2, 4.0f, &to, &aim, prop->id, 0);
-                        sub_21E00(3186, 0.8f, &to);
+                        sub_DFFA0(2, 4.0f, &muzzle, &aim, prop->id, 0);
+                        sub_21E00(3186, 0.8f, &muzzle);
                         if (dword_78D02C)
-                            sub_EA9C0(30, &to, &aim, 5.0f, prop, 0, 6, 0, dword_78D02C->view->room, 0, 2, 0.0f);
+                            sub_EA9C0(30, &muzzle, &aim, 5.0f, prop, 0, 6, 0, dword_78D02C->view->room, 0, 2, 0.0f);
                         else
-                            sub_EA9C0(30, &to, &aim, 5.0f, prop, 0, 6, 0, g_players->view->room, 0, 2, 0.0f);
+                            sub_EA9C0(30, &muzzle, &aim, 5.0f, prop, 0, 6, 0, g_players->view->room, 0, 2, 0.0f);
                         part->unk0C = 0.05f;
                     }
                 }

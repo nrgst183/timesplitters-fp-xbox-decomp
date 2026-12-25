@@ -39,7 +39,8 @@ static __inline float absFloat(float x)
     return *(float *)&bits;
 }
 
-/* a colour of four parts from 0 to 255, the first in the top byte. That the two functions with the lines (0x2DCFD0, 0x2DEDC0) use it is a guess: written out there, the code is the same */
+/* a colour of four parts from 0 to 255, the first in the top byte. The two functions with the lines write the step out: 0x2DCFD0 does not match with
+   this function, 0x2DEDC0 does either way */
 static __inline unsigned int packColour(float first, float second, float third, float fourth)
 {
     unsigned int a = (unsigned int)first;
@@ -50,9 +51,9 @@ static __inline unsigned int packColour(float first, float second, float third, 
     return (((((a << 8) | b) << 8) | c) << 8) | d;
 }
 
-/* a line four pixels thick with soft edges: slanting from (x0, y0), then level to (x1, y1) */
-#define SLANT_LINE(x0, y0, x1, y1, slope, colour) { \
-        float bend = absFloat(y1 - y0) * slope + x0; \
+/* a line four pixels thick with soft edges: slanting from (x0, y0), then level to (x1, y1). bend: the variable for the x where it turns */
+#define SLANT_LINE_BEND(bend, x0, y0, x1, y1, slope, colour) { \
+        bend = absFloat(y1 - y0) * slope + x0; \
         \
         sub_1B090((int)(x0), (int)(y0 + 2.0f), (int)(bend), (int)(y1 + 2.0f), colour & 0xFF); \
         sub_1B090((int)(bend), (int)(y1 + 2.0f), (int)(x1), (int)(y1 + 2.0f), colour & 0xFF); \
@@ -64,110 +65,116 @@ static __inline unsigned int packColour(float first, float second, float third, 
         sub_1B090((int)(bend), (int)(y1 + 1.0f), (int)(x1), (int)(y1 + 1.0f), colour); \
     }
 
+/* the same with a variable of its own for each line: 0x2DEDC0 matches only so, 0x2DCFD0 only with one for all */
+#define SLANT_LINE(x0, y0, x1, y1, slope, colour) { \
+        float bend; \
+        \
+        SLANT_LINE_BEND(bend, x0, y0, x1, y1, slope, colour) \
+    }
+
 #define STEEP dword_4C0460 * 0.9f
 
 /* the lines from the buttons to the five sections of the front end; the first section has a line for each trigger. choice: the label that is
-   chosen, -1 none; the line of its section is drawn once more, brighter.
-   NONMATCHING: 246 instructions, 41 without slots and registers: where the width of the screen is loaded, and slots that follow. Constants, calls and
-   stores compared; differential test, seeds 1, 77 and 5303: INCOMPLETE (memory and instruction limit) */
+   chosen, -1 none; the line of its section is drawn once more, brighter. */
 void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
 {
-    int plain = packColour(0xA2, 0xA2, 0xCA, alpha * 64.0f);
-    int bright = packColour(0x48, 0x48, 0x66, alpha * 64.0f);
+    int plain = ((int)(alpha * 64.0f) & 0xFF) | 0xA2A2CA00;
+    int bright = ((int)(alpha * 64.0f) & 0xFF) | 0x48486600;
     int colour;
+    float bend;                 /* one for all lines: wherever it lies in the frame of the original, it is the same word */
     Point from, knot, *to;
 
     to = &dword_789660[dword_789800];
     from.x = dword_4C0460 * 0.0f + x;
     from.y = y - 80.0f;
     if (picture->unk0E4[0] > 0.0f) {
-        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[0] * alpha * 2.0f);
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
+        colour = ((int)(picture->unk0E4[0] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, colour)
         knot.x = from.x;
         knot.y = from.y;
         from.x = x - dword_4C0460 * 34.0f;
         from.y = y - 64.0f;
         if (choice > 0)
             colour = plain;
-        SLANT_LINE(from.x, from.y, knot.x, knot.y, STEEP, colour)
+        SLANT_LINE_BEND(bend, from.x, from.y, knot.x, knot.y, STEEP, colour)
         if (choice < 1 && choice > -1)
             colour = plain;
         from.x = dword_4C0460 * 34.0f + x;
         from.y = y - 64.0f;
-        SLANT_LINE(from.x, from.y, knot.x, knot.y, STEEP, colour)
+        SLANT_LINE_BEND(bend, from.x, from.y, knot.x, knot.y, STEEP, colour)
     } else {
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, plain)
         knot.x = from.x;
         knot.y = from.y;
         from.x = x - dword_4C0460 * 34.0f;
         from.y = y - 64.0f;
-        SLANT_LINE(from.x, from.y, knot.x, knot.y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, knot.x, knot.y, STEEP, plain)
         from.x = dword_4C0460 * 34.0f + x;
         from.y = y - 64.0f;
-        SLANT_LINE(from.x, from.y, knot.x, knot.y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, knot.x, knot.y, STEEP, plain)
     }
     to = &dword_789660[dword_789804];
     from.x = dword_4C0460 * 60.0f + x;
     from.y = y - 29.0f;
     if (picture->unk0E4[1] > 0.0f) {
-        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[1] * alpha * 2.0f);
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
+        colour = ((int)(picture->unk0E4[1] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, plain)
     }
     to = &dword_789660[dword_789808];
     from.x = dword_4C0460 * 30.0f + x;
     from.y = y;
     if (picture->unk0E4[2] > 0.0f) {
-        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[2] * alpha * 2.0f);
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
+        colour = ((int)(picture->unk0E4[2] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, plain)
     }
     to = &dword_789660[dword_78980C];
     from.x = x - dword_4C0460 * 59.0f;
     from.y = y - 31.0f;
     if (picture->unk0E4[3] > 0.0f) {
-        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[3] * alpha * 2.0f);
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
+        colour = ((int)(picture->unk0E4[3] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, plain)
     }
     to = &dword_789660[dword_789810];
     from.x = x - dword_4C0460 * 30.0f;
     from.y = y + 14.0f;
     if (picture->unk0E4[4] > 0.0f) {
-        colour = packColour(0xA2, 0xA2, 0xCA, picture->unk0E4[4] * alpha * 2.0f);
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, colour)
+        colour = ((int)(picture->unk0E4[4] * alpha * 2.0f) & 0xFF) | 0xA2A2CA00;
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, colour)
     } else {
-        SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, plain)
+        SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, plain)
     }
     if (choice > -1) {
         if (choice >= 14) {
             to = &dword_789660[dword_789810];
             from.x = x - dword_4C0460 * 30.0f;
             from.y = y + 14.0f;
-            SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, bright)
         } else if (choice >= 11) {
             to = &dword_789660[dword_78980C];
             from.x = x - dword_4C0460 * 59.0f;
             from.y = y - 31.0f;
-            SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, bright)
         } else if (choice >= 8) {
             to = &dword_789660[dword_789808];
             from.x = dword_4C0460 * 30.0f + x;
             from.y = y;
-            SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, bright)
         } else if (choice >= 2) {
             to = &dword_789660[dword_789804];
             from.x = dword_4C0460 * 60.0f + x;
             from.y = y - 29.0f;
-            SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, bright)
         } else {
             to = &dword_789660[dword_789800];
             from.x = dword_4C0460 * 0.0f + x;
             from.y = y - 80.0f;
-            SLANT_LINE(from.x, from.y, to->x, to->y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, to->x, to->y, STEEP, bright)
             knot.x = from.x;
             knot.y = from.y;
             if (choice < 1) {
@@ -177,7 +184,7 @@ void sub_2DCFD0(PadPicture *picture, float x, float y, int choice, float alpha)
                 from.x = dword_4C0460 * 34.0f + x;
                 from.y = y - 64.0f;
             }
-            SLANT_LINE(from.x, from.y, knot.x, knot.y, STEEP, bright)
+            SLANT_LINE_BEND(bend, from.x, from.y, knot.x, knot.y, STEEP, bright)
         }
     }
 }
@@ -192,7 +199,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x = x;
     from.y = y - 80.0f;
     if (picture->unk0E4[0] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[0] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[0] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x + 210.0f, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -203,7 +210,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x += 60.0f;
     from.y = y - 29.0f;
     if (picture->unk0E4[1] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[1] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[1] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -214,7 +221,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x += 30.0f;
     from.y = y;
     if (picture->unk0E4[2] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[2] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[2] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -225,7 +232,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 59.0f;
     from.y = y - 31.0f;
     if (picture->unk0E4[3] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[3] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[3] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x + 210.0f, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -236,7 +243,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 30.0f;
     from.y = y + 14.0f;
     if (picture->unk0E4[4] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[4] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[4] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);
@@ -247,7 +254,7 @@ void sub_2DEDC0(PadPicture *picture, float x, float y, float alpha)
     from.x -= 69.0f;
     from.y = y;
     if (picture->unk0E4[5] > 0.0f) {
-        colour = packColour(0x48, 0x48, 0x7F, picture->unk0E4[5] * alpha * 2.0f);
+        colour = ((int)(picture->unk0E4[5] * alpha * 2.0f) & 0xFF) | 0x48487F00;
         SLANT_LINE(from.x, from.y, to->x, to->y, 0.4f, colour)
     } else {
         colour = colourScaleAlpha(0x48484840, alpha);

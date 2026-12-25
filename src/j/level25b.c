@@ -19,8 +19,8 @@
 #include "chrcalls.h"
 #include "worldcalls.h"
 #include "contact.h"
+#include "levelparts.h"
 
-typedef struct AlarmSetup { int id, filter; float seconds; int alarms, setOffBy, flags; } AlarmSetup;  /* an alarm of a level, 0x9C of LevelSetup: sub_25F9C0 makes an AlarmState of it. Was SlotSrc */
 
 
 int  sub_1B7E30(Gun *);

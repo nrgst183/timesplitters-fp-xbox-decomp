@@ -2,6 +2,44 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-25, third update
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,183 (97.1%) | 10,195 (97.2%) | +12 |
+| Matching bytes | 3,045,412 (87.7%) | 3,068,763 (88.4%) | +23,351 |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 224 | 212 | -12 |
+| Not written | 64 | 64 | 0 |
+
+No match was lost, and the totals are unchanged. FESL has not been started: 0 of 891 functions.
+
+**New matches**
+
+- `0x94A00`, `0x11BCD0`, `0x12BDC0`, `0x15F8C0`, `0x1719E0`, `0x175910`, `0x186990`, `0x21C580`, `0x28AAA0`, `0x2A7F30`, `0x2DCFD0` and `0x31F950`. The largest are `0x2DCFD0` (7,656 bytes, `src/l/padPicture.c`), `0x186990` (3,049, `src/f/pools.c`) and `0x28AAA0` (2,893, `src/k/boss1.c`).
+
+**Data**
+
+- 27 variables in 14 files started with 0 in our source and with another value in the original. The functions that use them matched all the same, so nothing had reported it. They are corrected, and all 1,028 definitions with a known address now agree with the original.
+- Many tables have their true length, for example `g_stages[88]` and `word_524F58[80]`. 22 objects that had been declared as several variables are one again. The new `include/gamedata.h` declares tables that only other data point to.
+- New: [Build readiness](docs/BUILD_READINESS.md), what is missing before anything can be linked.
+
+**Corrections**
+
+- [Known deviations](docs/KNOWN_DEVIATIONS.md): `0x11BCD0`, `0x12BDC0` and `0x175910` are gone because they match, `0x1FE500` because its products now have the original's order. `0x777E0`, `0xC66F0` and `0x1028E0` were missing from the list. They are not new.
+- [Quirks](docs/QUIRKS.md): `0x25FB70` and `0x24F010` were added.
+- `editorObjectModel` is now `editorObjectColour`: it returns a colour.
+
+**Tools**
+
+- `check.py`: a compiler that fails without a message is reported as an error. Before, its functions were only missing from the result.
+- `check.py`: faster over the whole source, because headers are read once.
+
+**Documents**
+
+- [How to get a match](docs/MATCHING_GUIDE.md#measured-behaviour) has a section on compiler behaviour that was measured on matching functions. [References](docs/REFERENCES.md#compiler-research) says which outside research it was compared with, and what did not hold.
+- [Contributing](CONTRIBUTING.md) explains more clearly how to claim a function.
+
 ## 2026-12-25, second update
 
 | Game code | Before | Now | Change |

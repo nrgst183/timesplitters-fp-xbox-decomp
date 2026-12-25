@@ -28,6 +28,7 @@
 #include "capsule.h"
 #include "animcalls.h"
 #include "contact.h"
+#include "frontvars.h"
 
 void sub_9A310(unsigned int groups);
 void sub_D2DE0(Player *player);
@@ -67,16 +68,17 @@ void chrSetTeam(Chr *chr, int team)
     chr->colour = dword_4D1E38[team - 1].colour;
 }
 
-extern char  unk_53A2C8[], unk_539B08[];
+/* sound numbers of a kind of character (ChrType.sounds), 64 bytes */
+extern ChrSounds unk_53A2C8, unk_539B08;                   /* the two of type 36 */
 
 void *sub_D76A0(int type, int b)
 {
     void *r = dword_53A3C8[type].sounds;
     if (!r && type == 36) {
         if (b)
-            r = unk_53A2C8;
+            r = &unk_53A2C8;
         else
-            r = unk_539B08;
+            r = &unk_539B08;
     }
     return r;
 }
@@ -376,7 +378,7 @@ void sub_D6960(void)
         memset(unk_7331A8, 0, sizeof(unk_7331A8));
         g_chrs = memAlloc((n * sizeof(Chr) + 15) & ~15, 1);
         memset(dword_735368, 0, sizeof(dword_735368));
-        if ((sub_1CD040() & dword_790954 & dword_790958 & 0x1000) && (dword_79094C != 101 || dword_78AD2C == 5))
+        if ((sub_1CD040() & dword_790954 & dword_790958 & 0x1000) && (dword_79094C != 101 || frontVars.kind == 5))
             dword_7356D0 = 1;
         else
             dword_7356D0 = 0;
@@ -466,13 +468,6 @@ void sub_D74D0(Chr *c)
     sub_E0520(c->prop);
     sub_121B20(&c->fx);
 }
-/* sound numbers of a kind of character (ChrType.sounds), 64 bytes */
-typedef struct ChrSounds {
-    short unk00[18];            /* 0x00 ends with 0 */
-    short unk24[6];             /* 0x24 the same */
-    short unk30[4];             /* 0x30 by the argument of sub_D82F0 */
-    int   num00, num24;         /* 0x38 how many are loaded, sub_D76D0 */
-} ChrSounds;
 
 void  sub_DB2E0(ChrHits *hits);
 void  sub_DC110(Prop *p);
@@ -610,8 +605,8 @@ typedef struct HitAnim {        /* 28 bytes */
     int (*test)(Prop *prop, Damage *hit);       /* 0x18 with flag 1 */
 } HitAnim;
 ASSERT_SIZE(HitAnim, 28);
-extern HitAnim dword_4DD7A0[];
-extern int dword_4DD4E0[][16];      /* lists of animations, each ends with -1 */
+extern HitAnim dword_4DD7A0[30];
+extern int dword_4DD4E0[11][16];      /* lists of animations, each ends with -1 */
 
 /* a character is hit, or dies without a hit (0): start an animation that fits */
 void sub_D7D10(Prop *prop, Damage *hit)
@@ -621,7 +616,7 @@ void sub_D7D10(Prop *prop, Damage *hit)
     int bits, big, bigType, small, order, plain, free, alone, burning, aiming, down, held, phased, k;
 
 
-    if ((sub_1CD040() & dword_790954 & dword_790958 & 0x200) && (dword_79094C != 101 || dword_78AD2C == 5))
+    if ((sub_1CD040() & dword_790954 & dword_790958 & 0x200) && (dword_79094C != 101 || frontVars.kind == 5))
         speed = 0.25f;
     if (g_animFlags[g_animIndex[prop->obj->slot[0].anim]] & 0x20)
         return;

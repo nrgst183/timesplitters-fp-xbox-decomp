@@ -376,7 +376,7 @@ typedef struct MissionGoal {
     int   unk14;
 } MissionGoal;
 
-/* Layout of a level in the current mode: sub_6A850(level), kept in dword_74C36C. The real size is unknown.
+/* Layout of a level in the current mode: sub_6A850(level), kept in dword_74C36C. 340 bytes: sub_240590 clears 0x55 words.
    Earlier names: Level, StageDef, Stage, LevelDef, Setup lists. */
 typedef struct LevelSetup {
     int   unk00;
@@ -404,7 +404,7 @@ typedef struct LevelSetup {
     int   numFlyPaths;
     FlyPoint *flyPoints;        /* 0x5C of all paths, one after the other */
     int   numFlyPoints;
-    struct AreaGroup *areas;    /* 0x64 88 bytes each, c/pathnode.c */
+    struct AreaGroup *areas;    /* 0x64 88 bytes each, levelparts.h */
     int   numAreas;             /* 0x68 */
     void (**updates)(void);     /* 0x6C functions of the level, one is called in each update: sub_15E840 */
     int   numUpdates;           /* 0x70 */
@@ -415,9 +415,9 @@ typedef struct LevelSetup {
     UnitSetup *units;           /* 0x84 */
     int   numUnits;
     char  pad8C[8];
-    int  *weather;              /* 0x94 WeatherDef, 40 bytes each, the first number is MapHeader.weather. Name: TS2 demo (A), sub_119960 */
+    void *weather;              /* 0x94 WeatherDef (weather.h), the first number is MapHeader.weather. Name: TS2 demo (A), sub_119960. With its type here sub_85920 has other code */
     int   numWeather;           /* 0x98 */
-    char  pad9C[8];             /* 0x9C the alarms: a pointer to AlarmSetup (24 bytes, j/level25b.c) and their number, sub_6D7A0. One member more here and sub_85920 has other code */
+    char  pad9C[8];             /* 0x9C the alarms: a pointer to AlarmSetup (24 bytes, levelparts.h) and their number, sub_6D7A0. One member more here and sub_85920 has other code */
     LiftSetup *lifts;           /* 0xA4 */
     int   numLifts;
     Setup76 *unkAC;             /* 0xAC */
@@ -821,7 +821,7 @@ extern NamedObj dword_7A2960[55];
 extern NamedObj dword_7A2C60[20];                           /* pick-ups */
 extern SectionList *dword_74C3B0;
 extern Rec300List *dword_74C3B4;                            /* only when byte_7DE402 > 0 */
-extern ChrSet dword_53D2D0[];
+extern ChrSet dword_53D2D0[39];
 Prop *sub_6C740(PropSetup *setup, int index, int keep);     /* make it */
 int sub_6BF10(int kind, int n);
 extern int *dword_74C510, *dword_74C514;                    /* 360 bytes each, sub_17F780 copies the second to the first */
@@ -900,7 +900,7 @@ void sub_3708F0(Prop *, int);
 void *cutsceneGetInfo(void);
 int sub_9D830(int node, int *list, int *links, int max, int, int);
 int sub_9D9E0(int node, int *list, int max, int, int);
-extern StageSetA off_5149A8[];
+extern StageSetA off_5149A8[68];
 StageSetA *stageGetSetA(void);
 StageSetB *stageGetSetB(void);
 CsCamera *sub_606E0(int frame);
@@ -931,14 +931,14 @@ int sub_2743A0(Prop *p);
 
 extern ObjectiveState *dword_7A2820;                        /* by objective */
 extern Alarm dword_7A2D80[20];
-extern NamedObj dword_7A2BE0[];
+extern NamedObj dword_7A2BE0[6];
 extern PropGroup dword_75CE68[150];
 int sub_6AA50(int);
 int sub_6B380(int model);
 void sub_164310(int, int, int);
 void sub_2276E0(int objective, float delay);
 void sub_227710(int objective, float delay);
-extern Stage g_stages[];
+extern Stage g_stages[88];                                  /* the last has valid 0 and ends the loops, sub_6A590 */
 extern PathNode *g_pathTempNodes;
 extern int dword_75CE60;                                    /* groups and links in use */
 extern int dword_75CE64;
@@ -1014,7 +1014,7 @@ typedef struct Hanger {
 ASSERT_SIZE(Hanger, 112);
 extern Hanger unk_78F000;
 int sub_6B100(int filter);
-extern int dword_5202B8[][4];                                 /* animations of patrols, 31 rows: not small, small */
+extern int dword_5202B8[39][4];                               /* animations of patrols: not small, small */
 int sub_26CC80(Prop *prop);
 int sub_26CD50(Prop *prop);
 void sub_26D8B0(Prop *prop, Prop *target);
@@ -1032,7 +1032,7 @@ int sub_2735A0(Prop *prop, StageRec *rec);
 StageRec *sub_272430(Chr *chr);
 Prop *sub_271BB0(Prop *prop, int);
 extern Prop *dword_7DE324;
-extern Prop *dword_7A2C0C;
+extern Prop *dword_7A2C0C;                                  /* dword_7A2BE0[5].prop once more, used by nobody: without this line sub_15E4F0 and sub_1A2470 have other code */
 int sub_275BB0(Chr *chr);
 void sub_2275F0(int objective);
 #endif

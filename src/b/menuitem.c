@@ -106,8 +106,8 @@ void sub_7BD40(void *p)
 extern struct { char unk00[256]; } unk_7018B8[4];
 extern int dword_7BA240;
 extern float dword_7BA244;                                  /* width it may have, 0 = any: a guess */
-extern MenuDef off_4D8D78[], off_4D94D4[];
-extern char *off_4D8DD0[], *off_4D8EA0[], *off_4D8F70[], *unk_4D9040[], *unk_4D9110[], *off_4D91E0[], *off_4D9278[], *off_4D9310[], *off_4D93A8[], *off_4D9440[];
+extern MenuDef off_4D8D78[1], off_4D94D4[1];
+extern char *off_4D8DD0[41], *off_4D8EA0[41], *off_4D8F70[41], *unk_4D9040[41], *unk_4D9110[41], *off_4D91E0[29], *off_4D9278[29], *off_4D9310[29], *off_4D93A8[29], *off_4D9440[29];  /* four rows of 10 or 7; the last is 0, its item, 40 or 28, is the space */
 void  sub_722B0(Menu *menu, MenuItem *item), sub_7C6D0(Menu *menu, MenuItem *item, Rect *r), sub_7CE10(Menu *menu, MenuItem *item, Rect *r), sub_7DB20(Menu *menu), sub_7DA20(), sub_7DD10(Menu *menu, float height);
 float *sub_79640(float height);
 
@@ -880,7 +880,7 @@ void sub_7F8B0(Menu *menu, MenuItem *item)
 
 /* === the keyboard for a text or a number, and what happens when an item is chosen, 0x7BDB0 to 0x800A0 === */
 float sub_744A0(int font, char *text, float scale);
-void sub_7BD90(void *p), sub_73530(Menu *menu);
+void sub_7BD90(void *p), menuScrollToEnd(Menu *menu);
 void sub_389B0(void);
 
 /* width of the widest option of an item */
@@ -1135,7 +1135,7 @@ static void sub_7FA00(Menu *menu)
     menuStyleSetState(style);
     current = menuFindItem(box, item->current);
     sub_73380(box, current);
-    sub_73530(box);
+    menuScrollToEnd(box);
 }
 
 /* a click on a box with a text or a number: opens the keyboard, or one more or less with the arrows */
@@ -1500,7 +1500,7 @@ void sub_7E420(Menu *menu, int low)
 }
 
 /* === drawing the keyboard, and the sliders, 0x7C6D0 to 0x7FE00 === */
-float sub_405F0(char *text);
+float textWidthFont1(char *text);
 int sub_3FA90(int v);
 void  sub_71050(MenuPlayer *player);
 
@@ -1548,9 +1548,9 @@ void sub_7C6D0(Menu *menu, MenuItem *item, Rect *r)
         start = box.x1 - right;
     x = start;
     if (item->unk30 == 1)
-        x = x - sub_405F0(text);
+        x = x - textWidthFont1(text);
     else if (item->unk30 == 2)
-        x = ((box.x1 - box.x0) - sub_405F0(text)) * 0.5f + box.x0;
+        x = ((box.x1 - box.x0) - textWidthFont1(text)) * 0.5f + box.x0;
     y += 6.5f;
     top = y - 1.0f;
     bottom = y + line + 1.0f;
@@ -1583,9 +1583,9 @@ void sub_7C6D0(Menu *menu, MenuItem *item, Rect *r)
             if (text[i] == '\n') {
                 x = start;
                 if (item->unk30 == 1)
-                    x = x - sub_405F0(text);
+                    x = x - textWidthFont1(text);
                 else if (item->unk30 == 2)
-                    x = ((box.x1 - box.x0) - sub_405F0(text)) * 0.5f + box.x0;
+                    x = ((box.x1 - box.x0) - textWidthFont1(text)) * 0.5f + box.x0;
                 height += line;
                 top += height - before;
                 bottom += height - before;

@@ -24,6 +24,13 @@ typedef struct SoundPad {       /* 100 bytes */
 ASSERT_SIZE(SoundPad, 100);
 SoundPad *sub_44850(int id);    /* 0: there is none */
 
+/* the music that can be chosen for a game */
+typedef struct TrackChoice {
+    int   track;                /* 0x00 -1, -2: worked out, src/b/music2.c */
+    int   text;                 /* 0x04 its name */
+} TrackChoice;
+extern TrackChoice dword_537210[58];                        /* the loop of the menu in 0x2C78F0 ends behind 58 */
+
 int sub_218D0(int sound, float volume);
 int sub_21C80(int sound, float range, float volume, Vec3 *pos);
 int sub_21E00(int sound, float volume, Vec3 *pos);

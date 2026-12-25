@@ -16,6 +16,7 @@
 #include "mapcalls.h"
 #include "matchvars.h"
 #include "worldcalls.h"
+#include "levelparts.h"
 
 /* Path network used by the AI. Node numbers: below 8000 plain nodes, 8000-8349 pickup nodes,
    8350-8369 temporary nodes. */
@@ -69,14 +70,6 @@ extern char dword_7B67A0[];                     /* by node: reached by sub_9A630
 int  sub_AEBD0(int id);
 int sub_56F70(void);
 void debugNull();
-
-/* areas of a level that belong together, 88 bytes; the names are guesses */
-typedef struct AreaGroup {
-    int   name;                 /* 0x00 */
-    int   count;                /* 0x04 */
-    int   area[20];             /* 0x08 < 0: another group, -1 - its number */
-} AreaGroup;
-ASSERT_SIZE(AreaGroup, 88);
 
 static int dword_715F58;                        /* depth of sub_9C5F0 */
 

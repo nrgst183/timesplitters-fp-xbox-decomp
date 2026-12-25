@@ -9,7 +9,7 @@ extern int dword_7497B4;    /* pause state: 0 running, 1 paused, -1 resume reque
 extern int dword_74A9B8;    /* level timer, frames */
 extern int dword_6D60F0;
 
-int sub_45A70(void);
+int musicIsMuted(void);
 
 void gameSetPaused(int pause)
 {
@@ -31,7 +31,7 @@ void levelTimerReset(void)
 
 void levelTimerUpdate(void)
 {
-    if (sub_45AA0() || !dword_535EA8[sub_6A590()][0] || (dword_6D60F0 && sub_1CEB00(dword_79094C)) || sub_45A70())
+    if (sub_45AA0() || !dword_535EA8[sub_6A590()][0] || (dword_6D60F0 && sub_1CEB00(dword_79094C)) || musicIsMuted())
         dword_74A9B8 += dword_4E7940;
 }
 

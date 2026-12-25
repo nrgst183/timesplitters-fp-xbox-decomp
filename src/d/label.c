@@ -30,7 +30,7 @@ extern int dword_4E66B0;                /* number of the pictures of a label */
 extern float flt_4E66B4, flt_4E66B8;
 extern float dword_4E66BC[], flt_4E670C[];
 extern int dword_4E675C[];
-extern Vec4 dword_4E67AC[];
+extern Vec4 dword_4E67AC[16];
 
 void  sub_12C3A0(Label *);
 int   sub_2BE260(void);

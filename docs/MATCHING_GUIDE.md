@@ -51,4 +51,23 @@ Before you call a difference "only registers", work out which value each registe
 - Multi-character constants such as `'NUKE'` are used as tags.
 - `/* flags: /GX */` is needed for C++ files whose local objects have destructors.
 
+## Measured behaviour
+
+These were counted on matching functions, or on small test functions compiled with this compiler and these flags. The figures show how often each held. None is certain for a single place, and none makes a strange source form acceptable.
+
+| Behaviour | Counted |
+|---|---|
+| Two plain `float` locals on the stack in one sum or product: the one that is set later is loaded into the register, whatever order is written | 40 of 41 places kept aside for the test |
+| A sum of products of locals, such as `dx * dx + dy * dy`: products of the locals that are set last come first | 33 of 35 sums where each local is set once |
+| The order inside a block of whole-number code: of the instructions that could come next, those that read memory go first, then the one with the longest chain of others waiting for it. In blocks with SSE code this formula fails more often than it holds | 14,314 of 16,023 blocks |
+| A constant that is kept in a register over a call and also stored as a byte is kept in `ebx` | 34 of 34 |
+| `0` and `0.0f` are two different constants: `0.0f` is made anew with `xorps` | 15 test functions |
+| `if (0 < n)` in front of a counting loop often adds no instruction but can change registers, `n > 0` usually adds one | 12 and 9 of 12 functions |
+
+**Not understood.** In three functions, unused `extern` declarations in a header change the code. Their names and types do not matter, but their number and place do. The remark at such a declaration says so. This is not a way to get a match: do not add declarations for their effect.
+
+**Withdrawn.** These were working rules once and are not supported by the evidence: that a field read again after a call proves an unknown callee, that the last of several equal endings is the one that is kept, and that squares of fields are added in the order x, y, z.
+
+[REFERENCES.md](REFERENCES.md#compiler-research) names the outside research on this compiler.
+
 A pattern found in one function is a hint for others, not a rule. Whether the result is acceptable source is a separate question: [STANDARDS.md](STANDARDS.md).

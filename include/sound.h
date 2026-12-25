@@ -23,7 +23,7 @@ ASSERT_OFFSET(SoundRequest, range, 0x2C);
 typedef struct SoundRef { int unk00, handle; short unk08, unk0A; } SoundRef;     /* unk08: 1 has a place, 2 */
 ASSERT_SIZE(SoundRef, 12);
 
-extern int dword_535EA8[][14];                              /* songs by stage, sub_6A590 */
+extern int dword_535EA8[87][14];                            /* songs by stage: sub_6A590 gives the place in g_stages, 0 to 86 */
 void sub_45390(SoundRequest *request);                      /* defaults */
 int sub_45820(SoundRequest *request);                       /* play; returns a handle */
 int sub_21780(int sound);

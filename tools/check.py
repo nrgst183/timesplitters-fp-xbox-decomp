@@ -161,17 +161,25 @@ def put(tmp, dst):
             time.sleep(.05)
     raise PermissionError(dst)
 
+READ_ = {}
+def including(path):
+    """(content, names after #include) of a file; read and searched again only when its time or size has changed. 342 files include the same 142 headers, 42 times each"""
+    s = os.stat(path); k = s.st_mtime_ns, s.st_size, s.st_ino; have = READ_.get(path)
+    if not have or have[0] != k or not have[3]:
+        settled = time.time_ns() - s.st_mtime_ns > 2_000_000_000                      # two changes within one tick of the clock have the same time: a file is remembered only when its last change lies two seconds back
+        b = open(path, "rb").read(); READ_[path] = have = k, b, re.findall(rb"^[ \t]*#[ \t]*include[ \t]*(.*)", b, re.M), settled
+    return have[1:3]
 def closure(path, seen=None):
     """contents of the project headers a file includes, directly or not. An include that is not a plain name counts as all headers."""
-    seen = {} if seen is None else seen; text = open(path, "rb").read()
-    for m in re.finditer(rb"^[ \t]*#[ \t]*include[ \t]*(.*)", text, re.M):
-        q = re.match(rb'["<]([^">]+)[">]', m.group(1)); name = q and q.group(1).decode("latin1")
+    seen = {} if seen is None else seen
+    for m in including(path)[1]:
+        q = re.match(rb'["<]([^">]+)[">]', m); name = q and q.group(1).decode("latin1")
         if not name: seen["*"] = header_stamp().encode(); continue
         for d in (os.path.dirname(path), j("include")):
             p = os.path.normpath(os.path.join(d, name))
             if os.path.exists(p):
                 r = relative(p).lower()
-                if r not in seen: seen[r] = b""; seen[r] = open(p, "rb").read(); closure(p, seen)
+                if r not in seen: seen[r] = b""; seen[r] = including(p)[0]; closure(p, seen)
                 break
     return seen
 @functools.lru_cache(None)
@@ -181,7 +189,9 @@ def compiler_stamp(xdk=None):
     heads = sorted(os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(xdk, "include")) for f in fs)
     for p in [p for p in bins if os.path.exists(p)] + heads: h.update(os.path.relpath(p, xdk).lower().encode() + b"\0" + hashlib.sha256(open(p, "rb").read()).digest())
     return h.hexdigest()
-def stamp_of(path): return hashlib.sha256((compiler_stamp() + " ".join(FLAGS) + relative(path).lower()).encode() + b"".join(k.encode() + b"\0" + hashlib.sha256(v).digest() for k, v in sorted(closure(path).items())) + open(path, "rb").read()).hexdigest()
+@functools.lru_cache(4096)
+def digest(content): return hashlib.sha256(content).digest()
+def stamp_of(path): return hashlib.sha256((compiler_stamp() + " ".join(FLAGS) + relative(path).lower()).encode() + b"".join(k.encode() + b"\0" + digest(v) for k, v in sorted(closure(path).items())) + open(path, "rb").read()).hexdigest()
 
 def count_first(paths):
     """what of these files will be compiled is counted before a place is asked for (slots.first)"""
@@ -299,11 +309,17 @@ def selections(path):
         i += 1 + aux
     return out
 
+@functools.lru_cache(None)
+def bare_text(t):
+    """a text without comments, strings and lines of the preprocessor"""
+    return re.sub(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", ";", re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', " ", t, flags=re.S))
 def definitions(name, texts):
     """[(file, what stands in front of the name)] of every definition of the function in texts {file: text}; comments and strings do not count"""
-    out = []; skip = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', re.S); head = re.compile(r"([^;{}#]*?)\b" + re.escape(name) + r"\s*\((?:[^;{}()]|\([^()]*\))*\)\s*\{")
+    out = []; head = re.compile(r"\b" + re.escape(name) + r"\s*\((?:[^;{}()]|\([^()]*\))*\)\s*\{")
     for f, t in sorted(texts.items()):
-        if name in t: out += [(f, m.group(1).rsplit("\n\n", 1)[-1]) for m in head.finditer(re.sub(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", ";", skip.sub(" ", t)))]
+        if name not in t: continue
+        c = bare_text(t); done = 0
+        for m in head.finditer(c): at = max(done, *(c.rfind(x, done, m.start()) + 1 for x in ";{}#")); out.append((f, c[at:m.start()].rsplit("\n\n", 1)[-1])); done = m.end()      # from the name back to the statement before it, not from every letter of the file forward
     return out
 
 def project_texts():
@@ -348,7 +364,7 @@ def check_all(paths, want=()):
     problems = [("CONFLICT", "config/symbols", c) for c in CONFLICTS] + header_asm([j("include"), j("src")])
     for path, rc, text, obj in compile_all(paths):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-        if text and (rc or "warning" in text): problems.append(("ERROR" if rc else "WARNING", rel, text))
+        if rc or "warning" in text: problems.append(("ERROR" if rc else "WARNING", rel, text or f"the compiler ended without a word, exit code {rc}"))
         if rc: continue
         objects.append((rel, obj)); sel = selections(obj)
         if ASM.search(open(path, encoding="latin1").read()): problems.append(("ASM", rel, "inline assembly outside include/cpu.h"))

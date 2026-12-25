@@ -32,7 +32,7 @@ typedef struct StatFact {           /* 0x10 */
     int   unk0C;
 } StatFact;
 
-extern StatFact dword_545AD8[];
+extern StatFact dword_545AD8[34];
 extern int      dword_545CF8;           /* current fact */
 extern unsigned int dword_545CFC;       /* number of facts */
 extern int      dword_76BDA0;           /* 0 idle, 1 waiting, 2 ready */

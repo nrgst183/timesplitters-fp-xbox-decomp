@@ -37,7 +37,7 @@ int   sub_49C60(Vec3 *from, Vec3 *dir, float length, Pane *pane, Vec3 *pos, floa
 int   sub_DC290(int);
 void  sub_87A00(int i, int bit);
 void  sub_87A40(int i, int bit);
-void  sub_112990(struct Tracked *t);
+void  trackedFree(struct Tracked *t);
 void  sub_112A20(struct Tracked *t, float a);
 void  sub_E94C0(float *pos, float, int *);
 struct Tracked *sub_115070(int kind, Prop *prop, int matrix, Vec3 *pos, Vec3 *normal, PaneVertex *corners, int numCorners);
@@ -82,7 +82,7 @@ int sub_128760(Prop *prop, Prop *other, Vec3 *from, Vec3 *dir, float length, Pro
                 Vec3 pos, normal;
                 float depth = 1.0f, b = 1.0f;
                 if (sub_4B3B0(from, dir, length, panes[i], 0, &pos, &normal, &b, &depth, 0)) {
-                    Contact *c = sub_1665A0();
+                    Contact *c = contactAlloc();
                     if (c) {
                         c->pos.x = pos.x;
                         c->pos.y = pos.y;
@@ -137,7 +137,7 @@ int sub_128910(Prop *prop, Prop *other, TurnedBox *box, PropHits *hits, Contact 
             Vec3 normal;
             int n = sub_4E2F0(box, points, depths, &normal, 8, 4, panes[i]);
             for (j = 0; j < n; j++) {
-                Contact *c = sub_1665A0();
+                Contact *c = contactAlloc();
                 if (c) {
                     sub_1665F0(c, (Vec3 *)&points[j], &normal, 0.0f, depths[j], -1, prop, other, -1);
                     contactPush(list, c);
@@ -179,7 +179,7 @@ int sub_128AC0(Prop *prop, Prop *other, struct Capsule *capsule, PropHits *hits,
             Vec3 normal;
             int n = sub_554C0(points, &depth, &normal, 4, 4, panes[i], capsule);
             for (j = 0; j < n; j++) {
-                Contact *c = sub_1665A0();
+                Contact *c = contactAlloc();
                 if (c) {
                     sub_1665F0(c, (Vec3 *)&points[j], &normal, 0.0f, depth, -1, prop, other, -1);
                     contactPush(list, c);
@@ -316,7 +316,7 @@ void sub_128FA0(Prop *prop)
             for (j = 0; j < 4; j++)
                 if (pane->unk10[j]) {
                     if (gone >= 0.5f) {
-                        sub_112990((struct Tracked *)pane->unk10[j]);
+                        trackedFree((struct Tracked *)pane->unk10[j]);
                         pane->unk10[j] = 0;
                     } else
                         sub_112A20((struct Tracked *)pane->unk10[j], 1.0f - gone * 2.0f);
@@ -948,7 +948,7 @@ void sub_12A590(Prop *prop, Damage *hit, float force, Vec3 *box)
     }
 }
 
-void sub_12020(Vec3 *v);
+void vtxWritePos(int *v);        /* copies the three words */
 
 #define ADD_ALPHA(c) (((c) & 0xFFFFFF) | alpha)
 /* the alpha of 7 bits as one of 8 */
@@ -963,7 +963,7 @@ static __forceinline void putUv(float u, float v)
 }
 
 #define PUT_CORNER(corner, c) { \
-    sub_12020(&(corner).pos); \
+    vtxWritePos((int *)&(corner).pos); \
     *(unsigned int *)g_vtxOut = (c); \
     g_vtxOut++; \
     putUv((corner).uv[0] + pane->unk20[0], (corner).uv[1] + pane->unk20[1]); \
@@ -1044,10 +1044,10 @@ void sub_12AA90(Prop *prop, int unused)
             dword_665268[1] = (float *)&view;
             dword_665268[2] = (float *)&both;
             dword_6652E0[0] = texture;
-            dword_665308.x = far;
-            dword_665308.y = far;
-            dword_665308.z = far;
-            dword_665308.w = far;
+            dword_665308[0].x = far;
+            dword_665308[0].y = far;
+            dword_665308[0].z = far;
+            dword_665308[0].w = far;
             sub_2A2D0(27);
             sub_2A310(0);
             sub_18EA0(6, 13, 22, pane->numCorners);

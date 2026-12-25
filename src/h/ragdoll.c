@@ -43,6 +43,9 @@ typedef struct RagdollDef {             /* 1244 bytes, 7 of them */
 ASSERT_SIZE(RagdollDef, 1244);
 
 extern RagdollDef unk_53FA58[7];
+/* what they lead to */
+extern RagdollPart unk_53EBE0[8], unk_53ECC0[6], unk_53ED68[5], unk_53EDF8[4], unk_53EE68[3], unk_53EEC0[3], unk_53EF18[5];
+extern RagdollJoint unk_53EFA8[7], unk_53F1C0[5], unk_53F340[4], unk_53F470[3], unk_53F558[2], unk_53F5F0[2], unk_53F688[4];
 extern Pool unk_76ADD0;
 extern Ragdoll unk_76AAB8[11];
 #define MIN(a, b) ((a) < (b) ? (a) : (b))

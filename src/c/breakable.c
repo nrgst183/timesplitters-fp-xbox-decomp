@@ -374,7 +374,7 @@ Rec44 *sub_A93F0(void)
     return r;
 }
 
-void sub_10E1D0(Emitter **handle);
+void emitterHandleRelease(Emitter **handle);
 
 /* free handler of kind 0x80 */
 /* NONMATCHING: register choice around the emitters */
@@ -393,7 +393,7 @@ void sub_A92F0(Prop *p, void *arg)
                 if (d->emitters[i]->flags & 0x8000000) {
                     d->emitters[i]->flags |= 0x800001;
                     sub_10EB90(d->emitters[i], 0.0f);
-                    sub_10E1D0(&d->emitters[i]);
+                    emitterHandleRelease(&d->emitters[i]);
                 } else
                     emitterRelease(d->emitters[i]);
             }

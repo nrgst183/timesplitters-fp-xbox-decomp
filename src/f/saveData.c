@@ -18,8 +18,9 @@
 #include "storage.h"
 #include "rules.h"
 #include "worldcalls.h"
+#include "frontvars.h"
 
-extern MenuDef off_4E8D54[];
+extern MenuDef off_4E8D54[1];
 
 /* storage units shown in the save/load screens */
 typedef struct Device {
@@ -29,7 +30,7 @@ typedef struct Device {
 
 
 SlotInfo *sub_69820(char *name, int, int);
-void  sub_698D0(SlotInfo *);
+void  playerDataFree(SlotInfo *);
 
 static int dword_74F9E4;
 extern int       dword_74F9E8, g_numSaveDevices, g_numSaveEntries;
@@ -50,7 +51,7 @@ extern Menu     *dword_74F9E0;
 extern int       dword_74F9DC, dword_74FA00;
 extern int       dword_74FA0C, dword_74E940, dword_74FA14, dword_74FA18, dword_74FA1C;
 extern float     dword_74FA10;
-extern MenuDef off_4E8D40[], off_4E8D64[], off_4E8D74[], off_4E8D84[];
+extern MenuDef off_4E8D40[1], off_4E8D64[1], off_4E8D74[1], off_4E8D84[1];
 
 extern char      byte_74E960[];                 /* save error text */
 extern int       dword_4E8D50, dword_7A1560, dword_74E948;
@@ -267,7 +268,7 @@ void saveLoadProfile(Menu *menu)
         g_saveState[player] = 8;
         return;
     }
-    sub_698D0(info);
+    playerDataFree(info);
     profile->info = sub_69820(entry->name, -1, 0);
     profile->info->slot = profile;
     profile->info->loaded = 1;
@@ -543,7 +544,7 @@ void sub_191BA0(Menu *menu)
 /* the way back from the save screen */
 void sub_191CC0(Menu *menu)
 {
-    switch (g_saveState[dword_78AD34]) {
+    switch (g_saveState[frontVars.profile]) {
     case 1:
         dword_74F9E8 = 0;
         if (dword_74FA00)
@@ -552,13 +553,13 @@ void sub_191CC0(Menu *menu)
             sub_79C00(dword_74F9E0);
         break;
     case 2:
-        g_saveState[dword_78AD34] = 1;
+        g_saveState[frontVars.profile] = 1;
         break;
     case 3:
         memset(&dword_74EDD8, 0, sizeof(dword_74EDD8));
         dword_74EDD8.unk00 = 2;
         dword_74EDD8.unk04 = 0;
-        dword_74EDD8.unk08 = sub_25B80(g_saveDevice[dword_78AD34]);
+        dword_74EDD8.unk08 = sub_25B80(g_saveDevice[frontVars.profile]);
         dword_74EDD8.unk0C = saveBlocksNeeded(sizeof(PlayerSlot));
         XLaunchNewImageA(0, &dword_74EDD8);
         break;
@@ -572,18 +573,18 @@ void sub_191D70(void)
 
 void sub_191D90(void)
 {
-    g_saveState[dword_78AD34] = 1;
+    g_saveState[frontVars.profile] = 1;
 }
 
 void sub_191DB0(Menu *menu, int a2)
 {
     dword_74F9E0 = menu;
     dword_74E93C = 1;
-    g_saveDevice[dword_78AD34] = -1;
+    g_saveDevice[frontVars.profile] = -1;
     dword_74F9E8 = 1;
     dword_74FA00 = a2;
     sub_25980();
-    g_saveState[dword_78AD34] = sub_82840() > 1;
+    g_saveState[frontVars.profile] = sub_82840() > 1;
     sub_79B70(dword_74F9E0, off_4E8D74);
 }
 
@@ -694,7 +695,7 @@ void sub_192210(void)
         sound.id = id;
         sub_45820(&sound);
     }
-    dword_78AD24 &= ~1;
+    frontVars.changed &= ~1;
     profile = playerSlotGet(dword_74F9DC);
     if (profile && profile->info)
         profile->info->unk24 = -1;
@@ -713,12 +714,12 @@ int sub_1922D0(Menu *menu, void *screen, int player)
     int i = 0;
 
     dword_74F9E0 = menu;
-    if (dword_78AD24 & 0x10000) {
+    if (frontVars.changed & 0x10000) {
         unsigned int players = 0;
         int n = 0;
 
         sub_25980();
-        dword_78AD24 |= 1;
+        frontVars.changed |= 1;
         if (player == -1) {
             for (i = 0; i < dword_74E934; i++)
                 if (sub_69750(i) != 11)
@@ -771,14 +772,14 @@ int sub_1922D0(Menu *menu, void *screen, int player)
                 }
             }
         }
-        dword_78AD24 &= ~0x10000;
+        frontVars.changed &= ~0x10000;
         if (!failed) {
             sub_79860(menu, screen, -1);
-            dword_78AD24 &= ~1;
+            frontVars.changed &= ~1;
         }
     } else {
         sub_79860(menu, screen, -1);
-        dword_78AD24 &= ~1;
+        frontVars.changed &= ~1;
     }
     return failed;
 }
@@ -1042,8 +1043,8 @@ void sub_192EF0(Menu *menu)
 /* write the profile being edited to the chosen device */
 void sub_192F00(void)
 {
-    char *name = sub_69720(dword_78AD34);
-    PlayerSlot *profile = playerSlotGet(dword_78AD34);
+    char *name = sub_69720(frontVars.profile);
+    PlayerSlot *profile = playerSlotGet(frontVars.profile);
     int old = profile->unk1EDC;
     int now = sub_696A0();
     SlotInfo *info = profile->info;
@@ -1051,7 +1052,7 @@ void sub_192F00(void)
 
     profile->unk1EDC = now;
     profile->info = 0;
-    result = sub_263E0(g_saveDevice[dword_78AD34], "tsftrpft", name, profile, sizeof(PlayerSlot), 3);
+    result = sub_263E0(g_saveDevice[frontVars.profile], "tsftrpft", name, profile, sizeof(PlayerSlot), 3);
     profile->info = info;
     profile->unk1EDC = old;
     if (result != 1) {
@@ -1059,26 +1060,26 @@ void sub_192F00(void)
             saveSound(dword_7BA178->error);
         switch (result) {
         case 2:
-            g_saveState[dword_78AD34] = 3;
+            g_saveState[frontVars.profile] = 3;
             break;
         default:
             dword_74E938 = 1;
             dword_7A1560 = 1;
             dword_4E8D50 = -1;
-            sub_24950(g_saveDevice[dword_78AD34], result, byte_74E960, 2, name, sub_3D7B0(6541));
+            sub_24950(g_saveDevice[frontVars.profile], result, byte_74E960, 2, name, sub_3D7B0(6541));
             strcat(byte_74E960, "\n");
             strcat(byte_74E960, sub_3D7B0(6545));
-            g_saveState[dword_78AD34] = 5;
+            g_saveState[frontVars.profile] = 5;
             break;
         }
     } else {
         if (dword_7BA16C)
             saveSound(dword_7BA178->select);
-        g_saveState[dword_78AD34] = 6;
+        g_saveState[frontVars.profile] = 6;
         if (profile->info->unk24 == -1) {
             profile->unk1EDC = now;
-            profile->info->unk2C = sub_25BB0(g_saveDevice[dword_78AD34]);
-            sub_697D0(dword_78AD34, g_saveDevice[dword_78AD34], saveChecksum(dword_78AD34));
+            profile->info->unk2C = sub_25BB0(g_saveDevice[frontVars.profile]);
+            sub_697D0(frontVars.profile, g_saveDevice[frontVars.profile], saveChecksum(frontVars.profile));
         }
     }
 }
@@ -1089,43 +1090,43 @@ void sub_193120(Menu *menu)
     int changed = sub_25980();
     int device;
 
-    switch (g_saveState[dword_78AD34]) {
+    switch (g_saveState[frontVars.profile]) {
     case 1:
         if (menu->unk1B8 >= 0.5f) {
             dword_7A1564 = menu->item;
             if (changed) {
                 dword_74E93C = 1;
                 dword_7A1564 = 0;
-                g_saveState[dword_78AD34] = 1;
+                g_saveState[frontVars.profile] = 1;
             }
         }
         break;
     case 4:
-        device = sub_26320("tsftrpft", sub_69720(dword_78AD34), 0, 0, 0, g_saveDevice[dword_78AD34], 0);
-        if (device == g_saveDevice[dword_78AD34])
-            g_saveState[dword_78AD34] = 2;
+        device = sub_26320("tsftrpft", sub_69720(frontVars.profile), 0, 0, 0, g_saveDevice[frontVars.profile], 0);
+        if (device == g_saveDevice[frontVars.profile])
+            g_saveState[frontVars.profile] = 2;
         else
             sub_192F00();
         break;
     case 5:
         if (menu->unk1B8 >= 0.5f && (padGetButtons(menu->player) & 0x80)) {
-            g_saveState[dword_78AD34] = dword_7A1560;
-            flt_74E94C[dword_78AD34] = 0.0f;
+            g_saveState[frontVars.profile] = dword_7A1560;
+            flt_74E94C[frontVars.profile] = 0.0f;
         }
         break;
     case 3:
         if (menu->unk1B8 >= 0.5f && (padGetButtons(menu->player) & 0x80)) {
             dword_74E93C = 1;
             dword_7A1564 = 0;
-            g_saveState[dword_78AD34] = 1;
-            flt_74E94C[dword_78AD34] = 0.0f;
-            padConsumeAll(dword_78AD34);
+            g_saveState[frontVars.profile] = 1;
+            flt_74E94C[frontVars.profile] = 0.0f;
+            padConsumeAll(frontVars.profile);
         }
         break;
     case 0:
     case 6:
         if (menu->unk1B8 >= 0.5f && (padGetButtons(menu->player) & 0x80)) {
-            padConsumeAll(dword_78AD34);
+            padConsumeAll(frontVars.profile);
             dword_74F9E8 = 0;
             if (dword_74FA00)
                 sub_79860(dword_74F9E0, (void *)dword_74FA00, -1);
@@ -1139,9 +1140,9 @@ void sub_193120(Menu *menu)
 void sub_193310(Menu *menu)
 {
     if (sub_24E60(g_saveDevices[menu->item].unit)) {
-        g_saveDevice[dword_78AD34] = g_saveDevices[menu->item].unit;
+        g_saveDevice[frontVars.profile] = g_saveDevices[menu->item].unit;
         sub_746A0(menu);
-        g_saveState[dword_78AD34] = 4;
+        g_saveState[frontVars.profile] = 4;
     } else if (dword_7BA16C) {
         int id = dword_7BA178->error;
         SoundRequest sound;
@@ -1163,11 +1164,11 @@ void sub_1933C0(Menu *menu)
 
     sub_75B70(0x20000, 0, 60.0f, 0, sub_191CC0);
     sub_71BE0(1, 8.0f, 8.0f);
-    menu->unk21C = g_saveState[dword_78AD34];
-    switch (g_saveState[dword_78AD34]) {
+    menu->unk21C = g_saveState[frontVars.profile];
+    switch (g_saveState[frontVars.profile]) {
     case 1: {
         int i;
-        PlayerSlot *profile = playerSlotGet(dword_78AD34);
+        PlayerSlot *profile = playerSlotGet(frontVars.profile);
 
         sub_79D60(sub_3D7B0(6516), -3, 0x30804, 7.0f, 0, 0);
         sub_79710(0);
@@ -1200,14 +1201,14 @@ void sub_1933C0(Menu *menu)
         sub_71BE0(1, 3.0f, 1.0f);
         sub_79D60(0, -3, 0x30004, 7.0f, 0, 0);
         sub_79710(0);
-        if (g_saveDevice[dword_78AD34] >= 8) {
-            sub_25C30(g_saveDevice[dword_78AD34], 0, &blocks);
+        if (g_saveDevice[frontVars.profile] >= 8) {
+            sub_25C30(g_saveDevice[frontVars.profile], 0, &blocks);
             sub_3D7F0(byte_74E960, sub_3D7B0(6538), "d", saveBlocksNeeded(0x1F54) - blocks);
             strcat(byte_74E960, "\n(");
             strcat(byte_74E960, sub_3D7B0(6062));
             strcat(byte_74E960, ")");
         } else
-            sub_3D7F0(byte_74E960, sub_3D7B0(6517), "s", sub_24EB0(g_saveDevice[dword_78AD34]));
+            sub_3D7F0(byte_74E960, sub_3D7B0(6517), "s", sub_24EB0(g_saveDevice[frontVars.profile]));
         sub_191950(menu, 24.0f, 0.0f);
         sub_79710(0);
         sub_795B0(1.0f);
@@ -1312,7 +1313,7 @@ void sub_193A80(Menu *menu)
                     sound.id = id;
                     sub_45820(&sound);
                 }
-                dword_78AD24 = (dword_78AD24 & ~1) | 0x10000;
+                frontVars.changed = (frontVars.changed & ~1) | 0x10000;
                 sub_1922D0(dword_74F9E0, (void *)dword_74E944, dword_74F9DC);
                 padConsumeAll(dword_74F9DC);
             } else if (saveAnyPadButtons() & 0x120)

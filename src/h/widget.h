@@ -311,4 +311,8 @@ void sub_377560(TextBox *box, float x0, float y0, float x1, float y1);
 void sub_3775D0(TextBox *box, ScreenMessage *message);
 int  sub_371780(struct ScreenCameraPos *views, ScreenState *screen);
 int  sub_36F010(ScreenState *screen, ScreenItem *item, float open);
+/* the four screens that LevelSetup.screens leads to, and their lists */
+extern ScreenSet unk_547ABC, unk_548298, unk_5487F0, unk_548E74;
+extern ScreenItem unk_547A70[1];
+extern ScreenCamera unk_547AF0[5], unk_5482D0[4], unk_548828[6];
 #endif

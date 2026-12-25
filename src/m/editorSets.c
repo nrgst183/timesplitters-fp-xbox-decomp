@@ -23,7 +23,7 @@
 #include "netcalls.h"
 
 
-extern MenuDef off_52D4B4[];
+extern MenuDef off_52D4B4[1];
 int sub_2BE710(int index);
 int sub_2BE720(int index);
 static float flt_762D70;                        /* seconds since the message was shown */
@@ -174,16 +174,15 @@ typedef struct WeaponChoice { int weapon; int unk04; int unk08; int unk0C[3]; in
 
 extern SetupMode dword_52D1D8[15];
 extern ByteText  dword_52D1A8[4];
-extern IdSet     unk_518F6C[9];
 extern int       dword_52D148;          /* game mode chosen, not yet set */
 static int       dword_762F74;
 extern char byte_762D78[];
 static char      byte_762EB0[128];
 extern unsigned char byte_783CBC;
-extern MenuDef unk_52D4A4[], unk_52D4C4[];
-extern MenuDef off_52371C[];
+extern MenuDef unk_52D4A4[1], unk_52D4C4[1];
+extern MenuDef off_52371C[1];
 
-extern MenuDef unk_52D494[], unk_52D474[], unk_52D484[], unk_52D510[];
+extern MenuDef unk_52D494[1], unk_52D474[1], unk_52D484[1], unk_52D510[1];
 extern float dword_52D43C[][2];         /* widths of two menus, by language: the main menu and that of sub_314420 */
 
 void sub_337600(char *map, int mode);
@@ -205,7 +204,7 @@ void  sub_330DF0(int, int);
 void  sub_3370D0(Menu *menu);
 void  lightSetAll(Menu *item);
 int   sub_314FF0(void);
-extern MenuDef off_52D464[];
+extern MenuDef off_52D464[1];
 extern char byte_762DB8;
 extern int dword_762EAC, dword_762F30;
 
@@ -771,7 +770,7 @@ void sub_313010(Menu *menu)
     sub_79D60(sub_3D7B0(2783), 11, 0, 0.0f, 0, 0);
     sub_716D0(11);
     if (!sub_2FA030(dword_78400C))
-        sub_71C90(menu, 1, 1);
+        menuSetItemHidden(menu, 1, 1);
     sub_77320(dword_7BB1E8, menuTop());
 }
 
@@ -833,7 +832,7 @@ void sub_3133E0(Menu *menu)
     sub_7D4A0(0, 0.0f);
     sub_716D0(47);
     for (i = 0; i < 9; i++)
-        menuAddOptionValue((int)sub_3D7B0(unk_518F6C[i].id), i + 1);
+        menuAddOptionValue((int)sub_3D7B0(unk_518BF8[i + 13].id), i + 1);
     menuAddOptionValue((int)byte_762D78, 15);
     menuBindValue(&dword_784028);
     sub_79D60(sub_3D7B0(2824), 1, 0x8800, 0.0f, sub_3128F0, 0);

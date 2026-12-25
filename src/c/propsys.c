@@ -1030,7 +1030,7 @@ void sub_A5F40(Prop *p, int usePart)
 }
 
 void sub_A6290(Prop *p, int), sub_129920(Prop *p, int), sub_12C1F0(Prop *p, int);
-void sub_128710(Prop *p);
+void panesReset(Prop *p);
 
 void sub_A67C0(Prop *p)
 {
@@ -1055,11 +1055,11 @@ void sub_A67C0(Prop *p)
     sub_12C1F0(p, 0);
     for (i = 0; i < p->numUnk1F0; i++)
         p->unk1F0[i]->unk0C = 0;
-    sub_128710(p);
+    panesReset(p);
     p->flag = sub_128320(p);
 }
 
-void sub_240410(unsigned int id), sub_2404D0(unsigned int id), sub_129EC0(Prop *p), sub_15BFF0(Prop *p), sub_D2D50(Prop *p);
+void propClearName(unsigned int id), propLeaveGroup(unsigned int id), sub_129EC0(Prop *p), sub_15BFF0(Prop *p), sub_D2D50(Prop *p);
 void sub_227920(Prop *p);
 
 /* removes a prop from the game */
@@ -1076,8 +1076,8 @@ void sub_A7090(Prop *p)
         p->unk208 = 0;
     }
     if (p->id)
-        sub_240410(p->id);
-    sub_2404D0(p->id);
+        propClearName(p->id);
+    propLeaveGroup(p->id);
     p->name = 0;
     prev = (Prop *)&dword_7B4CC0;
     for (q = dword_7B4CC0; q; prev = q, q = q->next) {
@@ -1970,7 +1970,7 @@ int sub_A5070(Prop *other, Vec3 *pos, float radius, int shape, Prop *prop, Conta
             at.z = other->pos.z + at.z;
             n = sub_4FE00(pos, radius, &at, &mesh->half, (float *)&m, &point, &normal, &depth);
             if (n) {
-                Contact *c = sub_1665A0();
+                Contact *c = contactAlloc();
                 if (c) {
                     sub_1665F0(c, &point, &normal, 0.0f, depth, shape, other, prop, -1);
                     contactPush(&query->first, c);
@@ -2013,7 +2013,7 @@ int sub_A5290(Prop *other, Vec3 *pos, Vec3 *half, float *matrix, int shape, Prop
             at.z = other->pos.z + at.z;
             n = sub_50630(&at, &mesh->half, (float *)&m, pos, half, matrix, points, &normal, depths, 8, 3);
             for (k = 0; k < n; k++) {
-                Contact *c = sub_1665A0();
+                Contact *c = contactAlloc();
                 if (c) {
                     sub_1665F0(c, &points[k], &normal, 0.0f, depths[k], shape, other, prop, -1);
                     contactPush(&query->first, c);
@@ -2056,7 +2056,7 @@ int sub_A54E0(Prop *other, Vec3 *pos, Vec3 *half, float *matrix, int shape, Prop
             at.z = other->pos.z + at.z;
             n = sub_52DE0(&at, &mesh->half, (float *)&m, pos, half, matrix, points, &normal, depths, 4, 3);
             for (k = 0; k < n; k++) {
-                Contact *c = sub_1665A0();
+                Contact *c = contactAlloc();
                 if (c) {
                     sub_1665F0(c, &points[k], &normal, 0.0f, depths[k], shape, other, prop, -1);
                     contactPush(&query->first, c);

@@ -69,14 +69,13 @@ void *__stdcall XGetSectionHandleA(char *name);
 void *__stdcall XLoadSectionByHandle(void *section);
 int __stdcall XFreeSectionByHandle(void *section);
 int __stdcall XGetSectionSize(void *section);
-int sub_62E20(char *name, int mode, char *file, int line);
+int pakGetSortKey(char *name, int mode, char *file, int line);
 extern float unk_4B9114[4], unk_4B9124[4];      /* how sounds get quieter with the distance; the second for flag 0x200 */
 extern float byte_64BC98[];
 void sub_462F0(float loud);
-void sub_624A0(int);
-void sub_624B0(void);
-void sub_1553B0(float);
-void sub_3E1E0(void *);
+void pakSetExcluded(int);
+int  pakClearExcluded(void);
+void loadProgressSet(float);
 int  sub_45670(int sound);
 void sub_350C70(char *from, char *to);
 
@@ -106,7 +105,7 @@ void sub_45200(Vec3 *pos, Vec3 *out);
 float sub_457B0(int music);
 void *pakGetFile(char *name, int *outSize);
 int  pakFileSize(char *name);
-void *sub_62F00(char *name, int, int *size);
+void *pakLoadFile(char *name, int, int *size);
 
 static VoiceSlot *sub_26BB0(int id)
 {
@@ -294,7 +293,7 @@ void *sub_26F70(char *file, int *outSize)
     if (data)
         size = pakFileSize(name);
     else
-        data = sub_62F00(name, 1, &size);
+        data = pakLoadFile(name, 1, &size);
     debugNull(name, 1);
     if (size > 0) {
         *outSize = size;
@@ -411,13 +410,13 @@ static void sub_27290(int sound, char *file)
         SOUND_INFO(sound)->loaded = 1;
         SOUND_INFO(sound)->size = dword_565B48[sound].size;
     } else {
-        sub_624A0(dword_7DE510);
+        pakSetExcluded(dword_7DE510);
         dword_565B48[sound].data = sub_26F70(file, &dword_565B48[sound].size);
         dword_565B48[sound].file = 0;
         dword_565B48[sound].stream = -1;
         SOUND_INFO(sound)->loaded = 1;
         SOUND_INFO(sound)->size = dword_565B48[sound].size;
-        sub_624B0();
+        pakClearExcluded();
     }
     dword_565B48[sound].loop = sub_26E80(file);
 }
@@ -443,8 +442,8 @@ void sub_27700(void)
     debugNull();
     if (dword_79094C == 103 || dword_79094C == 104 || dword_79094C == 106)
         return;
-    sub_1553B0(0.0f);
-    table = (unsigned char *)sub_62F00("host0:sound/sounddata", 0, &size);
+    loadProgressSet(0.0f);
+    table = (unsigned char *)pakLoadFile("host0:sound/sounddata", 0, &size);
     if (size == -1)
         return;
     p = table;
@@ -503,8 +502,8 @@ void sub_27700(void)
             }
         }
     }
-    sub_3E1E0(files);
-    sub_3E1E0(table);
+    memFree(files);
+    memFree(table);
 }
 
 static __inline int findStream(int id)
@@ -897,7 +896,7 @@ int sub_28240(SoundRequest *request, int id)
             int is3D = (SOUND_INFO(request->id)->flags & 0x200) == 0;
             if (data_5836D0[i].is3D == is3D && !data_5836D0[i].isPlaying()) {
                 float volume = SOUND_INFO(request->id)->volume * 0.01f;
-                int handle = sub_62E20(dword_565B48[request->id].file, 0, "d:/build/game/sound/soundXB.cpp", 762);
+                int handle = pakGetSortKey(dword_565B48[request->id].file, 0, "d:/build/game/sound/soundXB.cpp", 762);
                 int loop = ((unsigned int)SOUND_INFO(request->id)->flags >> 4) & 1;
                 int paused = request->unk14 < 0.001f;
                 if (request->unk14 < 0.001f)

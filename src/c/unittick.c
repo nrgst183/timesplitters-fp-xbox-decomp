@@ -26,7 +26,7 @@ void  gunLoopSound(HeldGun *owner, int start, int loop, float rate, Prop *prop);
 void  sub_147300(int controller);
 void  sub_14E5C0(int controller);
 
-extern struct { float start, factor; } dword_4ED3C0[];      /* shake of the pad by a shot, see src/f/gun.c */
+extern struct { float start, factor; } dword_4ED3C0[7];     /* shake of the pad by a shot, see src/f/gun.c */
 
 #define DEG 0.017453292f
 #define MIN(a, b) ((a) > (b) ? (b) : (a))

@@ -16,6 +16,8 @@
 #include "vertexread.h"
 #include "drawcalls.h"
 #include "worldcalls.h"
+#include "vecCross.h"
+#include "frontvars.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 static __inline float absf(float x)
@@ -105,7 +107,7 @@ typedef struct {            /* the marks with TrackedRef.unk00 == 1 */
 ASSERT_SIZE(TrackedBig, 0xC0);
 
 static Tracked *g_tracked;
-static int g_numTracked;
+static int g_numTracked = 500;
 static Tracked *dword_73C34C;
 static Tracked *dword_73C350[3][213];
 static int dword_73CD4C;            /* end of the ring */
@@ -722,13 +724,6 @@ static __inline void cutLine(Vec3 *out, Vec3 *a, Vec3 *b, Vec3 *p, Vec3 *normal)
 #define NEXT_POINT() if (numOut < 7) numOut++;
 #define ADD_SIDE() if (sides && first && numSides < 8) { sides[numSides][0] = i; sides[numSides][1] = next; numSides++; first = 0; }
 
-static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = (a->y * b->z) - (a->z * b->y);
-    out->y = (a->z * b->x) - (a->x * b->z);
-    out->z = (a->x * b->y) - (a->y * b->x);
-}
-
 /* NONMATCHING: 2 of 696 instructions (the operands of p->z * plane.z in the last loop are turned), registers and stack places right, frame exact, 1 byte less.
    uEdge and vEdge are arrays by the frame: v0, v1 and u0, u1 lie side by side at 60 and 80. The next point is to[numOut] each time, without a pointer of its own (113a3d reads to
    behind the test of the loop). Guesses, no code shows them: the pointer corner (without it 113b06 and 113ebb turn) and the brackets round the products of d (without them 113ebf)
@@ -853,9 +848,9 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
         float d, f;
 
         if (i & 1)
-            p = &from[((unsigned int)i >> 1) + 1];
+            p = &from[i / 2 + 1];
         else
-            p = &from[(int)(count - ((unsigned int)i >> 1)) % count];
+            p = &from[(count - i / 2) % count];
         d = (p->x * plane.x) + (p->y * plane.y) + (p->z * plane.z) - dist;
         p->x -= d * plane.x;
         p->y -= d * plane.y;
@@ -1061,7 +1056,7 @@ static void sub_114880(int type, float *size, int *colour, int kind, int *textur
 {
     int n = -1;
 
-    if ((dword_790954 & dword_790958 & sub_1CD040() & 0x20) && (dword_79094C != 101 || dword_78AD2C == 5)) {
+    if ((dword_790954 & dword_790958 & sub_1CD040() & 0x20) && (dword_79094C != 101 || frontVars.kind == 5)) {
         *size = dword_4DEB28[type].size2;
         *colour = SWAP_BYTES(markColour(type));
         n = localRand() % 1 + 13;
@@ -1214,7 +1209,7 @@ Tracked *sub_115070(int kind, Prop *prop, int matrix, Vec3 *pos, Vec3 *normal, P
         p.x = pos->x - MODEL_ORIGIN(prop->obj->model)->x;
         p.y = pos->y - MODEL_ORIGIN(prop->obj->model)->y;
         p.z = pos->z - MODEL_ORIGIN(prop->obj->model)->z;
-        if ((dword_790954 & dword_790958 & sub_1CD040() & 0x20) && (dword_79094C != 101 || dword_78AD2C == 5))
+        if ((dword_790954 & dword_790958 & sub_1CD040() & 0x20) && (dword_79094C != 101 || frontVars.kind == 5))
             sub_114880(kind, &size, &colour, 0, &texture, 0, 0, 0);
         m.unk00 = 0;
         m.unk02 = 1;

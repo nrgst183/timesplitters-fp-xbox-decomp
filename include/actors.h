@@ -1306,7 +1306,7 @@ void sub_9E720(Prop *prop, void *onHit);                    /* set Prop.onHit */
 void sub_A5CE0(Prop *prop, int event, void *handler);
 void propSetHandler(int kind, int event, void *fn);         /* a PropFn; the functions given have different second parameters */
 extern PropFn g_propHandlers[32][6];                        /* by the bit number of Prop.kind, then event */
-extern PickupRule dword_4DB9A8[];
+extern PickupRule dword_4DB9A8[4];
 void sub_A5E40(int model);                                  /* preload */
 Vec3 *sub_A5A60(Prop *prop);
 Prop *propCreate(int model, Vec3 *pos, Vec3 *rot, int arg, void *setup);  /* both are handed to the callbacks of the new prop; the second is a PropSetup * or another record */
@@ -1515,14 +1515,13 @@ void sub_238E00(Chr *who, Chr *chr);
 int sub_243040(Prop *p);
 void sub_243AB0(Unit *u);
 void sub_244440(Prop *p, Vec3 *in, Vec3 *out);
-extern CameraDef dword_4DCC90;
+extern CameraDef dword_4DCB10[11];                          /* the count rests on one sign: 11 end exactly at the next object. [8] and [10] are named by nobody */
 extern PlacedProp *dword_7A20C0;
 void sub_243700(Prop *prop, float heading, Vec3 *pos);
 void sub_B4F90(Prop *p);
 void sub_D50E0(Player *player, int);
 int sub_D9760(Prop *p, Vec3 *from, Vec3 *way, Vec3 *to, int endless, Vec3 *pos, Vec3 *normal, int flags);      /* to: read when endless is 0 */
 ChrHit *chrHitsAdd(ChrHits *h, Prop *prop);
-extern CameraDef unk_4DD1D0;
 void sub_5FEC0(Prop *prop, int move);
 void sub_D7780(int type, int look);
 void sub_CB060(PlayerView *view, int kind, float yaw, float pitch, float, float);
@@ -1565,7 +1564,7 @@ float sub_1B9AD0(Chr *chr);
 int sub_1CD070(void);
 int sub_1CD080(void);
 int sub_350D70(int type, int mask);
-void sub_1CB350(Chr *chr);
+void lipSyncApply(Chr *chr);
 void sub_DB590(Prop *p);
 void sub_DB5E0(Prop *p, int anim);
 float pathNodeTypeValue(int num);

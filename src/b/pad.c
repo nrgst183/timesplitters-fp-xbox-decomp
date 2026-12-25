@@ -14,6 +14,7 @@
 #include "rules.h"
 #include "uicalls.h"
 #include "menucalls.h"
+#include "frontvars.h"
 
 extern Pad g_pads[4], g_simPads[16];
 extern int g_numPads, g_padsDisabled;
@@ -45,7 +46,7 @@ void sub_42510(void)
         break;
     }
     if (dword_6B98A4 == 3) {
-        PlayerSettings *src = sub_69620(dword_78AD34);
+        PlayerSettings *src = sub_69620(frontVars.profile);
         sub_69E60()->settings = *src;
     }
     dword_6B98B4 = 0;

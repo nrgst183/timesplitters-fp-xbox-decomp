@@ -18,7 +18,6 @@
 #include "blast.h"
 #include "spawn.h"
 
-extern struct { int unk00; int unk04[6]; } unk_4E0FA0[];    /* kinds of Fx, 28 bytes */
 extern struct { int model, flags; } dword_4DFB30[2];
 extern ParticleDef unk_7357D0, unk_735A80, unk_735DE8, unk_735F40, unk_735FC8, unk_7361A8, unk_736828, unk_736E18;
 extern ParticleDef unk_7378E0, unk_737BD8, unk_737C60, unk_737DB8, unk_7380F8, unk_7384B0, unk_738878, unk_738A68;
@@ -631,7 +630,7 @@ Projectile *sub_EDD40(Projectile *p)
         for (i = 0; i < 2; i++) {
             int fx = i == 0 ? unk_4DB490[p->blast].fx[0] : unk_4DB490[p->blast].fx[1];
 
-            if (fx != -1 && unk_4E0FA0[fx].unk00)
+            if (fx != -1 && unk_4E0FA0[fx].shown)
                 sub_FF8A0(0, fx, &p->unk01C);
         }
         break;

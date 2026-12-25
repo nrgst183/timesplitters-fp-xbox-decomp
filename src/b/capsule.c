@@ -241,10 +241,6 @@ static __inline void closestOnLines(Vec3 *pa, Vec3 *ua, Vec3 *pb, Vec3 *ub, floa
 }
 
 #define DOT(a, b) (((a)[0] * (b)[0]) + ((a)[1] * (b)[1]) + ((a)[2] * (b)[2]))
-/* the same in the order in which the original adds the three products; the last bit moves the points of contact */
-#define ADD_012(a, b) ((((a)[0] * (b)[0]) + ((a)[1] * (b)[1])) + ((a)[2] * (b)[2]))
-#define ADD_021(a, b) ((((a)[0] * (b)[0]) + ((a)[2] * (b)[2])) + ((a)[1] * (b)[1]))
-#define ADD_120(a, b) ((((a)[1] * (b)[1]) + ((a)[2] * (b)[2])) + ((a)[0] * (b)[0]))
 #define DOTV(m, v) (((m)[0] * v.x) + ((m)[1] * v.y) + ((m)[2] * v.z))
 
 /* an axis of one of the boxes; the axis with the least overlap so far is kept */
@@ -281,13 +277,12 @@ static __inline void closestOnLines(Vec3 *pa, Vec3 *ua, Vec3 *pb, Vec3 *ub, floa
         } \
     }
 
-/* NONMATCHING: the order of the loads in the nine products at the start, and with them registers and stack slots, 322 instructions without registers and slots; the frame is 4 bytes smaller; constants, calls and
-   stores agree. c1, c2 and the four m add in the order of the original: with DOT and DOTV their last bit differs and so does a point (seed 1, run 260).
-   The three ADD macros are a stopgap: in copies where the compiler counts one step more in front of them, one DOT gives all six orders by itself.
+/* NONMATCHING: the order of the loads in the nine products at the start, and with them registers and stack slots, 258 instructions without registers and slots; the frame is 4 bytes smaller; constants, calls and
+   stores agree. The last bit of c1, c2 and the four m moves a point (seed 1, run 260): one DOT gives the order of the original for all six.
+   The brackets round half side and axis of the second box are a guess: the original multiplies these two first and by the sign last (519CA, 519E0, 519F1), for the first box by the sign first (5190A).
    Differential test: SAME with seed 1 (360 runs, 94% of the code executed), INCOMPLETE with 77 and 5303 (89% executed, 360 runs the same each).
    With forced jumps and replaced callees some runs differ (4 of 139, 8 of 345, an earlier text differs in such runs, too): read to the end, no mistake: in all 12 the original
-   reads the half sides at 5224C with an index that does not exist. At 519CA, 519E0 and 519F5 ours multiplies by the sign (1 or -1) in another order, which is exact;
-   3,000 made-up valid records with the real callees: the same bit for bit */
+   reads the half sides at 5224C with an index that does not exist. 3,000 made-up valid records with the real callees: the same bit for bit */
 /* two boxes, by the axes that can part them (15): the points where they touch, at most max, the direction and how far apart they are (negative) */
 int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2, Vec3 *points, Vec3 *normal, float *depths, int max, int stride)
 {
@@ -391,7 +386,7 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         for (j = 0; j < 3; j++) {
             sign = DOT(&normal->x, r2 + j * 4) > 0.0f ? -1.0f : 1.0f;
             for (i = 0; i < 3; i++)
-                (&onB.x)[i] += B[j] * r2[j * 4 + i] * sign;
+                (&onB.x)[i] += (B[j] * r2[j * 4 + i]) * sign;
         }
         for (i = 0; i < 3; i++)
             (&ua.x)[i] = r1[(code - 7) / 3 * 4 + i];
@@ -478,12 +473,12 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         code1 = 0;
         code2 = 1;
     }
-    c1 = ADD_012(Ra + code1 * 4, &centre.x);
-    c2 = ADD_021(Ra + code2 * 4, &centre.x);
-    m11 = ADD_012(Ra + code1 * 4, Rb + a1 * 4);
-    m12 = ADD_012(Ra + code1 * 4, Rb + a2 * 4);
-    m21 = ADD_021(Ra + code2 * 4, Rb + a1 * 4);
-    m22 = ADD_120(Ra + code2 * 4, Rb + a2 * 4);
+    c1 = DOT(Ra + code1 * 4, &centre.x);
+    c2 = DOT(Ra + code2 * 4, &centre.x);
+    m11 = DOT(Ra + code1 * 4, Rb + a1 * 4);
+    m12 = DOT(Ra + code1 * 4, Rb + a2 * 4);
+    m21 = DOT(Ra + code2 * 4, Rb + a1 * 4);
+    m22 = DOT(Ra + code2 * 4, Rb + a2 * 4);
     {
         float k1 = m11 * Sb[a1];
         float k2 = m21 * Sb[a1];
@@ -528,9 +523,8 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         max = 1;
     if (num <= max) {
         for (j = 0; j < num; j++) {
-            float *out = (float *)points + stride * j;
             for (i = 0; i < 3; i++)
-                out[i] = point[j * 3 + i] + (&pa->x)[i];
+                ((float *)points)[stride * j + i] = point[j * 3 + i] + (&pa->x)[i];
             depths[j] = 0.0f - dep[j];
         }
     } else {
@@ -546,9 +540,8 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         }
         sub_50170(num, ret, max, deepest, picked);
         for (j = 0; j < max; j++) {
-            float *out = (float *)points + stride * j;
             for (i = 0; i < 3; i++)
-                out[i] = point[picked[j] * 3 + i] + (&pa->x)[i];
+                ((float *)points)[stride * j + i] = point[picked[j] * 3 + i] + (&pa->x)[i];
             depths[j] = 0.0f - dep[picked[j]];
         }
         num = max;

@@ -35,7 +35,7 @@ typedef struct Board {
 ASSERT_SIZE(Board, 1004);
 
 extern Board word_7738A0;           /* the board in use */
-extern Board off_545F18[];          /* what it can be, 1, 3 and 4 are used */
+extern Board off_545F18[6];         /* what it can be: 1 nobody has touched (guess), 1, 3 and 4 are used at random */
 extern int   dword_7736E0, dword_7736E4;    /* the square under the cursor */
 extern int   dword_773700, dword_76C0B4;
 extern Player *dword_76C0B0;         /* who uses the board */
@@ -43,7 +43,6 @@ extern float dword_77388C;
 extern int   dword_7736F0[4];       /* pictures of 16 by 16 for the light of a wire; two are made */
 extern int   dword_545F14;          /* texture they are made from */
 
-extern Board unk_546304;            /* the board nobody has touched (guess) */
 extern EmitterDef unk_7737C0, unk_773D80;
 extern ParticleDef unk_773720, unk_773CA0;
 extern char  unk_773D40[];          /* matrix */
@@ -68,7 +67,7 @@ void  sub_363D90(Prop *prop);
 
 void sub_362CC0(void)
 {
-    word_7738A0 = unk_546304;
+    word_7738A0 = off_545F18[1];
     dword_7736E0 = 0;
     dword_7736E4 = 0;
     dword_773700 = 0;
@@ -558,7 +557,9 @@ static __inline float wrapAngle(float a)
 }
 
 /* handler: turn a square and light its wires
-   NONMATCHING: the original keeps middle in ebp and cell on the stack, ours the other way round. Differential test: SAME with seed 77,
+   NONMATCHING: the original keeps middle in ebp and cell on the stack, ours the other way round. Every byte comes out with middle = 1 set in the cases
+   823 and 825 and the last picture stored in three arms (823 with a lit pair, 823 without, any other model); but the original has that store once,
+   behind the join (364494), so the third arm stays out. What names middle once more in the loop is open. Differential test: SAME with seed 77,
    INCOMPLETE with 1 and 5303 (one and two runs at the instruction limit, none different; 91% of the code) */
 void sub_363D90(Prop *prop)
 {

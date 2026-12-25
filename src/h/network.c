@@ -6,7 +6,7 @@
 #include "random.h"
 
 static NetPending *dword_76ADF0;
-static unsigned char byte_541CD8;
+static unsigned char byte_541CD8 = 1;
 extern int  dword_541C60;
 extern int dword_76B0A0, dword_76B0A4, dword_76B0F4, dword_76B0F8, dword_76B100;
 static int dword_76B104;
@@ -56,6 +56,7 @@ int  sub_3535D0(void);
 #include "gamecalls.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 extern int  dword_76B120, dword_76B138;
 
@@ -237,7 +238,7 @@ void sub_3527E0(int count)
 void sub_352850(int value)
 {
     dword_76B130 = value;
-    dword_78AD2C = 12;
+    frontVars.kind = 12;
     if (dword_79094C > 100)
         sub_3629B0();
 }
@@ -680,7 +681,7 @@ void sub_353530(void)
     if (memcmp(old, &dword_79E620, sizeof(dword_79E620))) {
         if (dword_76B130)
             sub_349E0(&dword_79E620);
-        else if (dword_78AD2C == 13)
+        else if (frontVars.kind == 13)
             sub_30B20(&dword_79E620);
     }
 }
@@ -1002,13 +1003,13 @@ static void sub_354240(NetClient *client)
     memcpy(&dword_774040.bots, sub_2D3A30(0), sizeof(dword_774040.bots));
     sub_2D39E0(&dword_774040.bots);
     dword_774040.unk134 = dword_7613D0;
-    dword_78AD58.unk99 = byte_541CD8;
+    frontVars.setup.unk99 = byte_541CD8;
     if (onlineIsLive()) {
-        dword_78AD58.slots[0] = sub_35E670();
-        dword_78AD58.slots[1] = sub_35E690();
-        dword_78AD58.slots[2] = sub_35E660();
+        frontVars.setup.slots[0] = sub_35E670();
+        frontVars.setup.slots[1] = sub_35E690();
+        frontVars.setup.slots[2] = sub_35E660();
     }
-    memcpy(dword_774040.rules, &dword_78AD58, sizeof(dword_774040.rules));
+    memcpy(dword_774040.rules, &frontVars.setup, sizeof(dword_774040.rules));
     dword_774040.talking = 0;
     for (i = 0; i < MAX_CLIENTS; i++)
         if (dword_774180[i].flags & 0x20)
@@ -1234,7 +1235,7 @@ void sub_3550A0(NetClient *client)
         client->unk035 = 0;
         byte_7DE499 = byte_541CD8;
         dword_7DE340.unk99 = byte_541CD8;
-        dword_78AD58.unk99 = byte_541CD8;
+        frontVars.setup.unk99 = byte_541CD8;
         memcpy(dword_774040.rules, &dword_7DE340, sizeof(dword_774040.rules));
         netSendMessage(client, 59, &dword_774040, 320, 1);
     }
@@ -1312,7 +1313,7 @@ void sub_354A00(NetClient *client, unsigned char *p)
                     if (p && p->prop)
                         p->prop->life = 0;
                 }
-                dword_78AD58.unk00++;
+                frontVars.setup.unk00++;
                 if (dword_76B130) {
                     int kind = sub_35E5C0(1 - private);
 
@@ -1404,15 +1405,15 @@ void sub_352BC0(NetClient *client, unsigned char *p, int type)
         }
         dword_76B114 = 1;
         sub_356600(&dword_774040);
-        memcpy(&dword_78AD58, dword_774040.rules, sizeof(GameSetup));
-        dword_78AD4C = sub_64E20(((GameSetup *)dword_774040.rules)->stage);
+        memcpy(&frontVars.setup, dword_774040.rules, sizeof(GameSetup));
+        frontVars.unk2C = sub_64E20(((GameSetup *)dword_774040.rules)->stage);
         dword_7613D0 = dword_774040.unk134;
         if (onlineIsLive())
-            sub_35E6A0(FIELD(char, &dword_78AD58, 0x9C), FIELD(char, &dword_78AD58, 0x9D), FIELD(char, &dword_78AD58, 0x9E));   /* slots[]; with the
+            sub_35E6A0(FIELD(char, &frontVars.setup, 0x9C), FIELD(char, &frontVars.setup, 0x9D), FIELD(char, &frontVars.setup, 0x9E));   /* slots[]; with the
                 field the compiler reads all three in one load, the original does not */
         sub_2BE740(dword_774040.unk0E8);
         sub_2D39E0(&dword_774040.bots);
-        byte_541CD8 = dword_78AD58.unk99;
+        byte_541CD8 = frontVars.setup.unk99;
         for (i = 0; i < MAX_CLIENTS; i++) {
             if ((unsigned short)(dword_774040.talking & (1 << i)))
                 dword_774180[i].flags |= 0x20;
@@ -1422,12 +1423,12 @@ void sub_352BC0(NetClient *client, unsigned char *p, int type)
         for (i = 0; i < 16; i++)
             unk_777240[i].unk108 = -1;
         if (session.unk138 && ((GameSetup *)dword_774040.rules)->unk99 != byte_7DE499) {
-            memcpy(&dword_78AD58, dword_774040.rules, sizeof(GameSetup));
+            memcpy(&frontVars.setup, dword_774040.rules, sizeof(GameSetup));
             sub_2D38C0();
         } else if ((type == 45 || type == 59) && dword_76B1A4 != 15) {
             if (type == 59)
                 dword_76B118 = 1;
-            memcpy(&dword_78AD58, dword_774040.rules, sizeof(GameSetup));
+            memcpy(&frontVars.setup, dword_774040.rules, sizeof(GameSetup));
         } else {
             return;
         }

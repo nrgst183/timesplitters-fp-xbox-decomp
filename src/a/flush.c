@@ -45,7 +45,7 @@ void sub_21060(void);
 void sub_210A0(int state);
 void sub_389B0(void);                   /* empty */
 int  langGet(void);
-void sub_155550(void);
+void loadThreadStop(void);
 
 /* the last step of the pixel shader for the blend in use; an effect may do one or both parts for itself */
 /* NONMATCHING: three registers exchanged (blend, inputs, mask), 24 of 111 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (49% executed, nothing different, instruction limit) */
@@ -480,7 +480,7 @@ void sub_235E0(void)
     int size;
     float far_;
 
-    sub_155550();
+    loadThreadStop();
     sub_55D80(&dword_7E7180);
     sub_56050(0, 0, dword_4E8CF0, dword_4E8CF4);
     far_ = dword_4D1920 + 8355841.0f;

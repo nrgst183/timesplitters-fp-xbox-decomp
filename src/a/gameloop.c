@@ -28,7 +28,7 @@ extern void (*dword_7EB2E4)(void);
 int  sub_1B5300(int count, char **arguments);
 void sub_3D6A0(int first);
 
-void sub_23930(void), sineTableInit(void), memInit(int base, int size), sub_194D0(void), sub_626E0(void), sub_55D20(void), padInit(void);
+void sub_23930(void), sineTableInit(void), memInit(int base, int size), sub_194D0(void), pakInit(void), sub_55D20(void), padInit(void);
 void sub_45630(void), sub_459A0(void), texTableInit(void), sub_F8AA0(void), sub_3535B0(void), sub_1CD110(void), sub_3F6B0(void);
 void playerSlotsInit(void), sub_2D2520(void), propInitHandlers(void), sub_B2C90(void), sub_B3A00(void), sub_249880(void), sub_C3510(void);
 void sub_AE8B0(void), sub_AEA20(void), sub_D9210(void), sub_B2FA0(void), sub_BEE40(void), sub_1B5260(void), sub_1829D0(void), sub_1B6B40(void);
@@ -79,7 +79,7 @@ void sub_3C330(void)
     sub_153240(&unk_7A5900);
     memInit(dword_6B7A24, dword_4C0450);
     sub_194D0();
-    sub_626E0();
+    pakInit();
     sub_55D20();
     padInit();
     sub_45630();

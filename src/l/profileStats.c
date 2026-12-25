@@ -17,6 +17,7 @@
 #include "uicalls.h"
 #include "gamecalls.h"
 #include "matchvars.h"
+#include "frontvars.h"
 
 #define NUM_MEDALS 59
 #define FADE(value) ((unsigned int)(value) & 0xFF)
@@ -86,7 +87,7 @@ void sub_2CC850(Menu *menu, MenuItem *item, Rect *rect)
     int   left = (int)(margins[0] * dword_7BA038 + rect->x0);
     int   right = (int)(rect->x1 - margins[2] * dword_7BA038);
     int   y = (int)(rect->y0 + dword_7BA188);
-    float done = sub_66310(dword_78AD34);
+    float done = sub_66310(frontVars.profile);
     int   line = (int)flt_7E7264;
     unsigned int light = colourScaleAlpha(0x7878787F, menu->alpha);
     unsigned int dim = colourScaleAlpha(0x2828287F, menu->alpha);
@@ -95,12 +96,12 @@ void sub_2CC850(Menu *menu, MenuItem *item, Rect *rect)
     char *text;
     int   x, first, row;      /* first: where the columns begin, then where the star is drawn */
 
-    medals[0][0] = sub_662D0(dword_78AD34, 0);
-    medals[0][1] = sub_662D0(dword_78AD34, 1);
-    medals[0][2] = sub_662D0(dword_78AD34, 2);
-    medals[1][0] = sub_662F0(dword_78AD34, 0);
-    medals[1][1] = sub_662F0(dword_78AD34, 1);
-    medals[1][2] = sub_662F0(dword_78AD34, 2);
+    medals[0][0] = sub_662D0(frontVars.profile, 0);
+    medals[0][1] = sub_662D0(frontVars.profile, 1);
+    medals[0][2] = sub_662D0(frontVars.profile, 2);
+    medals[1][0] = sub_662F0(frontVars.profile, 0);
+    medals[1][1] = sub_662F0(frontVars.profile, 1);
+    medals[1][2] = sub_662F0(frontVars.profile, 2);
     textWidth(sub_3D7B0(982));
     strcpy(title, sub_3D7B0(1027));
     strcat(title, ":");
@@ -135,7 +136,7 @@ void sub_2CC850(Menu *menu, MenuItem *item, Rect *rect)
     first = (int)(textWidth(sub_3D7B0(1027)) + (float)left - (float)iconGetWidth(22));
     iconDraw((float)(first + 3), (float)(row + 5), 22, (unsigned int)(menu->alpha * 64.0f) & 0xFF);
     iconDraw((float)first, (float)(row + 4), 22, light);
-    text = strFormat("%d/%d", sub_66200(dword_78AD34), sub_66160());
+    text = strFormat("%d/%d", sub_66200(frontVars.profile), sub_66160());
     sub_41DC0((float)right - textWidth(text), (float)row, text, light);
 
     row += line;
@@ -144,17 +145,17 @@ void sub_2CC850(Menu *menu, MenuItem *item, Rect *rect)
     first -= 14;
     iconDraw((float)(first + 3), (float)(row + 5), 22, (unsigned int)(menu->alpha * 64.0f) & 0xFF);
     iconDraw((float)first, (float)(row + 4), 22, light);
-    text = strFormat("%d/%d", sub_66210(dword_78AD34), sub_66160());
+    text = strFormat("%d/%d", sub_66210(frontVars.profile), sub_66160());
     sub_41DC0((float)right - textWidth(text), (float)row, text, light);
 
     row += line;
     sub_41DC0((float)right - (dword_7BA038 * 15.0f) - textWidth(sub_3D7B0(1025)), (float)row, sub_3D7B0(1025), light);
-    text = strFormat("%d/%d", sub_66100(dword_78AD34), sub_66150());
+    text = strFormat("%d/%d", sub_66100(frontVars.profile), sub_66150());
     sub_41DC0((float)right - textWidth(text), (float)row, text, light);
 
     row += line;
     sub_41DC0((float)right - (dword_7BA038 * 15.0f) - textWidth(sub_3D7B0(1026)), (float)row, sub_3D7B0(1026), light);
-    text = strFormat("%d/%d", sub_660C0(dword_78AD34), sub_66140());
+    text = strFormat("%d/%d", sub_660C0(frontVars.profile), sub_66140());
     sub_41DC0((float)right - textWidth(text), (float)row, text, light);
 
     row += line;
@@ -354,7 +355,7 @@ static float sub_2CD7D0(Menu *menu, Rect *rect, int draw)
         sub_19D70(1);
     }
     y += (float)step;
-    if (sub_69900(dword_78AD34)->unk000 < 1)
+    if (sub_69900(frontVars.profile)->unk000 < 1)
         first = 1;
     for (i = first; i < 21; i++) {
         textSetFont(21);
@@ -377,7 +378,7 @@ static float sub_2CD7D0(Menu *menu, Rect *rect, int draw)
             WIDEST(unk_523950[i].text);
             x = (int)((float)middle - width * 0.5f);
             if (draw) {
-                if (unk_523950[i].medal >= 0 && sub_69900(dword_78AD34)->totals.medals[unk_523950[i].medal]) {
+                if (unk_523950[i].medal >= 0 && sub_69900(frontVars.profile)->totals.medals[unk_523950[i].medal]) {
                     sub_2BF650(3, x - 32, (int)y, (int)(dword_4C0460 * 16.0f), 16, menu->alpha);
                     sub_19D70(1);
                     sub_42130((float)x, y, unk_523950[i].text, sub_664E0(3, menu->alpha), fade);
@@ -392,7 +393,7 @@ static float sub_2CD7D0(Menu *menu, Rect *rect, int draw)
     right = dword_7BA038 + column;
     for (i = 0; i < 13; i++) {
         if (levelFinished(i, 0, 1, 0)) {
-            TimeCheck *times = sub_69980(dword_78AD34, i);
+            TimeCheck *times = sub_69980(frontVars.profile, i);
             char label[128], value[32];
 
             text = textToUpper(sub_3D7B0(word_4D1AC0[i].nameId));
@@ -427,7 +428,7 @@ void sub_2CDFF0(Menu *menu)
     width = sub_2CD7D0(menu, &rect, 0) * dword_7BA18C + 15.0f;
     sub_75B70(0x200C, sub_3D7B0(866), width, 0, 0);
     menu->unk218 = 8;
-    sub_79D60(sub_69720(dword_78AD34), -1, 0x4604, 2.0f, 0, 0);
+    sub_79D60(sub_69720(frontVars.profile), -1, 0x4604, 2.0f, 0, 0);
     sub_79710(1);
     menu->unk6C = menu->unk68 + 2.0f;
     sub_793E0(1, 50.0f, sub_2CDFD0);
@@ -471,7 +472,7 @@ void sub_2CE250(Menu *menu, MenuItem *item, Rect *rect)
     sub_1A010((int)rect->x0, (int)(rect->y0 + 4.0f), (int)rect->x1, (int)(rect->y1 + 1.0f));
     count = 0;
     for (i = 0; i < NUM_MEDALS; i++) {
-        if (sub_69900(dword_78AD34)->totals.medals[i]) {
+        if (sub_69900(frontVars.profile)->totals.medals[i]) {
             sub_42130((float)x, y, sub_3D7B0(word_513DE8[i]), colour, shadow);
             count++;
             y += (float)step;

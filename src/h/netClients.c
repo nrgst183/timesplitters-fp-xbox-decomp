@@ -8,6 +8,7 @@
 #include "rules.h"
 #include "gamecalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 void debugNull(int);
 void sub_2F940(void);
@@ -213,7 +214,7 @@ void sub_3563C0(NetClient *client)
         client->unk035 = 0;
         byte_7DE499 = sub_352640();
         dword_7DE340.unk99 = sub_352640();
-        dword_78AD58.unk99 = sub_352640();
+        frontVars.setup.unk99 = sub_352640();
         memcpy(dword_774040.rules, &dword_7DE340, sizeof(dword_774040.rules));
         if (U8(&dword_774040, 0x58) == 100)
             netSendMessage(client, 48, g_mapData, 0x8000, 1);
@@ -420,7 +421,7 @@ void sub_3569D0(char *name)
     sub_356020(client, client, dword_76B144);
     dword_774028 = &dword_774180[client];
     dword_774028->numPlayers = dword_76B144;
-    U8(&dword_78AD58, 0) = 0;
+    U8(&frontVars.setup, 0) = 0;
     for (i = 0; i < dword_774028->numPlayers; i++) {
         NetPlayer *player = sub_356130(dword_774028);
         PlayerSettings *settings = sub_69620(i);
@@ -442,7 +443,7 @@ void sub_3569D0(char *name)
             player->player = slot;
             dword_774040.numPlayers++;
         }
-        U8(&dword_78AD58, 0)++;
+        U8(&frontVars.setup, 0)++;
         if (sub_352880()) {
             sub_35E1D0(player->index, sub_35E240(i));
             sub_35E5C0(1);
@@ -512,6 +513,6 @@ void sub_356BB0(char *file, int line, int wait)
     dword_76B150 = 1;
     dword_774028 = 0;
     dword_76B158 = 0;
-    dword_78AD58.stage = 0;
-    dword_78AD58.rules = 0;
+    frontVars.setup.stage = 0;
+    frontVars.setup.rules = 0;
 }

@@ -19,7 +19,7 @@ typedef struct ModeStart { int node; int item; short ammo[2]; } ModeStart;
 
 typedef struct ModeItem { int id; float unk04; int unk08[2]; } ModeItem;         /* 0x04 factor of the health, sub_B9A90 */
 
-/* returned by gameModeGetDef; at least 188 bytes, the real size is unknown. Was Challenge (g/unlocks.c) and GameModeDef (l/botSetup.c). */
+/* returned by gameModeGetDef; 188 bytes: behind the one at 0x512C70 a list of ModeItems begins at once. Was Challenge (g/unlocks.c) and GameModeDef (l/botSetup.c). */
 typedef struct ModeDef {
     short nameId;               /* 0x00 text */
     short unk02;

@@ -10,7 +10,7 @@
 #include "game.h"
 
 
-static int dword_51C3D0;      /* prop and time of the last impact sound */
+static int dword_51C3D0 = -1; /* prop and time of the last impact sound */
 extern int dword_75F5A4;
 
 

@@ -1703,14 +1703,15 @@ static int sub_BE280(Prop *item, Chr *chr)
 #define MAXF(a, b) ((a) > (b) ? (a) : (b))
 #define MINF(a, b) ((a) < (b) ? (a) : (b))
 
-/* a gun that can be left behind? weapon flag 0x10: not this one (guess) */
-static __inline int gunCanDrop(HeldGun *gun)
+/* 80 to 100 of a hundred of the rounds a clip can hold. That this is a function of its own is a guess: the original only shows that the number is read in front of the random draw */
+static __forceinline int nearlyFull(int most)
 {
-    return gun->weapon != -1 && !(sub_12F50(gun->weapon) & 0x10);
+    return (int)((RANDOM() * 0.2f + 0.8f) * most);
 }
 
-/* NONMATCHING: 4 instructions of 771 and registers (item and gun are in each other's) and stack places; constants, calls and field offsets are the same. differential test: INCOMPLETE with
-   seeds 1, 77 and 5303 (359, 356 and 360 runs the same, none different, 7 to 24% executed); on made-up records 282 of 300 runs the same, 18 broken off on both sides (99% executed; evidence, not a verdict).
+/* NONMATCHING: 4 instructions of 771 and registers (item and gun are in each other's) and the order of two stores (0xC2198, 0xC21A0); constants, calls and field offsets are the same. differential test: INCOMPLETE with
+   seeds 1, 77 and 5303 (359, 356 and 360 runs the same, none different, 7 to 24% executed); on made-up records 1,133 of 1,200 runs the same, 67 broken off on both sides at the same places
+   (100% executed); 259 of 273 planted mistakes seen, the 14 others read one by one (evidence, not a verdict).
    A character loses a gun (gun), or a pick-up leaves the one that carried it (gun 0): it falls to a path node, or as a body in story mode */
 void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
 {
@@ -1735,12 +1736,14 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         }
     }
     if (gun) {
-        int ammo, ammo2, rounds, rounds2, most;
+        int ammo, ammo2, rounds, rounds2;
         if (chr->unk094 <= 0 || chr->unk094 >= 70)
             return;
         if (!sub_6BEC0(chr->unk094))
             return;
-        if (!gunCanDrop(gun))
+        if (gun->weapon == -1)
+            return;
+        if (sub_12F50(gun->weapon) & 0x10)      /* weapon flag 0x10: cannot be left behind (guess) */
             return;
         {
             WeaponDef *def = &off_4F9BAC[gun->weapon];
@@ -1760,14 +1763,10 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
             }
             if (dword_79094C == 100)
                 r = sub_6B6E0(chr->unk094, chr->def->unk1A);
-            if (ammo > 0 && ammo < 44 && r) {
-                most = r[0];
-                rounds = (int)((RANDOM() * 0.2f + 0.8f) * most);
-            }
-            if (ammo2 > 0 && ammo2 < 44 && r) {
-                most = r[1];
-                rounds2 = (int)((RANDOM() * 0.2f + 0.8f) * most);
-            }
+            if (ammo > 0 && ammo < 44 && r)
+                rounds = nearlyFull(r[0]);
+            if (ammo2 > 0 && ammo2 < 44 && r)
+                rounds2 = nearlyFull(r[1]);
         } else {
             rounds = sub_1BADD0(chr, chr->unk094);
             rounds2 = sub_1BAE40(chr, chr->unk094);
@@ -1811,7 +1810,8 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         float *m = &owner->obj->mtx[part * 16];
         float world[16], turn[16];
         Vec3 at, centre, vel, spin;
-        float roll, yaw, pitch, s, s2, f, angle;
+        float roll, yaw, pitch;
+        float amount;           /* how far it turns about the axis that comes next: one variable, one word in the original (a guess) */
         int body;
         p->unk0C0 = 0.0f;
         p->heading = 0.0f;
@@ -1841,20 +1841,17 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         vel.x = owner->velocity.x;
         vel.y = owner->velocity.y;
         vel.z = owner->velocity.z;
-        s = mathSign(RANDOM() - 0.5f);
-        f = ((RANDOM() + 1.0f) * 0.5f) * s * 2.75f;
-        spin.x = turn[0] * f;
-        spin.y = turn[1] * f;
-        spin.z = turn[2] * f;
-        s2 = mathSign(RANDOM() - 0.5f);
-        f = ((RANDOM() + 1.0f) * 0.5f) * s2 * 2.75f;
-        spin.x += turn[8] * f;
-        spin.y += turn[9] * f;
-        spin.z += turn[10] * f;
-        angle = owner->heading - owner->prevAngles[1];
-        s = MAXF(MINF(absf(angle), 0.5f), 0.1f);
+        amount = mathSign(RANDOM() - 0.5f) * ((RANDOM() + 1.0f) * 0.5f) * 2.75f;
+        spin.x = turn[0] * amount;
+        spin.y = turn[1] * amount;
+        spin.z = turn[2] * amount;
+        amount = mathSign(RANDOM() - 0.5f) * ((RANDOM() + 1.0f) * 0.5f) * 2.75f;
+        spin.x += turn[8] * amount;
+        spin.y += turn[9] * amount;
+        spin.z += turn[10] * amount;
+        amount = owner->heading - owner->prevAngles[1];
         {
-            double g = mathSign(angle) * s;
+            double g = MAXF(MINF(absf(amount), 0.5f), 0.1f) * mathSign(amount);
             spin.x += turn[4] * g;
             spin.y += turn[5] * g;
             spin.z += turn[6] * g;

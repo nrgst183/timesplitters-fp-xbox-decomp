@@ -21,9 +21,10 @@
 #include "uicalls.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 extern int dword_756E60;
-extern MenuDef off_4E9214[], off_4E9464[], off_5245A8[];
+extern MenuDef off_4E9214[1], off_4E9464[1], off_5245A8[1];
 void sub_37570(void);
 
 extern int dword_752338, dword_74FDFC;
@@ -31,7 +32,7 @@ extern float dword_756EEC, dword_756EF0;
 extern char *dword_797818;
 extern int dword_4E8E90, dword_756EC0, dword_756EC4, dword_75233C, dword_756ED4;
 static int dword_756EB8;                       /* state of the ranking, sub_19ABE0 */
-extern MenuDef off_4E8EA0[], off_524508[], off_4E9224[];
+extern MenuDef off_4E8EA0[1], off_524508[1], off_4E9224[1];
 extern char  byte_752320[];
 extern Xuid dword_74FA70;
 
@@ -92,8 +93,8 @@ void sub_19A0A0(Menu *menu)
 {
     dword_4E8E68 = menu->list->id;
     if (menu->list->id >= 0) {
-        dword_78AD58.mode = dword_4D1F78[menu->list->id].mode;
-        dword_78AD58.rules = menu->list->id;
+        frontVars.setup.mode = dword_4D1F78[menu->list->id].mode;
+        frontVars.setup.rules = menu->list->id;
         dword_7613F0 = 0;
     } else
         dword_7613F0 = 1;
@@ -108,13 +109,13 @@ void sub_19A110(Menu *menu)
 
 void sub_19A280(Menu *menu)
 {
-    dword_78AD58.stage = 48;
+    frontVars.setup.stage = 48;
     sub_79B70(dword_7613E4, off_5238B0);
 }
 
 void sub_19A2A0(Menu *menu)
 {
-    dword_78AD2C = 12;
+    frontVars.kind = 12;
     dword_7BB1E8->flags |= 0x4000;
     sub_2C9F00(menu, 1, sub_19A0A0);
 }

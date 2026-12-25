@@ -887,8 +887,8 @@ void sub_209E80(Prop *prop)
         }
         if (visible) {
             sub_C9B60(dword_75C088[dword_75C090->screen]);
-            dword_4DCC90.flags |= 0xA00;
-            sub_CC170(&dword_4DCC90, dword_4E794C * (1.0f / dword_4E8CEC), propFindByName('RF01' + dword_75C090->screen));
+            dword_4DCB10[2].flags |= 0xA00;
+            sub_CC170(&dword_4DCB10[2], dword_4E794C * (1.0f / dword_4E8CEC), propFindByName('RF01' + dword_75C090->screen));
             sub_C9C00(sub_209E40);
             dword_75C090->screen = (dword_75C090->screen + 1) % 2;
         } else {

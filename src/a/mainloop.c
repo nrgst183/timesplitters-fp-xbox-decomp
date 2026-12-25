@@ -23,7 +23,7 @@ void sub_153B00(void), sub_1538C0(void), sub_17D20(void), sub_17E90(int), sub_23
 
 void heapReset(void), blockFreePools(void), sub_61680(void), sub_670C0(void);
 void sub_1CDAF0(void), sub_1CDD60(void), sub_6ED70(void), memResetLevel(void), sub_3DB70(void), heapInit(void);
-void blockClearPools(void), sub_69EE0(int keep), sub_18D20(void), sub_62720(void), sub_405B0(void), sub_56040(void);
+void blockClearPools(void), sub_69EE0(int keep), sub_18D20(void), pakCloseAll(void), sub_405B0(void), sub_56040(void);
 int sub_35DE70(void);
 void sub_156A80(void), loadScreenBegin(void), sub_356560(void), sub_67280(void), sub_1CDB80(void), sub_1CDC50(void), sub_454F0(void);
 void sub_63390(void), sub_85B80(void), sub_63900(void), loadScreenFinish(void), sub_1CDE30(void), sub_6EC10(void), sub_68610(void);
@@ -100,7 +100,7 @@ void sub_3D440(void)
             sub_69EE0(1);
             sub_18D20();
             sub_3E820(0);
-            sub_62720();
+            pakCloseAll();
             if (dword_7DE340.stage != 103)
                 pakOpen("pak/arcade/l_103.pak", 0, 1);
             if (onlineIsLive())

@@ -13,16 +13,17 @@
 #include "panels.h"
 #include "texture.h"
 #include "draw.h"
+#include "frontvars.h"
 
 
 void  sub_2BECE0(Menu *menu, MenuItem *item, Rect *rect, int texture);
 
-extern MenuDef off_4E9954[], off_4E9974[];
+extern MenuDef off_4E9954[1], off_4E9974[1];
 
 /* system-link and online menus; the original file is front/data/frontNetwork.c */
 #define FILE_NAME "d:/build/game/front/data/frontNetwork.c"
 
-extern MenuDef off_4E9594[], off_4E99C4[];
+extern MenuDef off_4E9594[1], off_4E99C4[1];
 extern int   dword_75AC74;                          /* time the search started, -1 when idle */
 extern int   dword_75AC70;                          /* frames left before giving up */
 extern int   dword_75AE78;                          /* sign-in message already shown */
@@ -49,7 +50,7 @@ void sub_1CB950(void *arg)
 void sub_1CB960(Menu *menu)
 {
     if (sub_353660()) {
-        dword_78AD20 = dword_78AD2C = 13;
+        frontVars.back = frontVars.kind = 13;
         sub_352980();
         frontGoto(menu, 52);
     }
@@ -63,7 +64,7 @@ void sub_1CB990(void *arg)
 void sub_1CB9A0(Menu *menu)
 {
     if (sub_353660()) {
-        dword_78AD20 = dword_78AD2C = 12;
+        frontVars.back = frontVars.kind = 12;
         sub_352980();
         frontGoto(menu, 44);
     }
@@ -72,7 +73,7 @@ void sub_1CB9A0(Menu *menu)
 void sub_1CB9D0(Menu *menu)
 {
     if (sub_353660()) {
-        dword_78AD20 = dword_78AD2C = 11;
+        frontVars.back = frontVars.kind = 11;
         sub_352980();
         frontGoto(menu, 43);
     }
@@ -81,7 +82,7 @@ void sub_1CB9D0(Menu *menu)
 void sub_1CBA00(Menu *menu)
 {
     if (sub_353660()) {
-        dword_78AD20 = dword_78AD2C = 13;
+        frontVars.back = frontVars.kind = 13;
         sub_352980();
         frontGoto(menu, 51);
     }
@@ -211,9 +212,9 @@ void sub_1CBD40(Menu *menu)
 
     frontGoto(menu, 55);
     sub_3529C0(session->id);
-    dword_78AD58.stage = session->stage;
-    dword_78AD58.rules = session->rules;
-    dword_78AD58.mode = *(unsigned char *)&dword_4D1F78[session->rules].mode;
+    frontVars.setup.stage = session->stage;
+    frontVars.setup.rules = session->rules;
+    frontVars.setup.mode = *(unsigned char *)&dword_4D1F78[session->rules].mode;
 }
 
 /* one line of the list of games: the host, the kind of game, how many players, and two pictures */
@@ -331,8 +332,8 @@ void sub_1CC1D0(void)
 
 void sub_1CC2D0(Menu *menu)
 {
-    if (sub_64EA0(dword_78AD58.rules) <= dword_774040.numPlayers) {
-        if (dword_78AD58.stage == 100)
+    if (sub_64EA0(frontVars.setup.rules) <= dword_774040.numPlayers) {
+        if (frontVars.setup.stage == 100)
             frontGoto(menu, 147);
         else
             sub_79B70(dword_7613E4, off_5236DC);
@@ -358,7 +359,7 @@ void sub_1CC380(Menu *menu)
 {
     if (dword_76B1A4)
         return;
-    if (dword_78AD2C == 12)
+    if (frontVars.kind == 12)
         frontGoto(menu, 142);
     else
         frontGoto(menu, 139);
@@ -374,7 +375,7 @@ void sub_1CC3C0(Menu *menu)
     if (sub_35970()) {
         sub_35920();
         frontGoto(menu, 136);
-    } else if (dword_78AD2C == 12)
+    } else if (frontVars.kind == 12)
         frontGoto(menu, 142);
     else
         frontGoto(menu, 141);
@@ -385,7 +386,7 @@ void sub_1CC440(Menu *arg)
     if (onlineIsLive() && !sub_35910()) {
         if (sub_3591C0() && sub_3565B0()) {
             sub_3591D0();
-            if (dword_78AD2C == 12) {
+            if (frontVars.kind == 12) {
                 if (sub_359210() == 2)
                     frontGoto(0, 127);
                 else if (sub_359210() == 3)
@@ -402,7 +403,7 @@ void sub_1CC440(Menu *arg)
             sub_35FD90(arg);
         }
         if (sub_352790() && (!onlineIsLive() || sub_3565B0())) {
-            if (dword_78AD2C == 12)
+            if (frontVars.kind == 12)
                 frontGoto(0, 142);
             else
                 frontGoto(0, 141);

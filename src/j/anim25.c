@@ -13,18 +13,10 @@
 #include "system.h"
 #include "propcalls.h"
 #include "gamecalls.h"
+#include "scenelists.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-/* the texts and effects of one cut-scene */
-typedef struct SceneList {
-    struct Subtitle *texts;     /* 0x00 src/b/cutscene.c */
-    int   numTexts;
-    CutsceneEffect *effects;    /* 0x08 */
-    int   numEffects;
-} SceneList;
-ASSERT_SIZE(SceneList, 16);
 
 extern SceneList dword_51FF00[20];                          /* by sub_257900 */
 extern SceneList dword_520040[24];                          /* by igcs, the scenes that the game draws itself */
@@ -35,7 +27,7 @@ static float flt_75F5B0;                                    /* brightness, 0 or 
 extern Vec3 dword_5201C0, dword_75F5B4;                     /* place and angles of a flag, level 30 */
 extern Vec3 flt_75F5C0;                                     /* place of the tracks at the last call */
 
-void sub_151160(char *text, char *from, char *to);
+void strReplaceTail(char *text, char *from, char *to);
 void sub_1F2560(void);
 void sub_1F6620(void);
 void bgSetRoomFlags(int room, unsigned short flags);
@@ -207,7 +199,7 @@ void sub_257FB0(Cutscene *scene)
         strcpy(name, "igcs_15_tracks_prop.raw");
         break;
     }
-    sub_151160(name, ".raw", ".xbr");
+    strReplaceTail(name, ".raw", ".xbr");
     actor = sub_6F5C0(name);
     if (actor >= 0) {
         Prop *prop = scene->actors[actor].prop;

@@ -43,9 +43,7 @@ static int dword_7388FC[4], dword_7368AC[4];    /* first free and first used one
 static int dword_4DFB1C = 1;                    /* the list of sub_DCA70 is out of date */
 static int dword_73986C, dword_7390E4, dword_7394BC, dword_739A8C;      /* ticks of the last effects of a kind */
 
-void  sub_FF200(Fx *fx);
 void  propFree(Prop *prop);
-void  sub_10E2A0(int handle);
 
 int sub_DC250(int i) { return ((unsigned int)(*(char *)&dword_4DEB28[i].flags & 2)) >> 1; }
 
@@ -145,12 +143,12 @@ void sub_DC2F0(int index, int pool)
     }
     for (i = 0; i < 15; i++) {
         if (p->fx[i]) {
-            sub_FF200(p->fx[i]);
+            fxFree(p->fx[i]);
             p->fx[i] = 0;
         }
     }
     for (i = 0; i < 2; i++)
-        sub_10E2A0(p->unk0E8[i]);
+        emitterRelease(p->unk0E8[i]);
     all = g_projectiles;
     if (next >= 0) {
         all[next].prev = prev;
@@ -797,7 +795,7 @@ extern EmitterDef unk_736BF0, unk_736CC0, unk_737568, unk_737638, unk_737740, un
 extern EmitterDef unk_737B08, unk_737CE8, unk_737E50, unk_737F20, unk_737FF0, unk_738180, unk_738250, unk_7383E0;
 extern EmitterDef unk_738538, unk_738608, unk_7386D8, unk_7387A8, unk_738998, unk_738C50, unk_738D20, unk_738DF0;
 extern EmitterDef unk_738F48, unk_739018, unk_739258, unk_739718;
-extern ParticleDef unk_7357D0, unk_735928, unk_735A80, unk_735B08, unk_735B8C, unk_735C10, unk_735C94, unk_735DE8;
+extern ParticleDef unk_7357D0, unk_735928, unk_735A80, unk_735B08[4], unk_735DE8;
 extern ParticleDef unk_735F40, unk_735FC8, unk_736050, unk_7361A8, unk_736828, unk_736D90, unk_736E18, unk_7374E0;
 extern ParticleDef unk_7378E0, unk_737BD8, unk_737C60, unk_737DB8, unk_7380F8, unk_738320, unk_7384B0, unk_738878;
 extern ParticleDef unk_738910, unk_738A68, unk_738AF0, unk_738BC8, unk_738EC0, unk_739328, unk_7393B0, unk_739438;
@@ -955,26 +953,26 @@ void sub_DD1B0(void)
     sub_1117F0(0.1f, 0.0f, 0.7f, 0.5f, 1.0f, 2.0f);
     sub_111860(0.0f, 6.0f, 0.0f, 7.0f);
     sub_111920(1.0f, 0.0f, 0.0f, 0.0f);
-    particleDefInit(&unk_735B08, (int)&unk_7368C0, 0, 1, 3.0f, 6.0f, 0.045f);
+    particleDefInit(&unk_735B08[0], (int)&unk_7368C0, 0, 1, 3.0f, 6.0f, 0.045f);
     sub_1114D0(1.0f, 1.0f);
     sub_111510(0.1f, 0.0f, 110.0f, 0.95f);
 
     emitterDefCopy(&unk_736A58, &unk_7368C0);
     sub_111980(664);
     sub_111680(0x3232FF00, 0x32329B00, 0x0A0A0A00, 1.0f, 0.0f, 0.0f, 0.0f);
-    particleDefCopy(&unk_735C10, (int)&unk_736A58, &unk_735B08);
+    particleDefCopy(&unk_735B08[2], (int)&unk_736A58, &unk_735B08[0]);
 
     emitterDefCopy(&unk_736B24, &unk_7368C0);
     sub_111980(664);
     sub_111680(0x5A7F4600, 0x55783C00, 0x0A0A0A00, 1.0f, 0.0f, 0.0f, 0.0f);
-    particleDefCopy(&unk_735C94, (int)&unk_736B24, &unk_735B08);
+    particleDefCopy(&unk_735B08[3], (int)&unk_736B24, &unk_735B08[0]);
 
     emitterDefInit(&unk_73698C, 0, 1, 1, 1.0f, 806, 0, 1.0f);
     sub_111680(0x9B9B9B00, 0x46464600, 0x14141400, 0.2f, 0.0f, 0.0f, 0.0f);
     sub_1117F0(0.1f, 0.0f, 0.3f, 0.0f, 1.0f, 0.3f);
     sub_111860(0.0f, 6.0f, 0.0f, 7.0f);
     sub_111920(1.0f, 0.0f, -0.4f, 0.05f);
-    particleDefInit(&unk_735B8C, (int)&unk_73698C, 0, 1, 0.5f, 0.2f, 0.025f);
+    particleDefInit(&unk_735B08[1], (int)&unk_73698C, 0, 1, 0.5f, 0.2f, 0.025f);
     sub_1114D0(1.0f, 1.0f);
     sub_111510(0.1f, 0.0f, 110.0f, 0.95f);
 
@@ -1446,7 +1444,7 @@ void  sub_36C760(Vec3 *from, Vec3 *to);
 void  sub_DCEF0(Projectile *p, PropHits *hits);
 int   sub_DD170(void);
 int   sub_186480(Vec3 *pos, float square);
-void  sub_B9220(Damage *hit, int *from);
+void  shotDefFromShooter(Damage *hit, int *from);
 void  sub_BD0F0(Damage *hit);
 extern int dword_739A90, dword_79094C;
 extern ParticleDef unk_7397E8, unk_7374E0, unk_735FC8;
@@ -2821,7 +2819,7 @@ void sub_F5920(Projectile *p)
                     chr->unk08C = 0;
                     if (chr->index >= g_numPlayers) {
                         sub_B91F0(&damage);
-                        sub_B9220(&damage, (int *)p);
+                        shotDefFromShooter(&damage, (int *)p);
                         sub_160020(chr->prop, 0, &damage);
                     }
                 }
@@ -2842,7 +2840,7 @@ void sub_F5920(Projectile *p)
             dir.z = inv * FIELD(Vec3, p, 0x64).z;
         }
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.position = &at;
         damage.unk2C = &normal;
         damage.target = hit;
@@ -3135,7 +3133,7 @@ void sub_F61E0(Projectile *p)
         sub_E9FE0(p, p->type, hit, &at, &normal, &away, p->unk108);
         sub_E94E0(p, hit->kind, &at, 6.0f);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.position = &at;
         damage.target = hit;
         damage.unk2C = &normal;
@@ -3316,7 +3314,7 @@ static void sub_F5D30(Projectile *p)
         if (p->type == 47 && p->unk100 == 1 && p->target && p->target->prop && p->target->prop->player && p->target->prop->player->controller >= 0)
             overlayAddFlash(p->target->prop->player->controller, &FIELD(Vec3, p, 0x1A0), &normal);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.position = &FIELD(Vec3, p, 0x1A0);
         damage.unk2C = &normal;
@@ -3413,7 +3411,7 @@ void sub_F6600(Projectile *p)
         z = at.z - p->unk01C.z;
         p->unk0F4 += z * z + y * y + x * x;
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.position = &at;
         damage.target = hit;
         damage.unk2C = &normal;
@@ -3733,7 +3731,7 @@ void sub_ECB90(Projectile *p)
         if (ray.material >= 0 && !(ray.materialFlags & 0x1000000))
             sub_114AF0(p->type, 0, p->room, hit, &at, &normal);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.position = &p->unk01C;
         damage.unk2C = &normal;
@@ -4048,8 +4046,10 @@ static void sub_E81B0(Projectile *p)
 }
 
 /* the ring spreads for a quarter of a second */
-/* NONMATCHING: 11 instructions: x of the side is loaded later than y and z, and which factor of the products with the sine; difftest INCOMPLETE
-   (seeds 1, 77, 5303: 247, 254 and 241 runs the same, none different, 98% executed, limits hit) */
+/* NONMATCHING: 9 instructions: x of the side is loaded later than y and z (0xE84CD), and which factor of the product of UP->x and the sine (0xE8556).
+   The 32.0f as statements of their own are a guess: written into the lines of the cosine and the sine they turn UP->y as well (0xE856B).
+   Differential test with seeds 1, 77, 5303: INCOMPLETE (247, 254 and 241 runs the same, none different, 98% executed, limits hit);
+   on made-up valid records 600 runs the same, all of the code (evidence, not a verdict) */
 void sub_E8490(Projectile *p)
 {
     int i;
@@ -4065,8 +4065,10 @@ void sub_E8490(Projectile *p)
             from.x = part->pos.x;
             from.y = part->pos.y;
             from.z = part->pos.z;
-            cosine = COSINE(part->angle) * 32.0f;
-            sine = SINE(part->angle) * 32.0f;
+            cosine = COSINE(part->angle);
+            sine = SINE(part->angle);
+            cosine *= 32.0f;
+            sine *= 32.0f;
             v.x = SIDE->x * cosine;
             v.y = SIDE->y * cosine;
             v.z = SIDE->z * cosine;
@@ -4240,7 +4242,7 @@ static void sub_E1EB0(Projectile *p)
     if (p->type == 49) {
         for (i = 0; i < 8; i++) {
             if (p->fx[i]) {
-                sub_FF200(p->fx[i]);
+                fxFree(p->fx[i]);
                 p->fx[i] = 0;
             }
         }
@@ -4336,7 +4338,7 @@ void sub_F4A50(Projectile *p)
         sub_E94E0(p, hit->kind, &at, 6.0f);
         sub_B91F0(&damage);
         if (!through) {
-            sub_B9220(&damage, (int *)p);
+            shotDefFromShooter(&damage, (int *)p);
             damage.target = hit;
             damage.position = &at;
             damage.unk2C = &normal;
@@ -4507,7 +4509,7 @@ void sub_F51F0(Projectile *p)
             sub_E94E0(p, hit->kind, &at, 6.0f);
             if (hit->kind != 2) {
                 sub_B91F0(&damage);
-                sub_B9220(&damage, (int *)p);
+                shotDefFromShooter(&damage, (int *)p);
                 damage.target = hit;
                 damage.position = &at;
                 damage.unk2C = &normal;
@@ -4918,7 +4920,7 @@ void sub_F2B80(Projectile *p)
         sub_26C9A0(p, (int)hit);
 }
 
-void  sub_10E1D0(Emitter **handle);
+void  emitterHandleRelease(Emitter **handle);
 
 /* a slow ball: hits what it flies into, and any player it comes within half a metre of (a guess) */
 void sub_ED7C0(Projectile *p)
@@ -4958,8 +4960,8 @@ void sub_ED7C0(Projectile *p)
         hit = 0;
     }
     if (p->time > 3.0f) {
-        emitterDisable((Emitter *)p->unk0E8[0]);
-        sub_10E1D0((Emitter **)&p->unk0E8[0]);
+        emitterDisable(p->unk0E8[0]);
+        emitterHandleRelease(&p->unk0E8[0]);
         sub_DC550(p);
         return;
     }
@@ -4974,7 +4976,7 @@ void sub_ED7C0(Projectile *p)
         if (kind == 8)
             sub_DC5D0(p);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.position = &at;
         damage.unk2C = &normal;
@@ -4987,8 +4989,8 @@ void sub_ED7C0(Projectile *p)
         damage.type = 36;
         damage.amount = 0.8f;
         sub_BD0F0(&damage);
-        emitterDisable((Emitter *)p->unk0E8[0]);
-        sub_10E1D0((Emitter **)&p->unk0E8[0]);
+        emitterDisable(p->unk0E8[0]);
+        emitterHandleRelease(&p->unk0E8[0]);
         sub_DC550(p);
     } else {
         p->unk01C.x += step.x;
@@ -5001,7 +5003,7 @@ void sub_ED7C0(Projectile *p)
         p->pos.y += p->unk07C.y * speed;
         p->pos.z += p->unk07C.z * speed;
         p->unk0F4 += speed * speed;
-        emitterSetPos((Emitter *)p->unk0E8[0], &p->muzzle);
+        emitterSetPos(p->unk0E8[0], &p->muzzle);
     }
 }
 
@@ -5066,7 +5068,7 @@ void sub_EBB00(Projectile *p)
         if ((p->unk108 && !(syncRand() & 3)) || (!p->unk108 && !(syncRand() % 20)))
             sub_E9FE0(p, p->type, p->unk0A0, &p->unk1A0, &normal, &normal, p->unk108);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = p->unk0A0;
         damage.position = &p->unk1A0;
         damage.unk2C = &normal;
@@ -5083,7 +5085,7 @@ void sub_EBB00(Projectile *p)
             other.y = 0.0f - normal.y;
             other.z = 0.0f - normal.z;
             sub_B91F0(&damage);
-            sub_B9220(&damage, (int *)p);
+            shotDefFromShooter(&damage, (int *)p);
             damage.target = p->unk10C;
             damage.unk24 = 19;
             damage.position = &p->unk01C;
@@ -5166,7 +5168,7 @@ void sub_EC120(Projectile *p)
         if ((p->unk108 && !(syncRand() & 3)) || (!p->unk108 && !(syncRand() % 20)))
             sub_E9FE0(p, p->type, p->unk0A0, &p->unk1A0, &normal, &normal, p->unk108);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = p->unk0A0;
         damage.position = &p->unk1A0;
         damage.unk2C = &normal;
@@ -5183,7 +5185,7 @@ void sub_EC120(Projectile *p)
             other.y = 0.0f - normal.y;
             other.z = 0.0f - normal.z;
             sub_B91F0(&damage);
-            sub_B9220(&damage, (int *)p);
+            shotDefFromShooter(&damage, (int *)p);
             damage.target = p->unk10C;
             damage.unk24 = 19;
             damage.position = &p->unk01C;
@@ -5392,7 +5394,7 @@ void sub_EAD10(Projectile *p)
                     Damage first;
 
                     sub_B91F0(&first);
-                    sub_B9220(&first, (int *)p);
+                    shotDefFromShooter(&first, (int *)p);
                     first.target = hit;
                     first.position = &p->unk01C;
                     first.unk2C = &normal;
@@ -5478,7 +5480,7 @@ void sub_EAD10(Projectile *p)
             p->prop->pos.z = p->unk01C.z;
             sub_E94E0(p, hit->kind, &at, 6.0f);
             sub_B91F0(&damage);
-            sub_B9220(&damage, (int *)p);
+            shotDefFromShooter(&damage, (int *)p);
             damage.target = hit;
             damage.position = &p->unk01C;
             damage.unk2C = &normal;
@@ -5701,7 +5703,6 @@ Fx   *sub_102880(Fx **handle, int flags, Vec3 *pos, int playerMask);
 void  sub_12B9D0(Fx *fx, float length, int kind, int colour);
 void  sub_12BDC0(Fx *fx, Vec3 *from, Vec3 *to, Vec3 *ahead, float light, Vec3 *side, Vec3 *up);
 void  sub_1FD570(int room, Vec3 *pos, Vec3 *normal);
-int   sub_3533F0(void);
 
 #define STREAK_COLOUR(c) (((((c)[2] & 0xFF) << 8 | ((c)[1] & 0xFF)) << 8) | ((c)[0] & 0xFF))
 
@@ -5763,7 +5764,7 @@ void sub_E3B00(Projectile *p)
     up.x = side.y * dir->z - side.z * dir->y;
     up.y = side.z * dir->x - side.x * dir->z;
     up.z = dir->y * side.x - side.y * dir->x;
-    if (sub_1CDAE0() <= 2 && !sub_3533F0()) {
+    if (sub_1CDAE0() <= 2 && !netIsActive()) {
         atEnd = 2;
         if (p->unk100 == 1) {
             along = 3;
@@ -5888,7 +5889,7 @@ void sub_E4800(Projectile *p)
         if (!(syncRand() & 15))
             sub_100AA0(0, 54, FAR_AWAY, &p->unk01C, &normal, 0.0f);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = p->unk0A0;
         damage.position = &pos;
         damage.unk2C = &normal;
@@ -6042,7 +6043,7 @@ done:
                         Damage damage;
 
                         sub_B91F0(&damage);
-                        sub_B9220(&damage, (int *)p);
+                        shotDefFromShooter(&damage, (int *)p);
                         sub_160020(hit, 0, &damage);
                     }
                 } else {
@@ -6557,7 +6558,7 @@ void sub_F08D0(Projectile *p)
             sub_114AF0(p->type, 0, p->room, hit, &at, &normal);
         sub_E94E0(p, hit->kind, &at, 6.0f);
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.position = &p->unk01C;
         damage.unk2C = &normal;
@@ -6690,7 +6691,7 @@ static int sub_E3170(Projectile *p, Prop *hit, Vec3 *pos, Vec3 *normal)
         Damage damage;
 
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.amount = 0.0f;
         damage.position = pos;
@@ -6770,7 +6771,7 @@ void sub_F1A90(Projectile *p)
             return;
         }
         sub_B91F0(&damage);
-        sub_B9220(&damage, (int *)p);
+        shotDefFromShooter(&damage, (int *)p);
         damage.target = hit;
         damage.position = &p->unk01C;
         damage.unk2C = &normal;
@@ -7373,8 +7374,6 @@ void sub_E6B30(Projectile *p)
     }
 }
 
-}
-
 /* blood where a shot hits (as in sub_E9FE0): away from the shot, and when nothing is there, down on to the floor */
 void sub_E8B30(Prop *prop, Vec3 *pos, Vec3 *normal, Vec3 *dir, int type, int room)
 {
@@ -7400,4 +7399,6 @@ void sub_E8B30(Prop *prop, Vec3 *pos, Vec3 *normal, Vec3 *dir, int type, int roo
             sub_345C60(pos, &v, room, 1.0f, 2);
         }
     }
+}
+
 }

@@ -22,7 +22,7 @@ extern AnimEntry dword_47E758[20], dword_47E938[41], dword_47ED10[4], dword_47ED
     dword_48F240[21], dword_48F438[16], dword_48F5B8[16], dword_48F738[16], dword_48F8B8[1], dword_48F8D0[110],
     dword_490320[35];
 
-int  sub_62260(char *name);
+int  pakFind(char *name);
 
 /* load the animations of a group, from its table */
 void sub_1C93D0(void) { sub_5B980("anim/data/ts3/", dword_480198, 15); }
@@ -174,210 +174,210 @@ void sub_1C97F0(void)
 /* the animations of every archive that is loaded */
 void sub_1CA2F0(void)
 {
-    if (sub_62260("pak/anim/gun/minigun.pak") != -1)
+    if (pakFind("pak/anim/gun/minigun.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47E758, 20);
-    if (sub_62260("pak/stream/lv14/anim/lv14.pak") != -1)
+    if (pakFind("pak/stream/lv14/anim/lv14.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47E938, 41);
-    if (sub_62260("pak/stream/lv75/anim/lv75.pak") != -1)
+    if (pakFind("pak/stream/lv75/anim/lv75.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47ED10, 4);
-    if (sub_62260("pak/anim/gun/fshotgun.pak") != -1)
+    if (pakFind("pak/anim/gun/fshotgun.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47ED70, 18);
-    if (sub_62260("pak/anim/anim_z.pak") != -1)
+    if (pakFind("pak/anim/anim_z.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47EF20, 21);
-    if (sub_62260("pak/anim/gun/baseball.pak") != -1)
+    if (pakFind("pak/anim/gun/baseball.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47F118, 18);
-    if (sub_62260("pak/anim/anim_ts.pak") != -1)
+    if (pakFind("pak/anim/anim_ts.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47F2C8, 23);
-    if (sub_62260("pak/anim/gun/mines.pak") != -1)
+    if (pakFind("pak/anim/gun/mines.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47F4F0, 34);
-    if (sub_62260("pak/anim/gun/assaultr.pak") != -1)
+    if (pakFind("pak/anim/gun/assaultr.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47F820, 24);
-    if (sub_62260("pak/anim/gun/assaults.pak") != -1)
+    if (pakFind("pak/anim/gun/assaults.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47FA60, 20);
-    if (sub_62260("pak/anim/gun/plasma.pak") != -1)
+    if (pakFind("pak/anim/gun/plasma.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47FC40, 18);
-    if (sub_62260("pak/anim/animcar.pak") != -1)
+    if (pakFind("pak/anim/animcar.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_47FDF0, 27);
-    if (sub_62260("pak/anim/anim_mg.pak") != -1)
+    if (pakFind("pak/anim/anim_mg.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480078, 2);
-    if (sub_62260("pak/stream/lv56/anim/lv56.pak") != -1)
+    if (pakFind("pak/stream/lv56/anim/lv56.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4800A8, 10);
-    if (sub_62260("pak/stream/lv5/anim/lv5_1.pak") != -1)
+    if (pakFind("pak/stream/lv5/anim/lv5_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480198, 15);
-    if (sub_62260("pak/stream/lv5/anim/lv5_2.pak") != -1)
+    if (pakFind("pak/stream/lv5/anim/lv5_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480300, 15);
-    if (sub_62260("pak/stream/lv74/anim/lv74.pak") != -1)
+    if (pakFind("pak/stream/lv74/anim/lv74.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480468, 1);
-    if (sub_62260("pak/stream/lv5/anim/lv5_3.pak") != -1)
+    if (pakFind("pak/stream/lv5/anim/lv5_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480480, 10);
-    if (sub_62260("pak/stream/lv5/anim/lv5_4.pak") != -1)
+    if (pakFind("pak/stream/lv5/anim/lv5_4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480570, 5);
-    if (sub_62260("pak/stream/lv18/anim/lv18_1.pak") != -1)
+    if (pakFind("pak/stream/lv18/anim/lv18_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4805E8, 51);
-    if (sub_62260("pak/anim/gun/electro.pak") != -1)
+    if (pakFind("pak/anim/gun/electro.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480AB0, 18);
-    if (sub_62260("pak/stream/lv22/anim/lv22.pak") != -1)
+    if (pakFind("pak/stream/lv22/anim/lv22.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_480C60, 73);
-    if (sub_62260("pak/stream/lv18/anim/lv18_2.pak") != -1)
+    if (pakFind("pak/stream/lv18/anim/lv18_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481338, 34);
-    if (sub_62260("pak/stream/lv18/anim/lv18_3.pak") != -1)
+    if (pakFind("pak/stream/lv18/anim/lv18_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481668, 19);
-    if (sub_62260("pak/anim/gun/flare.pak") != -1)
+    if (pakFind("pak/anim/gun/flare.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481830, 45);
-    if (sub_62260("pak/anim/gun/frocketl.pak") != -1)
+    if (pakFind("pak/anim/gun/frocketl.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481C68, 26);
-    if (sub_62260("pak/stream/lv46/anim/lv46.pak") != -1)
+    if (pakFind("pak/stream/lv46/anim/lv46.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481ED8, 3);
-    if (sub_62260("pak/stream/lv64/anim/lv64.pak") != -1)
+    if (pakFind("pak/stream/lv64/anim/lv64.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_481F20, 19);
-    if (sub_62260("pak/anim/ts2_amb.pak") != -1)
+    if (pakFind("pak/anim/ts2_amb.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4820E8, 25);
-    if (sub_62260("pak/stream/lv22/anim/lv22_1.pak") != -1)
+    if (pakFind("pak/stream/lv22/anim/lv22_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_482340, 30);
-    if (sub_62260("pak/stream/lv6/anim/lv6.pak") != -1)
+    if (pakFind("pak/stream/lv6/anim/lv6.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_482610, 70);
-    if (sub_62260("pak/stream/lv22/anim/lv22_2.pak") != -1)
+    if (pakFind("pak/stream/lv22/anim/lv22_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_482CA0, 17);
-    if (sub_62260("pak/stream/lv9/anim/lv9.pak") != -1)
+    if (pakFind("pak/stream/lv9/anim/lv9.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_482E38, 63);
-    if (sub_62260("pak/stream/lv22/anim/lv22_3.pak") != -1)
+    if (pakFind("pak/stream/lv22/anim/lv22_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_483420, 28);
-    if (sub_62260("pak/anim/gun/magnum.pak") != -1)
+    if (pakFind("pak/anim/gun/magnum.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4836C0, 22);
-    if (sub_62260("pak/anim/gun/rifle.pak") != -1)
+    if (pakFind("pak/anim/gun/rifle.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4838D0, 22);
-    if (sub_62260("pak/stream/lv18/anim/lv18.pak") != -1)
+    if (pakFind("pak/stream/lv18/anim/lv18.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_483AE0, 19);
-    if (sub_62260("pak/anim/anim.pak") != -1)
+    if (pakFind("pak/anim/anim.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_483CA8, 76);
-    if (sub_62260("pak/stream/lv63/anim/lv63.pak") != -1)
+    if (pakFind("pak/stream/lv63/anim/lv63.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4843C8, 3);
-    if (sub_62260("pak/stream/lv11/anim/lv11.pak") != -1)
+    if (pakFind("pak/stream/lv11/anim/lv11.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_484410, 33);
-    if (sub_62260("pak/anim/gun/brick.pak") != -1)
+    if (pakFind("pak/anim/gun/brick.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_484728, 18);
-    if (sub_62260("pak/anim/anim_prt.pak") != -1)
+    if (pakFind("pak/anim/anim_prt.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4848D8, 70);
-    if (sub_62260("pak/stream/lv81/anim/lv81.pak") != -1)
+    if (pakFind("pak/stream/lv81/anim/lv81.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_484F68, 20);
-    if (sub_62260("pak/anim/gun/luger.pak") != -1)
+    if (pakFind("pak/anim/gun/luger.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_485148, 51);
-    if (sub_62260("pak/anim/gun/fpistol.pak") != -1)
+    if (pakFind("pak/anim/gun/fpistol.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_485610, 45);
-    if (sub_62260("pak/anim/gun/sbp500.pak") != -1)
+    if (pakFind("pak/anim/gun/sbp500.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_485A48, 18);
-    if (sub_62260("pak/anim/feanims.pak") != -1)
+    if (pakFind("pak/anim/feanims.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_485BF8, 363);
-    if (sub_62260("pak/stream/lv69/anim/lv69.pak") != -1)
+    if (pakFind("pak/stream/lv69/anim/lv69.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_487E00, 10);
-    if (sub_62260("pak/anim/gun/machinep.pak") != -1)
+    if (pakFind("pak/anim/gun/machinep.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_487EF0, 55);
-    if (sub_62260("pak/anim/arc_b.pak") != -1)
+    if (pakFind("pak/anim/arc_b.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_488418, 45);
-    if (sub_62260("pak/stream/lv17/anim/lv17.pak") != -1)
+    if (pakFind("pak/stream/lv17/anim/lv17.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_488850, 42);
-    if (sub_62260("pak/stream/lv11/anim/lv11_1.pak") != -1)
+    if (pakFind("pak/stream/lv11/anim/lv11_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_488C40, 37);
-    if (sub_62260("pak/anim/animts3.pak") != -1)
+    if (pakFind("pak/anim/animts3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_488FB8, 109);
-    if (sub_62260("pak/stream/lv11/anim/lv11_2.pak") != -1)
+    if (pakFind("pak/stream/lv11/anim/lv11_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_4899F0, 5);
-    if (sub_62260("pak/stream/lv26/anim/lv26.pak") != -1)
+    if (pakFind("pak/stream/lv26/anim/lv26.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_489A68, 63);
-    if (sub_62260("pak/stream/lv11/anim/lv11_3.pak") != -1)
+    if (pakFind("pak/stream/lv11/anim/lv11_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A050, 23);
-    if (sub_62260("pak/stream/lv11/anim/lv11_4.pak") != -1)
+    if (pakFind("pak/stream/lv11/anim/lv11_4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A278, 6);
-    if (sub_62260("pak/anim/gun/harpoon.pak") != -1)
+    if (pakFind("pak/anim/gun/harpoon.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A308, 16);
-    if (sub_62260("pak/anim/gun/fsniper.pak") != -1)
+    if (pakFind("pak/anim/gun/fsniper.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A488, 20);
-    if (sub_62260("pak/anim/gun/rocketl.pak") != -1)
+    if (pakFind("pak/anim/gun/rocketl.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A668, 18);
-    if (sub_62260("pak/stream/lv71/anim/lv71.pak") != -1)
+    if (pakFind("pak/stream/lv71/anim/lv71.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A818, 1);
-    if (sub_62260("pak/anim/gun/doublesg.pak") != -1)
+    if (pakFind("pak/anim/gun/doublesg.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A830, 18);
-    if (sub_62260("pak/anim/bpose.pak") != -1)
+    if (pakFind("pak/anim/bpose.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A9E0, 1);
-    if (sub_62260("pak/stream/lv1/anim/lv1.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48A9F8, 58);
-    if (sub_62260("pak/stream/lv4/anim/lv4.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48AF68, 20);
-    if (sub_62260("pak/stream/lv80/anim/lv80.pak") != -1)
+    if (pakFind("pak/stream/lv80/anim/lv80.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48B148, 11);
-    if (sub_62260("pak/anim/anim_cov.pak") != -1)
+    if (pakFind("pak/anim/anim_cov.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48B250, 102);
-    if (sub_62260("pak/stream/lv14/anim/lv14_1.pak") != -1)
+    if (pakFind("pak/stream/lv14/anim/lv14_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48BBE0, 11);
-    if (sub_62260("pak/stream/lv1/anim/lv1_1.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48BCE8, 7);
-    if (sub_62260("pak/stream/lv14/anim/lv14_2.pak") != -1)
+    if (pakFind("pak/stream/lv14/anim/lv14_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48BD90, 13);
-    if (sub_62260("pak/stream/lv1/anim/lv1_2.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48BEC8, 30);
-    if (sub_62260("pak/stream/lv14/anim/lv14_3.pak") != -1)
+    if (pakFind("pak/stream/lv14/anim/lv14_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C198, 1);
-    if (sub_62260("pak/stream/lv1/anim/lv1_3.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C1B0, 16);
-    if (sub_62260("pak/stream/lv77/anim/lv77.pak") != -1)
+    if (pakFind("pak/stream/lv77/anim/lv77.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C330, 2);
-    if (sub_62260("pak/stream/lv1/anim/lv1_4.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C360, 7);
-    if (sub_62260("pak/anim/gun/charger.pak") != -1)
+    if (pakFind("pak/anim/gun/charger.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C408, 20);
-    if (sub_62260("pak/stream/lv1/anim/lv1_5.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_5.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C5E8, 14);
-    if (sub_62260("pak/stream/lv1/anim/lv1_6.pak") != -1)
+    if (pakFind("pak/stream/lv1/anim/lv1_6.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C738, 18);
-    if (sub_62260("pak/anim/gun/uplink.pak") != -1)
+    if (pakFind("pak/anim/gun/uplink.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48C8E8, 44);
-    if (sub_62260("pak/stream/lv61/anim/lv61.pak") != -1)
+    if (pakFind("pak/stream/lv61/anim/lv61.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48CD08, 1);
-    if (sub_62260("pak/stream/lv4/anim/lv4_1.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48CD20, 27);
-    if (sub_62260("pak/anim/animgren.pak") != -1)
+    if (pakFind("pak/anim/animgren.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48CFA8, 10);
-    if (sub_62260("pak/stream/lv4/anim/lv4_2.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48D098, 15);
-    if (sub_62260("pak/stream/lv4/anim/lv4_3.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48D200, 39);
-    if (sub_62260("pak/stream/lv17/anim/lv17_1.pak") != -1)
+    if (pakFind("pak/stream/lv17/anim/lv17_1.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48D5A8, 30);
-    if (sub_62260("pak/stream/lv4/anim/lv4_4.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48D878, 10);
-    if (sub_62260("pak/stream/lv17/anim/lv17_2.pak") != -1)
+    if (pakFind("pak/stream/lv17/anim/lv17_2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48D968, 20);
-    if (sub_62260("pak/stream/lv4/anim/lv4_5.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_5.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48DB48, 24);
-    if (sub_62260("pak/stream/lv17/anim/lv17_3.pak") != -1)
+    if (pakFind("pak/stream/lv17/anim/lv17_3.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48DD88, 17);
-    if (sub_62260("pak/anim/gun/ghost.pak") != -1)
+    if (pakFind("pak/anim/gun/ghost.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48DF20, 18);
-    if (sub_62260("pak/stream/lv4/anim/lv4_6.pak") != -1)
+    if (pakFind("pak/stream/lv4/anim/lv4_6.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48E0D0, 19);
-    if (sub_62260("pak/stream/lv17/anim/lv17_4.pak") != -1)
+    if (pakFind("pak/stream/lv17/anim/lv17_4.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48E298, 38);
-    if (sub_62260("pak/anim/gun/pistol9.pak") != -1)
+    if (pakFind("pak/anim/gun/pistol9.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48E628, 51);
-    if (sub_62260("pak/stream/lv76/anim/lv76.pak") != -1)
+    if (pakFind("pak/stream/lv76/anim/lv76.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48EAF0, 2);
-    if (sub_62260("pak/anim/gun/flame.pak") != -1)
+    if (pakFind("pak/anim/gun/flame.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48EB20, 18);
-    if (sub_62260("pak/anim/gun/nemosmg.pak") != -1)
+    if (pakFind("pak/anim/gun/nemosmg.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48ECD0, 58);
-    if (sub_62260("pak/anim/animrb.pak") != -1)
+    if (pakFind("pak/anim/animrb.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F240, 21);
-    if (sub_62260("pak/anim/gun/dartgun.pak") != -1)
+    if (pakFind("pak/anim/gun/dartgun.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F438, 16);
-    if (sub_62260("pak/anim/gun/tnt.pak") != -1)
+    if (pakFind("pak/anim/gun/tnt.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F5B8, 16);
-    if (sub_62260("pak/anim/gun/grenade.pak") != -1)
+    if (pakFind("pak/anim/gun/grenade.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F738, 16);
-    if (sub_62260("pak/stream/lv60/anim/lv60.pak") != -1)
+    if (pakFind("pak/stream/lv60/anim/lv60.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F8B8, 1);
-    if (sub_62260("pak/stream/lv2/anim/lv2.pak") != -1)
+    if (pakFind("pak/stream/lv2/anim/lv2.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_48F8D0, 110);
-    if (sub_62260("pak/stream/lv5/anim/lv5.pak") != -1)
+    if (pakFind("pak/stream/lv5/anim/lv5.pak") != -1)
         sub_5B980("anim/data/ts3/", dword_490320, 35);
 }

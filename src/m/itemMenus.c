@@ -32,7 +32,7 @@ extern MenuGroup unk_52DD80[6];
 extern MenuGroup dword_52DAC0[8];       /* of tiles, for a story map */
 extern MenuGroup dword_52DB20[3];       /* for a multiplayer map */
 extern int unk_52DDF0[];
-extern MenuDef unk_52DE1C[];
+extern MenuDef unk_52DE1C[1];
 extern int       dword_52DA70[];
 /* 24 bytes for each ItemDef.category */
 

@@ -22,12 +22,12 @@
 #include "spawn.h"
 #include "mapview.h"
 #include "gamecalls.h"
+#include "weather.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define ROOM(count, size) memAlloc(((count) * (size) + 15) & ~15, 1)
 
 int  sub_33EC30(SavedObject *object);
-extern int dword_524F64[][7][7];
 int sub_2F7920(int item), sub_2F7940(int item), sub_2F7790(int item);
 int sub_31DAB0(int i), sub_31BA70(int i), sub_33E6C0(int i);
 int sub_33DD80(int variant, int item);
@@ -79,7 +79,7 @@ static void sub_23F320(SavedWeapons *weapons)
 /* the weapons of one of the sets */
 static void sub_23F350(int n)
 {
-    WeaponSet *set = &unk_53E41C[n];
+    WeaponSet *set = &WEAPON_SETS[n];
     int i;
 
     for (i = 0; i < set->count; i++) {
@@ -482,7 +482,7 @@ void sub_240590(LevelSetup *setup)
                         break;
                     case 44: case 45: case 46: case 47: case 48: case 49:
                     case 72: case 73: case 74: case 75: case 76:
-                        if (dword_524F64[item->type][dword_784020][0] != -1)
+                        if (word_524F58[item->type].variant[dword_784020].unk00 != -1)
                             setup->numProps++;
                         break;
                     case 50: case 51: case 52: case 53: case 54: case 55:
@@ -517,7 +517,7 @@ void sub_240590(LevelSetup *setup)
         data += chunk->size;
     }
     if (setup->numWeather > 0)
-        setup->weather = ROOM(setup->numWeather, 40);
+        setup->weather = ROOM(setup->numWeather, sizeof(WeatherDef));
     if (setup->numProps > 0)
         setup->props = ROOM(setup->numProps, 96);
     if (setup->numUnkAC > 0)
@@ -621,7 +621,7 @@ void sub_240C50(LevelSetup *setup)
 {
     TileBase bases[500];
     int numTiles = 0, nodeBase = 1001, linkBase = 9001;
-    int *header94;
+    WeatherDef *header94;
     Rec300Def *unkEC;
     StageRec *rec;
     StartSetup *start;
@@ -678,7 +678,7 @@ void sub_240C50(LevelSetup *setup)
 
             numTiles = header->numTiles;
             dword_790948 = header->tileSet;
-            *header94 = header->weather;
+            header94->type = header->weather;
             setup->chrSet = header->weaponSet;
             if (header->weaponSet >= 12 && header->weaponSet - 12 == 5)
                 sub_33EBF0((ChrSet *)&info->weapons, (unsigned char *)&header->weapons);
@@ -1225,7 +1225,7 @@ void sub_240C50(LevelSetup *setup)
                 def->unk18 = sub_33E6C0(object->unk26) > 0 ? object->unk26 : -1;
                 def->unk1A = -1;
                 if (setup->chrSet == -1 ? sub_D6D00(info->weapons.slot[def->unk16].weapon)
-                                        : sub_D6D00(unk_53E41C[setup->chrSet].slot[def->unk16].weapon)) {
+                                        : sub_D6D00(WEAPON_SETS[setup->chrSet].slot[def->unk16].weapon)) {
                     def->flagsLow = 0x10000000;
                     def->flagsHigh = 1;
                 } else {
@@ -1251,7 +1251,7 @@ void sub_240C50(LevelSetup *setup)
                         def->flagsLow = 0x10000008;
                         def->flagsHigh = 0;
                     } else if ((setup->chrSet == -1 && sub_D6D00(info->weapons.slot[def->unk16].weapon))
-                               || (setup->chrSet != -1 && sub_D6D00(unk_53E41C[setup->chrSet].slot[def->unk16].weapon))) {
+                               || (setup->chrSet != -1 && sub_D6D00(WEAPON_SETS[setup->chrSet].slot[def->unk16].weapon))) {
                         def->flagsLow = 0x10000000;
                         def->flagsHigh = 1;
                     } else {

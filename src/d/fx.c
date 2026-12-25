@@ -36,7 +36,7 @@ static Fx *g_fx;                    /* 100 entries */
 extern float dword_73BB00;
 
 void  debugNull();
-void  sub_1121B0(void);
+void  emitterPoolInit(void);
 void  sub_3417E0(void);
 
 void fxInit(void)
@@ -45,7 +45,7 @@ void fxInit(void)
         g_fx = memAlloc(100 * sizeof(Fx), 0);
     else
         g_fx = memAlloc(100 * sizeof(Fx), 1);
-    sub_1121B0();
+    emitterPoolInit();
     debugNull();
     debugNull();
     sub_3417E0();
@@ -894,8 +894,6 @@ Fx *sub_104870(Fx **handle, int subType, int flags, Vec3 *pos, Vec3 *rot, Vec3 *
     return fx;
 }
 
-extern struct { int unk00; float unk04; int unk08; float seconds; int unk10[3]; } dword_4E0FA4[];
-
 Fx *sub_FF8A0(Fx **handle, int kind, Vec3 *pos)
 {
     Fx *fx = fxAlloc(26, 1);
@@ -913,8 +911,8 @@ Fx *sub_FF8A0(Fx **handle, int kind, Vec3 *pos)
     fx->subType = -1;
     fx->time = (int)(dword_7AD294 * 14.0f);
     d->kind = kind;
-    d->colour = dword_4E0FA4[kind].unk00;
-    d->size = dword_4E0FA4[kind].unk04;
+    d->colour = unk_4E0FA0[kind].colour;
+    d->size = unk_4E0FA0[kind].size;
     scale = d->size * 0.002f;
     for (i = 0; i < fx->time / 2; i++) {
         float sign = !(localRand() & 1) ? 1.0f : -1.0f;
@@ -2183,7 +2181,7 @@ typedef struct {            /* 68 bytes, a kind of effect of type 9 */
     float unk40;            /* how fast the colour changes to the second one */
 } DebrisDef;
 ASSERT_SIZE(DebrisDef, 68);
-extern DebrisDef unk_4E5F48[];
+extern DebrisDef unk_4E5F48[6];
 
 typedef struct {            /* data of type 9: a cloud of pieces */
     Mtx   m[8];
@@ -3635,7 +3633,7 @@ void sub_1099E0(ObjInst *o, int number, Vec3 *pos, int room, NearLight **out)
                 switch (fx->type) {
                 case 25: {
                     FxFlash *d = fx->data;
-                    float t = fx->unk0C / dword_4E0FA4[d->kind].seconds;
+                    float t = fx->unk0C / unk_4E0FA0[d->kind].seconds;
                     colour = d->colour;
                     if (t > 0.0f && t < 1.0f) {
                         if (t > 0.5f)

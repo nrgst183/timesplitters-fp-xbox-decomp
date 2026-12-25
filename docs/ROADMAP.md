@@ -20,7 +20,7 @@ This can happen at any time and is a good way in.
 ## 3. Restore the structure
 
 - Find the boundaries and names of the original source files. Some are named in the executable.
-- Give global data definitions. Today most of it is only declared.
+- Give global data definitions, with the right type, size and initial value. Today most of it is only declared.
 
 ## 4. Decompile FESL
 
@@ -28,8 +28,8 @@ FESL 1.4 is EA's network library: 891 functions, 114,094 bytes, from 0x3A9CB0 to
 
 ## 5. Link a program
 
-- Settle names that differ between definition and use, and functions defined in more than one place.
+- Settle the last names that differ between definition and use.
 - Link against the SDK libraries and compare the result with the original executable.
 - Run reconstructed code in the game for the first time, and test it there.
 
-Steps 3 to 5 have hardly begun. Ports, new features and changes to the game are outside the scope of this repository.
+[BUILD_READINESS.md](BUILD_READINESS.md) lists what is missing. Steps 3 to 5 have hardly begun. Ports, new features and changes to the game are outside the scope of this repository.

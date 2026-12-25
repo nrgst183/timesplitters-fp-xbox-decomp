@@ -49,7 +49,7 @@ extern int   dword_75B630;
 extern Vec3  unk_4FE710[13][2];
 extern EmitterDef unk_75B558;
 extern ParticleDef unk_75B910, unk_75BAF8;
-extern CameraDef unk_4FE4A0[];
+extern CameraDef unk_4FE4A0[1];
 extern int   dword_4FE700[3];          /* the parts of the three fingers of the grab */
 int   sub_9E960(Prop *a, Prop *b);
 
@@ -65,7 +65,7 @@ void  sub_1DF8E0(Prop *prop);
 void  sub_1DF970(Prop *prop);
 int   sub_2533E0(void);
 void  sub_1E8210(Prop *);
-int   sub_B7950(Prop *);
+int   propGetTarget(Prop *);
 int   sub_228010(int *);
 
 static float dword_75BC08;
@@ -152,7 +152,7 @@ static __forceinline void swapWeapon(int name, int anim, int anim2)
 }
 
 static Emitter *dword_75BAEC, *dword_75BAF0;    /* steam at both sides of the hatch (guess) */
-int   sub_10EBD0(Emitter *e);
+int   emitterRunning(Emitter *e);
 void  sub_22BDF0(int model, Vec3 *pos);
 typedef struct PlanePiece { int model; int weight; } PlanePiece;      /* a piece a plane breaks into; 8 bytes */
 extern PlanePiece dword_4FE848[5], dword_4FE870[5];
@@ -595,7 +595,7 @@ void sub_1E0E20(Prop *prop)
         for (i = 0; i < prop->numEmitters; i++)
             sub_10EB90(prop->emitters[i], 1.0f);
     }
-    if (prop->emitters && sub_10EBD0(prop->emitters[0])) {
+    if (prop->emitters && emitterRunning(prop->emitters[0])) {
         shake.x = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
         shake.y = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
         shake.z = ((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f;
@@ -731,7 +731,7 @@ void sub_1E1740(KeyedProp *spawn, Prop *user)
 {
     Unit *unit;
     Prop *prop;
-    int id = sub_B7950(spawn->prop);
+    int id = propGetTarget(spawn->prop);
 
     sub_B86A0(spawn, user);
     if (id >= 0) {
@@ -2371,7 +2371,7 @@ void sub_1E17A0(Prop *prop)
 {
     Unit *unit;
     KeyedProp *data = prop->keyed;
-    int id = sub_B7950(prop);
+    int id = propGetTarget(prop);
 
     data->callback = sub_1E1740;
     if (id >= 0) {

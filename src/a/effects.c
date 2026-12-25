@@ -16,13 +16,13 @@
 /* what the caller asks for: matrices, textures, constants of the shaders, number of lights or bones */
 extern int dword_66540C, dword_665410, dword_665448;
 extern float dword_66547C;
-extern Vec4 dword_665338, dword_6653A8;
+extern Vec4 dword_6653A8;
 
 static int dword_6654B8, dword_6654BC, dword_6654C0, dword_6654C4;      /* states of the drawing before an effect */
 static int dword_6654E0, dword_6654E4;                                  /* light of this pass */
 
 typedef struct EffectLight { Vec4 dir, colour, unk20; } EffectLight;    /* 48 bytes */
-#define LIGHT(i) (((EffectLight *)&dword_665318)[i])
+#define LIGHT(i) (((EffectLight *)&dword_665308[1])[i])
 
 extern int dword_4B9184, dword_4B9188;
 
@@ -36,16 +36,20 @@ extern int dword_3E3AB8;            /* which have changed */
 extern int dword_3E3AC0[4][32];     /* states of each texture stage */
 extern int dword_3E3E98, dword_3E3E9C;
 
-/* pixel and vertex programs */
-extern int unk_4B9190[], unk_4B9238[], unk_4B9330[], unk_4B9510[], unk_4B9748[], unk_4B9990[], unk_4B9BE8[], unk_4B9EF8[], unk_4BA248[];
-extern int unk_4BA628[], unk_4BAA58[], unk_4BAB48[], unk_4BAC38[], unk_4BAD28[], unk_4BAE18[], unk_4BAEB0[], unk_4BAF88[], unk_4BB130[];
-extern int unk_4BB308[], unk_4BB3F8[], unk_4BB9B0[], unk_4BBB90[], unk_4BBBF8[], unk_4BBC40[], unk_4BBD30[], unk_4BBE20[], unk_4BBF10[];
-extern int unk_4BC000[], unk_4BC228[], unk_4BC318[], unk_4BC408[], unk_4BC4A0[], unk_4BC558[], unk_4BC648[], unk_4BC738[], unk_4BC828[];
-extern int unk_4BCB40[], unk_4BCE58[], unk_4BD170[], unk_4BD2F8[], unk_4BD480[], unk_4BD608[], unk_4BD6F8[], unk_4BD7E8[], unk_4BD8D8[];
-extern int unk_4BD9C8[], unk_4BDAB8[], unk_4BDBA0[], unk_4BDC98[], unk_4BDD60[], unk_4BDE50[], unk_4BE008[], unk_4BE0F8[], unk_4BE1C0[];
-extern int unk_4BE418[], unk_4BE470[], unk_4BE560[], unk_4BE650[], unk_4BE740[], unk_4BE830[], unk_4BE920[], unk_4BEA10[], unk_4BEB00[], unk_4BEBC8[];
-extern int unk_4BECA0[], unk_4BED78[], unk_4BEEA0[], unk_4BF118[], unk_4BF3F0[], unk_4BF4E8[], unk_4BF640[], unk_4BF730[], unk_4BF7C8[];
-extern int unk_4BF8B8[], unk_4BF9A8[], unk_4BFA30[], unk_4BFB20[];
+/* vertex programs: a word with the number of instructions, then four words for each */
+extern int unk_4B9190[1 + 10 * 4], unk_4B9238[1 + 15 * 4], unk_4B9510[1 + 35 * 4], unk_4B9748[1 + 36 * 4], unk_4B9990[1 + 37 * 4], unk_4B9BE8[1 + 24 * 4];
+extern int unk_4B9EF8[1 + 26 * 4], unk_4BA248[1 + 40 * 4], unk_4BA628[1 + 42 * 4], unk_4BAE18[1 + 9 * 4], unk_4BAEB0[1 + 13 * 4], unk_4BAF88[1 + 26 * 4];
+extern int unk_4BB130[1 + 29 * 4], unk_4BB3F8[1 + 13 * 4], unk_4BBB90[1 + 6 * 4], unk_4BBBF8[1 + 4 * 4], unk_4BC000[1 + 34 * 4], unk_4BC408[1 + 9 * 4];
+extern int unk_4BC4A0[1 + 11 * 4], unk_4BC828[1 + 49 * 4], unk_4BCB40[1 + 49 * 4], unk_4BCE58[1 + 49 * 4], unk_4BD170[1 + 24 * 4], unk_4BD2F8[1 + 24 * 4];
+extern int unk_4BD480[1 + 24 * 4], unk_4BDAB8[1 + 14 * 4], unk_4BDBA0[1 + 15 * 4], unk_4BDC98[1 + 12 * 4], unk_4BDE50[1 + 27 * 4], unk_4BE0F8[1 + 12 * 4];
+extern int unk_4BE1C0[1 + 37 * 4], unk_4BE418[1 + 5 * 4], unk_4BEB00[1 + 12 * 4], unk_4BEBC8[1 + 13 * 4], unk_4BECA0[1 + 13 * 4], unk_4BED78[1 + 18 * 4];
+extern int unk_4BEEA0[1 + 39 * 4], unk_4BF118[1 + 45 * 4], unk_4BF3F0[1 + 15 * 4], unk_4BF4E8[1 + 21 * 4], unk_4BF730[1 + 9 * 4], unk_4BF9A8[1 + 8 * 4];
+/* pixel programs: the 60 words of a D3DPIXELSHADERDEF */
+extern int unk_4B9330[60], unk_4BAA58[60], unk_4BAB48[60], unk_4BAC38[60], unk_4BAD28[60], unk_4BB308[60], unk_4BB9B0[60], unk_4BBC40[60];
+extern int unk_4BBD30[60], unk_4BBE20[60], unk_4BBF10[60], unk_4BC228[60], unk_4BC318[60], unk_4BC558[60], unk_4BC648[60], unk_4BC738[60];
+extern int unk_4BD608[60], unk_4BD6F8[60], unk_4BD7E8[60], unk_4BD8D8[60], unk_4BD9C8[60], unk_4BDD60[60], unk_4BE008[60], unk_4BE470[60];
+extern int unk_4BE560[60], unk_4BE650[60], unk_4BE740[60], unk_4BE830[60], unk_4BE920[60], unk_4BEA10[60], unk_4BF640[60], unk_4BF7C8[60];
+extern int unk_4BF8B8[60], unk_4BFA30[60], unk_4BFB20[60];
 
 void __fastcall D3DDevice_SetVertexShaderConstant1Fast(int reg, void *data);
 void __fastcall D3DDevice_SetVertexShaderConstant4(int reg, void *data);
@@ -223,7 +227,7 @@ void sub_2AAE0(void)
     MATRIX(0x40, dword_665268[1])
     MATRIX(0x44, dword_665268[2])
     TURNED(0x48, dword_665268[9])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     D3DDevice_SetVertexShaderConstant1Fast(15, &dword_6653A8);
     D3DDevice_SetVertexShaderConstant1Fast(21, scale);
     D3DDevice_SetVertexShaderConstant1Fast(25, ones);
@@ -234,7 +238,7 @@ void sub_2ABE0(void)
     sub_2A630(dword_6652E0[0], 0);
     MATRIX(0x40, dword_665268[1])
     MATRIX(0x44, dword_665268[2])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4B9330);
     VERTEX(unk_4B9510);
 }
@@ -246,7 +250,7 @@ void sub_2AC50(void)
     MATRIX(0x40, dword_665268[1])
     MATRIX(0x44, dword_665268[2])
     TURNED(0xA0, dword_665268[5])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4B9330);
     VERTEX(unk_4B9748);
 }
@@ -257,7 +261,7 @@ void sub_2ACE0(void)
     sub_2A630(dword_4B9184, 1);
     MATRIX(0x40, dword_665268[1])
     MATRIX(0x44, dword_665268[2])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BAA58);
     VERTEX(unk_4B9BE8);
 }
@@ -270,7 +274,7 @@ void sub_2AD60(void)
     TURNED(0x40, dword_665268[1])
     TURNED(0x44, dword_665268[2])
     TURNED(0x48, dword_665268[3])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4B9330);
     VERTEX(unk_4B9990);
 }
@@ -284,7 +288,7 @@ void sub_2AE30(void)
     TURNED(0x40, dword_665268[1])
     TURNED(0x44, dword_665268[2])
     TURNED(0x48, dword_665268[3])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BAA58);
     VERTEX(unk_4B9EF8);
 }
@@ -297,10 +301,10 @@ void sub_2AF10(void)
     sub_2A630(dword_4B9184, 3);
     MATRIX(0x44, dword_665268[2])
     MATRIX(0x40, dword_665268[1])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BAB48);
     VERTEX(unk_4BA248);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665328, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[2], 1);
 }
 
 void sub_2AFB0(void)
@@ -314,17 +318,17 @@ void sub_2AFB0(void)
     TURNED(0x40, dword_665268[1])
     TURNED(0x44, dword_665268[2])
     TURNED(0x48, dword_665268[3])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BAB48);
     VERTEX(unk_4BA628);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665328, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[2], 1);
 }
 
 void sub_2B0B0(void)
 {
     MATRIX(0x44, dword_665268[2])
     MATRIX(0x40, dword_665268[1])
-    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665308[0]);
     PIXEL(unk_4BAD28);
     VERTEX(unk_4BAE18);
 }
@@ -336,7 +340,7 @@ void sub_2B110(void)
     TURNED(0x40, dword_665268[1])
     TURNED(0x44, dword_665268[2])
     TURNED(0x48, dword_665268[3])
-    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665308[0]);
     PIXEL(unk_4BAD28);
     VERTEX(unk_4BAEB0);
 }
@@ -354,7 +358,7 @@ void sub_2B1D0(int pass)
         stageState(2, 4, 1);
         PIXEL(unk_4BB308);
         VERTEX(unk_4BAF88);
-        D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+        D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
         dword_6654E0 = 0;
         dword_6654B8 = -1;
     } else if (pass == 1) {
@@ -399,7 +403,7 @@ void sub_2B490(int pass)
         stageState(2, 4, 1);
         PIXEL(unk_4BB308);
         VERTEX(unk_4BB130);
-        D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+        D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
         dword_6654E4 = 0;
         dword_6654B8 = -1;
     } else if (pass == 1) {
@@ -453,7 +457,7 @@ void sub_2B790(int pass)
         sub_2A630(dword_6652E0[0], 0);
         MATRIX(0x44, dword_665268[2])
         MATRIX(0x40, dword_665268[1])
-        D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+        D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
         PIXEL(unk_4B9330);
         VERTEX(unk_4B9510);
     } else if (pass == 1) {
@@ -489,7 +493,7 @@ void sub_2B900(int pass)
         sub_2A630(dword_6652E0[0], 0);
         MATRIX(0x3C, dword_665268[0])
         TURNED(0x40, dword_665268[1])
-        D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+        D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
         PIXEL(unk_4B9330);
         VERTEX(unk_4B9990);
     } else if (pass == 1) {
@@ -561,7 +565,7 @@ void sub_2BE30(int pass)
     VERTEX(unk_4BBBF8);
     PIXEL(unk_4BBD30);
     sub_2A630(dword_6652E0[0], 0);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
     stageState(0, 0, 1);
     stageState(0, 1, 1);
     if (pass == 0) {
@@ -586,7 +590,7 @@ void sub_2BF10(int pass)
     if (pass == 0) {
         PIXEL(unk_4BBE20);
         sub_2A6D0(3, dword_6652E0[0], 1.0f);
-        D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+        D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
         sub_2A630(dword_6652E0[0], 0);
         sub_2A630(dword_6652E0[0], 1);
         sub_2A630(dword_6652E0[0], 2);
@@ -594,9 +598,9 @@ void sub_2BF10(int pass)
     } else if (pass == 1) {
         PIXEL(unk_4BBF10);
         sub_2A6D0(4, dword_6652E0[1], 1.0f);
-        D3DDevice_SetPixelShaderConstant(0, &dword_665318, 1);
-        D3DDevice_SetPixelShaderConstant(1, &dword_665328, 1);
-        D3DDevice_SetPixelShaderConstant(2, &dword_665338, 1);
+        D3DDevice_SetPixelShaderConstant(0, &dword_665308[1], 1);
+        D3DDevice_SetPixelShaderConstant(1, &dword_665308[2], 1);
+        D3DDevice_SetPixelShaderConstant(2, &dword_665308[3], 1);
         sub_2A630(dword_6652E0[0], 0);
         sub_2A630(dword_6652E0[1], 1);
         NO_TEXTURE(2);
@@ -624,9 +628,9 @@ void sub_2C1B0(int pass)
         MATRIX(0x44, dword_665268[2])
         sub_214C0();
     }
-    D3DDevice_SetVertexShaderConstant1Fast(15, &dword_665308);
-    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665318);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665328, 1);
+    D3DDevice_SetVertexShaderConstant1Fast(15, &dword_665308[0]);
+    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665308[1]);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[2], 1);
 }
 
 void sub_2C2D0(void)
@@ -685,14 +689,14 @@ void sub_2C4D0(void)
 {
     PIXEL(unk_4BC558);
     VERTEX(unk_4BBBF8);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
 }
 
 void sub_2C500(void)
 {
     PIXEL(unk_4BC648);
     VERTEX(unk_4BBBF8);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
 }
 
 void sub_2C530(void)
@@ -707,7 +711,7 @@ void sub_2C550(void)
     MATRIX(0x44, dword_665268[2])
     PIXEL(unk_4BC738);
     VERTEX(unk_4B9190);
-    D3DDevice_SetPixelShaderConstant(0, &dword_665308, 1);
+    D3DDevice_SetPixelShaderConstant(0, &dword_665308[0], 1);
 }
 
 void sub_2C5A0(void)
@@ -732,8 +736,8 @@ void sub_2C680(void)
     MATRIX(0x44, dword_665268[2])
     PIXEL(unk_4B9330);
     VERTEX(unk_4BDAB8);
-    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308);
-    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665318);
+    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308[0]);
+    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665308[1]);
     D3DDevice_SetVertexShaderConstant1Fast(0, glow);
 }
 
@@ -746,8 +750,8 @@ void sub_2C710(void)
     TURNED(0xA0, dword_665268[5])
     PIXEL(unk_4B9330);
     VERTEX(unk_4BDBA0);
-    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308);
-    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665318);
+    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308[0]);
+    D3DDevice_SetVertexShaderConstant1Fast(21, &dword_665308[1]);
     D3DDevice_SetVertexShaderConstant1Fast(0, glow);
 }
 
@@ -757,8 +761,8 @@ void sub_2C7D0(void)
     MATRIX(0x44, dword_665268[2])
     PIXEL(unk_4B9330);
     VERTEX(unk_4BDC98);
-    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308);
-    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665318);
+    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308[0]);
+    D3DDevice_SetVertexShaderConstant1Fast(0, &dword_665308[1]);
 }
 
 void sub_2C830(void)
@@ -771,7 +775,7 @@ void sub_2C830(void)
     TURNED(0xA0, dword_665268[5])
     PIXEL(unk_4BB9B0);
     VERTEX(unk_4BB3F8);
-    D3DDevice_SetVertexShaderConstant1Fast(26, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(26, &dword_665308[0]);
     grey[0] = grey[1] = grey[2] = grey[3] = 0.1171875f;
     D3DDevice_SetPixelShaderConstant(0, grey, 1);
 }
@@ -787,7 +791,7 @@ void sub_2C8F0(void)
         float *matrix = dword_665268[1 + i];
         TURNED(0x40 + i * 4, matrix)
     }
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BDD60);
     VERTEX(unk_4BDE50);
 }
@@ -843,7 +847,7 @@ void sub_2CB90(void)
     MATRIX(0x44, dword_665268[2])
     MATRIX(0x40, dword_665268[1])
     TURNED(0xA0, dword_665268[8])
-    D3DDevice_SetVertexShaderConstantNotInlineFast(0, &dword_665308, 40);
+    D3DDevice_SetVertexShaderConstantNotInlineFast(0, dword_665308, 40);
     PIXEL(unk_4BE008);
     VERTEX(unk_4BE1C0);
 }
@@ -884,7 +888,7 @@ void sub_2CCC0(void)
 {
     sub_2A630(dword_6652E0[0], 0);
     MATRIX(0x44, dword_665268[2])
-    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308[0]);
     PIXEL(unk_4B9330);
     VERTEX(unk_4BEB00);
 }
@@ -895,7 +899,7 @@ void sub_2CD10(void)
     sub_2A630(dword_6652E0[0], 0);
     MATRIX(0x44, dword_665268[2])
     TURNED(0xA0, dword_665268[5])
-    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(25, &dword_665308[0]);
     PIXEL(unk_4B9330);
     VERTEX(unk_4BEBC8);
 }
@@ -922,7 +926,7 @@ void sub_2CDE0(void)
 
 void sub_2CE10(void)
 {
-    D3DDevice_SetVertexShaderConstant1Fast(13, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(13, &dword_665308[0]);
     if (dword_66540C)
         D3DDevice_SetVertexDataColor(2, dword_665448);
     if (dword_665410) {
@@ -939,8 +943,8 @@ void sub_2CE10(void)
         PIXEL(unk_4B9330);
     }
     if (dword_665408) {
-        D3DDevice_SetVertexShaderConstant1Fast(39, &dword_665318);
-        D3DDevice_SetVertexShaderConstant1Fast(40, &dword_665328);
+        D3DDevice_SetVertexShaderConstant1Fast(39, &dword_665308[1]);
+        D3DDevice_SetVertexShaderConstant1Fast(40, &dword_665308[2]);
         if (dword_665410)
             VERTEX(unk_4BF4E8);
         else
@@ -967,13 +971,13 @@ void sub_2CF30(void)
 void sub_2CF70(void)
 {
     sub_2A630(dword_6652E0[0], 0);
-    D3DDevice_SetVertexShaderConstant1Fast(13, &dword_665308);
+    D3DDevice_SetVertexShaderConstant1Fast(13, &dword_665308[0]);
     PIXEL(unk_4B9330);
     if (dword_66540C)
         D3DDevice_SetVertexDataColor(2, dword_665448);
     if (dword_665408) {
-        D3DDevice_SetVertexShaderConstant1Fast(39, &dword_665318);
-        D3DDevice_SetVertexShaderConstant1Fast(40, &dword_665328);
+        D3DDevice_SetVertexShaderConstant1Fast(39, &dword_665308[1]);
+        D3DDevice_SetVertexShaderConstant1Fast(40, &dword_665308[2]);
         VERTEX(unk_4BED78);
     } else {
         VERTEX(unk_4BECA0);

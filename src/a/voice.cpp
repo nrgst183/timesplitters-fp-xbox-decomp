@@ -16,7 +16,6 @@ void sub_35DEB0(int value);
 void sub_35E0A0(int channel, void *data, int size);
 char *netPlayerName(int client);
 int  sub_35E290(void);
-char *sub_353760(int client);
 int  sub_356080(int client);
 void sub_352970(void);
 void sub_2FC90(void);
@@ -207,7 +206,7 @@ void sub_2FDE0(char *data, int machine, int size)
     NetPlayer *who = dword_774180[machine].players[0];
 
     if (who) {
-        char *name = sub_353760(who->index);
+        char *name = netPlayerName(who->index);
         OnlineId *speaker = sub_35E220(who->index);
         if (!sub_394A0(0, speaker, name)) {
             for (; count > 0; count--) {

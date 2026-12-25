@@ -72,16 +72,13 @@ void sub_2262C0(void);
 #define SINE(a) dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
 #define BYTE(c, n) (((unsigned char *)&(c))[n])
 
-/* the nine corners of a part: a bowl over the player, the colour goes from the middle to the edge */
 static __forceinline float flat(float a, float b)
 {
-    float square = a * a + b * b;
-
-    return (float)sqrt(square);
+    return (float)sqrt(a * a + b * b);
 }
 
-/* NONMATCHING: 6 of 190 instructions: the product for z begins with the sum in the original, with the size here. difftest INCOMPLETE (seeds 1, 77, 5303: 15, 19 and 16
-   runs the same, none different, limits hit). 200 made-up tiles (97% of the code run) are the same, 40 planted mistakes all seen */
+/* the nine corners of a part: a bowl over the player, the colour goes from the middle to the edge.
+   That the place in the texture is one Uv, like `row` and `at`, is a guess */
 static void sub_11BCD0(CloudTile *t)
 {
     Uv a, b;
@@ -103,19 +100,20 @@ static void sub_11BCD0(CloudTile *t)
         at.v = 0.0f;
         for (i = 0; i < t->width + 1; i++) {
             CloudVertex *vertex = &t->vertex[j][i];
-            float u = (t->u0 + at.u) + row.u;
-            float v = t->v0 + (at.v + row.v);
+            Uv place;
             float far_, blend;
 
-            vertex->x = u * t->size * 2.0f - t->size;
-            vertex->z = v * t->size * 2.0f - t->size;
+            place.u = t->u0 + at.u + row.u;
+            place.v = t->v0 + at.v + row.v;
+            vertex->x = place.u * t->size * 2.0f - t->size;
+            vertex->z = place.v * t->size * 2.0f - t->size;
             far_ = flat(vertex->z, vertex->x) / t->size;
             vertex->y = SINE(0.017453292f * ((1.0f - far_) * 90.0f)) * t->rise + t->base;
             blend = MIN(far_ * far_ * far_, 1.0f);
             vertex->colour = ((((((unsigned int)(BYTE(t->middle, 3) * (1.0f - blend) + BYTE(t->edge, 3) * blend) << 8)
-                | (unsigned int)(BYTE(t->edge, 2) * blend + BYTE(t->middle, 2) * (1.0f - blend))) << 8)
-                | (unsigned int)(BYTE(t->edge, 1) * blend + BYTE(t->middle, 1) * (1.0f - blend))) << 8)
-                | (unsigned int)((t->edge & 0xFF) * blend + (t->middle & 0xFF) * (1.0f - blend));
+                | (unsigned int)(BYTE(t->middle, 2) * (1.0f - blend) + BYTE(t->edge, 2) * blend)) << 8)
+                | (unsigned int)(BYTE(t->middle, 1) * (1.0f - blend) + BYTE(t->edge, 1) * blend)) << 8)
+                | (unsigned int)((t->middle & 0xFF) * (1.0f - blend) + (t->edge & 0xFF) * blend);
             at.u += d1.u;
             at.v += d1.v;
         }

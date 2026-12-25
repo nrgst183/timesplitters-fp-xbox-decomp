@@ -12,11 +12,13 @@ extern int dword_6D60A8, dword_6D60D8, dword_6D7C5C, dword_6F11B8, dword_6F11BC,
 extern int dword_75F6EC;                                    /* 1: the ball is carried by its character: a guess */
 extern int dword_7DE464;                                    /* points that end the game */
 extern int dword_7DE468;
-extern short word_513DE8[];                                 /* names of the medals */
+extern short word_513DE8[59];                                /* names of the medals */
 extern int dword_4D1938;
 extern float dword_7B0CBC;                                  /* how fast the view turns, degrees per second (guess) */
 extern GameSetup dword_7EB300;                              /* the game the command line asks for */
-extern WeaponSet unk_53E41C[];                              /* by number of the set */
+/* the weapon sets that can be chosen, 0 to 11: the entries 27 to 38 of the table that LevelSetup.chrSet, up to 29, goes through; needs level.h and profile.h */
+#define WEAPON_SETS ((WeaponSet *)&dword_53D2D0[27])
+extern WeaponSet unk_53E41C[];                              /* the same place, used by nobody: without this name here sub_15E4F0 has other code */
 extern Pickup *g_pickups;
 extern int g_numPickups;
 extern NamedObj dword_7A3620[20], dword_7A36E0[25];         /* named props; dword_74C398 and dword_74C390 count them */

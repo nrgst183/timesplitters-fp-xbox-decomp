@@ -34,7 +34,7 @@ typedef struct CrossFade { float level; int a, b; } CrossFade;      /* two loops
 static CrossFade *dword_75C124;
 static LoopSound dword_75C128;
 void sub_2257D0(void);
-extern CsPak dword_50BAC0[], dword_50BAD8[];
+extern CsPak dword_50BAC0[1], dword_50BAD8[1];
 extern int dword_50D078[];      /* rooms */
 #define ALIGN16(x) (((x) + 15) & ~15)
 static LoopPair *dword_75C120;  /* handles of two sounds */

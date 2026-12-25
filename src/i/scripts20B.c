@@ -332,8 +332,8 @@ void sub_20D550(Prop *prop)
 
         dword_78DB90 = 0;
         if (who && who->chr && who->chr->step) {
-            unk_4DD1D0.flags |= 0xA00;
-            sub_CC170(&unk_4DD1D0, 5.0f * (1.0f / dword_4E8CEC), who);
+            dword_4DCB10[9].flags |= 0xA00;
+            sub_CC170(&dword_4DCB10[9], 5.0f * (1.0f / dword_4E8CEC), who);
             sub_C9BE0(0, 0x440000);
             sub_37A7A0(0);
             sub_C9C00(sub_20D3A0);

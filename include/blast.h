@@ -17,6 +17,17 @@ void sub_10E660(float a);
 void sub_10E9D0(Vec3 *offset);
 void sub_10EB30(float a);
 
+/* the kinds of FxFlash, 28 bytes */
+typedef struct FlashKind {
+    int   shown;                /* 0x00 0: an explosion makes none of it, sub_EDD40 */
+    unsigned int colour;        /* 0x04 */
+    float size;                 /* 0x08 */
+    float unk0C;
+    float seconds;              /* 0x10 */
+    float unk14[2];
+} FlashKind;
+ASSERT_SIZE(FlashKind, 28);
+extern FlashKind unk_4E0FA0[19];                            /* by BlastType.fx, up to 18 */
 Fx  *sub_FF8A0(Fx **handle, int kind, Vec3 *pos);
 void sub_668A0(float seconds);
 void sub_16C980(int body, Vec3 *pos, Vec3 *v);

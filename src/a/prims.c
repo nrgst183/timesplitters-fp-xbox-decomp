@@ -882,15 +882,15 @@ int sub_1D3E0(int a, int texture, float width, float height, float c, float d, i
     }
     sub_22FF0();
     dword_6652E0[0] = texture;
-    setVec4(&dword_665308, unk_55FA00.unk14C, unk_55FA00.unk150, dword_7B0CC0->mtx204[10] * unk_55FA00.unk154, dword_7E71C8->unk40 * unk_55FA00.unk158);
-    dword_665318.x = unk_55FA00.unk12C.x;
-    dword_665318.y = unk_55FA00.unk12C.y;
-    dword_665318.z = unk_55FA00.unk12C.z;
-    dword_665318.w = unk_55FA00.unk12C.w;
-    dword_665328.x = unk_55FA00.unk13C.x;
-    dword_665328.y = unk_55FA00.unk13C.y;
-    dword_665328.z = unk_55FA00.unk13C.z;
-    dword_665328.w = unk_55FA00.unk13C.w;
+    setVec4(&dword_665308[0], unk_55FA00.unk14C, unk_55FA00.unk150, dword_7B0CC0->mtx204[10] * unk_55FA00.unk154, dword_7E71C8->unk40 * unk_55FA00.unk158);
+    dword_665308[1].x = unk_55FA00.unk12C.x;
+    dword_665308[1].y = unk_55FA00.unk12C.y;
+    dword_665308[1].z = unk_55FA00.unk12C.z;
+    dword_665308[1].w = unk_55FA00.unk12C.w;
+    dword_665308[2].x = unk_55FA00.unk13C.x;
+    dword_665308[2].y = unk_55FA00.unk13C.y;
+    dword_665308[2].z = unk_55FA00.unk13C.z;
+    dword_665308[2].w = unk_55FA00.unk13C.w;
     dword_665448 = unk_55FA00.unk118;
     dword_665408 = unk_55FA00.unk128;
     dword_66540C = unk_55FA00.unk11C == 1;
@@ -923,15 +923,15 @@ int sub_1DB90(int a, int texture, float width, float length)
     }
     sub_22FF0();
     dword_6652E0[0] = texture;
-    setVec4(&dword_665308, 0.0f, 0.0f, 0.0f, dword_7E71C8->unk40 * unk_55FA00.unk160);
-    dword_665318.x = unk_55FA00.unk12C.x;
-    dword_665318.y = unk_55FA00.unk12C.y;
-    dword_665318.z = unk_55FA00.unk12C.z;
-    dword_665318.w = unk_55FA00.unk12C.w;
-    dword_665328.x = unk_55FA00.unk13C.x;
-    dword_665328.y = unk_55FA00.unk13C.y;
-    dword_665328.z = unk_55FA00.unk13C.z;
-    dword_665328.w = unk_55FA00.unk13C.w;
+    setVec4(&dword_665308[0], 0.0f, 0.0f, 0.0f, dword_7E71C8->unk40 * unk_55FA00.unk160);
+    dword_665308[1].x = unk_55FA00.unk12C.x;
+    dword_665308[1].y = unk_55FA00.unk12C.y;
+    dword_665308[1].z = unk_55FA00.unk12C.z;
+    dword_665308[1].w = unk_55FA00.unk12C.w;
+    dword_665308[2].x = unk_55FA00.unk13C.x;
+    dword_665308[2].y = unk_55FA00.unk13C.y;
+    dword_665308[2].z = unk_55FA00.unk13C.z;
+    dword_665308[2].w = unk_55FA00.unk13C.w;
     dword_665408 = unk_55FA00.unk128;
     dword_665448 = unk_55FA00.unk118;
     dword_66540C = unk_55FA00.unk11C == 1;
@@ -1479,7 +1479,7 @@ void sub_1FB50(int source, int unused1, int target, int unused2, int x0, int y0,
     sub_22790(dword_55FB7C[0], 1);
     sub_1C720(source);
     sub_22790(dword_55FB7C[0], 0);
-    dword_665308 = c;
+    dword_665308[0] = c;
     sub_2A2D0(25);
     sub_2A310(0);
     sub_18EA0(6, 525, 22, 4);

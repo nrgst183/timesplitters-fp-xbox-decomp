@@ -32,7 +32,7 @@ int  sub_308AA0(int i);
 void sub_308AC0(EditorObject *obj);
 extern int   dword_52E060[];
 static unsigned char byte_762F94;       /* object being edited */
-extern MenuDef off_52E088[];
+extern MenuDef off_52E088[1];
 
 static char *dword_762F90;                      /* the name of a deleted object */
 static int dword_52E074 = -1;                /* object to be deleted */
@@ -353,7 +353,7 @@ void sub_31C620(Menu *menu, MenuItem *item, float *rect)
 {
     int i = (short)(item->id >> 16);
 
-    sub_81CE0(rect[0], rect[1], rect[2], rect[3], 49, editorObjectModel(i));
+    sub_81CE0(rect[0], rect[1], rect[2], rect[3], 49, editorObjectColour(i));
 }
 
 void sub_31C650(Menu *item)
@@ -381,7 +381,7 @@ void sub_31C6B0(Menu *menu, MenuItem *item, Rect *rect)
 
     sub_1ED50(texture);
     sub_1B7B0(rect->x0, top, rect->x1, bottom, 0, 0, g_texTable->info[texGetId(652)].width << 4, g_texTable->info[texGetId(652)].height << 4,
-              editorObjectModel(object));
+              editorObjectColour(object));
 }
 
 void sub_31C770(Menu *item)
@@ -617,7 +617,7 @@ void sub_31D410(Menu *menu, MenuItem *item, Rect *rect)
     int object = (short)(item->id >> 16);
     int picture = dword_7844A8->objects[object].kind == 5 ? 9 : dword_7844A8->objects[object].unk28 + 56;
 
-    sub_315E50(menu->alpha, sub_757E0(item), &rect->x0, sub_315D20(picture), editorObjectModel(object), 0x0A0A0A20, 0);
+    sub_315E50(menu->alpha, sub_757E0(item), &rect->x0, sub_315D20(picture), editorObjectColour(object), 0x0A0A0A20, 0);
     if (dword_7844A8->objects[object].numTargets < 1)
         sub_31EB40(rect->x1 - 12.0f, rect->y0, menu->alpha);
 }

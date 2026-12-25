@@ -31,10 +31,11 @@
 #include "worldcalls.h"
 #include "matchvars.h"
 #include "chrFlags.h"
+#include "frontvars.h"
 
-extern int dword_6B7AAC, dword_4C0A2C, dword_78AD50;
+extern int dword_6B7AAC, dword_4C0A2C;
 extern int dword_6F1198, dword_6F11A8, dword_4D2880;
-extern float dword_4D2884[], dword_4D2898[];
+extern float dword_4D2884[5], dword_4D2898[3];
 extern char *off_4D2800[][5];                               /* endings of 1st, 2nd, 3rd, 4th and the rest; by language, then 5 more */
 extern unsigned int dword_4D28CC[], dword_4D28E0[], dword_4D28F4[];
 extern char *off_4D2788[][5];                               /* the same for sub_656A0 */
@@ -46,8 +47,8 @@ extern char byte_7DE401;                       /* start of the settings in use, 
 extern unsigned char byte_7DE478[16];                       /* by the numbers 1-16 in byte_7DE404 */
 extern unsigned char byte_7DE404[];
 extern int dword_7DE488;
-extern int dword_4D1AA8, dword_4D1AAC, dword_4D1934;
-extern CameraDef unk_4D1A00[], unk_4D2908[];
+extern int dword_4D1934;
+extern CameraDef unk_4D1A00, unk_4D2908;
 
 
 void sub_1CE180(void), sub_356920(void);
@@ -167,7 +168,6 @@ int sub_66100(int player)
 }
 
 extern int dword_4D28A8[4];
-extern short word_4D1FF6[];
 
 /* models and textures of the medals */
 void sub_663F0(void)
@@ -175,8 +175,8 @@ void sub_663F0(void)
     int i;
     for (i = 0; i < 4; i++)
         sub_A5E40(dword_4D28A8[i]);
-    for (i = 0; i < 17; i++)
-        texLoad(word_4D1FF6[i * 16]);
+    for (i = 3; i < 20; i++)
+        texLoad(dword_4D1F78[i].texture);
 }
 
 unsigned int sub_66430(void)
@@ -517,7 +517,7 @@ void sub_65C70(void)
             setup.stage = 101;
             setup.mode = 0;
         } else {
-            dword_78AD50++;
+            frontVars.missionStep++;
             sub_65940(&setup);
         }
         sub_658D0(&setup);
@@ -681,7 +681,7 @@ void sub_65940(GameSetup *setup)
     setup->unk00 = 1;
     setup->unk01 = 1;
     setup->mode = 0;
-    if (dword_78AD50 == 2) {
+    if (frontVars.missionStep == 2) {
         if (g_gameFlags & 0x800000) {
             setup->stage = 101;
         } else if (g_gameFlags & 0x4000000) {
@@ -689,19 +689,19 @@ void sub_65940(GameSetup *setup)
         } else if (dword_79094C == 104) {
             setup->stage = 101;
         } else if (dword_79094C == 106) {
-            scene = word_4D1AC0[dword_78AD48].endScene;
+            scene = word_4D1AC0[frontVars.mission].endScene;
             if (scene == -1) {
-                dword_78AD48++;
-                dword_78AD50 = 0;
+                frontVars.mission++;
+                frontVars.missionStep = 0;
             } else {
                 sub_1CD590(scene);
                 if (sub_35DE70()) {
-                    debugNull(word_4D1AC0[dword_78AD48].endScene, 0);
-                    dword_78AD48++;
-                    if (dword_78AD48 < 13)
-                        dword_78AD50 = 0;
+                    debugNull(word_4D1AC0[frontVars.mission].endScene, 0);
+                    frontVars.mission++;
+                    if (frontVars.mission < 13)
+                        frontVars.missionStep = 0;
                     else
-                        dword_78AD50 = 3;
+                        frontVars.missionStep = 3;
                 } else {
                     setup->unk00 = 1;
                     setup->unk01 = 1;
@@ -722,7 +722,7 @@ void sub_65940(GameSetup *setup)
             setup->stage = 106;
             setup->mode = 9;
             setup->rules = 3;
-            setup->difficulty = dword_78AD58.difficulty;
+            setup->difficulty = frontVars.setup.difficulty;
             setup->flags = 0;
             setup->unk60 = 0;
             setup->unk64 = 0;
@@ -733,10 +733,10 @@ void sub_65940(GameSetup *setup)
             setup->stage = 101;
         }
     }
-    if (dword_78AD50 == 3) {
-        if (dword_78AD48 < 12) {
-            dword_78AD50 = 0;
-            dword_78AD48++;
+    if (frontVars.missionStep == 3) {
+        if (frontVars.mission < 12) {
+            frontVars.missionStep = 0;
+            frontVars.mission++;
         } else {
             setup->stage = 56;
             setup->mode = 10;
@@ -744,8 +744,8 @@ void sub_65940(GameSetup *setup)
             setup->difficulty = 0;
         }
     }
-    if (dword_78AD50 == 0) {
-        if (!sub_35DE70() && (scene = word_4D1AC0[dword_78AD48].introScene) != -1) {
+    if (frontVars.missionStep == 0) {
+        if (!sub_35DE70() && (scene = word_4D1AC0[frontVars.mission].introScene) != -1) {
             sub_1CD590(scene);
             setup->unk00 = 1;
             setup->unk01 = 1;
@@ -759,19 +759,19 @@ void sub_65940(GameSetup *setup)
             for (i = 0; i < setup->unk00; i++)
                 setup->chr[i] = sub_64DD0(i, setup->stage);
         } else {
-            scene = word_4D1AC0[dword_78AD48].introScene;
+            scene = word_4D1AC0[frontVars.mission].introScene;
             if (scene != -1)
                 sub_1CD590(scene);
-            dword_78AD50 = 1;
+            frontVars.missionStep = 1;
         }
     }
-    if (dword_78AD50 == 1) {
+    if (frontVars.missionStep == 1) {
         setup->unk00 = dword_5236C4;
         setup->unk01 = dword_5236C4;
-        setup->stage = word_4D1AC0[dword_78AD48].id;
+        setup->stage = word_4D1AC0[frontVars.mission].id;
         setup->mode = 10;
         setup->rules = 2;
-        setup->difficulty = dword_78AD54;
+        setup->difficulty = frontVars.difficulty;
         setup->flags = 0x80008;
         setup->unk60 = 0;
         setup->unk64 = 0;
@@ -1078,11 +1078,11 @@ void sub_673B0(void)
         }
     }
     if (found > -1) {
-        dword_4D1AA8 = dword_733100[found].unkA8;
-        dword_4D1AAC = dword_733100[found].unkAC;
+        unk_4D1A00.unkA8 = dword_733100[found].unkA8;
+        unk_4D1A00.unkAC = dword_733100[found].unkAC;
         sub_C6390(1);
         for (i = 0; i < g_numPlayers; i++)
-            sub_CB450(g_players[i].view, unk_4D1A00, 0);
+            sub_CB450(g_players[i].view, &unk_4D1A00, 0);
     } else {
         sub_65D20();
     }
@@ -1531,7 +1531,7 @@ void sub_687A0(void)
 {
     Prop *prop = g_chrs[0].prop;
     sub_C6390(1);
-    sub_CB450(g_players[0].view, unk_4D2908, 0);
+    sub_CB450(g_players[0].view, &unk_4D2908, 0);
     g_players[0].view->room = 1;
     prop->flags &= ~1;
     dword_4D1934 = 0;
@@ -1823,7 +1823,7 @@ void sub_68830(void)
         if (!dword_6B7AA8) {
             GameSetup setup;
             memset(&setup, 0, sizeof(setup));
-            dword_78AD50 = 2;
+            frontVars.missionStep = 2;
             sub_65940(&setup);
             sub_658D0(&setup);
         }

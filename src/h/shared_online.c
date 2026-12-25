@@ -4,6 +4,7 @@
 #include "menu.h"
 #include "net.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 
 int sub_35E950(void)
@@ -24,7 +25,7 @@ int sub_35E970(void)
 /* the connection was lost, with the reason kept by sub_35EA20 */
 void sub_35E980(void)
 {
-    if (dword_76BBD8 && !(dword_78AD24 & 1)) {
+    if (dword_76BBD8 && !(frontVars.changed & 1)) {
         dword_76BBC8 = dword_76BBD8;
         dword_76BBD8 = 0;
         if (!sub_356DE0() && dword_79094C != 102 && !(g_gameFlags & 0x40)) {

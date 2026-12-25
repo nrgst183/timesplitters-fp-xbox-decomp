@@ -13,6 +13,7 @@
 #include "screen.h"
 #include "icons.h"
 #include "rules.h"
+#include "frontvars.h"
 
 #define NUM_CHARACTERS (sizeof(unk_521A18) / sizeof(unk_521A18[0]))
 #define SINE(a) dword_7A38A0[(int)((a) * 325.94931f + 0.5f) & 0x7FF]
@@ -20,7 +21,6 @@
 #define ALPHA(value) (((unsigned int)(value) << 24) | 0x7F7F7F)
 
 extern int   dword_7613F8;                      /* the character that is chosen */
-extern float dword_78AE04;                      /* time of the wave of light over the pictures (guess) */
 
 
 static __inline int isUnlocked(int group, int id)
@@ -78,10 +78,10 @@ static void sub_2CE710(Menu *menu, MenuItem *item, Rect *rect)
     x = ((((float)width) + 1.0f) * (float)(index % 5) + halfWidth) * 0.45f + (x0 + 5.0f) - halfWidth * 0.45f;
     halfHeight = (float)(height >> 1);
     y = ((((float)index) * 0.19607842f) * stepY * scale + halfHeight) * 0.45f + (rect->y0 + 5.0f) - halfHeight * size;
-    corner[0] = ((unsigned int)((SINE(dword_78AE04 * x * 0.016f) * menu->alpha * 24.0f) + light) << 24) | (colour & 0xFFFFFF);
-    corner[1] = ((unsigned int)(COSINE(dword_78AE04 * y * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
-    corner[2] = ((unsigned int)(SINE((((float)width) * 0.45f + x) * dword_78AE04 * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
-    corner[3] = ((unsigned int)(COSINE((((float)width) * size + y) * dword_78AE04 * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
+    corner[0] = ((unsigned int)((SINE(frontVars.waveTime * x * 0.016f) * menu->alpha * 24.0f) + light) << 24) | (colour & 0xFFFFFF);
+    corner[1] = ((unsigned int)(COSINE(frontVars.waveTime * y * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
+    corner[2] = ((unsigned int)(SINE((((float)width) * 0.45f + x) * frontVars.waveTime * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
+    corner[3] = ((unsigned int)(COSINE((((float)width) * size + y) * frontVars.waveTime * 0.016f) * menu->alpha * 24.0f + light) << 24) | (colour & 0xFFFFFF);
     sub_19D70(1);
     sub_1ED50(texture);
     sub_1BA70(x0, rect->y0, x1, rect->y1, 0, 0, width << 4, height << 4, corner[0], corner[1], corner[2], corner[3]);

@@ -12,7 +12,7 @@
 #include "rules.h"
 
 
-extern Cond  dword_4D21F8[], dword_4FCE08[5];
+extern Cond  dword_4D21F8[20], dword_4FCE08[5];
 
 int   sub_1CCEB0(int kind);                   /* debug switch, see buttonCodes.c */
 Progress *sub_69630(void);

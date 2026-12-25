@@ -710,11 +710,11 @@ static __inline float vecDistance(Vec3 *a, Vec3 *b)
     float dy = a->y - b->y;
     float dx = a->x - b->x;
 
-    return (float)sqrt((dx * dx) + (dy * dy) + (dz * dz));
+    return (float)sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 #define NORMALISE_VEC(v) { \
-    float square = ((v)->z * (v)->z + (v)->y * (v)->y) + (v)->x * (v)->x; \
+    float square = (v)->x * (v)->x + (v)->y * (v)->y + (v)->z * (v)->z; \
     if (square > 0.0000001f) { \
         float factor = divSqrt(1.0f, square); \
         (v)->x *= factor; \

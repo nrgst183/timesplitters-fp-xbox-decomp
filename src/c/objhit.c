@@ -301,7 +301,7 @@ int sub_91EC0(ObjInst *obj, int part, PartFaces *faces, FaceNode *node, Vec3 *bo
                     matTransformPoint(world, &pos);
                     matRotateVec(world, &normal);
                 }
-                c = sub_1665A0();
+                c = contactAlloc();
                 if (!c)
                     return result;
                 sub_1665F0(c, &pos, &normal, time, depth, shape, p, other, strip[0]);
@@ -408,7 +408,7 @@ int sub_92360(ObjInst *obj, Vec3 *from, Vec3 *way, float radius, int shape, Prop
                         else if (s->type == 2)
                             n = sub_52550(from, radius, &s->pos, &s->size, (float *)&unturned, &point, &normal, &depth);
                         if (n) {
-                            Contact *c = sub_1665A0();
+                            Contact *c = contactAlloc();
                             if (c) {
                                 sub_1665F0(c, &point, &normal, 0.0f, depth, shape, p, other, -1);
                                 contactPush(&query->first, c);
@@ -483,7 +483,7 @@ int sub_92A10(ObjInst *obj, int part, PartFaces *faces, FaceNode *node, Vec3 *bo
                     matRotateVec(world, &normal);
                 }
                 for (k = 0; k < n; k++) {
-                    Contact *c = sub_1665A0();
+                    Contact *c = contactAlloc();
                     if (!c)
                         return result;
                     sub_1665F0(c, (Vec3 *)&points[k], &normal, 0.0f, depths[k], shape, p, other, strip[0]);
@@ -596,7 +596,7 @@ int sub_92F30(ObjInst *obj, Vec3 *pos, Vec3 *half, float *matrix, int shape, Pro
                             normal.z = 0.0f - normal.z;
                         }
                         for (j = 0; j < n; j++) {
-                            Contact *c = sub_1665A0();
+                            Contact *c = contactAlloc();
                             if (c) {
                                 sub_1665F0(c, &points[j], &normal, 0.0f, depths[j], shape, p, other, -1);
                                 contactPush(&query->first, c);
@@ -672,7 +672,7 @@ int sub_93690(ObjInst *obj, int part, PartFaces *faces, FaceNode *node, Vec3 *bo
                     matRotateVec(world, &normal);
                 }
                 for (k = 0; k < n; k++) {
-                    Contact *c = sub_1665A0();
+                    Contact *c = contactAlloc();
                     if (!c)
                         return result;
                     sub_1665F0(c, (Vec3 *)&points[k], &normal, 0.0f, depths[k], shape, p, other, strip[0]);
@@ -767,7 +767,7 @@ int sub_93BB0(ObjInst *obj, Vec3 *pos, Vec3 *half, float *matrix, int shape, Pro
                         else if (s->type == 2)
                             n = sub_52740(&s->pos, &s->size, (float *)&unturned, pos, half, matrix, points, &normal, depths);
                         for (j = 0; j < n; j++) {
-                            Contact *c = sub_1665A0();
+                            Contact *c = contactAlloc();
                             if (c) {
                                 sub_1665F0(c, &points[j], &normal, 0.0f, depths[j], shape, p, other, -1);
                                 contactPush(&query->first, c);

@@ -39,6 +39,12 @@ static __inline float signOf(float x)
     return *(float *)&bits;
 }
 
+static __forceinline float sinTurn(float x)
+{
+    x *= 325.94931f;
+    return dword_7A38A0[(int)(x + 0.5f) & 0x7FF];
+}
+
 static __forceinline float cosTurn(float x)
 {
     x *= 325.94931f;
@@ -2911,8 +2917,7 @@ static float sub_1758C0(Vec3 *normal, float grip)
 }
 
 /* friction of a wheel at its contact: against sliding sideways, then along with its turning
-   NONMATCHING: float registers and the order of factors (71 instructions besides registers, 27 bytes less); the frame and all its places, the order of the sums, stores, constants, tested bits and calls are the original's.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (233, 238 and 244 runs the same, none different, 98% of the code run); on 1,000 made-up valid records the same, all of the code run */
+   Guesses, chosen by the order of the original's factors and its registers: sine and cosine by functions, the products of the crosses in brackets, one vector `part` for the parts along a direction and for the speed of the wheel's surface, and SQ for the square of the radius (here and in 0x174860). */
 static void sub_175910(int body, VehicleWheel *w, Contact *contact, float speed, Vec3 *velocity)
 {
     Prop *prop = sub_1656B0(body);
@@ -2921,29 +2926,35 @@ static void sub_175910(int body, VehicleWheel *w, Contact *contact, float speed,
     float mass = bodyMass(body);
     float weight = (1.0f / v->def->numWheels) * mass * -9.81f;
     Vec3 dir, side, way, slide, at, torque, r;
+    Vec3 part;                                  /* two things in turn: the part of a step along a direction (four times), and at the end the speed of the wheel's surface */
     float t, grip, slipAlong, slipAcross, dist;
 
     if (w->flags & 2) {
-        int angle = (int)(w->angle * 325.94931f + 0.5f);
-        dir.x = dword_7A38A0[(angle + 512) & 0x7FF];
+        dir.x = cosTurn(w->angle);
         dir.y = 0.0f;
-        dir.z = 0.0f - dword_7A38A0[angle & 0x7FF];
+        dir.z = 0.0f - sinTurn(w->angle);
         matRotateVec(b, &dir);
     } else {
         dir.x = b->unk000[0];
         dir.y = b->unk000[1];
         dir.z = b->unk000[2];
     }
-    side.x = dir.y * b->unk000[6] - dir.z * b->unk000[5];
-    side.y = dir.z * b->unk000[4] - dir.x * b->unk000[6];
-    side.z = dir.x * b->unk000[5] - dir.y * b->unk000[4];
-    way.x = velocity->x - contact->normal.x * speed;
-    way.y = velocity->y - contact->normal.y * speed;
-    way.z = velocity->z - contact->normal.z * speed;
+    side.x = (dir.y * b->unk000[6]) - (dir.z * b->unk000[5]);
+    side.y = (dir.z * b->unk000[4]) - (dir.x * b->unk000[6]);
+    side.z = (dir.x * b->unk000[5]) - (dir.y * b->unk000[4]);
+    part.x = contact->normal.x * speed;         /* the speed along the normal */
+    part.y = contact->normal.y * speed;
+    part.z = contact->normal.z * speed;
+    way.x = velocity->x - part.x;
+    way.y = velocity->y - part.y;
+    way.z = velocity->z - part.z;
     t = way.z * side.z + way.y * side.y + way.x * side.x;
-    slide.x = way.x - t * side.x;
-    slide.y = way.y - t * side.y;
-    slide.z = way.z - t * side.z;
+    part.x = t * side.x;
+    part.y = t * side.y;
+    part.z = t * side.z;
+    slide.x = way.x - part.x;
+    slide.y = way.y - part.y;
+    slide.z = way.z - part.z;
     at.x = contact->pos.x - b->pos[0];
     at.y = contact->pos.y - b->pos[1];
     at.z = contact->pos.z - b->pos[2];
@@ -2962,9 +2973,9 @@ static void sub_175910(int body, VehicleWheel *w, Contact *contact, float speed,
     slide.x *= grip;
     slide.y *= grip;
     slide.z *= grip;
-    torque.x = at.y * slide.z - at.z * slide.y;
-    torque.y = at.z * slide.x - at.x * slide.z;
-    torque.z = at.x * slide.y - at.y * slide.x;
+    torque.x = (at.y * slide.z) - (at.z * slide.y);
+    torque.y = (at.z * slide.x) - (at.x * slide.z);
+    torque.z = (at.x * slide.y) - (at.y * slide.x);
     b->torque[0] += torque.x;
     b->torque[1] += torque.y;
     b->torque[2] += torque.z;
@@ -2973,39 +2984,46 @@ static void sub_175910(int body, VehicleWheel *w, Contact *contact, float speed,
     b->force[2] += slide.z;
 
     t = way.z * dir.z + way.y * dir.y + way.x * dir.x;
-    slide.x = way.x - t * dir.x;
-    slide.y = way.y - t * dir.y;
-    slide.z = way.z - t * dir.z;
+    part.x = t * dir.x;
+    part.y = t * dir.y;
+    part.z = t * dir.z;
+    slide.x = way.x - part.x;
+    slide.y = way.y - part.y;
+    slide.z = way.z - part.z;
     r.x = contact->pos.x - w->pos.x;
     r.y = contact->pos.y - w->pos.y;
     r.z = contact->pos.z - w->pos.z;
     t = 0.0f - (r.z * dir.z + r.y * dir.y + r.x * dir.x);
-    at.x = contact->pos.x + dir.x * t;          /* the contact, moved into the plane of the wheel */
-    at.y = contact->pos.y + dir.y * t;
-    at.z = contact->pos.z + dir.z * t;
+    part.x = dir.x * t;
+    part.y = dir.y * t;
+    part.z = dir.z * t;
+    at.x = contact->pos.x + part.x;          /* the contact, moved into the plane of the wheel */
+    at.y = contact->pos.y + part.y;
+    at.z = contact->pos.z + part.z;
     r.x = at.x - w->pos.x;
     r.y = at.y - w->pos.y;
     r.z = at.z - w->pos.z;
-    dist = (r.z * r.z + r.y * r.y) + r.x * r.x;
+    dist = r.z * r.z + r.y * r.y + r.x * r.x;
     if (dist < 0.0001f)
         return;
-    if (dist > w->radius * w->radius) {
+    if (dist > SQ(w->radius)) {
         t = divSqrt(w->radius, dist);
         r.x = t * r.x;
         r.y = t * r.y;
         r.z = t * r.z;
     }
     {
-        Vec3 spin, tread;       /* tread: the speed of the wheel's surface there */
+        Vec3 spin;
         spin.x = w->unk58 * dir.x;
         spin.y = w->unk58 * dir.y;
         spin.z = w->unk58 * dir.z;
-        tread.x = spin.y * r.z - spin.z * r.y;
-        tread.y = spin.z * r.x - spin.x * r.z;
-        tread.z = spin.x * r.y - spin.y * r.x;
-        slide.x += tread.x;
-        slide.y += tread.y;
-        slide.z += tread.z;
+        /* the speed of the wheel's surface there */
+        part.x = (spin.y * r.z) - (spin.z * r.y);
+        part.y = (spin.z * r.x) - (spin.x * r.z);
+        part.z = (spin.x * r.y) - (spin.y * r.x);
+        slide.x += part.x;
+        slide.y += part.y;
+        slide.z += part.z;
     }
     slipAcross = absf(slide.z * side.z + slide.y * side.y + slide.x * side.x);
     if ((v->flags & 0x40000) || w->unk00[2] * slipAcross * mass > absf(weight)) {
@@ -3021,18 +3039,18 @@ static void sub_175910(int body, VehicleWheel *w, Contact *contact, float speed,
     slide.y *= grip;
     slide.z *= grip;
     if (!(v->flags & 0x10000)) {
-        torque.x = r.y * slide.z - r.z * slide.y;
-        torque.y = r.z * slide.x - r.x * slide.z;
-        torque.z = r.x * slide.y - r.y * slide.x;
+        torque.x = (r.y * slide.z) - (r.z * slide.y);
+        torque.y = (r.z * slide.x) - (r.x * slide.z);
+        torque.z = (r.x * slide.y) - (r.y * slide.x);
         w->unk4C += torque.z * dir.z + torque.y * dir.y + torque.x * dir.x;
         w->tick = dword_7DE318;
     }
     at.x = w->pos.x - b->pos[0];
     at.y = w->pos.y - b->pos[1];
     at.z = w->pos.z - b->pos[2];
-    torque.x = at.y * slide.z - at.z * slide.y;
-    torque.y = at.z * slide.x - at.x * slide.z;
-    torque.z = at.x * slide.y - at.y * slide.x;
+    torque.x = (at.y * slide.z) - (at.z * slide.y);
+    torque.y = (at.z * slide.x) - (at.x * slide.z);
+    torque.z = (at.x * slide.y) - (at.y * slide.x);
     b->torque[0] += torque.x;
     b->torque[1] += torque.y;
     b->torque[2] += torque.z;
@@ -3139,7 +3157,7 @@ void sub_174860(Prop *obj)
             && !(normal.y > 0.98f) && !(normal.y < 0.833f)) {
             float dist = SQ(w->pos.x - at.x) + SQ(w->pos.y - at.y) + SQ(w->pos.z - at.z);
 
-            if (!(w->radius * w->radius > dist)) {
+            if (!(SQ(w->radius) > dist)) {
                 float longest = HYPOTENUSE(w->radius, reach);
                 float force, part, mass;
 

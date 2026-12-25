@@ -14,6 +14,7 @@
 #include "model.h"
 #include "chrcalls.h"
 #include "hits.h"
+#include "vecCross.h"
 
 /* What stays of a character or a unit after its death: props of kind 0x1000, at most 8, that fall, burn and fade out;
    and copies (kind 0x100000) that follow another prop. The names are guesses. */
@@ -158,12 +159,6 @@ static __forceinline void vecNormalize(Vec3 *v)
 static __forceinline float vecDot(Vec3 *a, Vec3 *b)
 {
     return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
-}
-static __forceinline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = a->x * b->y - a->y * b->x;
 }
 
 /* lays a corpse along the ground below it, at most 1.5 degrees at a time if it is to happen gradually */

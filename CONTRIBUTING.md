@@ -9,22 +9,29 @@ You do not need to know the project, or to have decompiled anything before. You 
 | Better names for functions, fields and globals, with a reason | to check the result, yes |
 | Documentation, explanations of a system, corrections | no |
 | Checking a guess marked with `(?)` or "guess" in a comment | usually |
+| Working out the type and length of a table ([what is missing](docs/BUILD_READINESS.md)) | yes |
 | Reviewing a reconstruction that looks wrong | no, but it helps |
 | Finishing a function that does not match yet | yes |
 
 ## Finding a function to work on
 
 1. Set up the tools: [docs/SETUP.md](docs/SETUP.md).
-2. Open [docs/UNFINISHED.md](docs/UNFINISHED.md). It lists every open function with its file and size.
+2. Get the newest state (`git pull`) and open [docs/UNFINISHED.md](docs/UNFINISHED.md). It lists every open function with its file and size.
 3. Read the comment above the function in `src/`. It starts with `NONMATCHING` and usually says what still differs.
 4. Read [docs/STANDARDS.md](docs/STANDARDS.md) and [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md) before you try variants.
 
 Good first choices are functions whose comment names a missing piece of logic, and functions in an area whose neighbours you have already read. A function that is "only" two exchanged registers away is often the hardest kind.
 
+Leave the entries under "No source yet" alone, or ask first. Whether most of them belong to the game at all is under review.
+
 ## Avoiding duplicate work
+
+Most development happens in a separate repository and appears here only when a state has been accepted. So a function can be in work, or even finished, without a trace here. A claim is the way to find out.
 
 - Search the open issues and pull requests for the function's address, written like `0x71BE0`.
 - If nobody has it, open an issue with the **Work on a function** template. That is your claim.
+- Wait for an answer before you put a lot of time into it. The maintainer can say whether the function is already in work.
+- Before you open the pull request, get the newest state again and check that the function is still open.
 - Claim what you will really work on in the next two weeks, normally one to three functions. If you stop, say so and leave your notes: what you ruled out helps the next person.
 - A claim without news for a month is free again.
 
@@ -32,6 +39,7 @@ Good first choices are functions whose comment names a missing piece of logic, a
 
 - Keep a pull request to one subject: one function, one group of related functions, or one renaming.
 - Use the shared headers in `include/`. Do not define a second version of a type, global or prototype that exists there.
+- If you define a variable, give it the initial value of the original, and say in the pull request where you read it. The tools do not notice a missing one, see [initial values](docs/VERIFICATION.md#initial-values). A large table of the game's own data should not be added: ask first.
 - Changing a shared header can change code in many files. Run the full verification after it.
 - Never commit your executable, SDK files, extracted game data, disassembly dumps or analysis databases. `.gitignore` covers the usual ones, but look at `git status` yourself.
 - Only submit work that is yours to submit. Do not use leaked source code or other confidential material, and do not submit anything derived from it.

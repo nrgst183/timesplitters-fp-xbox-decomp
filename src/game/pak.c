@@ -24,8 +24,8 @@ extern int dword_6D7C4C, dword_7DE510;
 void  sub_350CC0(char *name);
 char *sub_338170(int);
 int   sub_35DE70(void *packed, int packedSize, void *dst);
-int   sub_29240(int file, int offset);
-int   sub_290F0(int file, int offset);
+int   streamOpenFile(int file, int offset);
+int   fileGetSortKey(int file, int offset);
 void streamUpdate(void);
 
 int gameFlag20(void)
@@ -373,7 +373,7 @@ int pakGetSortKeyIn(char *name, int offset, int slot)
     if (g_numPaks) {
         entry = pakFindEntry(crc32String(name), slot);
         if (entry)
-            key = sub_29240(g_pakCurrent->file, entry->offset + offset);
+            key = streamOpenFile(g_pakCurrent->file, entry->offset + offset);
         else
             key = streamOpenName(name, offset);
     } else {
@@ -497,7 +497,7 @@ int pakGetSortKey(char *name, int offset, char *srcFile, int srcLine)
     if (g_numPaks) {
         entry = pakLookup(name);
         if (entry)
-            key = sub_29240(g_pakCurrent->file, entry->offset + offset);
+            key = streamOpenFile(g_pakCurrent->file, entry->offset + offset);
         else
             key = streamOpenName(name, offset);
     } else {
@@ -513,7 +513,7 @@ int pakOpenStream(char *name)
     if (g_numPaks) {
         entry = pakLookup(name);
         if (entry && g_pakCurrent->file != -1)
-            return sub_290F0(g_pakCurrent->file, entry->offset);
+            return fileGetSortKey(g_pakCurrent->file, entry->offset);
     }
     return 0;
 }

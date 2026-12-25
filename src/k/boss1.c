@@ -119,7 +119,7 @@ void sub_212160(int);
 void sub_1D5E70(int *handle, Vec3 *pos, int c, float size);
 void sub_2A6650(float *mtx, float *root, Vec3 *pos, int how);
 
-extern int dword_5208B8[];      /* the attacks it goes through, 8 */
+extern int dword_5208B8[8];     /* the attacks it goes through, 8 */
 extern float dword_78B1E0;
 
 #define SQ(x) ((x) * (x))
@@ -1264,21 +1264,8 @@ float sub_28A9D0(float angle, int target)
     return angle;
 }
 
-/* how far a part is past a path node, along its last step */
-static __forceinline float alongStep(Boss1Part *part, Prop *prop, int i)
-{
-    Vec3 way;
-    PathNode *node = &g_pathNodes[dword_78B1EC->nodes[i]];
-    way.x = prop->pos.x - node->pos.x;
-    way.z = prop->pos.z - node->pos.z;
-    way.y = prop->pos.y - node->pos.y;
-    return ((part->dir.z * way.z) + (part->dir.x * way.x)) + (part->dir.y * way.y);
-}
-
 /* move the parts: 1 to 3 circle the boss, 4 fly from node to node, 5 follow a player and bite, 6 gone. The original returns after one that
-   is gone, so the parts behind it stand still for a tick.
-   NONMATCHING: 54 of 657 instructions, 23 without registers, size exact: the order of the loads and products of the two compared ways past a node, two registers
-   behind it. Differential test: INCOMPLETE (seeds 1, 77 and 5303: 57, 19 and 47 runs the same, none different), instruction and memory limit, 72% to 75% executed */
+   is gone, so the parts behind it stand still for a tick. */
 void sub_28AAA0(Prop *boss)
 {
     int bites = 0;
@@ -1287,6 +1274,7 @@ void sub_28AAA0(Prop *boss)
         Boss1Part *part;
         Prop *prop;
         Vec3 old, v;
+        Vec3 apart;     /* between the part and a player: from the part in state 4, from the player in state 5. One for both: a guess */
         float pitch, yaw;
         if (dword_78B1EC->parts[i].state > 0) {
             prop = dword_78B1EC->parts[i].prop;
@@ -1337,7 +1325,17 @@ void sub_28AAA0(Prop *boss)
                     sub_28A290(&prop->pos, nearest);
                     if (nearest[0] > -1) {
                         if (nearest[1] > -1) {
-                            if (alongStep(part, prop, nearest[0]) < alongStep(part, prop, nearest[1]))
+                            Vec3 way;       /* of the part past a node, for one node after the other; its product with the last step says how far */
+                            float first, second;    /* that x and z stand together in both sums is a guess */
+                            way.x = prop->pos.x - g_pathNodes[dword_78B1EC->nodes[nearest[0]]].pos.x;
+                            way.y = prop->pos.y - g_pathNodes[dword_78B1EC->nodes[nearest[0]]].pos.y;
+                            way.z = prop->pos.z - g_pathNodes[dword_78B1EC->nodes[nearest[0]]].pos.z;
+                            first = (part->dir.x * way.x + part->dir.z * way.z) + (part->dir.y * way.y);
+                            way.x = prop->pos.x - g_pathNodes[dword_78B1EC->nodes[nearest[1]]].pos.x;
+                            way.y = prop->pos.y - g_pathNodes[dword_78B1EC->nodes[nearest[1]]].pos.y;
+                            way.z = prop->pos.z - g_pathNodes[dword_78B1EC->nodes[nearest[1]]].pos.z;
+                            second = (part->dir.x * way.x + part->dir.z * way.z) + (part->dir.y * way.y);
+                            if (first < second)
                                 part->node = nearest[0];
                             else
                                 part->node = nearest[1];
@@ -1367,9 +1365,9 @@ void sub_28AAA0(Prop *boss)
                         part->node = 12;
                 }
                 for (j = 0; j < g_numPlayers; j++) {
-                    float x = g_players[j].unk0B4.x - prop->pos.x;
-                    float z = g_players[j].unk0B4.z - prop->pos.z;
-                    if (x * x + z * z < 5.0f) {
+                    apart.x = g_players[j].unk0B4.x - prop->pos.x;
+                    apart.z = g_players[j].unk0B4.z - prop->pos.z;
+                    if (apart.x * apart.x + apart.z * apart.z < 5.0f) {
                         sub_153CD0(&v, &pitch, &yaw);
                         if (yaw < 0.0f)
                             yaw += 360.0f;
@@ -1382,7 +1380,7 @@ void sub_28AAA0(Prop *boss)
                 }
             } else if (part->state == 5) {
                 int target = part->target;
-                Vec3 away, to;
+                Vec3 to;
                 float d;
                 sub_153C60(&v, 0.0f, part->heading);
                 v.x *= 0.7f;
@@ -1395,19 +1393,19 @@ void sub_28AAA0(Prop *boss)
                 v.y = to.y - prop->pos.y;
                 v.z = to.z - prop->pos.z;
                 sub_28A650(&v, part, 0.052f, 3.0f);
-                away.x = prop->pos.x - g_players[target].unk0B4.x;
-                away.y = prop->pos.y - g_players[target].unk0B4.y;
-                away.z = prop->pos.z - g_players[target].unk0B4.z;
-                d = away.y * away.y + away.z * away.z + away.x * away.x;
+                apart.x = prop->pos.x - g_players[target].unk0B4.x;
+                apart.y = prop->pos.y - g_players[target].unk0B4.y;
+                apart.z = prop->pos.z - g_players[target].unk0B4.z;
+                d = apart.x * apart.x + apart.y * apart.y + apart.z * apart.z;
                 if (d < 1.25f) {
                     if (d > 0.01f) {
                         d = 0.7f / (float)sqrt(d);
-                        away.x = d * away.x;
-                        away.y = d * away.y;
-                        away.z = d * away.z;
-                        prop->pos.x = g_players[target].unk0B4.x + away.x;
-                        prop->pos.y = g_players[target].unk0B4.y + away.y;
-                        prop->pos.z = g_players[target].unk0B4.z + away.z;
+                        apart.x = d * apart.x;
+                        apart.y = d * apart.y;
+                        apart.z = d * apart.z;
+                        prop->pos.x = g_players[target].unk0B4.x + apart.x;
+                        prop->pos.y = g_players[target].unk0B4.y + apart.y;
+                        prop->pos.z = g_players[target].unk0B4.z + apart.z;
                     }
                     bites = 1;
                 } else

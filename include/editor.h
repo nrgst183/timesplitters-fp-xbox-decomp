@@ -37,8 +37,9 @@ typedef struct TileShape {
     int   width;                /* 0x14 in cells */
     int   depth;                /* 0x18 */
     int   height;               /* 0x1C */
-    int  *cells[6];             /* 0x20 one layer of cells per level */
-    char  pad38[0xC];
+    int  *cells[4];             /* 0x20 one layer of cells per level */
+    int   cost[5];              /* 0x30 0 to 2: what it adds to the three limits of a map, sub_2FA720; 4: the memory it needs, sub_2FA060 (guesses). One array: with a member more
+                                   sub_1A2470 has other code */
     int   numLinks;             /* 0x44 */
     TileLink links[32];         /* 0x48 */
     int   numParts;             /* 0x108 */
@@ -152,7 +153,7 @@ typedef struct EditorAction {
 ASSERT_SIZE(EditorAction, 180);
 ASSERT_OFFSET(EditorAction, objective, 0xA4);
 
-/* the conditions of an objective, 60 bytes, passed by address: sub_31E2A0 */
+/* the conditions of an objective, 60 bytes, passed by address: objectiveStartsWith */
 typedef struct ObjectiveConditions {
     int   unk00;
     int   count;                /* 0x04 */
@@ -473,12 +474,12 @@ typedef struct StageDef {
 ASSERT_SIZE(StageDef, 88);
 typedef struct TextValue { int value; int text; } TextValue;
 
-extern StageDef dword_52CF38[];
+extern StageDef dword_52CF38[6];
 extern TextValue dword_52D150[11];
 extern MapList *dword_778D38;
 extern SavedMap byte_765A88;
 extern Editor *dword_7844A8;
-extern ItemDef word_524F58[];
+extern ItemDef word_524F58[80];
 extern MapTile *dword_78400C;           /* tiles in use */
 extern int         dword_784034[4];     /* team of each player for the mission, 0 the first */
 extern void       *g_mapData;           /* loaded map file */
@@ -556,7 +557,7 @@ extern int dword_784000;
 extern int dword_784010;
 extern int dword_78407C;
 int sub_2F8020(int kind);
-int editorObjectModel(int i);
+int editorObjectColour(int i);
 EditorUser *sub_31FD60(unsigned char flag, int *type, int *n);
 void sub_325E80(void);
 void sub_2FB930(int kind);

@@ -136,7 +136,7 @@ float sub_17440(int i, TimeCheck *times)
 }
 
 static int dword_54E568[8][4];
-static int dword_4B85A8[8];
+static int dword_4B85A8[8] = { 654, 655, 656, 657, 658, 836, 653, 0 };     /* the textures behind dword_54E568 */
 /* what the visibility tests of one frame measure: 9 groups of points for each thing that is tested */
 typedef struct { float x, y, z; int count; } VisPoint;
 typedef struct {
@@ -156,7 +156,7 @@ static int      dword_54EF08, dword_54EF0C;
 static int      dword_54E5EC[8];
 static int      dword_54EE84[8];
 static int      dword_54EE80;
-static int      dword_4B85A0, dword_4B85A4;
+static int      dword_4B85A0 = -1, dword_4B85A4 = -1;      /* two of the 8 textures, -1 = none */
 void sub_12C370(void);
 
 void sub_175D0(void)
@@ -434,7 +434,7 @@ found:
 }
 
 extern int dword_6B7AC0, dword_6B7AC4;      /* flares drawn, and the size of what they cover */
-void sub_12C690(void);
+void labelsDraw(void);
 
 /* draws the flares of this view: twice when the colour is more than a grey */
 void sub_17810(void)
@@ -477,7 +477,7 @@ void sub_17810(void)
             dword_6B7AC4 = (int)((bottom - top) * (right - left) + dword_6B7AC4);
         }
     }
-    sub_12C690();
+    labelsDraw();
     sub_19650(blend);
     sub_23270(fog);
 }

@@ -19,6 +19,7 @@
 #include "rules.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 
 extern int dword_756EA8;
 void sub_35690(int a);
@@ -94,7 +95,7 @@ void sub_1970B0(Menu *menu) { sub_34EA0(); }
 /* search for a game with the limits that were chosen; -1 = no matter */
 void sub_196DE0(Menu *menu)
 {
-    int mode = dword_7613F0 ? 11 : dword_78AD58.mode;
+    int mode = dword_7613F0 ? 11 : frontVars.setup.mode;
     GameLimits *limits = &unk_797EA0.types[mode];
 
     memset(&dword_7990C0, 0xFF, sizeof(dword_7990C0));
@@ -209,7 +210,7 @@ void sub_1972C0(Menu *menu, MenuItem *item, int rules, int stage, int players, i
     unsigned int glow = colourScaleAlpha(0x1E1E1E7F, alpha);
     ModeInfo *mode = &dword_4D1F78[rules];
     int   more = 0;
-    int   limit = sub_64EA0(dword_78AD58.rules);
+    int   limit = sub_64EA0(frontVars.setup.rules);
     int   y, at;
     float width;
     Rect  box;
@@ -274,7 +275,7 @@ void sub_197890(Menu *menu, MenuItem *item, Rect *rect)
 {
     char text[64];
 
-    sub_1972C0(menu, item, dword_78AD58.rules, dword_78AD58.stage, dword_774040.numPlayers, sub_35E630(), sub_195810(sub_3D7B0(3725), text), 0, rect, menu->alpha);
+    sub_1972C0(menu, item, frontVars.setup.rules, frontVars.setup.stage, dword_774040.numPlayers, sub_35E630(), sub_195810(sub_3D7B0(3725), text), 0, rect, menu->alpha);
 }
 
 /* the picture of a weapon or character, or a box when there is none (kind -1) */
@@ -626,9 +627,9 @@ void sub_198E20(Menu *menu, MenuItem *item, Rect *rect)
             sub_41E30(width * 2.0f + 5.0f + x, y, name, colourScaleAlpha(0x7878787F, menu->alpha), colourScaleAlpha(0x1E1E1E7F, menu->alpha));
         textSetScale(1.0f, 1.0f, 1.0f);
     }
-    sub_1986A0((float)below, rect, dword_78AD58.rules, sub_2BE890(), sub_2BE8D0(), dword_78AD58.flags & 0x10, dword_78AD58.flags & 0x20,
-               dword_78AD58.flags & 0x40000, dword_78AD58.flags & 0x80000, dword_78AD58.flags & 2, sub_2BE980(FIELD(float, &dword_78AD58, 0x8C)), sub_2BE950(),
-               dword_78AD58.flags & 1, dword_78AD58.flags & 4, dword_78AD58.flags & 8, dword_78AD58.flags & 0x400, !(dword_78AD58.flags & 0x1000), menu->alpha);
+    sub_1986A0((float)below, rect, frontVars.setup.rules, sub_2BE890(), sub_2BE8D0(), frontVars.setup.flags & 0x10, frontVars.setup.flags & 0x20,
+               frontVars.setup.flags & 0x40000, frontVars.setup.flags & 0x80000, frontVars.setup.flags & 2, sub_2BE980(FIELD(float, &frontVars.setup, 0x8C)), sub_2BE950(),
+               frontVars.setup.flags & 1, frontVars.setup.flags & 4, frontVars.setup.flags & 8, frontVars.setup.flags & 0x400, !(frontVars.setup.flags & 0x1000), menu->alpha);
 }
 
 /* a game found on the network: how old the answer is, and its line */
@@ -748,15 +749,15 @@ void sub_199CC0(void)
 /* tell the others when the settings of the game changed */
 void sub_199CE0(void)
 {
-    if (dword_78AD2C != 11 && (netIsActive() || sub_352880())) {
+    if (frontVars.kind != 11 && (netIsActive() || sub_352880())) {
         GameSettings *game = sub_69640();
-        GameLimits *limits = &game->types[dword_78AD58.mode];
+        GameLimits *limits = &game->types[frontVars.setup.mode];
         NetSettings old = dword_79E620;
 
-        if (dword_79E620.stage != dword_78AD58.stage)
-            dword_79E620.stage = dword_78AD58.stage;
-        if (dword_79E620.rules != dword_78AD58.rules)
-            dword_79E620.rules = dword_78AD58.rules;
+        if (dword_79E620.stage != frontVars.setup.stage)
+            dword_79E620.stage = frontVars.setup.stage;
+        if (dword_79E620.rules != frontVars.setup.rules)
+            dword_79E620.rules = frontVars.setup.rules;
         dword_79E620.flag0 = limits->unk00 != 0;
         dword_79E620.flag1 = limits->unk04 != 0;
         dword_79E620.flag2 = S32(game, 0x1C) != 0;
@@ -788,7 +789,7 @@ void sub_199CE0(void)
 void sub_199EB0(Menu *menu)
 {
     sub_199CE0();
-    if (sub_64EA0(dword_78AD58.rules) > dword_774040.numPlayers)
+    if (sub_64EA0(frontVars.setup.rules) > dword_774040.numPlayers)
         sub_74910(menu, 0, 1);
     else
         sub_74910(menu, 0, 0);
@@ -869,17 +870,17 @@ void sub_19A130(Menu *menu)
     for (i = 2; i < 22; i++) {
         if (!dword_4D1F78[i].unk00)
             continue;
-        if (dword_78AD2C == 11 || dword_78AD2C == 13 || dword_78AD2C == 12) {
+        if (frontVars.kind == 11 || frontVars.kind == 13 || frontVars.kind == 12) {
             LevelSetup *setup;
 
-            if (dword_78AD58.stage == 100) {
+            if (frontVars.setup.stage == 100) {
                 dword_78CC00.unk00 = *(int *)sub_32A5B0(g_mapData, 0xC77668);
-                dword_78AD4C = 16;
-                dword_78AD58.stage = dword_4D2388[16].id;
+                frontVars.unk2C = 16;
+                frontVars.setup.stage = dword_4D2388[16].id;
             }
             if (i != 3 && i != 4 && i != 16 && i != 10 && i != 18 && i != 5 && i != 17 && i != 15 && i != 7 && i != 8 && i != 12 && i != 9 && i != 6)
                 continue;
-            setup = sub_6A7B0(dword_78AD58.stage);
+            setup = sub_6A7B0(frontVars.setup.stage);
             if (setup && !(setup->unk00 & dword_4D1F78[i].flags))
                 continue;
         }

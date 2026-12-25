@@ -37,7 +37,7 @@
 
 void sub_2FE8C0(short *px, short *py, TileShape *shape, int dir);
 void sub_6AFB0(Prop *prop, PropSetup *setup);
-void sub_308A50(TileShape *out, TileShape *shape);
+void tileShapeCopy(TileShape *out, TileShape *shape);
 SavedTile *sub_32A770(SavedTile *which, void *map, int z);
 
 typedef struct ScriptCondition { int unk00; ScriptState s; } ScriptCondition;
@@ -118,15 +118,15 @@ extern TargetKind unk_52EDA8[8];
 
 void sub_338210(LevelSetup *level);
 void sub_322060(LevelSetup *level);
-unsigned int sub_3194C0(int colour);
-TileLight *sub_321420(EditorGroup *group, int i);
+unsigned int lightColourGet(int colour);
+TileLight *groupTileLight(EditorGroup *group, int i);
 
 
 void sub_163780(int team);
 void sub_227850(int a, int b, int c, int d, int e);
 static int sub_338570(int type, int kind);
-int  sub_31E250(EditorAction *action, EditorAction *actions, EditorObjective *objective);
-int  sub_31E2A0(EditorAction *action, EditorAction *actions, ObjectiveConditions *conditions);
+int  objectiveEndsWith(EditorAction *action, EditorAction *actions, EditorObjective *objective);
+int  objectiveStartsWith(EditorAction *action, EditorAction *actions, ObjectiveConditions *conditions);
 void sub_227620(int objective);
 void sub_3385D0(char *text);
 int  sub_6CF90(int kind);
@@ -486,8 +486,8 @@ void sub_338BC0(TileLight *light, RoomInfo *out)
     S32(out, 8) = S32(light, 0x10);
     out->unk0C = 0;
     out->unk10 = 0;
-    out->unk14 = sub_3194C0(light->colour);
-    out->unk18 = sub_3194C0((unsigned char)light->flags);
+    out->unk14 = lightColourGet(light->colour);
+    out->unk18 = lightColourGet((unsigned char)light->flags);
 }
 
 /* the groups of lights take the lights of their tiles from the map file */
@@ -527,7 +527,7 @@ void sub_338D80(void)
 
         if (group->kind == 10)
             for (k = 0; k < group->tiles.count; k++) {
-                TileLight *light = sub_321420(group, k);
+                TileLight *light = groupTileLight(group, k);
 
                 sub_115BF0(light, group->tiles.tile[k].unk04);
             }
@@ -1195,7 +1195,7 @@ int sub_33A090(ScriptState *s)
     int i;
 
     for (i = 0; i < group->tiles.count; i++) {
-        TileLight *light = sub_321420(group, i);
+        TileLight *light = groupTileLight(group, i);
 
         sub_115BF0(light, group->tiles.tile[i].unk04);
     }
@@ -3276,7 +3276,7 @@ int sub_33E6C0(int i)
     set = sub_32A5B0(g_mapData, MAP_CHUNK_HEADER)->itemSet;
     if (set >= 10)
         return sub_33E680(i, set - 10);
-    return unk_518F28[set].item[i];
+    return unk_518BF8[set + 12].item[i];
 }
 
 /* is there a weapon in the place of the set that the action names? (guess) */
@@ -3332,7 +3332,7 @@ static int sub_33E830(int i)
         return -1;
     if (set >= 12)
         return sub_33E7F0(i, set - 12);
-    return unk_53E41C[set].slot[i].weapon;
+    return WEAPON_SETS[set].slot[i].weapon;
 }
 
 /* test of an item of the map */
@@ -3418,7 +3418,7 @@ int sub_33E8D0(SavedItem *item, int layer, int rot, TileShape *shape)
     ItemPos pos;
     int i;
 
-    sub_308A50(shapes, shape);
+    tileShapeCopy(shapes, shape);
     at.x = (unsigned char)item->x;
     at.y = (unsigned char)item->y;
     at.z = (unsigned char)item->z;
@@ -3530,7 +3530,7 @@ ChrSet *sub_33EBC0(LevelSetup *level)
             return (ChrSet *)(level->unk150 + 0xE0);
         }
     }
-    return (ChrSet *)&unk_53E41C[set];
+    return &dword_53D2D0[set + 27];
 }
 
 /* the numbers of a list in the map file, one byte with the count and four bytes for each */
@@ -3581,10 +3581,10 @@ static int sub_33ECC0(EditorAction *action)
 
         switch (action->category) {
         case 1:
-            used = sub_31E2A0(action, level->actions, &o->conditions);
+            used = objectiveStartsWith(action, level->actions, &o->conditions);
             break;
         case 2:
-            used = sub_31E250(action, level->actions, o);
+            used = objectiveEndsWith(action, level->actions, o);
             break;
         default:
             continue;

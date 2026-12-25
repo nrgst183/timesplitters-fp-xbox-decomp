@@ -47,7 +47,7 @@ static float     dword_7630D4;
 static char      byte_7630D8;
 static char      unk_7630E0[50][34], byte_763E2C[32];
 static char      unk_765800[512];
-extern MenuDef off_52EA68[], off_52EA78[], off_52EA88[], off_52EA98[], off_52EAA8[], off_52EAB8[];
+extern MenuDef off_52EA68[1], off_52EA78[1], off_52EA88[1], off_52EA98[1], off_52EAA8[1], off_52EAB8[1];
 void  sub_32C910(Menu *menu);
 static char      byte_7657A8[80];       /* title of the list */
 static char      byte_765A00[128];      /* text about the free space */

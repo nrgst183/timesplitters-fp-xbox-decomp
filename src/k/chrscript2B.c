@@ -2,6 +2,7 @@
 #include "../j/chrscript.h"
 #include "model.h"
 #include "profile.h"
+#include "sqrt.h"
 #include "effects.h"
 #include "rooms.h"
 #include "net.h"
@@ -1343,8 +1344,13 @@ int sub_2B26F0(Prop *item)
 #define BALL dword_75CC98->balls[dword_75CC98->laps]
 #define BALL_DIR(o) F32(dword_75CC98, 0x18 + (o))
 
-/* the player looks at the ball that is to be rolled next */
-#define WATCHES_BALL(player) ((player)->view && (player)->view->unk218 == 4 && (player)->view->unk2AC == BALL)
+/* the player looks at the ball that is to be rolled next. That it is a function with two returns is a guess: the original asks it three times (0x2B2F0E, 0x2B3291, 0x2B34C1) */
+static __forceinline int watchesBall(Player *player)
+{
+    if (player->view && player->view->unk218 == 4 && player->view->unk2AC == BALL)
+        return 1;
+    return 0;
+}
 
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -1353,6 +1359,23 @@ int sub_2B26F0(Prop *item)
 #define START_IF_NOT(anim, blend, speed) { \
     if (!modelIsPlaying(prop, anim)) \
         sub_5F460(prop, anim, blend, speed); \
+}
+
+/* how far a prop is from the first player. A guess: the distance stands twice with the same code (0x2B2E69, 0x2B32C7), the root as in the matching 0x22B7D0 of the same game */
+static __forceinline float playerDistance(Prop *prop)
+{
+    float x = prop->pos.x - g_players[0].unk0A8;
+    float y = prop->pos.y - g_players[0].unk0AC;
+    float z = prop->pos.z - g_players[0].unk0B0;
+    return mathSqrt((x * x) + (y * y) + (z * z));
+}
+
+/* the first of the two who roll the ball. That it is a function is a guess: the original asks it in states 6, 7 and 8 (0x2B2EDB, 0x2B3002, 0x2B3398); as a plain condition sums of states 7 and 8 are turned */
+static __forceinline int isFirst(Chr *chr)
+{
+    if (chr->index == 1)
+        return 1;
+    return 0;
 }
 
 /* the place beside the ball where a character stands, from where it is */
@@ -1402,8 +1425,10 @@ int sub_2B26F0(Prop *item)
 
 /* the script of the people in the bowling alley: 1 to 3 walk about and fall, 4 and 5 walk along a row of nodes, 6 to 9 roll the ball, 10 and 11 hold a bottle, 12 and 13 walk round, 14 puts something down.
    The names are guesses.
-   NONMATCHING: 98 instructions without the places on the stack, 18 without the registers: the root in state 6 is stored at once, registers of the squares and of the step in state 7; constants and calls agree.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction limit, no difference reported, 16-29% of the code reached). With made-up but valid
+   NONMATCHING: 48 instructions, all of them one turn of eax, ecx and edx from 0x2B36A9 (state 9) to 0x2B3C56 (state 13), 3 without the registers (0x2B3B69: two loads change places);
+   no sum turned, constants, calls and frame agree. Guesses: the three functions above, and the place beside the ball set in two steps, the ball added and then the prop taken off.
+   State 9 has a number made from the index, not the question: the original has no branch there (0x2B3584 setne).
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (instruction and memory limits, no difference reported, 16-29% of the code reached). With made-up but valid
    records 1,000 runs are the same, 98% of the code run */
 void sub_2B2750(Prop *prop)
 {
@@ -1515,21 +1540,17 @@ void sub_2B2750(Prop *prop)
         return;
     case 6: {
         Player *player = g_players;
-        float x = prop->pos.x - g_players[0].unk0A8;
-        float y = prop->pos.y - g_players[0].unk0AC;
-        float z = prop->pos.z - g_players[0].unk0B0;
-        float distance;
+        float distance = playerDistance(prop);
         prop->maxHealth = prop->health = 0.1f;
         prop->flags = (prop->flags & ~0x60) | 1;
         prop->timer = 1.0f;
-        distance = (float)sqrt(x * x + y * y + z * z);
         sub_1BA130(chr, 0);
-        if (chr->index == 1)
+        if (isFirst(chr))
             sub_DA280(chr, sub_9CC40(1054), 1);
         else
             sub_DA280(chr, sub_9CC40(1055), 1);
         sub_5F460(prop, 37, 0.0f, 1.0f);
-        if (WATCHES_BALL(player) && distance > 5.0f && distance < 90.0f)
+        if (watchesBall(player) && distance > 5.0f && distance < 90.0f)
             askState(chr, 7);
         break;
     }
@@ -1537,7 +1558,7 @@ void sub_2B2750(Prop *prop)
         Prop *ball = BALL;
         float x, y, z, square, distance;
         BESIDE_BALL(x, y, z)
-        if (chr->index == 1) {
+        if (isFirst(chr)) {
             way.x = x * -2.0f;
             way.y = y * -2.0f;
             way.z = z * -2.0f;
@@ -1549,11 +1570,14 @@ void sub_2B2750(Prop *prop)
             way.z = back * z;
             way.x += 1.0f;
         }
-        way.x = (way.x + ball->pos.x) - prop->pos.x;
-        way.y = (way.y + ball->pos.y) - prop->pos.y;
-        way.z = (way.z + ball->pos.z) - prop->pos.z;
+        way.x += ball->pos.x;
+        way.y += ball->pos.y;
+        way.z += ball->pos.z;
+        way.x -= prop->pos.x;
+        way.y -= prop->pos.y;
+        way.z -= prop->pos.z;
         square = (way.x * way.x) + (way.y * way.y) + (way.z * way.z);
-        distance = (float)sqrt(square);
+        distance = mathSqrt(square);
         sub_158F80(prop, ball, 0);
         if (distance < 0.25f) {
             askState(chr, 8);
@@ -1577,14 +1601,12 @@ void sub_2B2750(Prop *prop)
         Prop *ball = BALL;
         int buttons = padGetButtons(dword_7B0C7C->num);
         Player *player = g_players;
-        if (!sub_1679A0(ball->body) && WATCHES_BALL(player)) {
-            float x = prop->pos.x - g_players[0].unk0A8;
-            float y = prop->pos.y - g_players[0].unk0AC;
-            float z = prop->pos.z - g_players[0].unk0B0;
-            if ((float)sqrt(x * x + y * y + z * z) < 90.0f) {
+        if (!sub_1679A0(ball->body) && watchesBall(player)) {
+            if (playerDistance(prop) < 90.0f) {
+                float x, y, z;
                 Vec3 d;
                 BESIDE_BALL(x, y, z)
-                if (chr->index == 1) {
+                if (isFirst(chr)) {
                     d.x = x * -2.0f;
                     d.y = y * -2.0f;
                     d.z = z * -2.0f;
@@ -1598,9 +1620,12 @@ void sub_2B2750(Prop *prop)
                     d.x += 1.0f;
                     prop->heading = -90.0f;
                 }
-                d.x = (d.x + ball->pos.x) - prop->pos.x;
-                d.y = (d.y + ball->pos.y) - prop->pos.y;
-                d.z = (d.z + ball->pos.z) - prop->pos.z;
+                d.x += ball->pos.x;
+                d.y += ball->pos.y;
+                d.z += ball->pos.z;
+                d.x -= prop->pos.x;
+                d.y -= prop->pos.y;
+                d.z -= prop->pos.z;
                 prop->pos.x += d.x;
                 prop->pos.y += d.y;
                 prop->pos.z += d.z;
@@ -1611,7 +1636,7 @@ void sub_2B2750(Prop *prop)
                 }
             } else {
                 START_IF_NOT(37, 0.5f, 1.0f)
-                if (!WATCHES_BALL(player)) {
+                if (!watchesBall(player)) {
                     askState(chr, 9);
                     break;
                 }
@@ -1643,7 +1668,7 @@ void sub_2B2750(Prop *prop)
         way.y = node->pos.y - prop->pos.y;
         way.z = node->pos.z - prop->pos.z;
         square = (way.x * way.x) + (way.y * way.y) + (way.z * way.z);
-        distance = (float)sqrt(square);
+        distance = mathSqrt(square);
         if (distance < 0.001f) {
             askState(chr, 6);
             prop->timer = 1.0f;
@@ -3704,7 +3729,7 @@ void sub_2B7750(Prop *prop)
                 return;
             }
             if (sub_2743D0(5)) {
-                chr->target = dword_7A2C0C;
+                chr->target = dword_7A2BE0[5].prop;
                 break;
             }
             target = chr->target = sub_274510(5);

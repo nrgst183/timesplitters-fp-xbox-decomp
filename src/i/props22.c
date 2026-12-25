@@ -63,7 +63,7 @@ static FadeSound *dword_75C108;
 
 typedef struct Reminder { int count; float time; } Reminder;     /* count: of the props of sub_2229A0 */
 static Reminder *dword_75C118;
-extern CsPak unk_50A640[], unk_50A658[];
+extern CsPak unk_50A640[1], unk_50A658[1];
 #define ALIGN16(x) (((x) + 15) & ~15)
 extern int   dword_50B6B0;
 extern float dword_75C11C;

@@ -12,6 +12,7 @@
 #include "rules.h"
 #include "gamecalls.h"
 #include "menucalls.h"
+#include "frontvars.h"
 
 extern int off_524478[];
 void sub_2CD1D0(int player);
@@ -30,7 +31,7 @@ extern float dword_75FB4C;
 
 int sub_2CB1E0(void)
 {
-    return sub_69930(0, dword_78AD40)->value > dword_761260;
+    return sub_69930(0, frontVars.challenge)->value > dword_761260;
 }
 
 void sub_2CB210(void)
@@ -38,7 +39,7 @@ void sub_2CB210(void)
     int i;
 
     dword_75FD88 = 0;
-    dword_761260 = sub_69930(0, dword_78AD40)->value;
+    dword_761260 = sub_69930(0, frontVars.challenge)->value;
     for (i = 0; i < 16; i++)
         dword_75FD08[i] = sub_1CD9F0(i);
     for (i = 0; i < sizeof(unk_521A18) / sizeof(unk_521A18[0]); i++)
@@ -213,10 +214,10 @@ void sub_2D65C0(Menu *menu)
     sub_75B70(0x100000, sub_3D7B0((count != 0) + 5738), 54.6f, sub_2D6550, 0);
     menu->unk218 = 1;
     sub_71C50(0x10C04);
-    if (dword_78AD20 == 4) {
+    if (frontVars.back == 4) {
         sub_795B0(3.0f);
     } else {
-        ModeDef *def = gameModeGetDef(dword_78AD40);
+        ModeDef *def = gameModeGetDef(frontVars.challenge);
 
         sub_71BE0(1, 1.0f, 1.0f);
         sub_79D60(sub_3D7B0(def->nameId), -1, 0x2000, 1.0f, 0, 0);
@@ -231,10 +232,10 @@ void sub_2D65C0(Menu *menu)
             sub_795B0(0.5f);
         }
     }
-    if (dword_78AD20 == 4)
+    if (frontVars.back == 4)
         sub_795B0(3.0f);
     sub_74A00(0, sub_3D7B0(856), 0, 0);
-    if (dword_78AD20 != 4) {
+    if (frontVars.back != 4) {
         sub_772E0(dword_7BB1E8, 40.0f);
         sub_77190(dword_7BB1E8);
     } else {
@@ -252,6 +253,6 @@ void sub_2D65C0(Menu *menu)
 
 void sub_2D67F0(Menu *menu)
 {
-    sub_2CD1D0(dword_78AD34);
+    sub_2CD1D0(frontVars.profile);
     sub_79B70(dword_7613E4, off_524478);
 }

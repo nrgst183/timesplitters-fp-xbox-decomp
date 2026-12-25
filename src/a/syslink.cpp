@@ -7,6 +7,7 @@ extern "C" {
 #include "net.h"
 #include "game.h"
 #include "pool.h"
+#include "frontvars.h"
 
 #pragma pack(push, 1)
 /* what the host says of its match, 120 bytes */
@@ -268,9 +269,9 @@ void sub_2DF20(void) { sub_2E510(); }
 void sub_2DF30(void)
 {
     sprintf(dword_6657F8.name, "%s", sub_69720(dword_774028->players[0]->index));
-    dword_6657F8.stage = dword_78AD58.rules;
-    dword_6657F8.mode = dword_78AD58.stage;
-    dword_6657F8.rules = dword_78AD58.numUnk04;
+    dword_6657F8.stage = frontVars.setup.rules;
+    dword_6657F8.mode = frontVars.setup.stage;
+    dword_6657F8.rules = frontVars.setup.numUnk04;
     dword_6657F8.open = 16 - sub_356290();
     sub_2DCC0(&dword_6657F8, sizeof(dword_6657F8));
 }

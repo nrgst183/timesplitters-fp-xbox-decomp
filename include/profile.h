@@ -204,7 +204,7 @@ extern Progress *dword_6F1E0C;                              /* progress of the c
 extern Progress dword_6F11C0;                               /* used when a slot is empty */
 extern ReplayHeader *dword_6F1E10;
 extern MpItem unk_521A18[150];
-extern ModeInfo dword_4D1F78[];
+extern ModeInfo dword_4D1F78[20];
 Cond *sub_2BE5E0(int weapon, int variant);
 void sub_2D39E0(IdSet *bots);
 IdSet *sub_2D3A30(int local);
@@ -215,6 +215,5 @@ void sub_697D0(int slot, int device, int checksum);
 
 int sub_69750(int slot);
 IdSet *sub_6BD30(void);
-extern IdSet unk_518BF8[];
-extern IdSet unk_518F28[];
+extern IdSet unk_518BF8[41];                                /* by LevelSetup.botSet, up to 40; 13 to 21 can be chosen, as the sets 1 to 9 */
 #endif

@@ -21,7 +21,7 @@ typedef struct Occluder {
 ASSERT_SIZE(Occluder, 136);
 extern Occluder dword_708928[6][10];
 extern int dword_70A908[6];      /* how many by view */
-extern OccluderDef **dword_708794;       /* those of the level, from 1 */
+extern struct OccluderDef **dword_708794;       /* those of the level, from 1 */
 extern int dword_7B9758;
 
 /* do all points lie behind it? */

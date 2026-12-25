@@ -23,7 +23,7 @@ typedef struct UndoStep {
     UndoRun *runs;              /* 0x14 */
 } UndoStep;
 
-extern void (*dword_52EB20[])(char *dst);   /* the texts, by message number */
+extern void (*dword_52EB20[29])(char *dst);  /* the texts, by message number */
 
 static int       dword_765C20;          /* where the next step goes */
 static char     *dword_765C24;          /* the buffer */

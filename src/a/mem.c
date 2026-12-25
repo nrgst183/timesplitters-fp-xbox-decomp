@@ -217,14 +217,14 @@ void memDebugFree(int addr)
     }
 }
 
-int memExtraAlloc(int size)
+void *memExtraAlloc(int size)
 {
     int addr = g_memLevelEnd + g_memExtraUsed;
     g_memExtraUsed += size;
     g_memExtra[g_memNumExtra].addr = addr;
     g_memExtra[g_memNumExtra].size = size;
     g_memNumExtra++;
-    return addr;
+    return (void *)addr;
 }
 
 static __inline int memExtraIsFree(int n)
@@ -232,11 +232,11 @@ static __inline int memExtraIsFree(int n)
     return n >= 0 && g_memExtra[n].addr == 0 && g_memExtra[n].size > 0;
 }
 
-int memExtraFree(int addr)
+int memExtraFree(void *block)
 {
     int i;
     int n = g_memNumExtra - 1;
-    if (addr == g_memExtra[n].addr) {
+    if ((int)block == g_memExtra[n].addr) {
         g_memExtraUsed -= g_memExtra[n].size;
         g_memExtra[n].size = -1;
         while (memExtraIsFree(--n)) {
@@ -247,7 +247,7 @@ int memExtraFree(int addr)
         return 1;
     } else {
         for (i = 0; i < n; i++)
-            if (g_memExtra[i].addr == addr) {
+            if (g_memExtra[i].addr == (int)block) {
                 g_memExtra[i].addr = 0;
                 return 1;
             }

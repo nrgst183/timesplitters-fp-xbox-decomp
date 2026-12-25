@@ -13,7 +13,7 @@ extern int dword_75EAE8;
 extern int dword_75EAF4, dword_75EAFC;
 extern int dword_75EB00;
 extern int dword_51AE34;
-extern int dword_51AC70[][5];           /* what wins: three symbols, -2 is any; 10 ends the list */
+extern int dword_51AC70[3][5];          /* what wins: three symbols, -2 is any; 10 ends the list */
 extern int dword_51AE38[3], dword_51AE44[3];        /* of each wheel: the point it turns round, its matrix */
 
 void sub_246DC0(Prop *p);

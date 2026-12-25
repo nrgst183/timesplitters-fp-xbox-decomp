@@ -46,7 +46,7 @@ void  vtxWritePacked(float *in, ObjModel *model, float *origin, short *out);
 void  vtxPackNormal(float *in, ObjModel *model, int *out);
 void  sub_12BE0(float *out, ObjModel *model, void *in);
 void  sub_12CB0(float *in, ObjModel *model, unsigned int *out);
-void *sub_624C0(char *name, int);
+void *pakGetLoadedFile(char *name, int);
 void  sub_637E0(int id, int arg, int *out);
 void  sub_22110(float *colour, int count, float *in);
 void  sub_127830(int *flag);
@@ -195,7 +195,7 @@ static void sub_8E310(int i, TexRef *refs)
     int tex;
     sprintf(name, "textures/%06x%s", refs[i].tex, ".xbt");
     ref = &refs[i];
-    file = sub_624C0(name, dword_6D7878);
+    file = pakGetLoadedFile(name, dword_6D7878);
     tex = sub_18380((int)file);
     if (tex > 0)
         ref->tex = tex;
@@ -259,14 +259,14 @@ void *sub_8E4B0(char *name, int n)
     TexRef *refs;
     int i;
     sprintf(path, "assets/ts/models/%s/xbox/output/%s.xbr", name, sub_62FB0(name));
-    data = sub_624C0(path, dword_6D7878);
+    data = pakGetLoadedFile(path, dword_6D7878);
     refs = AT(data, data[0]);
     for (i = 0; refs[i].tex != -1; i++) {
         TexRef *ref = &refs[i];
         void *bitmap;
         int tex;
         sprintf(texture, "textures/%06x%s", ref->tex, ".xbt");
-        bitmap = sub_624C0(texture, dword_6D7878);
+        bitmap = pakGetLoadedFile(texture, dword_6D7878);
         tex = sub_18380((int)bitmap);
         if (tex > 0)
             ref->tex = tex;
@@ -942,7 +942,7 @@ void *sub_96410(char *name, int model)
         if (modelIsLoose(model)) {
             char text[200];
             sprintf(text, "assets/ts/models/%s/xbox/output/%s.xbr", name, sub_62FB0(name));
-            data = sub_624C0(text, dword_6D7878);
+            data = pakGetLoadedFile(text, dword_6D7878);
             if (!data) {
                 sprintf(text, "Could not load %s", name);
                 debugNull();

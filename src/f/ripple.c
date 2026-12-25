@@ -15,8 +15,7 @@
 #define PUT_COLOUR(c) (*(unsigned int *)g_vtxOut = (c), g_vtxOut++)
 
 extern int  unk_74FA20[5][4];               /* the pictures that are drawn to */
-extern ClothStyle off_4E8D98[];
-extern Vec4 dword_665338; /* constants for the shaders */
+extern ClothStyle off_4E8D98[4];
 
 
 /* make the four pictures of a cloth */
@@ -115,20 +114,20 @@ void sub_194DB0(Flag *flag, ClothMesh *mesh)
     b = shape->unk2C;
     c = shape->unk30;
     a = shape->unk28;
-    dword_665308.x = x;
-    dword_665308.y = y;
-    dword_665308.z = z;
-    dword_665308.w = 1.0f;
+    dword_665308[0].x = x;
+    dword_665308[0].y = y;
+    dword_665308[0].z = z;
+    dword_665308[0].w = 1.0f;
     v = style->unk0C;
     u = style->unk08;
-    dword_665318.x = u;
-    dword_665318.y = v;
-    dword_665318.z = 1.0f / a;
-    dword_665318.w = 0.0f;
-    dword_665328.x = b;
-    dword_665328.y = b;
-    dword_665328.z = b;
-    dword_665328.w = c;
+    dword_665308[1].x = u;
+    dword_665308[1].y = v;
+    dword_665308[1].z = 1.0f / a;
+    dword_665308[1].w = 0.0f;
+    dword_665308[2].x = b;
+    dword_665308[2].y = b;
+    dword_665308[2].z = b;
+    dword_665308[2].w = c;
     dword_6652E0[0] = cloth->targets[cloth->unk30];
     dword_6652E0[3] = texGetId(cloth->style->texture);
     sub_2A2D0(21);
@@ -177,22 +176,22 @@ static void sub_195110(Cloth *cloth)
     float d = cloth->style->unk10[3];
 
     sub_2A2D0(20);
-    dword_665308.x = a;
-    dword_665308.y = a;
-    dword_665308.z = a;
-    dword_665308.w = a;
-    dword_665318.x = 0.0f;
-    dword_665318.y = b;
-    dword_665318.z = 0.0f;
-    dword_665318.w = 0.0f;
-    dword_665328.x = 0.0f;
-    dword_665328.y = 0.0f;
-    dword_665328.z = c;
-    dword_665328.w = c;
-    dword_665338.x = 0.0f;
-    dword_665338.y = 0.0f;
-    dword_665338.z = d;
-    dword_665338.w = d;
+    dword_665308[0].x = a;
+    dword_665308[0].y = a;
+    dword_665308[0].z = a;
+    dword_665308[0].w = a;
+    dword_665308[1].x = 0.0f;
+    dword_665308[1].y = b;
+    dword_665308[1].z = 0.0f;
+    dword_665308[1].w = 0.0f;
+    dword_665308[2].x = 0.0f;
+    dword_665308[2].y = 0.0f;
+    dword_665308[2].z = c;
+    dword_665308[2].w = c;
+    dword_665308[3].x = 0.0f;
+    dword_665308[3].y = 0.0f;
+    dword_665308[3].z = d;
+    dword_665308[3].w = d;
     sub_1EDE0(cloth->targets[cloth->unk2C], -1);
     dword_6652E0[0] = cloth->targets[cloth->front];
     sub_2A310(0);
@@ -225,10 +224,10 @@ static void sub_1952D0(Cloth *cloth)
 
     sub_2A2D0(19);
     sub_1EDE0(cloth->targets[cloth->front], -1);
-    dword_665308.x = 0.0f;
-    dword_665308.y = 1.0f;
-    dword_665308.z = 0.0f;
-    dword_665308.w = 0.0f;
+    dword_665308[0].x = 0.0f;
+    dword_665308[0].y = 1.0f;
+    dword_665308[0].z = 0.0f;
+    dword_665308[0].w = 0.0f;
     dword_6652E0[0] = tex;
     sub_2A310(0);
     sub_194BB0(0.0f, 0.0f, syncRand() * 2.3283064e-10f, syncRand() * 2.3283064e-10f, g_texTable->info[tex].width);
@@ -250,10 +249,10 @@ static void sub_1953B0(Cloth *cloth)
         return;
     sub_1EDE0(cloth->targets[cloth->front], -1);
     sub_2A2D0(19);
-    dword_665308.x = 0.0f;
-    dword_665308.y = 1.0f;
-    dword_665308.z = 0.0f;
-    dword_665308.w = 0.0f;
+    dword_665308[0].x = 0.0f;
+    dword_665308[0].y = 1.0f;
+    dword_665308[0].z = 0.0f;
+    dword_665308[0].w = 0.0f;
     dword_6652E0[0] = texGetId(868);
     sub_2A310(0);
     sub_18EA0(6, 13, 22, count * 4);

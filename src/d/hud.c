@@ -153,7 +153,8 @@ extern int dword_4E73A8[18];
 void sub_14B3E0(int *, float);
 extern int dword_7A614C;
 PlayerView *sub_22C340(void);
-extern int dword_4C0A48[], dword_4E7390[3], dword_4E739C[3];
+extern int dword_4C0A48[7612];              /* by text id, all 3463 + 4149 of a/gametext.c: the id of another text, 0 for most */
+extern int dword_4E7390[3], dword_4E739C[3];
 extern int dword_7490A4;
 extern int dword_6B7AAC;
 void sub_389B0();                       /* empty; called with and without an argument */
@@ -174,7 +175,7 @@ extern float dword_748000[4];
 extern int g_numMessages, dword_4E7274;
 extern float flt_747854[10];
 extern void *dword_7451A0[], *dword_746EBC[];
-extern SightDef unk_4E6900[];
+extern SightDef unk_4E6900[41];
 int sub_22DE00(void);
 int sub_22DE90(void);
 void sub_22DFA0(Vec3 *pos, float *heading, int unused);
@@ -2705,9 +2706,10 @@ static __inline float wrap360(float a)
 #define TURN(from, to) (mathWrapDiff(from, to, 0.0f, 360.0f))    /* degrees, the short way round */
 
 /* the radar in the upper right corner: marks for the others and for what the mode is about, the arrow to the target. The result is half its height, nobody reads it */
-/* NONMATCHING: 77 of 1,155 instructions, 75 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
-   none different, limits hit, 1% executed); 500 made-up records, 99% of the code, none different. TURN at the arrow is a guess: this file names the step in sub_1353B0; with the call written out
-   here 36 instead of 34 differ (1344de: a copy of a register stands too early then) */
+/* NONMATCHING: 73 of 1,155 instructions, 71 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
+   none different, limits hit, 1% executed); 1,000 made-up records, 99% of the code, none different. TURN at the arrow is a guess: this file names the step in sub_1353B0; with the call written out
+   here 36 instead of 34 differ (1344de: a copy of a register stands too early then). halfX and halfY are guesses: the original has the middle first in x + halfX (134ab4, 134c79), and that comes only where halfX
+   is set in front of x; in y + halfY (134aa1, 134c66) it does not come. The disc works its half width out again, as the original does (134228) */
 int sub_133AB0(void)
 {
     Hud  *hud;
@@ -2717,7 +2719,7 @@ int sub_133AB0(void)
     int   i, flash, texture;
     float size, x, y, high, goal, turn, s, c;
     Vec3  a, b, d, e;
-    float angle;
+    float angle, halfX, halfY;
 
     if (dword_7B0C7C->controller >= 0) {
     hud = &g_huds[dword_7B0C7C->controller];
@@ -2834,8 +2836,9 @@ int sub_133AB0(void)
         }
     }
     size = dword_7E71C8->smallX ? 30.0f : 35.0f;
+    halfX = size * dword_4E68F4;
     high = size * dword_4E68F8;
-    x = (float)(dword_7E71C8->x1 - dword_7A6148) - (size * dword_4E68F4);
+    x = (float)(dword_7E71C8->x1 - dword_7A6148) - halfX;
     y = (float)(dword_7E71C8->y0 + dword_7A6144) + high;
     texture = texGetId(250);
     sub_1ED50(texture);
@@ -2930,7 +2933,9 @@ int sub_133AB0(void)
                 float atX = x - ((COSINE(unk_7A5DC0[i].angle) * unk_7A5DC0[i].distance) * size) * dword_4E68F4;
                 float atY = ((SINE(unk_7A5DC0[i].angle) * unk_7A5DC0[i].distance) * size) * dword_4E68F8 + y;
                 sub_1ED50(unk_7A5DC0[i].texture);
-                sub_1B7B0(atX - dword_4E68F4 * 2.5f, atY - dword_4E68F8 * 2.5f, atX + dword_4E68F4 * 2.5f, atY + dword_4E68F8 * 2.5f, 0, 0, 80, 80, colour);
+                halfY = dword_4E68F8 * 2.5f;
+                halfX = dword_4E68F4 * 2.5f;
+                sub_1B7B0(atX - halfX, atY - halfY, atX + halfX, atY + halfY, 0, 0, 80, 80, colour);
             }
         }
     }
@@ -2944,7 +2949,9 @@ int sub_133AB0(void)
         alpha = SINE(part * 3.1415927f);
         texture = texGetId(251);
         sub_1ED50(texture);
-        sub_1B7B0(x - radius * dword_4E68F4, y - radius * dword_4E68F8, x + radius * dword_4E68F4, y + radius * dword_4E68F8, 0, 0,
+        halfY = radius * dword_4E68F8;
+        halfX = radius * dword_4E68F4;
+        sub_1B7B0(x - halfX, y - halfY, x + halfX, y + halfY, 0, 0,
                   TEXTURE(texture).width << 4, TEXTURE(texture).height << 4, (colour & 0xFFFFFF00) | (unsigned int)((colour & 0xFF) * alpha));
         if (hud->unk002Cf >= 1.4f)
             hud->unk002Cf = -0.5f;
@@ -4454,37 +4461,26 @@ void sub_13AB10(int player, Vec3 *dir)
 
 #define BAR_PIECES 20
 
-/* how bright a piece of a bar is, on or off: it takes 0.7 seconds to change; times: what is left of that for each piece */
-static __forceinline float levelOf(float *times, int on, int i)
+/* how bright a piece of a bar is, on or off: it takes 0.7 seconds to change; left: what is left of that.
+   That it gets addresses is a guess: with the flag by value two registers (13B357, 13B863) are exchanged */
+static __forceinline float levelOf(float *left, int *on)
 {
-    if (times[i] > 0.0f) {
-        float time = times[i] * 1.4285715f;
+    if (*left > 0.0f) {
+        float time = *left * 1.4285715f;
 
-        if (on)
+        if (*on)
             return 1.0f - MIN(time, 1.0f);
         return MIN(time, 1.0f);
     }
-    return on ? 1.0f : 0.0f;
+    return *on ? 1.0f : 0.0f;
 }
 
 /* the same for piece i of the bar of a side */
 static __forceinline float pieceLevel(struct Message *message, int side, int i)
 {
     if (side == 0)
-        return levelOf(message->unk0A0, message->healthy[i], i);
-    return levelOf(message->unk0F0, message->shielded[i], i);
-}
-
-/* the colour of a piece at this level, never less than 30 of 100 */
-static __forceinline unsigned int dimmedColour(BarPiece *piece, unsigned int alpha, float level)
-{
-    int red = piece->red, green = piece->green, blue = piece->blue;
-    int lowRed = (int)(red * 0.3f);
-    int lowGreen = (int)(green * 0.3f);
-    int lowBlue = (int)(blue * 0.3f);
-
-    return ((((((alpha << 8) | (unsigned int)((blue - lowBlue) * level + lowBlue)) << 8) | (unsigned int)((green - lowGreen) * level + lowGreen)) << 8)
-            | (unsigned int)((red - lowRed) * level + lowRed));
+        return levelOf(&message->unk0A0[i], &message->healthy[i]);
+    return levelOf(&message->unk0F0[i], &message->shielded[i]);
 }
 
 static __forceinline void barVertex(float x, float y, unsigned int colour, float u, float v)
@@ -4507,9 +4503,10 @@ static __forceinline void barVertex(float x, float y, unsigned int colour, float
 
 /* the two curved bars at the sides of the view, health on the left and armour on the right, in three layers: a glow, the bars and their light;
    and the mark that shows where a hit came from */
-/* NONMATCHING: 224 of 1,140 instructions, 84 without the stack slots, 13 without registers too, 4,749 of 4,769 bytes: at the head of the loop over the sides the original loads
+/* NONMATCHING: 109 of 1,140 instructions, 66 without the stack slots, 13 without registers too, 4,749 of 4,769 bytes: at the head of the loop over the sides the original loads
    message and the height of the bars, and gives the height a second place (its frame has 4 bytes more). That sine and cosine are arrays is read from the frame: each pair lies side by side,
-   and nothing else uses the place of the second.
+   and nothing else uses the place of the second. Read from the frame as well: lowRed, lowGreen and lowBlue have one place each for both colours of layer 1, nextGreen and nextBlue one
+   for layers 2 and 0; so each is one variable (nextRed goes with them: a guess).
    The four products by 32 stand in the order in which the original loads them.
    difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit); 300 runs on made-up records, 99% of the code executed: all the same */
 void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned int light, unsigned int dark, unsigned int glow, unsigned int glowDark)
@@ -4597,12 +4594,13 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                 float x0, x1, y0, y1, u0, u1, v0, v1;
                 float level;
                 int on;
+                int nextRed, nextGreen, nextBlue;
 
                 if (side == 0) {
                     on = message->healthy[i];
                     piece = &dword_4E6D80[i];
                     next = &dword_4E6D80[i + 1];
-                    level = levelOf(message->unk0A0, on, i);
+                    level = levelOf(&message->unk0A0[i], &on);
                     x0 = left;
                     x1 = leftEnd;
                     u0 = 0.0f;
@@ -4611,7 +4609,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     on = message->shielded[i];
                     piece = &dword_4E6F28[i];
                     next = &dword_4E6F28[i + 1];
-                    level = levelOf(message->unk0F0, on, i);
+                    level = levelOf(&message->unk0F0[i], &on);
                     x0 = rightEnd;
                     x1 = right;
                     u0 = 1.0f;
@@ -4623,7 +4621,6 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                 case 2: {
                     float now = level;
                     unsigned int alpha;
-                    int red, green, blue;
 
                     if (i < BAR_PIECES - 1) {
                         float near = pieceLevel(message, side, i + 1) * 0.5f;
@@ -4633,9 +4630,9 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     }
                     alpha = (unsigned int)(now * light);
                     c0 = BAR_COLOUR(alpha, piece);
-                    red = next->red;
-                    green = next->green;
-                    blue = next->blue;
+                    nextRed = next->red;
+                    nextGreen = next->green;
+                    nextBlue = next->blue;
                     if (i < BAR_PIECES - 1) {
                         float then = pieceLevel(message, side, i + 1);
 
@@ -4647,14 +4644,30 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                         }
                         alpha = (unsigned int)(then * light);
                     }
-                    c1 = ((((alpha << 8 | blue) << 8) | green) << 8) | red;
+                    c1 = ((((alpha << 8 | nextBlue) << 8) | nextGreen) << 8) | nextRed;
                     break;
                 }
                 case 1: {
                     unsigned int alpha = on ? light : dark;
+                    int red, green, blue;               /* first of this piece, then of the next */
+                    int lowRed, lowGreen, lowBlue;      /* 30 of 100: a piece is never darker */
 
-                    c0 = dimmedColour(piece, alpha, level);
-                    c1 = dimmedColour(next, alpha, level);
+                    red = piece->red;
+                    green = piece->green;
+                    blue = piece->blue;
+                    lowRed = (int)(red * 0.3f);
+                    lowGreen = (int)(green * 0.3f);
+                    lowBlue = (int)(blue * 0.3f);
+                    c0 = ((((((alpha << 8) | (unsigned int)((blue - lowBlue) * level + lowBlue)) << 8) | (unsigned int)((green - lowGreen) * level + lowGreen)) << 8)
+                          | (unsigned int)((red - lowRed) * level + lowRed));
+                    red = next->red;
+                    green = next->green;
+                    blue = next->blue;
+                    lowRed = (int)(red * 0.3f);
+                    lowGreen = (int)(green * 0.3f);
+                    lowBlue = (int)(blue * 0.3f);
+                    c1 = ((((((alpha << 8) | (unsigned int)((blue - lowBlue) * level + lowBlue)) << 8) | (unsigned int)((green - lowGreen) * level + lowGreen)) << 8)
+                          | (unsigned int)((red - lowRed) * level + lowRed));
                     break;
                 }
                 case 0: {
@@ -4663,7 +4676,6 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     float strong0 = 1.0f - absf(piece->y - 0.5f) * 2.0f;
                     float strong1 = 1.0f - absf(next->y - 0.5f) * 2.0f;
                     unsigned int alpha;
-                    int red, green, blue;
 
                     if (i < BAR_PIECES - 1) {
                         float near = pieceLevel(message, side, i + 1) * 0.5f;
@@ -4674,9 +4686,9 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     alpha = (unsigned int)((range * now + glowDark) * strong0);
                     c0 = (((((alpha << 8) | (unsigned int)(piece->blue * (1.0f - now) + now * 100.0f)) << 8)
                            | (unsigned int)(piece->green * (1.0f - now) + now * 24.0f)) << 8) | (unsigned int)(piece->red * (1.0f - now) + now * 64.0f);
-                    red = (int)(next->red * (1.0f - now) + now * 64.0f);
-                    green = (int)(next->green * (1.0f - now) + now * 24.0f);
-                    blue = (int)(next->blue * (1.0f - now) + now * 100.0f);
+                    nextRed = (int)(next->red * (1.0f - now) + now * 64.0f);
+                    nextGreen = (int)(next->green * (1.0f - now) + now * 24.0f);
+                    nextBlue = (int)(next->blue * (1.0f - now) + now * 100.0f);
                     if (i < BAR_PIECES - 1) {
                         float then = pieceLevel(message, side, i + 1);
 
@@ -4688,7 +4700,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                         }
                         alpha = (unsigned int)((range * then + glowDark) * strong1);
                     }
-                    c1 = ((((alpha << 8 | blue) << 8) | green) << 8) | red;
+                    c1 = ((((alpha << 8 | nextBlue) << 8) | nextGreen) << 8) | nextRed;
                     break;
                 }
                 }

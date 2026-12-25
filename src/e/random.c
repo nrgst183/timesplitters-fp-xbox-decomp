@@ -5,7 +5,7 @@ extern unsigned __int64 qword_4E7950;  /* synchronised state */
 extern unsigned int dword_7497CC;      /* local state */
 extern unsigned int dword_7497D0;      /* saved local state */
 
-float sub_12010(float x);
+float mathSin(float x);
 
 unsigned int syncRand(void)
 {
@@ -49,11 +49,10 @@ void sineTableInit(void)
     int i;
     for (i = 0; i < 2048; i++) {
         float t = i * (1.0f / 2048.0f);
-        dword_7A38A0[i] = sub_12010(t * 6.2831855f);
+        dword_7A38A0[i] = mathSin(t * 6.2831855f);
     }
 }
 
-float mathSin(float a);
 float mathCos(float a);
 
 __forceinline void sinCos(float degrees, float *s, float *c)

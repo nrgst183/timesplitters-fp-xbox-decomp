@@ -14,6 +14,7 @@ extern "C" {
 #include "maths.h"
 #include "system.h"
 #include "text.h"
+#include "frontvars.h"
 
 typedef struct FoundMatch FoundMatch;
 
@@ -45,8 +46,8 @@ static char   *dword_687EB0, *dword_687EB8;     /* the block; from a multiple of
 extern NetRec *dword_687EB4, *dword_687EF0, *dword_687EF4;      /* the 500 records; first and last(?) of the list */
 NetRec *sub_31040(void);
 void sub_31070(void);
-void *sub_3E560(int size);
-int  sub_3E5A0(void *p);
+void *memExtraAlloc(int size);
+int  memExtraFree(void *block);
 void sub_389B0(int);                            /* empty */
 }
 
@@ -368,7 +369,7 @@ void *sub_31150(unsigned int size, int kind)
     else
         need = (size + 63) & ~63;
     if (g_gameFlags & 0x40 && (kind == 1 || kind == 2 || size > 0x16800))
-        return sub_3E560(size);
+        return memExtraAlloc(size);
     if (!size) {
         sub_389B0(-1);
         return 0;
@@ -403,7 +404,7 @@ void sub_31230(void *p)
 {
     NetRec *r;
 
-    if (g_gameFlags & 0x40 && sub_3E5A0(p))
+    if (g_gameFlags & 0x40 && memExtraFree(p))
         return;
     for (r = dword_687EF0; r; r = r->next) {
         if (r->start == p) {
@@ -550,9 +551,9 @@ void __stdcall sub_31690(int)
     NetSettingsList *list = dword_687E9C->settings();
 
     list->set("signon", netPlayerName(0));
-    sprintf(text, "%d", dword_78AD58.stage);
+    sprintf(text, "%d", frontVars.setup.stage);
     list->set("levelNum", text);
-    sprintf(text, "%d", dword_78AD58.rules);
+    sprintf(text, "%d", frontVars.setup.rules);
     list->set("gameType", text);
     sprintf(text, "%d", dword_5236C4);
     list->set("numPlayers", text);
@@ -1822,7 +1823,7 @@ void sub_370E0(void)
     if (dword_68A8FC)
         sub_2E870();
     dword_687F00.sub_313D0();
-    if (dword_79094C == 101 && sub_373B0() && !(dword_78AD24 & 1)) {
+    if (dword_79094C == 101 && sub_373B0() && !(frontVars.changed & 1)) {
         int cable = sub_2E500();
         if (sub_352670()) {
             if (!cable) {

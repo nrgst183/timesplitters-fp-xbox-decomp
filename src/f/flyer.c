@@ -922,6 +922,7 @@ static __forceinline float wrapAngle(float angle)
     return angle;
 }
 
+/* the brackets keep -4 from going through to the sum: without them the pushes with it in sub_18D030 become subtractions, the original adds in all (0x18D65F to 0x18D9E7) */
 static __forceinline void pushBy(Glider *flyer, float amount, float x, float y, float z)
 {
     flyer->speed.x += (STEP_TIME * amount) * x;
@@ -944,8 +945,8 @@ static __forceinline float lenSqXZ(float x, float y, float z)
 #define FRAME (1.0f / dword_4E8CEC)
 #define DISTANCE2(a, b) lenSq((a).x - (b).x, (a).y - (b).y, (a).z - (b).z)
 
-/* a random number between -1 and 1. A macro is a guess: written out, the players' places are read as [ecx + edi] from 18C1A2 on, where the original has [edi + ecx] */
-#define RANDOM_BOTH_WAYS ((randomFloat() - 0.5f) * 2.0f)
+/* a random number round 0, n wide. A macro is a guess: written out, the players' places are read as [ecx + edi] from 18C1A2 on, where the original has [edi + ecx] */
+#define RANDOM_ROUND(n) ((randomFloat() - 0.5f) * (n))
 
 /* what it does: chooses a point to fly to by its state, fires, and turns towards the point. The vectors `to` and `off` are variables of their blocks: with one for the whole function the
    products at 18C479 begin with `forward` and `along` is not copied (18C4AD). */
@@ -986,9 +987,9 @@ void sub_18B790(Prop *prop, Glider *flyer)
     case 5: {
         Vec3 off;
 
-        off.x = RANDOM_BOTH_WAYS;
-        off.y = RANDOM_BOTH_WAYS;
-        off.z = RANDOM_BOTH_WAYS;
+        off.x = RANDOM_ROUND(2.0f);
+        off.y = RANDOM_ROUND(2.0f);
+        off.z = RANDOM_ROUND(2.0f);
         off.x *= 15.0f;
         off.y *= 15.0f;
         off.z *= 15.0f;
@@ -1225,7 +1226,8 @@ void sub_18B790(Prop *prop, Glider *flyer)
             float lift, down, lean, pitch, yaw, course, limit;
 
             lift = clamp(9.8f / flyer->unk4C, -1.0f, 1.0f);
-            /* down and lean are names of the two angles, each read once: a guess. With the sum in one line the original's faddp (18C778) stands in front of two loads */
+            /* the root is written out here, by lenSqFlat in 0x18D030: with it here too other registers from 18CB14 on, and the match is lost.
+               down and lean are names of the two angles, each read once: a guess. With the sum in one line the original's faddp (18C778) stands in front of two loads */
             down = (float)atan2(sqrt((d.z * d.z) + (d.x * d.x)), d.y);
             lean = (float)acos(lift);
             pitch = down + lean + 1.5707964f - flyer->tilt * 0.0174532924f;
@@ -1339,10 +1341,15 @@ static __forceinline float lenSqFlat(float x, float z)
 }
 
 /* state 3: hovers round the points of its script, turned to the nearest player, and fires at him.
-   NONMATCHING: 20 instructions, 13 without slots and registers, size exact: the terms y and x of the comparisons at 18D738 and 18D89B in the other order (the same sum), numbers loaded
-   some instructions earlier or later (18D45E, 18DBC8). `up` as a vector is seen by what it does: with 0, 1, 0 written out 63 instructions differ. Seeds 1, 77, 5303: DIFFERENT only through
-   the cycle counter 0x153890, which is not the same twice: the original against itself differs as often (49, 66 and 57 runs of 147, 165 and 158, ours 47, 60 and 50), and with
-   the counter held still on both sides none of these runs differs (INCOMPLETE by limits, 97% of the code); 400 valid records with it replaced are the same (99% of the code) */
+   NONMATCHING: one instruction, size exact: the 1.0 of 18D45E is loaded three instructions earlier; it moves with how the angle of the yaw is written (a bracket pair round its cast,
+   a name for the difference), no form found. Guesses that belong together: the third random number by the macro of the other two (its 1.0 leaves no code), the root of the pitch by
+   lenSqFlat, the cross product without brackets round its products: 18D738, 18D89B and 18DBC8 are right by them. 0x18B790 writes the same root out, z first: by lenSqFlat it
+   loses its match. The group in the pitch and the brackets in the question with `up` stay: with DOT numbers are loaded in front of 18DBA5, and the products with 0 (18D5FE, 18D602) are
+   left out. `up` as a vector: with 0, 1, 0 written out 63 instructions of an older text differed.
+   400 valid records with the cycle counter 0x153890 replaced are the same (839 of 842 instructions). Seeds 1, 77, 5303: DIFFERENT; the counter is not
+   the same twice. On this text: with the counter held still no run
+   differs (306, 131 and 142 the same, the others ended by a limit), and the original against itself differs too while it runs (33 of 124 runs, ours 42 of 124, seed 1).
+   1,000 valid records are the same with the counter's number on the x87 stack as well */
 void sub_18D030(Prop *prop, Glider *flyer)
 {
     float nearest = 3.40282347e+38f;
@@ -1413,9 +1420,9 @@ void sub_18D030(Prop *prop, Glider *flyer)
     prop->pos.z = flyer->pos.z;
     flyer->unkB0 -= STEP_TIME;
     if (flyer->unkB0 < 0) {
-        flyer->start.z += RANDOM_BOTH_WAYS;
-        flyer->start.y += RANDOM_BOTH_WAYS;
-        flyer->start.x += randomFloat() - 0.5f;
+        flyer->start.z += RANDOM_ROUND(2.0f);
+        flyer->start.y += RANDOM_ROUND(2.0f);
+        flyer->start.x += RANDOM_ROUND(1.0f);
         flyer->unkB0 = (randomFloat() + 1.0f) * 0.5f;
     }
     flyer->start.x -= at.x;
@@ -1440,9 +1447,9 @@ void sub_18D030(Prop *prop, Glider *flyer)
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    at.x = (forward.y * up.z) - (forward.z * up.y);
-    at.y = (forward.z * up.x) - (forward.x * up.z);
-    at.z = (forward.x * up.y) - (forward.y * up.x);
+    at.x = forward.y * up.z - forward.z * up.y;
+    at.y = forward.z * up.x - forward.x * up.z;
+    at.z = forward.x * up.y - forward.y * up.x;
     if ((flyer->start.x * up.x) + (flyer->start.y * up.y) + (flyer->start.z * up.z) > (flyer->pos.x * up.x) + (flyer->pos.y * up.y) + (flyer->pos.z * up.z))
         pushBy(flyer, 4.0f, up.x, up.y, up.z);
     else
@@ -1463,12 +1470,12 @@ void sub_18D030(Prop *prop, Glider *flyer)
     flyer->unkA4.x += STEP_TIME * flyer->speed.x;
     flyer->unkA4.y += STEP_TIME * flyer->speed.y;
     flyer->unkA4.z += STEP_TIME * flyer->speed.z;
-    flyer->angles.z = (((flyer->speed.x * at.x + flyer->speed.z * at.z) + flyer->speed.y * at.y) * 0.1f + flyer->angles.z) * 0.5f;
+    flyer->angles.z = (DOT(flyer->speed, at) * 0.1f + flyer->angles.z) * 0.5f;
     d.x = g_players[best].unk0B4.x - flyer->pos.x;
     d.y = g_players[best].unk0B4.y - flyer->pos.y;
     d.z = g_players[best].unk0B4.z - flyer->pos.z;
     flyer->tilt = -20.0f;
-    pitch = (float)atan2(sqrt(d.x * d.x + d.z * d.z), d.y) + ((forward.y * flyer->speed.y) + ((forward.x * flyer->speed.x) + (forward.z * flyer->speed.z))) * 0.1f + 1.74532926f;
+    pitch = (float)atan2(sqrt(lenSqFlat(d.x, d.z)), d.y) + ((forward.y * flyer->speed.y) + ((forward.x * flyer->speed.x) + (forward.z * flyer->speed.z))) * 0.1f + 1.74532926f;
     if (absFloat(pitch - flyer->angles.x) > dword_4E794C * 1.8f) {
         if (wrapAngle(flyer->angles.x - pitch) > 0)
             flyer->spin.x += STEP_TIME * 1.8f;
@@ -1495,7 +1502,7 @@ void sub_18D030(Prop *prop, Glider *flyer)
     d.z = g_players[best].unk0B4.z - flyer->pos.z;
     if (DOT(d, forward) > 0) {
         vecNormalise(&d);
-        along = ((d.x * forward.x) + ((d.z * forward.z) + (d.y * forward.y)));
+        along = DOT(d, forward);
         if (along > dword_7A38A0[683])
             flyer->unk74 += STEP_TIME;
         if (flyer->unk74 > 0.2f) {

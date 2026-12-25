@@ -170,4 +170,3 @@
 0x12D150 hudChooseFont
 0x0389B0 paneBroken
 0x0FA510 flashFindFree
-0x0E8B30 ?sub_E8B30@@YAXPAUProp@@PAUVec3@@11HH@Z

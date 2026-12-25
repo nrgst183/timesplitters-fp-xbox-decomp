@@ -12,7 +12,7 @@
 #include "worldcalls.h"
 
 int  sub_121BA0(ChrFx *f);
-void sub_1CB260(Chr *chr);
+void lipSyncUpdate(Chr *chr);
 void sub_D84C0(Chr *chr);
 void sub_27EFB0(Prop *prop);
 void sub_15C700(Prop *prop);
@@ -90,7 +90,7 @@ void sub_15EAE0(Prop *prop)
         return;
     }
     sub_158CB0(prop);
-    sub_1CB260(chr);
+    lipSyncUpdate(chr);
     tick = TICK;
     sub_15C6C0(prop);
     if (!(chr->flags10 & 0x4000000) && chr->index == dword_7A3500)

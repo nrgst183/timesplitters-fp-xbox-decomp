@@ -56,7 +56,7 @@ typedef struct CreditLine {
 } CreditLine;
 ASSERT_SIZE(CreditLine, 28);
 
-extern CreditLine dword_52F330[];
+extern CreditLine dword_52F330[867];             /* kind -1 is the last */
 int   dword_7789E0;          /* height of the page */
 extern float dword_7789E8, dword_7789EC, dword_7789F0;
 extern TextOverlay dword_765FC8[3];
@@ -134,9 +134,8 @@ static __inline float turnToAngle(float turn)
 /* place of an angle in the sine table */
 static __inline int tableIndex(float angle)
 {
-    float place = angle * 325.94931f;
-
-    return (int)(place + 0.5f);
+    angle *= 325.94931f;
+    return (int)(angle + 0.5f);
 }
 
 static __inline float tableCos(float angle)
@@ -448,7 +447,7 @@ static void sub_341A40(int index, TextOverlay *overlay)
         ray->start.z = way.z;
         if (overlay->id == 1 || overlay->id == 3) {
             Mtx m;
-            int turn = tableIndex(turnToAngle(syncRand() * 2.3283064e-10f));
+            int turn = tableIndex(turnToAngle(randomFloat()));
 
             ray->start.x = dword_7A38A0[(turn + 512) & 2047] * shape->x[0];
             ray->start.y = dword_7A38A0[turn & 2047] * shape->y[0];
@@ -681,8 +680,10 @@ void sub_341F30(TextOverlay *overlay, int pass)
 }
 
 /* a light behind the overlay: lines from its edge away from its middle on the screen, by how well each point of the edge is seen
-   NONMATCHING: order of the two factors of the light and of the two of the length, and of one step of the swapped colours; all else is the same. Differential test INCOMPLETE
-   with seeds 1, 77 and 5303 */
+   NONMATCHING: the two factors of the length are exchanged at the left edge (0x3433DF to 0x3433EE) and at the right one (0x343403 to 0x34340F), 12 bytes; all else is the same.
+   Guesses: `seen` as a local (with the product written into the call the field is not loaded first, 0x34323C, and the swap of colour goes the other way round, 0x343480),
+   and the pairs round the quotients and the products of the edges (without them the ends of the two edges are joined, 12 bytes less).
+   Differential test INCOMPLETE with seeds 1, 77 and 5303; on made-up valid records 1,000 runs the same, all of the code (evidence, not a verdict) */
 static void sub_343110(TextOverlay *overlay)
 {
     OverlayShape *shape = &dword_5352E8[overlay->id];
@@ -696,18 +697,19 @@ static void sub_343110(TextOverlay *overlay)
         sub_19650(2);
         sub_565D0();
         sub_1CD90(2, 146, 0, 40, texture);
-        none = SWAP_COLOUR(none);
         for (i = 0; i < 20; i++) {
+            unsigned int farColour = SWAP_COLOUR(none);      /* in the loop, as `first` in sub_341F30: the original moved it out, i = 0 stands inside it (0x3431AB) */
             float v = i * 0.052631579f;
-            float x = ((dword_7666F0[i].x * overlay->unk098) * shape->x[0]) * 0.97f;
-            float y = ((dword_7666F0[i].y * overlay->unk098) * shape->y[0]) * 0.97f;
+            float x = (dword_7666F0[i].x * overlay->unk098 * shape->x[0]) * 0.97f;
+            float y = (dword_7666F0[i].y * overlay->unk098 * shape->y[0]) * 0.97f;
             float u = (float)(dword_7DE318 % (7 * dword_4E8CEC)) / (float)(7 * dword_4E8CEC);
-            unsigned int colour = colourScaleAlpha(0x7F7F7F7F, overlay->unk09C * (overlay->visible[dword_7B0CC0->num][i] * (1.0f / 255)));
+            float seen = overlay->visible[dword_7B0CC0->num][i] * (1.0f / 255);
+            unsigned int colour = colourScaleAlpha(0x7F7F7F7F, overlay->unk09C * seen);
             float atX, atY, atDepth, farX, farY, dx, dy;
             Vec3 at;
             int where;
 
-            at.x = (overlay->up.x * y) + overlay->side.x * x + overlay->unk020.x;
+            at.x = overlay->up.x * y + overlay->side.x * x + overlay->unk020.x;
             at.y = overlay->up.y * y + overlay->side.y * x + overlay->unk020.y;
             at.z = overlay->up.z * y + overlay->side.z * x + overlay->unk020.z;
             where = worldToScreenF(&at.x, &atX, &atY, &atDepth, 1);
@@ -720,25 +722,25 @@ static void sub_343110(TextOverlay *overlay)
                 farY = dy + atY;
             } else {
                 if (dy < 0.0f) {
-                    farX = dx == 0.0f ? midX : (dword_7E71C8->y0 - midY) / (dy / dx) + midX;
+                    farX = dx == 0.0f ? midX : ((dword_7E71C8->y0 - midY) / (dy / dx)) + midX;
                     farY = (float)dword_7E71C8->y0;
                 } else {
-                    farX = dx == 0.0f ? midX : (dword_7E71C8->y1 - midY) / (dy / dx) + midX;
+                    farX = dx == 0.0f ? midX : ((dword_7E71C8->y1 - midY) / (dy / dx)) + midX;
                     farY = (float)dword_7E71C8->y1;
                 }
                 if (farX < dword_7E71C8->x0) {
                     farX = (float)dword_7E71C8->x0;
-                    farY = midY - (midX - (float)dword_7E71C8->x0) * (dy / dx);
+                    farY = midY - ((midX - (float)dword_7E71C8->x0) * (dy / dx));
                 } else if (farX > dword_7E71C8->x1) {
                     farX = (float)dword_7E71C8->x1;
-                    farY = midY - (midX - (float)dword_7E71C8->x1) * (dy / dx);
+                    farY = midY - ((midX - (float)dword_7E71C8->x1) * (dy / dx));
                 }
             }
             putPos(atX, atY, 0.0f);
             PUT_INT(SWAP_COLOUR(colour));
             putUV(u, v * 4.0f);
             putPos(farX, farY, 0.0f);
-            PUT_INT(none);
+            PUT_INT(farColour);
             putUV(u, v * 4.0f);
         }
         sub_1D380();

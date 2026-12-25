@@ -257,7 +257,7 @@ void sub_370FD0(ScreenState *screen, int event)
         else
             target = 0.0f;
         if (sub_C9BC0()) {
-            CameraDef *camera = screen->view.views[screen->view.index].unk14 == 31 ? &unk_4DD1D0 : &dword_4DCC90;
+            CameraDef *camera = screen->view.views[screen->view.index].unk14 == 31 ? &dword_4DCB10[9] : &dword_4DCB10[2];
 
             camera->flags |= 0xA00;
             sub_CC170(camera, 3.4028235e38f, screen->view.current->prop);

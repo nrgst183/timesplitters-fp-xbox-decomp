@@ -135,7 +135,7 @@ int        dword_7A1620[100];            /* owner of each slot */
 SlotOwner  dword_7A18A0[20];
 EmitterDef dword_7A17C0;
 ParticleDef dword_7A1580;
-extern SlotDef    dword_4E89B8[];
+extern SlotDef    dword_4E89B8[8];
 /* a floor that slopes down on one side of a line, 28 bytes */
 typedef struct Slope {
     int   x, z;             /* 0x00 direction */
@@ -539,11 +539,6 @@ static __inline void vecSet(Vec3 *v, float x, float y, float z)
     v->x = x;
     v->y = y;
     v->z = z;
-}
-
-static __inline float lengthSquared(float x, float y, float z)
-{
-    return x * x + y * y + z * z;
 }
 
 static __inline float distSq(Vec3 *a, Vec3 *b)
@@ -1382,6 +1377,7 @@ int sub_1879B0(Vec3 *pos, int rate, int owner)
 }
 
 #define SQ(x) ((x) * (x))
+#define ROOT(a) ((float)sqrt(a))
 
 /* the corners of the box a flame fills round a place */
 static __inline void flameBox(Flame *flame, Vec3 *pos, float reach)
@@ -1401,8 +1397,9 @@ static __inline void flameBox(Flame *flame, Vec3 *pos, float reach)
 }
 
 /* the slots: those that end burn what is near them, the others move apart, stay on the tiles and get older */
-/* NONMATCHING: registers only, 3 instructions: the order in which the old place is loaded again behind the loop over the other slots, and the operands of the test of a slope's bit; differential test: INCOMPLETE with seeds 1, 77 and 5303 (87 to 88% executed, 30 to 45 runs the same, none different, instruction limit); 400 runs on made-up valid records: none different, 99% executed
-   Guesses: `d` as an array, and the test `k != 1` in the last loop (the original walks two pointers there, as an unrolled loop over the axes does) */
+/* Guesses: `d` as an array; the test `k != 1` in the last loop (the original walks two pointers there, as an unrolled loop over the axes does);
+   `k` counts axes, slots and the bits of the slopes in turn (the original tests bit and slopes in the order of a variable that is set further in front);
+   the limits as a loop over the axes, like the bounds above. ROOT and the loop over the limits are guesses that the order of the last sums asks for */
 static void sub_186990(int frame)
 {
     int i, k;
@@ -1486,7 +1483,7 @@ static void sub_186990(int frame)
                     int cells = (otherDef->unk1C + def->unk1C) / 2;
                     if (abs(other->cellX - slot->cellX) <= cells && abs(other->cellZ - slot->cellZ) <= cells) {
                         float reach = (otherDef->unk0C + def->unk0C) * 0.5f;
-                        float square = lengthSquared(slot->pos.x - other->pos.x, slot->pos.y - other->pos.y, slot->pos.z - other->pos.z);
+                        float square = distSq(&slot->pos, &other->pos);
                         if (reach * reach > square) {
                             if (other->id == 4) {
                                 if ((float)slot->age > dword_4E8CEC * def->life * 0.5f)
@@ -1496,7 +1493,7 @@ static void sub_186990(int frame)
                                     other->id = 0;
                                 }
                             } else {
-                                float dist = (float)sqrt(square);
+                                float dist = ROOT(square);
                                 float near = (otherDef->unk10 + def->unk10) * 0.5f;
                                 float high = (otherDef->unk18 + def->unk18) * 0.5f;
                                 float low = (otherDef->unk14 + def->unk14) * 0.5f;
@@ -1515,8 +1512,8 @@ static void sub_186990(int frame)
                                     pushZ = (push * d[1]) * high;
                                 }
                                 time = 1.0f - (float)(other->age + slot->age) / ((otherDef->life + def->life) * dword_4E8CEC);
-                                pushX = (time * pushX);
-                                pushZ = (time * pushZ);
+                                pushX = time * pushX;
+                                pushZ = time * pushZ;
                                 slot->pos.x -= (((1.0f / (float)dword_4E8CEC) * (float)dword_4E7944) * pushX) * slot->unk28;
                                 slot->pos.z -= (((1.0f / (float)dword_4E8CEC) * (float)dword_4E7944) * pushZ) * slot->unk28;
                                 other->pos.x += (((1.0f / (float)dword_4E8CEC) * (float)dword_4E7944) * other->unk28) * pushX;
@@ -1528,10 +1525,10 @@ static void sub_186990(int frame)
             }
             slopes = dword_7A18A0[dword_7A1620[i]].unk0C;
             if (slopes) {
-                int sliding = 0, bit = 1;
-                for (k = 0; slopes - bit >= 0; k++, bit <<= 1) {
-                    if (slopes & bit) {
-                        Slope *slope = &dword_4E8C78[k];
+                Slope *slope = dword_4E8C78;
+                int sliding = 0;
+                for (k = 1; slopes - k >= 0; k <<= 1, slope++) {
+                    if (slopes & k) {
                         float at = slope->x * slot->pos.x + slope->z * slot->pos.z;
                         float time = (1.0f - (float)slot->age / (dword_4E8CEC * def->life)) * slot->unk28;
                         if (at > slope->start - 0.1f) {
@@ -1570,18 +1567,12 @@ static void sub_186990(int frame)
             else if (slot->angle < -3.1415927f)
                 slot->angle += 6.2831855f;
             if (def->flags & 2) {
-                if (def->min.x > slot->pos.x)
-                    slot->pos.x = def->min.x;
-                else if (slot->pos.x > def->max.x)
-                    slot->pos.x = def->max.x;
-                if (def->min.y > slot->pos.y)
-                    slot->pos.y = def->min.y;
-                else if (slot->pos.y > def->max.y)
-                    slot->pos.y = def->max.y;
-                if (def->min.z > slot->pos.z)
-                    slot->pos.z = def->min.z;
-                else if (slot->pos.z > def->max.z)
-                    slot->pos.z = def->max.z;
+                for (k = 0; k < 3; k++) {
+                    if ((&def->min.x)[k] > (&slot->pos.x)[k])
+                        (&slot->pos.x)[k] = (&def->min.x)[k];
+                    else if ((&slot->pos.x)[k] > (&def->max.x)[k])
+                        (&slot->pos.x)[k] = (&def->max.x)[k];
+                }
             }
             slot->age += dword_4E7944;
             if ((float)slot->age > dword_4E8CEC * def->life) {

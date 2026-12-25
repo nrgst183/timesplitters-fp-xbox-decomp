@@ -27,14 +27,13 @@ typedef struct State16 { int hidden; int time; int unk8, unkC; } State16;
 typedef struct AnimSet { int unk0; int a; int unk8, unkC; int b; int unk14[4]; } AnimSet;
 
 extern Chr *dword_78B2C8;
-extern int   dword_520660[], dword_52066C[];
+extern int   dword_520660[13][3][3];                        /* animations by sub_2771C0: walking, the same with dword_78B250, standing */
 
 int   sub_2771C0(void);
 void  sub_2774D0(void);
 int   sub_9C5F0(int area, int *groups, int max);
 
 extern int dword_78B200, dword_78B208;
-extern int dword_520664[], dword_520668[], dword_520670[], dword_520674[];
 
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -647,11 +646,11 @@ void sub_277D90(Prop *p, float a)
 {
     int set = sub_2771C0();
     if (!dword_78B250) {
-        if (!modelIsPlaying(p, dword_520660[set * 9]))
-            sub_5F460(p, dword_520660[set * 9], a, 1.0f);
+        if (!modelIsPlaying(p, dword_520660[set][0][0]))
+            sub_5F460(p, dword_520660[set][0][0], a, 1.0f);
     } else {
-        if (!modelIsPlaying(p, dword_52066C[set * 9]))
-            sub_5F460(p, dword_52066C[set * 9], a, 1.0f);
+        if (!modelIsPlaying(p, dword_520660[set][1][0]))
+            sub_5F460(p, dword_520660[set][1][0], a, 1.0f);
     }
 }
 
@@ -678,11 +677,11 @@ void sub_277E00(Prop *prop, Chr *leader)
         }
         return;
     }
-    anim = !dword_78B250 ? dword_520668[set * 9] : dword_520674[set * 9];
+    anim = !dword_78B250 ? dword_520660[set][0][2] : dword_520660[set][1][2];
     if ((dword_74C36C->chrs[chr->setup].flags & 0x200000) && (chr->flags10 & 0x2000)) {
         switch (sub_2762E0(prop)) {
         case 1:
-            anim = !dword_78B250 ? dword_520664[set * 9] : dword_520670[set * 9];
+            anim = !dword_78B250 ? dword_520660[set][0][1] : dword_520660[set][1][1];
             break;
         case 2:
             askState(chr, 13);
@@ -781,9 +780,8 @@ int   sub_21970(int sound, int delay, float volume, Vec3 *pos);
 extern int dword_78B230, dword_78B254, dword_78B258, dword_78B25C, dword_78B260, dword_78B264, dword_78B26C, dword_78B2C0, dword_78B2C4, dword_78B2D0, dword_78B2D4;
 extern int dword_78B268;                                        /* the step it left before its end */
 extern struct { Action *action; int step; } dword_78B280[8];    /* where to go on once an action has happened */
-extern int (*dword_520628[])(Prop *prop);                       /* tests that end a step, by ChrSetup.unk0C */
+extern int (*dword_520628[8])(Prop *prop);                      /* tests that end a step, by ChrSetup.unk0C */
 extern int dword_5205B8[4], dword_5205C8[4], dword_5205D8[4], dword_5205E8[4], dword_5205F8[4], dword_520608[4], dword_520618[4];       /* animations by size of the weapon */
-extern int dword_520678[][9];
 
 
 static __forceinline void normalize(Vec3 *v)
@@ -904,12 +902,12 @@ static void sub_277530(Prop *prop)
 {
     int again = 0;
     int set = sub_2771C0();
-    if (sub_59DB0(prop, dword_520678[set][0]) || sub_59DB0(prop, dword_520678[set][1]) || sub_59DB0(prop, dword_520678[set][2]))
+    if (sub_59DB0(prop, dword_520660[set][2][0]) || sub_59DB0(prop, dword_520660[set][2][1]) || sub_59DB0(prop, dword_520660[set][2][2]))
         again = 1;
-    if (!modelIsPlaying(prop, dword_520678[set][0]) && !modelIsPlaying(prop, dword_520678[set][1]) && !modelIsPlaying(prop, dword_520678[set][2]))
-        sub_5F460(prop, dword_520678[set][syncRand() % 3], 0.33f, 1.0f);
+    if (!modelIsPlaying(prop, dword_520660[set][2][0]) && !modelIsPlaying(prop, dword_520660[set][2][1]) && !modelIsPlaying(prop, dword_520660[set][2][2]))
+        sub_5F460(prop, dword_520660[set][2][syncRand() % 3], 0.33f, 1.0f);
     else if (again)
-        sub_5F460(prop, dword_520678[set][syncRand() % 3], 0.0f, 1.0f);
+        sub_5F460(prop, dword_520660[set][2][syncRand() % 3], 0.0f, 1.0f);
 }
 
 static __forceinline float perTick(float x)

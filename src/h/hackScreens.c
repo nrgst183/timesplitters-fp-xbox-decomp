@@ -20,10 +20,10 @@ extern int dword_76D288;
 
 extern ScreenKind unk_548090, unk_5480A8, unk_5480C0, unk_5480D8, unk_5480F0, unk_548790, unk_5487A8, unk_5487C0, unk_5487D8;
 extern ScreenKind unk_548E40, unk_548E5C;
-extern float dword_547D48, dword_547D4C, dword_547D50, dword_547D78, dword_547D7C, dword_547D80, dword_76D084;
+extern float dword_76D084;
 static float dword_76D178;                                   /* seconds until the big gun can be used, -1 now, -2 not again */
 extern int dword_75CCBC, dword_76D264, dword_76D284, dword_76D300;
-extern ScreenCameraPos unk_548DD0[];
+extern ScreenCameraPos unk_548DD0[4];                       /* the name -1 is the last of each list */
 void sub_36E460(ScreenState *screen, ScreenKind *kind, int *texts, Vec3 *pos, int atOnce);
 void sub_37A730(int unused);
 
@@ -42,7 +42,7 @@ extern ScreenItem unk_76CA40[], unk_76D180[], unk_76D318[];
 extern ScreenIcon unk_76C8D0[3], unk_76D128[3], unk_76C950[3], unk_76C9E8[3], unk_76D2A0[4];
 extern ScreenIcon unk_76D0F0[2], dword_76D090[4], unk_76C9A0[3], unk_76C918[2];
 extern ScreenMessage byte_548074, unk_548CD0[2];
-static ScreenRect dword_548024, dword_548D04;
+static ScreenRect dword_548024 = { 64, 192, 64, 110 }, dword_548D04 = { 64, 192, 64, 110 };
 extern int   dword_76C948;              /* text that is typed */
 static int   dword_76D088, dword_76D30C;    /* it is complete */
 extern int   dword_76CA30;              /* tick at which the recording began */
@@ -51,16 +51,16 @@ extern float dword_54878C;              /* seconds until the picture blinks */
 extern float dword_54808C, dword_76D170, dword_76D07C;
 extern int   dword_76C998, dword_76D120, dword_76D08C, dword_76D26C, dword_76D270, dword_76D274;
 static int   dword_76D278;
-extern ScreenCameraPos unk_5481F0[], unk_548260[], unk_548180[], unk_548228[], unk_548700[];
+extern ScreenCameraPos unk_5481F0[2], unk_548260[2], unk_548180[4], unk_548228[2], unk_548700[2];
 extern TextLog dword_547EC8;
 extern Prop *dword_76CA34;
 extern ScreenButton unk_772C00, unk_772D80;
 extern TerminalChoice unk_548CC0[2];
 static ScreenItem *dword_76D290;        /* the item with the map(?) */
 static ScreenState *dword_76D5C4;
-static int   dword_76D28C, dword_548E58;
+static int   dword_76D28C, dword_548E58 = -10;
 static float flt_76D294, flt_76D298, flt_76D304, flt_76D308, dword_76D27C, dword_76D280;    /* speed, how it changes, and the place */
-extern ScreenCameraPos unk_548658[];
+extern ScreenCameraPos unk_548658[6];
 
 void sub_212480(void);
 void sub_364F30(float, float, float, float);
@@ -72,7 +72,7 @@ void sub_362CC0(void);
 void sub_362D00(int);
 void debugNull();
 int  sub_370EA0(int n, ScreenState *screen);
-extern ScreenCameraPos unk_548738[];
+extern ScreenCameraPos unk_548738[3];
 
 /* the item with a text that is typed, and a line that blinks when it is complete */
 void sub_372090(ScreenState *screen, ScreenItem *item)
@@ -572,19 +572,19 @@ void sub_373B60(ScreenState *screen, Vec3 *pos)
     case 'LCP4':
         sub_36E460(screen, &unk_5480D8, 0, pos, 1);
         if (byte_7DE455 == 10 && g_numPlayers > 1) {
-            dword_547D48 = 23.52f;
-            dword_547D4C = -34.72f;
-            dword_547D50 = 79.96f;
-            dword_547D78 = 0.9f;
-            dword_547D7C = -0.23f;
-            dword_547D80 = 0.36f;
+            unk_547AF0[3].camera.pos.x = 23.52f;
+            unk_547AF0[3].camera.pos.y = -34.72f;
+            unk_547AF0[3].camera.pos.z = 79.96f;
+            unk_547AF0[3].camera.rot.x = 0.9f;
+            unk_547AF0[3].camera.rot.y = -0.23f;
+            unk_547AF0[3].camera.rot.z = 0.36f;
         } else {
-            dword_547D48 = 23.54f;
-            dword_547D4C = -34.81f;
-            dword_547D50 = 80.06f;
-            dword_547D78 = 0.95f;
-            dword_547D7C = -0.04f;
-            dword_547D80 = 0.35f;
+            unk_547AF0[3].camera.pos.x = 23.54f;
+            unk_547AF0[3].camera.pos.y = -34.81f;
+            unk_547AF0[3].camera.pos.z = 80.06f;
+            unk_547AF0[3].camera.rot.x = 0.95f;
+            unk_547AF0[3].camera.rot.y = -0.04f;
+            unk_547AF0[3].camera.rot.z = 0.35f;
         }
         break;
     case 'LCP5':

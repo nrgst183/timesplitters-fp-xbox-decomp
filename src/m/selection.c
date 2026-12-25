@@ -5,7 +5,7 @@
 #include "menu.h"
 #include "mapcalls.h"
 
-extern MenuDef off_52DE4C[];
+extern MenuDef off_52DE4C[1];
 
 typedef struct SelectionKind {
     char *(*name)(void);

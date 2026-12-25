@@ -32,6 +32,7 @@
 #include "drawstate.h"
 #include "worldcalls.h"
 #include "vertexPut.h"
+#include "frontvars.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
@@ -45,7 +46,7 @@ extern unsigned char byte_73ED0C;
 extern int dword_73ED08;
 int   sub_35C4E0(int slot, float amount, Prop *entity);
 int   sub_35C5F0(int slot);
-int   sub_119C20(void);
+int   weatherType(void);
 int   objModelCountTex(struct ObjModel *m);
 void  emitterHandleRelease(Emitter **handle);
 void  sub_347D70(int kind, float amount, Prop *prop);
@@ -732,7 +733,7 @@ static void sub_11F300(ChrFx *f)
         at.x = prop->pos.x;
         at.y = prop->pos.y + 1.5f;
         at.z = prop->pos.z;
-        if (byte_7DE455 != 10 && !(g_gameFlags & 0x40) && sub_119C20() == 1 && sub_119B50(&at, prop->numRooms, prop->rooms, prop->player)) {
+        if (byte_7DE455 != 10 && !(g_gameFlags & 0x40) && weatherType() == 1 && sub_119B50(&at, prop->numRooms, prop->rooms, prop->player)) {
             f->unk0B4 -= dt;
             if (f->unk0B4 <= 0.0f)
                 sub_11D920(f);
@@ -3077,7 +3078,7 @@ void sub_126740(ChrFx *f)
         chrGlowStop(f, 1.0f);
     }
     sub_F8870(f->chr->index);
-    if ((sub_1CD040() & dword_790954 & dword_790958 & 0x100) && (dword_79094C != 101 || dword_78AD2C == 5))
+    if ((sub_1CD040() & dword_790954 & dword_790958 & 0x100) && (dword_79094C != 101 || frontVars.kind == 5))
         chrFadeIn(f, 0.0f, 0.1f);
     if (chr->flags28 & 0x10000000)
         sub_1252C0(f, 1.0f, 0);

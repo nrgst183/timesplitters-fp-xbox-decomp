@@ -425,7 +425,7 @@ int sub_A2EE0(int room, float *box, void **list, int first, int max, int skipKin
     return n;
 }
 
-int   sub_83790(int model);
+int   bgStreamEntryLoaded(int model);
 float sub_BE9E0(Prop *p);
 
 /* bounds of a character: a cube around its root */
@@ -469,7 +469,7 @@ void sub_A6530(Prop *p)
 {
     Vec3 half, centre;
     Mtx m;
-    if (!sub_83790(p->modelNum))
+    if (!bgStreamEntryLoaded(p->modelNum))
         return;
     if (!(p->flags & 0x200000) && p->obj->model->numMatrices > 0) {
         if (sub_9EAB0(p))

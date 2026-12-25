@@ -178,7 +178,7 @@ static int *dword_76C278;                   /* the texts whose place is known, s
 static int  dword_76C294;                   /* ticks until the item just opened is open */
 static ScreenItem *dword_76C28C;            /* that item */
 static ScreenState *dword_76C298;           /* and its screen */
-static int  dword_547808;
+static int  dword_547808 = -1000;
 void debugNull();
 
 /* a new item on a screen */
@@ -493,7 +493,7 @@ typedef struct ScreenFrame {
     int   middle;                   /* 0x34 */
 } ScreenFrame;
 ASSERT_SIZE(ScreenFrame, 56);
-extern ScreenFrame dword_547798[];
+extern ScreenFrame dword_547798[2];
 
 /* load the textures and sounds that the screens of the level need */
 void sub_36C9D0(void)
@@ -1274,7 +1274,7 @@ static void sub_36DDA0(Prop *prop)
             if (distance <= prop->useDistanceSq) {
                 float inv = 1.0f / MAX(0.00001f, (float)sqrt(distance));
                 Vec3 part;      /* a guess, each value is read once: the original finishes x, y and z one after the other before it adds them (0x36DF56 to 0x36DF7E), but it does not show a vector.
-                                   Three floats in its place give 626 bytes for 629 and 7 other instructions; without the brackets below the products are grouped otherwise */
+                                   An array float part[3] gives every byte as well; three floats give 626 bytes for 629 and 7 other instructions; without the brackets below the products are grouped otherwise */
 
                 part.x = (inv * dir.x) * m[2][0];
                 part.y = (inv * dir.y) * m[2][1];

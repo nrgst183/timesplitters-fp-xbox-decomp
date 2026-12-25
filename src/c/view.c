@@ -30,6 +30,7 @@
 #include "gamecalls.h"
 #include "menucalls.h"
 #include "worldcalls.h"
+#include "floorway.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -39,7 +40,7 @@
 
 /* how the camera moves, by kind: what sub_CB060 copies */
 typedef struct ViewMove { float unk00, unk04, unk08, unk0C, unk10, unk14, unk18, unk1C; } ViewMove;
-extern ViewMove dword_4DD420[];
+extern ViewMove dword_4DD420[5];
 
 static Vec3 dword_7330A0;
 extern Vec3 dword_7B0CD0;
@@ -80,6 +81,7 @@ void chrGlowSetAll(ChrFx *fx, float amount);
 #define ASPECT (((float)dword_4E8CF4 / (float)dword_4C045C) / ((float)dword_4E8CF0 / (float)dword_4C0458))
 
 #define TO_FLOAT(x) ((float)(x))
+#define SQRTF(x) ((float)sqrt((double)(x)))
 #define WRAP360(x) ((x) - TO_FLOAT(floor((x) * 0.0027777778f)) * 360.0f)
 
 extern int dword_7E71E0, dword_7E71CC, dword_7E71D4, dword_7E71E8;
@@ -102,12 +104,12 @@ static __forceinline float fovOf(float size)
     } \
 }
 
-/* the sum of two vectors */
-static __inline void vecSum(Vec3 *out, Vec3 *a, Vec3 *b)
+/* what a camera with flag 0x2000 looks at: its rot is a way from the prop. That this is a function is a guess; that it gets the camera and not the address of rot is read (0xCDF75) */
+static __inline void cameraTarget(Vec3 *out, CameraDef *camera, Prop *prop)
 {
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
+    out->x = camera->rot.x + prop->pos.x;
+    out->y = camera->rot.y + prop->pos.y;
+    out->z = camera->rot.z + prop->pos.z;
 }
 
 static __forceinline double vecLength(Vec3 *v)
@@ -118,8 +120,7 @@ static __forceinline double vecLength(Vec3 *v)
 static __forceinline float vecDistance(Vec3 *a, Vec3 *b)
 {
     float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-    return (float)sqrt(x * x + y * y + z * z);
-
+    return SQRTF(x * x + y * y + z * z);        /* SQRTF is a guess: the original does not show it, (float)sqrt gives other operand orders in 0xCCAB0 */
 }
 
 static __forceinline float absf(float x)
@@ -155,7 +156,7 @@ static __forceinline float vecPitch(Vec3 *v)
     return ((float)atan2(v->y, (float)sqrt(v->x * v->x + v->z * v->z)));
 }
 
-extern CameraDef dword_4DCE10, dword_4DD360;
+extern CameraDef dword_4DD360;
 extern int dword_7330D8;
 extern int dword_73308C;
 extern float dword_7330D4;
@@ -773,8 +774,6 @@ static int sub_C64A0(Vec3 *b0, Vec3 *b1, Vec3 *out, float *s, Vec3 *a0, Vec3 *a1
     (out)->y = LERP((a)->y, (b)->y, t); \
     (out)->z = LERP((a)->z, (b)->z, t)
 
-#define SQRTF(x) ((float)sqrt((double)(x)))
-
 /* a place between two others, each with its weight */
 #define MIX_VEC(out, a, wa, b, wb) \
     (out)->x = (a)->x * (wa) + (b)->x * (wb); \
@@ -799,33 +798,41 @@ static __inline void blendSides(Vec3 *out, Vec3 *p, float *dist)
     MIX_VEC(out, &p[1], k0, &p[0], k1);
 }
 
+/* which side of the line from a to b the way from q to p leads to, seen from above */
+#define TURN(a, b, p, q) ((((a).x - (b).x) * ((p).z - (q).z)) + (((b).z - (a).z) * ((p).x - (q).x)))
+
 /* where a camera that keeps to a line (14) or to an area with four corners (15) stands and looks, for a character at a place */
-/* NONMATCHING: 238 instructions differ, 40 of them by more than registers and stack places; 3,028 bytes for 3,036. Two sums of two terms are added the other way round, the
-   same sums (only which of two NaNs stays could differ): t of the first loop (0xC67FE) and 0xC6D8B, where the original has dist[0] first. Written dist[0] + dist[2] and dist[1] + dist[3],
-   0xC6E3C is turned as well.
+/* NONMATCHING: 233 instructions differ, 19 of them by more than registers and stack places; 3,028 bytes for 3,036. One sum of two terms is added the other way round (0xC6D8B, the original has dist[0] first; only which of two NaNs stays could differ). Left: the frame is 4 bytes
+   short (the original has a word nobody touches behind the smaller distance), so most stack places are moved; `at` lies in eax there and in edx here, in both loops; the original has the 0
+   of best0 and best1 in a register from the head of the loop on.
    Guesses: that the step at the end is one inline function used for `pos` and for `target` (the original works the smaller distances out again for `target` and only fetches
-   the weights back), its name, MIX_VEC and SQRTF, and that the ways are scaled in place.
+   the weights back), its name, MIX_VEC, SQRTF, TURN and FloorWay, and that the ways are scaled in place. That `foot` is set anew for the place on this side is shown by its z (0xC6A51, 0xC6BCE: one word).
+   The brackets round the products are one spelling for all seven sums seen from above, as in TURN; that they are the original's is a guess: without them 0xC6ACF is turned.
    The length of the line is rounded before it is compared with the height, as in the original; with the 24 bits of the game the root is a rounded float already, so it matters only with 53.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360 runs the same each, none different, only 4% executed). On made-up records with 24 bits 800 runs the same, 674 of 677
-   instructions executed, the area with four corners among them; every sum, product, quotient and root the same at all 242 places; 16 of 16 planted mistakes seen (evidence, not a verdict) */
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360 runs the same each, none different, only 4% executed). On made-up records with 24 bits 400 runs the same, 674 of 677
+   instructions executed, the area with four corners among them; 21 of 21 planted mistakes seen (evidence, not a verdict) */
 void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
 {
-    int i, j, next, other, best0, best1;
+    int i, j, other;
     if (c->type == 28)
         return;
     if (c->type == 15) {
         for (i = 0; i < 4; i++) {
-            next = (i + 1) & 3;
-            if ((CAMERA_VEC(c, 8 + i).x - CAMERA_VEC(c, 8 + next).x) * (at->z - CAMERA_VEC(c, 8 + i).z)
-                + (CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z) * (at->x - CAMERA_VEC(c, 8 + i).x) < 0.0f) {
-                float x, z, inv, t;
+            int next = (i + 1) & 3;
 
-                x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
-                z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
-                inv = 1.0f / SQRTF(x * x + z * z);
-                x *= inv;
-                z *= inv;
-                t = ((at->z - CAMERA_VEC(c, 8 + i).z) * z + (at->x - CAMERA_VEC(c, 8 + i).x) * x) * inv;
+            if (TURN(CAMERA_VEC(c, 8 + i), CAMERA_VEC(c, 8 + next), *at, CAMERA_VEC(c, 8 + i)) < 0.0f) {
+                FloorWay way, d;
+                float inv, t;
+
+                way.x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
+                way.z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
+                inv = 1.0f / SQRTF((way.x * way.x) + (way.z * way.z));
+                way.x *= inv;
+                way.z *= inv;
+                d.x = at->x - CAMERA_VEC(c, 8 + i).x;
+                d.z = at->z - CAMERA_VEC(c, 8 + i).z;
+                t = (d.x * way.x) + (d.z * way.z);
+                t *= inv;
                 t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
                 LERP_VEC(pos, &CAMERA_VEC(c, i), &CAMERA_VEC(c, next), t);
                 if (target && !(c->flags & 0x80)) {
@@ -836,36 +843,37 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
         }
         if (i == 4) {                               /* inside: from all four sides */
             float dist[4];
-            Vec3 p[4], q[4], foot, from, a, b;
+            Vec3 p[4], q[4], foot, from, far;
             for (i = 0; i < 4; i++) {
-                float x, z, inv, dx, dz, t, nearest, along, s, u;
+                int next, best0, best1;
+                FloorWay way, d;
+                float inv, t, nearest, along, s, u, scale;
                 next = (i + 1) & 3;
-                x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
-                z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
-                inv = 1.0f / SQRTF(x * x + z * z);
-                x *= inv;
-                z *= inv;
-                dx = at->x - CAMERA_VEC(c, 8 + i).x;
-                dz = at->z - CAMERA_VEC(c, 8 + i).z;
-                t = dx * x + dz * z;
-                dx -= t * x;
-                dz -= t * z;
-                dist[i] = SQRTF(dx * dx + dz * dz);
+                best0 = 0;
+                best1 = 0;
+                nearest = 3.4028235e38f;
+                along = 3.4028235e38f;
+                way.x = CAMERA_VEC(c, 8 + next).x - CAMERA_VEC(c, 8 + i).x;
+                way.z = CAMERA_VEC(c, 8 + next).z - CAMERA_VEC(c, 8 + i).z;
+                inv = 1.0f / SQRTF((way.x * way.x) + (way.z * way.z));
+                way.x *= inv;
+                way.z *= inv;
+                d.x = at->x - CAMERA_VEC(c, 8 + i).x;
+                d.z = at->z - CAMERA_VEC(c, 8 + i).z;
+                t = (d.x * way.x) + (d.z * way.z);
+                d.x -= t * way.x;
+                d.z -= t * way.z;
+                dist[i] = SQRTF((d.x * d.x) + (d.z * d.z));
                 t *= inv;
                 LERP_VEC(&foot, &CAMERA_VEC(c, 8 + i), &CAMERA_VEC(c, 8 + next), t);
                 from.x = at->x;
                 from.y = at->y;
                 from.z = at->z;
-                nearest = 3.4028235e38f;
-                along = 3.4028235e38f;
-                best0 = 0;
-                best1 = 0;
                 for (j = 0; j < 4; j++) {
                     if (j == i)
                         continue;
                     other = (j + 1) & 3;
-                    if ((CAMERA_VEC(c, 8 + j).x - CAMERA_VEC(c, 8 + other).x) * (foot.z - from.z)
-                        + (CAMERA_VEC(c, 8 + other).z - CAMERA_VEC(c, 8 + j).z) * (foot.x - from.x) >= 0.0f
+                    if (TURN(CAMERA_VEC(c, 8 + j), CAMERA_VEC(c, 8 + other), foot, from) >= 0.0f
                         && sub_C64A0(&foot, &from, 0, &s, &CAMERA_VEC(c, 8 + j), &CAMERA_VEC(c, 8 + other), &u)
                         && s >= 1.0f && nearest > s) {
                         nearest = s;
@@ -874,14 +882,14 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
                         best1 = other;
                     }
                 }
-                s = 1.0f / nearest;
-                LERP_VEC(&a, &CAMERA_VEC(c, i), &CAMERA_VEC(c, next), t);
-                LERP_VEC(&b, &CAMERA_VEC(c, best0), &CAMERA_VEC(c, best1), along);
-                LERP_VEC(&p[i], &a, &b, s);
+                scale = 1.0f / nearest;
+                LERP_VEC(&foot, &CAMERA_VEC(c, i), &CAMERA_VEC(c, next), t);
+                LERP_VEC(&far, &CAMERA_VEC(c, best0), &CAMERA_VEC(c, best1), along);
+                LERP_VEC(&p[i], &foot, &far, scale);
                 if (target && !(c->flags & 0x80)) {
-                    LERP_VEC(&a, &CAMERA_VEC(c, 4 + i), &CAMERA_VEC(c, 4 + next), t);
-                    LERP_VEC(&b, &CAMERA_VEC(c, 4 + best0), &CAMERA_VEC(c, 4 + best1), along);
-                    LERP_VEC(&q[i], &a, &b, s);
+                    LERP_VEC(&foot, &CAMERA_VEC(c, 4 + i), &CAMERA_VEC(c, 4 + next), t);
+                    LERP_VEC(&far, &CAMERA_VEC(c, 4 + best0), &CAMERA_VEC(c, 4 + best1), along);
+                    LERP_VEC(&q[i], &foot, &far, scale);
                 }
             }
             blendSides(pos, p, dist);
@@ -890,14 +898,14 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
             }
         }
     } else if (c->type == 14) {
-        float length, height, t;
-        Vec3 way;
+        float up, length, height, t;
+        FloorWay way;
 
         way.x = CAMERA_VEC(c, 1).x - CAMERA_VEC(c, 0).x;
-        way.y = CAMERA_VEC(c, 1).y - CAMERA_VEC(c, 0).y;
+        up = CAMERA_VEC(c, 1).y - CAMERA_VEC(c, 0).y;
         way.z = CAMERA_VEC(c, 1).z - CAMERA_VEC(c, 0).z;
-        length = SQRTF(way.x * way.x + way.z * way.z);
-        height = absf(way.y);
+        length = SQRTF((way.x * way.x) + (way.z * way.z));
+        height = absf(up);
         if (height > length) {                      /* a line that goes up: by the height */
             float low;
             int down;
@@ -912,11 +920,15 @@ void sub_C66F0(CameraDef *c, Vec3 *at, Vec3 *pos, Vec3 *target)
             if (down == 1)
                 t = 1.0f - t;
         } else {
+            FloorWay d;
             float inv = 1.0f / length;
 
             way.x *= inv;
             way.z *= inv;
-            t = ((at->x - CAMERA_VEC(c, 0).x) * way.x + (at->z - CAMERA_VEC(c, 0).z) * way.z) * inv;
+            d.x = at->x - CAMERA_VEC(c, 0).x;
+            d.z = at->z - CAMERA_VEC(c, 0).z;
+            t = (d.x * way.x) + (d.z * way.z);
+            t *= inv;
         }
         t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
         LERP_VEC(pos, &CAMERA_VEC(c, 2), &CAMERA_VEC(c, 3), t);
@@ -2534,7 +2546,7 @@ void sub_CC1C0(Vec3 *dir, Vec3 *target)
         dword_7B0CC0->room = room;
     if (dword_7B0CC0->unkFC8 >= 1.0f && dword_7B0C7C->state != 0x400) {
         if (dword_7B0CC0->unk218 == 25)
-            sub_CB450(dword_7B0CC0, &dword_4DCE10, dword_7B0C7C->prop);
+            sub_CB450(dword_7B0CC0, &dword_4DCB10[4], dword_7B0C7C->prop);
         else {
             sub_CB450(dword_7B0CC0, dword_4DCB10, dword_7B0C7C->prop);
             dword_7B0CC0->flags |= 4;
@@ -2650,7 +2662,9 @@ extern Vec3 dword_7B0D00, dword_7B0D0C;
 extern float dword_7B0D18, dword_7B0D1C;
 
 /* the view of the player: where it stands, where it looks, and its matrices. Once from tick for each view */
-/* NONMATCHING: 42 instructions without registers and stack places (the arc cosine is stored late, 0xCECD2: TO_FLOAT, sine and cosine are not; with macros like SINF for all six angle functions and roots the products at 0xCE748 and 0xCE768 come right, but 0xCE77B and 0xCE790 turn): the operands of the normalisations are loaded in the other order; target has another stack place. Differential test: INCOMPLETE (51%), no difference found */
+/* NONMATCHING: 41 instructions without registers and stack places. 0xCE5D9 to 0xCEB32: all five NORMALIZE load the field (or dir) first, ours the root; 0xCE748, 0xCE768: the
+   factor of dir first in the original; target has another stack place. The arc cosine is stored late (0xCECD2: TO_FLOAT), sine and cosine are not.
+   Differential test INCOMPLETE (seeds 1, 77, 5303: 358, 353 and 353 runs the same, none different, about half of the code executed). 1,000 records of its own (1,743 of 1,750 instructions executed) are the same; 40 of the mistakes planted in it (60 records) were not seen */
 void sub_CCAB0(void)
 {
     Player *player = dword_7B0C7C;
@@ -2989,11 +3003,10 @@ void sub_CCAB0(void)
         }
         case 4: {
             CameraDef *c = (CameraDef *)dword_7B0CC0->unk26C;
-            Prop *prop = dword_7B0CC0->unk2AC;
-            if (c->flags & 0x2000) {
-                vecSum(&target, &c->rot, &prop->pos);
-            } else
-                sub_C6440(prop, &target);
+            if (dword_7B0CC0->cameraDef->flags & 0x2000)
+                cameraTarget(&target, dword_7B0CC0->cameraDef, dword_7B0CC0->unk2AC);
+            else
+                sub_C6440(dword_7B0CC0->unk2AC, &target);
             sub_C73C0(&CAMERA_VEC(c, 0), dword_7B0CC0);
             dword_7B0CC0->unk334.x = target.x - dword_7B0CC0->unk27C.x;
             dword_7B0CC0->unk334.y = target.y - dword_7B0CC0->unk27C.y;

@@ -7,7 +7,6 @@
 
 
 
-extern int dword_78AD38, dword_78AD40;
 extern int   dword_78AEA8;
 
 

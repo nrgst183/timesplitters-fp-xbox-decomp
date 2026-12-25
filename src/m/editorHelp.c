@@ -9,7 +9,7 @@
 #include "lesson.h"
 #include "menucalls.h"
 
-extern MenuDef off_52D9F4[];
+extern MenuDef off_52D9F4[1];
 
 #define NUM_HELP 272
 #define NUM_ITEMS 80
@@ -22,7 +22,7 @@ extern int dword_52D9A0[10], dword_52D9C8[10];
 extern char byte_47602C[];             /* "" */
 extern HelpHandlers off_52D520[2];      /* 0 on the map, 1 in a menu */
 extern int dword_52D530[NUM_HELP];      /* texts */
-extern MenuDef off_52D980[], off_52D990[];
+extern MenuDef off_52D980[1], off_52D990[1];
 int dword_783B94;                /* an explanation is shown */
 
 #define FOCUSED() menuGetFocused(dword_7BA260[dword_7BA9E0].root)

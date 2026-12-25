@@ -23,12 +23,13 @@
 #include "animcalls.h"
 #include "menucalls.h"
 #include "gamecalls.h"
+#include "frontvars.h"
 
 
 extern char byte_75FCF8[], byte_78A700[];
 extern float flt_78AEEC;
 extern int dword_761400;
-extern MenuDef off_4E92C4[], off_523940[], off_5244E8[], off_5244F8[], off_524548[], off_524558[];
+extern MenuDef off_4E92C4[1], off_523940[1], off_5244E8[1], off_5244F8[1], off_524548[1], off_524558[1];
 void sub_3A710(char *);
 void sub_19E2F0(Menu *menu);
 void sub_2C3240(int left, int right, int y, float alpha);
@@ -45,22 +46,20 @@ void sub_32B090(Menu *menu, void *done, void *cancel, int a);
 void sub_2DA0E0(int texture);
 extern Vec3  dword_7B0D00, dword_7B0D0C;                /* place and direction of the view, src/c/view.c */
 extern float dword_7B0D18, dword_7B0D1C;
-extern float dword_78AE04, dword_78ADF8;                /* seconds; a value that goes from 0 to 1 in 33 seconds */
 extern int   dword_5246E0;
 
 /* title sequence, loading picture and other small screens */
 
 
 extern float dword_761408;
-extern float dword_78ADFC;          /* and its time */
 extern int   dword_5246F8;          /* loading picture */
 extern int dword_7613FC, dword_7613F8, dword_7613E0;
 extern char  unk_78A080[];
 extern int   unk_75F7F0;
-extern MenuDef off_5246E8[], off_524518[], off_524498[];
+extern MenuDef off_5246E8[1], off_524518[1], off_524498[1];
 extern int   dword_78A120;
 extern float dword_78AEB4;
-extern MenuDef off_4E9494[], off_523920[], off_524508[], off_524528[], off_524538[];
+extern MenuDef off_4E9494[1], off_523920[1], off_524508[1], off_524528[1], off_524538[1];
 void  sub_1B2820(char own);
 void sub_2D0680(Menu *menu), sub_2D06A0(Menu *menu), sub_2D06C0(Menu *menu), sub_2D0F20(Menu *menu), sub_2D0880(Menu *menu), sub_2D08A0(Menu *menu), sub_2D0980(Menu *menu);
 
@@ -475,7 +474,7 @@ void sub_2D06C0(Menu *menu)
 
 void sub_2D06E0(Menu *menu)
 {
-    dword_78AD2C = 8;
+    frontVars.kind = 8;
     sub_79B70(dword_7613E4, off_5236DC);
 }
 
@@ -501,7 +500,7 @@ void sub_2D0760(Menu *menu)
 
 void sub_2D0880(Menu *menu)
 {
-    dword_78AD2C = 10;
+    frontVars.kind = 10;
     sub_79B70(dword_7613E4, off_5236DC);
 }
 
@@ -676,10 +675,10 @@ void sub_2D2930(void)
     dword_7B0D0C.z = 1.0f;
     dword_7B0D18 = 0.0f;
     dword_7B0D1C = 0.0f;
-    dword_78AE04 += dt;
-    dword_78ADF8 += dt * 0.03f;
-    if (dword_78ADF8 > 1.0f)
-        dword_78ADF8 -= 1.0f;
+    frontVars.waveTime += dt;
+    frontVars.unkD8 += dt * 0.03f;
+    if (frontVars.unkD8 > 1.0f)
+        frontVars.unkD8 -= 1.0f;
     if (dword_79094C == 101 || dword_79094C == 106 || dword_79094C == 107) {
         if (dword_79094C != 107)
             sub_2DA0E0(dword_5246E0);
@@ -720,8 +719,8 @@ int sub_2D74B0(int buttons)
 void sub_2D74F0(void)
 {
     dword_761408 = 0.0f;
-    dword_78AE00 = 0;
-    dword_78ADFC = 0.0f;
+    frontVars.titleState = 0;
+    frontVars.titleTime = 0.0f;
     sub_2BD970(&dword_789834->logo);
 }
 
@@ -740,23 +739,23 @@ void sub_2D7580(Menu *menu)
 
 void sub_2D75B0(void)
 {
-    dword_78ADFC += dword_4E7948 * (1.0f / dword_4E8CEC);
-    switch (dword_78AE00) {
+    frontVars.titleTime += dword_4E7948 * (1.0f / dword_4E8CEC);
+    switch (frontVars.titleState) {
     case 0:
         sub_74B10(dword_7613E4);
         if (sub_2D74B0(0x280)) {
-            dword_78AE00 = 2;
+            frontVars.titleState = 2;
             sub_79860(dword_7613E4, off_5246E8, -1);
-        } else if (dword_78ADFC >= 5.75f) {
+        } else if (frontVars.titleTime >= 5.75f) {
             sub_21780(3368);
-            dword_78AE00 = 1;
+            frontVars.titleState = 1;
             sub_79860(dword_7613E4, off_5246E8, -1);
         }
         break;
     case 1:
-        if (sub_2D74B0(0x280) || dword_78ADFC >= 6.2f) {
+        if (sub_2D74B0(0x280) || frontVars.titleTime >= 6.2f) {
             sub_428D0();
-            dword_78AE00 = 2;
+            frontVars.titleState = 2;
         }
     case 2:
         menuApplyPendingFlags(dword_7613E4);
@@ -807,7 +806,7 @@ void sub_2D85D0(Menu *menu)
 void sub_2D9300(Menu *menu)
 {
     sub_2D91F0(menu);
-    if (!sub_71DE0(menu) && dword_78AD2C == 5)
+    if (!sub_71DE0(menu) && frontVars.kind == 5)
         sub_2C3240(20, dword_4E8CF0 - 20, (int)((1.0f - dword_789834->unk650 + 0.024f) * dword_4E8CF4), menu->alpha);
 }
 
@@ -823,7 +822,7 @@ void sub_2D95B0(void)
     XbtHeader *file;
 
     pakOpen("pak/loadbar.pak", 0, 1);
-    sprintf(name, "assets/ts/textures/xbox/%s.xbt", texGetName(dword_79094C == 107 ? 398 : word_4D1AC0[dword_78AD48].texture));
+    sprintf(name, "assets/ts/textures/xbox/%s.xbt", texGetName(dword_79094C == 107 ? 398 : word_4D1AC0[frontVars.mission].texture));
     file = (XbtHeader *)pakLoadFile(name, 0, 0);
     if (file)
         sub_18A30(file, 0, &dword_5246F8);
@@ -856,6 +855,6 @@ void sub_2DA7A0(void)
     }
     sub_2D8880();
     if (dword_79094C != 107)
-        if (dword_78AE00 == 0 || dword_78AE00 == 1)
-            sub_2BDA00(&dword_789834->logo, 1.0f, 0.0f, dword_78ADFC);
+        if (frontVars.titleState == 0 || frontVars.titleState == 1)
+            sub_2BDA00(&dword_789834->logo, 1.0f, 0.0f, frontVars.titleTime);
 }

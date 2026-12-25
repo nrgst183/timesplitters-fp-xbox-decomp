@@ -14,6 +14,7 @@
 #include "texture.h"
 #include "menucalls.h"
 #include "netcalls.h"
+#include "frontvars.h"
 #include <math.h>
 #include <string.h>
 void  sub_361610(Menu *menu);
@@ -1058,7 +1059,7 @@ typedef struct QuickMatch {
     int   goal;                     /* 0x0C */
     unsigned char flags;            /* 0x10 switches of the rules, one bit each */
 } QuickMatch;
-extern QuickMatch dword_545D98[];
+extern QuickMatch dword_545D98[16];
 
 
 /* sets up one of the ready-made matches by chance */
@@ -1068,22 +1069,22 @@ void sub_3629B0(void)
     GameSettings *settings;
     GameLimits *limits;
 
-    dword_78AD2C = onlineIsLive() ? 12 : 13;
-    dword_78AD58.rules = dword_545D98[n].rules;
-    dword_78AD58.mode = dword_4D1F78[dword_78AD58.rules].mode;
-    dword_78AD4C = dword_545D98[n].stage;
-    dword_78AD58.stage = dword_4D2388[dword_78AD4C].id;
+    frontVars.kind = onlineIsLive() ? 12 : 13;
+    frontVars.setup.rules = dword_545D98[n].rules;
+    frontVars.setup.mode = dword_4D1F78[frontVars.setup.rules].mode;
+    frontVars.unk2C = dword_545D98[n].stage;
+    frontVars.setup.stage = dword_4D2388[frontVars.unk2C].id;
     settings = sub_69640();
-    limits = &settings->types[dword_78AD58.mode];
-    dword_78AD58.unk60 = dword_545D98[n].minutes * dword_4E8CEC * 60;
-    dword_78AD58.unk64 = 0;
-    dword_78AD58.unk68 = 0;
-    dword_78AD58.unk74 = 0;
-    switch (dword_78AD58.rules) {
+    limits = &settings->types[frontVars.setup.mode];
+    frontVars.setup.unk60 = dword_545D98[n].minutes * dword_4E8CEC * 60;
+    frontVars.setup.unk64 = 0;
+    frontVars.setup.unk68 = 0;
+    frontVars.setup.unk74 = 0;
+    switch (frontVars.setup.rules) {
     case 9:
         settings->unk6AC = 1;
     case 7:
-        dword_78AD58.unk74 = dword_545D98[n].goal;
+        frontVars.setup.unk74 = dword_545D98[n].goal;
         limits->unk10 = sub_2BE950();
         break;
     case 3:
@@ -1091,10 +1092,10 @@ void sub_3629B0(void)
     case 8:
     case 10:
     case 18:
-        dword_78AD58.unk64 = dword_545D98[n].goal;
+        frontVars.setup.unk64 = dword_545D98[n].goal;
         break;
     case 5:
-        dword_78AD58.unk68 = dword_545D98[n].goal;
+        frontVars.setup.unk68 = dword_545D98[n].goal;
         break;
     }
     limits->unk0C = sub_2BE890();
