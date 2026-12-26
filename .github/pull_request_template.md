@@ -17,3 +17,4 @@ For functions that do not match: the verdict of `tools/difftest.py` for seeds 1,
 - [ ] Guessed names and meanings are marked as guesses
 - [ ] No executable, SDK file, game data, disassembly dump or personal path is included
 - [ ] This is my own work, and it does not use leaked or confidential material
+- [ ] I license my original contribution as described in CONTRIBUTING.md, "Licensing"

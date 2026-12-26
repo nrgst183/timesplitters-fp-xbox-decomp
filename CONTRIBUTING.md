@@ -26,14 +26,20 @@ Every known function has been written, so the work left is on functions that do 
 
 ## Avoiding duplicate work
 
-Most development happens in a separate repository and appears here only when a state has been accepted. So a function can be in work, or even finished, without a trace here. A claim is the way to find out.
+Most development happens in a separate repository and appears here only when a state has been accepted. So a function can be in work, or even finished, without a trace here.
 
-- Search the open issues and pull requests for the function's address, written like `0x71BE0`.
-- If nobody has it, open an issue with the **Work on a function** template. That is your claim.
-- Wait for an answer before you put a lot of time into it. The maintainer can say whether the function is already in work.
-- Before you open the pull request, get the newest state again and check that the function is still open.
+**First search the open issues and pull requests** for the function's address, written like `0x71BE0`.
+
+**No claim is needed** for a small fix that is already finished: one function that matches now, a better name, a corrected comment or type, documentation. Just open the pull request. The risk is only that somebody else solved it at the same time.
+
+**Claim it first** if you are about to put a lot of time into something, such as a large function or a group of them:
+
+- Open an issue with the **Work on a function** template. That is your claim.
+- Wait for an answer before you invest much. The maintainer can say whether the function is already in work.
 - Claim what you will really work on in the next two weeks, normally one to three functions. If you stop, say so and leave your notes: what you ruled out helps the next person.
 - A claim without news for a month is free again.
+
+Notes on a function you did not finish are welcome too, as an issue. Say what you tried and what is left.
 
 ## Making the change
 
@@ -69,7 +75,18 @@ Fill in the template. A reviewer will ask three questions: does it still match e
 
 If you cannot run the full verification, for example because you do not have the SDK, say so in the pull request. Someone else will run it.
 
-Accepted changes keep you as their author.
+**An older starting point is fine.** You do not have to rebase because a new state was published while you were working. The change is tested against the newest state before it is merged. You are asked for help only if the two really conflict.
+
+**The same rules hold for everybody.** Work from the separate repository is held to the same [source standards](docs/STANDARDS.md) as a pull request. If you find source here that breaks them, please report it.
+
+## What happens after that
+
+1. A reviewer checks the change against the newest state with the reference compiler, SDK 5849, and reads the source.
+2. When it is merged, you stay the author of your commits.
+3. `tools/verify.py` reports a new match as `NEW` until the next accepted state. The lists and the progress table are updated then, not in your pull request.
+4. The change is brought into the separate repository with you as its author. Updates from there are checked so that they do not overwrite it.
+
+If a pull request is not accepted, you get the reason. A form that matches but is not accepted is still a useful clue, and it can stay open while a better explanation is looked for.
 
 ## Reporting a mistake
 
@@ -79,4 +96,13 @@ If the original itself does something odd, that is not a mistake to fix. It is k
 
 ## Licensing
 
-No license has been chosen for this repository yet, see [docs/LEGAL.md](docs/LEGAL.md). Until that is settled, please open an issue before you put a lot of work into a contribution, so that the terms are clear to both sides.
+The project's own work is under the MIT License with a limited scope. Please read [LICENSE.md](LICENSE.md): it does **not** cover the game or the reconstructed game code, and nobody here can license those.
+
+By opening a pull request after this section was published, you agree to the following:
+
+- You license **your own original contribution** under the MIT License as scoped in [LICENSE.md](LICENSE.md), to the extent that you have rights in it.
+- You are entitled to do so: the work is yours, and no employer or other party has to agree first.
+- You keep your copyright. There is nothing to sign, and no rights are transferred.
+- You do not claim rights in the original game, and you say so if something in your contribution comes from elsewhere.
+
+For a pull request that was opened earlier, the maintainer asks for this agreement in the pull request before merging it.

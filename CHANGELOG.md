@@ -2,6 +2,11 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## Between updates
+
+- The project's own work is licensed under MIT, with a limited scope: [LICENSE.md](LICENSE.md). The game and the reconstructed game code are not covered.
+- [CONTRIBUTING.md](CONTRIBUTING.md): small finished fixes need no claim, a pull request may start from an older state, and what happens after a merge is described.
+
 ## 2026-12-25, fifth update
 
 | Game code | Before | Now | Change |

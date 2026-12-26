@@ -125,6 +125,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 | Document | Contents |
 |---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | choosing work, claiming it, submitting it, reporting mistakes |
+| [LICENSE.md](LICENSE.md) | what is licensed under MIT, and what is not |
 | [docs/SETUP.md](docs/SETUP.md) | prerequisites and configuration |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | what is where |
 | [docs/STANDARDS.md](docs/STANDARDS.md) | which source is accepted, and which is not even if it matches |
@@ -157,4 +158,6 @@ These are independent projects, most of them about the same series. They were ca
 
 ## Legal
 
-This is an independent, unofficial research and preservation project. It is not affiliated with, endorsed by or supported by the rights holders of the game, by Microsoft or by anyone else connected with the original. All trademarks belong to their owners. No license has been chosen for this repository yet. Details are in [docs/LEGAL.md](docs/LEGAL.md).
+This is an independent, unofficial research and preservation project. It is not affiliated with, endorsed by or supported by the rights holders of the game, by Microsoft or by anyone else connected with the original. All trademarks belong to their owners.
+
+The project's own work, which means its tools, tests, documentation and original contributions, is available under the MIT License, as far as its authors have rights to license. **The license does not cover the game or the reconstructed game code**, and nobody here can give permission for those. [LICENSE.md](LICENSE.md) has the exact scope, and [docs/LEGAL.md](docs/LEGAL.md) explains it.

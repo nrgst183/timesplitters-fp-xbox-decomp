@@ -18,7 +18,21 @@
 
 ## License
 
-**No license has been chosen.** Until there is one, no permission to use, copy or modify this material is given beyond what the law and the terms of the hosting service allow. A license could in any case cover only what the project itself can license, not the rights in the original game.
+The repository has a **scoped** license, [LICENSE.md](../LICENSE.md). It separates three things:
+
+| Material | License |
+|---|---|
+| **the project's own work**: tools, tests, documentation, its own lists, and original contributions to the source such as comments and explanations | MIT, to the extent that the authors have rights to license |
+| **reconstructed game material**: the code in `src/` and `include/` as far as it reproduces or derives from the original program, and texts and constants of the game wherever they appear | **none**. The rights belong to the holders of the rights in the game. Nobody here can grant them |
+| **material of other third parties**: names and interfaces of the Xbox SDK and of FESL, the memory copy routine at `0x245C0`, trademarks | **none** from this project |
+
+What follows from this:
+
+- You may use, change and pass on the tools and the documentation under the terms of the MIT License.
+- The license is **no permission to use or distribute the game, the reconstructed game code or a program built from it**. It does not say that this is allowed, and the MIT text does not apply to it.
+- That a file lies in this repository, or that a function matches the original, does not make it Licensed Material.
+- The project does not claim to own the original game or any part of it.
+- Contributors license only their own original work, see [CONTRIBUTING.md](../CONTRIBUTING.md#licensing).
 
 ## Requests of rights holders
 
