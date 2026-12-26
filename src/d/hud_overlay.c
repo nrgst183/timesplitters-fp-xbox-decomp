@@ -280,12 +280,11 @@ void sub_FB970(int player, Vec3 *pos, Vec3 *dir, float a, float unused)
 }
 
 /* television snow: a rectangle covered with squares of a random part of a texture */
-/* NONMATCHING: one instruction, the lea at 0xFA425: the original adds size to y, ours y to size; the sum is the same. It matches with a second name for size
-   (`int step = size;`) in the loops and in the two sums. A copy without a use of its own does not go in */
 void sub_FA3B0(int x0, int y0, int x1, int y1, int texture, int colour)
 {
     int id = texGetId(texture);
-    unsigned short size = g_texTable->info[id].width;
+    int size = g_texTable->info[id].width;
+    int mask = size - 1;
     int scale = size * 16;
     int x, y;
 
@@ -294,8 +293,8 @@ void sub_FA3B0(int x0, int y0, int x1, int y1, int texture, int colour)
         for (y = y0; y < y1; y += size) {
             int u, v;
 
-            u = (localRand() & (size - 1)) * 16;
-            v = (localRand() & (size - 1)) * 16;
+            u = (localRand() & mask) * 16;
+            v = (localRand() & mask) * 16;
             sub_1F090(x, y, x + size, y + size, u, v, u + scale, v + scale, colour);
         }
     }
