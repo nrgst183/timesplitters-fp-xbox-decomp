@@ -621,21 +621,21 @@ int sub_31E450(void)
 }
 
 /* which of the items 5 and 6 are on the map for an objective */
-/* NONMATCHING: the address of the action is worked out between the two stores in the original, 2 instructions.
-   Constants, calls and stores compared. Differential test INCOMPLETE (seeds 1, 77, 5303). */
 static void sub_31E490(EditorObjective *objective, int *found)
 {
     EditorAction *action = &dword_7844A8->actions[objective->action];
     MapTile *tile = dword_78400C;
     MapItem *item;
+    int *first = &found[0], *second = &found[1];
 
-    found[0] = found[1] = 0;
+    *first = 0;
+    *second = 0;
     for (; tile; tile = tile->next) {
         for (item = tile->items; item; item = item->next) {
             if (item->type == 5 && item->number == action->unkAC)
-                found[0] = 1;
+                *first = 1;
             else if (item->type == 6 && item->number == action->unkAC)
-                found[1] = 1;
+                *second = 1;
         }
     }
 }
