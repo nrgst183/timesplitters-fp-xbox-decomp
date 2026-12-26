@@ -7,6 +7,7 @@
 #include "draw.h"
 #include "system.h"
 #include "boxes.h"
+#include "vertexread.h"
 
 static __forceinline float absf(float f)
 {
@@ -420,22 +421,6 @@ int sub_49C60(Vec3 *from, Vec3 *dir, float length, Pane *pane, Vec3 *pos, float 
     return 1;
 }
 
-/* corner `index` of a face; packed: shorts, 1024 to a unit, counted from the origin */
-static __inline void faceVertex(Vec3 *out, void *vertices, float *origin, int packed, int index)
-{
-    if (packed) {
-        short (*v)[4] = vertices;
-        out->x = v[index][0] * (1.0f / 1024) + origin[0];
-        out->y = v[index][1] * (1.0f / 1024) + origin[1];
-        out->z = v[index][2] * (1.0f / 1024) + origin[2];
-    } else {
-        float (*v)[4] = vertices;
-        out->x = v[index][0];
-        out->y = v[index][1];
-        out->z = v[index][2];
-    }
-}
-
 /* the point on the edge of a face that is nearest to another point, the square of the distance and the two corners of that side */
 float sub_49E60(Vec3 *p, void *vertices, PartFaces *faces, float *origin, int packed, Face *face, Vec3 *nearest, int *from, int *to)
 {
@@ -444,12 +429,12 @@ float sub_49E60(Vec3 *p, void *vertices, PartFaces *faces, float *origin, int pa
     Vec3 last, next, found;
     int i;
 
-    faceVertex(&last, vertices, origin, packed, corners[face->numCorners - 1]);
+    sub_12D80(&last.x, vertices, origin, packed, corners[face->numCorners - 1]);
     for (i = 0; i < face->numCorners; i++) {
         Vec3 d; Vec3 w; Vec3 at;
         float part, square;
 
-        faceVertex(&next, vertices, origin, packed, corners[i]);
+        sub_12D80(&next.x, vertices, origin, packed, corners[i]);
         w.x = p->x - last.x;
         w.y = p->y - last.y;
         w.z = p->z - last.z;
@@ -703,7 +688,7 @@ static int sub_4A9D0(MovingBall *ball, void *vertices, PartFaces *faces, float *
     float side;
     signed char *corners = faces->corners + face->corners;
 
-    faceVertex(&corner, vertices, origin, packed, corners[face->numCorners - 1]);
+    sub_12D80(&corner.x, vertices, origin, packed, corners[face->numCorners - 1]);
     n.x = face->normal[0] * (1.0f / 127.0f);
     n.y = face->normal[1] * (1.0f / 127.0f);
     n.z = face->normal[2] * (1.0f / 127.0f);
@@ -787,7 +772,7 @@ static int sub_4AE00(MovingBall *ball, void *vertices, PartFaces *faces, float *
     n.x = face->normal[0] * (1.0f / 127.0f);
     n.y = face->normal[1] * (1.0f / 127.0f);
     n.z = face->normal[2] * (1.0f / 127.0f);
-    faceVertex(&corner, vertices, origin, packed, corners[face->numCorners - 1]);
+    sub_12D80(&corner.x, vertices, origin, packed, corners[face->numCorners - 1]);
     last.x = corner.x;
     last.y = corner.y;
     last.z = corner.z;
@@ -957,14 +942,6 @@ static __inline void mix(Vec3 *out, Vec3 *a, Vec3 *b, float t)
     out->z = (b->z - a->z) * t + a->z;
 }
 
-/* the point where the edge from one corner to the next cuts the plane; da, db: how far they lie from it */
-static __inline void addCut(Polygon *out, Vec3 *a, Vec3 *b, float *da, float *db)
-{
-    float t = *db / (*db - *da);
-    mix(&out->points[out->count], b, a, t);
-    out->count++;
-}
-
 static __inline void addPoint(Polygon *out, Polygon *in, int i)
 {
     out->points[out->count] = in->points[i];
@@ -972,9 +949,8 @@ static __inline void addPoint(Polygon *out, Polygon *in, int i)
 }
 
 /* cuts off the part of a polygon in front of a plane; 0: nothing is left, or nothing was cut */
-/* NONMATCHING: 4 bytes less stack (the original keeps the address of dist[i] there), the copy of a point and addressing, 41 of 152 instructions with registers.
-   A guess: the cut goes from the point behind to this one: the original sets up the offset of points[last] in front of that of points[i] (4b892, 4b895). Differential test: INCOMPLETE
-   (instruction limit), 11, 35 and 12 runs the same with seeds 1, 77 and 5303, 98 and 99% of the code executed */
+/* A guess: the cut written out in both arms, t before its place in the first and the place before t in the second. The original shows the two orders (4b8c7 and 4b965);
+   one function for both gives 21 and more of 152 instructions otherwise */
 int sub_4B7E0(Polygon *out, Vec4 *plane, Polygon *in)
 {
     float dist[128];
@@ -997,13 +973,26 @@ int sub_4B7E0(Polygon *out, Vec4 *plane, Polygon *in)
     last = in->count - 1;
     for (i = 0; i < in->count; i++) {
         if (dist[i] >= 0.0f) {
+            Vec3 *point = &in->points[i];
+
             if (dist[last] < 0.0f) {
-                addCut(out, &in->points[last], &in->points[i], &dist[last], &dist[i]);
+                Vec3 *prev = &in->points[last];
+                float t = dist[i] / (dist[i] - dist[last]);
+                Vec3 *cut = &out->points[out->count];
+
+                mix(cut, point, prev, t);
+                out->count++;
             }
-            out->points[out->count] = in->points[i];
+            vecCopy(&out->points[out->count], point);
             out->count++;
         } else if (dist[last] >= 0.0f) {
-            addCut(out, &in->points[last], &in->points[i], &dist[last], &dist[i]);
+            Vec3 *point = &in->points[i];
+            Vec3 *prev = &in->points[last];
+            Vec3 *cut = &out->points[out->count];
+            float t = dist[i] / (dist[i] - dist[last]);
+
+            mix(cut, point, prev, t);
+            out->count++;
         }
         last = i;
     }
@@ -1213,7 +1202,7 @@ int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int two
     float reachX, reachY, reachZ;   /* half the length of the box along the direction of the plane, by its axes */
     int i, j;
 
-    faceVertex(&corners[0], vertices, origin, packed, index[0]);
+    sub_12D80(&corners[0].x, vertices, origin, packed, index[0]);
     facing.x = face->normal[0] * (1.0f / 127.0f);
     facing.y = face->normal[1] * (1.0f / 127.0f);
     facing.z = face->normal[2] * (1.0f / 127.0f);
@@ -1249,7 +1238,7 @@ int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int two
         flip = 0;
     } else {
         for (i = 1; i < num; i++) {
-            faceVertex(&corners[i], vertices, origin, packed, index[i]);
+            sub_12D80(&corners[i].x, vertices, origin, packed, index[i]);
         }
     }
 
@@ -1405,16 +1394,17 @@ static __forceinline void paneCorner(Vec3 *out, Pane *pane, int index)
 }
 
 /* a turned box against a piece of glass: up to max points, how deep each is and the direction */
-/* NONMATCHING: the same as in 0x4C560, 354 instructions, 206 without registers and slots; cut lies in the original's four words; the distance of the middle, the three axes and the lines against the planes add as in the original.
+/* NONMATCHING: the same as in 0x4C560, 352 instructions, 206 without registers and slots; cut lies in the original's four words; the distance of the middle, the three axes and the lines against the planes add as in the original.
    The w of two of the five planes does not: pass 2 of the unrolled loop (0x4F3C6) is (x + z) + y in the original, (x + y) + z here; pass 3 (0x4F494) is (x + y) + z there, (x + z) + y here.
    Of 1,000 made-up valid records 80 differ: 60 only in the page of planes, 20 by 6e-5 at most in a point or depth; once in 1,400 others ours had four points of contact and the original five.
    Known deviation (docs/KNOWN_DEVIATIONS.md)
+   Nearer, 60 without registers and slots, but not here: every axis, dist and w by one plain DOT_XYZ and no vector n in planeThrough; in 0x4C560 that planeThrough turns the factors of the cut (0x4DC22)
    Differential test: INCOMPLETE (instruction limit, at most 27% of the code executed), 13, 13 and 28 runs the same with seeds 1, 77 and 5303 */
 int sub_4E2F0(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int max, int stride, Pane *pane)
 {
     Vec3 *corners = sub_3D6E0(1);
-    int num = pane->numCorners;
     int count = 0;
+    int num = pane->numCorners;
     Vec4 *best = 0;
     int axis, flip;
     float most;

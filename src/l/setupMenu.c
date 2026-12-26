@@ -3,7 +3,8 @@
    0x2BE260 to 0x2BE850 were src/k/mpitems.c: 0x2C0310 keeps ecx and edx over the call of 0x2BE270.
    0x2BEA80 to 0x2BF7A0 were src/k/mpdraw.c: they lie between functions of this file.
    0x2BF810 to 0x2BFF90 were src/k/mpmodels.c: 0x2CB700 matches only with the turning model and its size as static variables of one file.
-   0x2BE890 to 0x2BEA50 were src/k/mpmenu.c: 0x2C1490 keeps edx over the call of 0x2BEA00, so the original had them in one file */
+   0x2BE890 to 0x2BEA50 were src/k/mpmenu.c: 0x2C1490 keeps edx over the call of 0x2BEA00, so the original had them in one file.
+   0x2CB1E0 to 0x2CB550, 0x2CBAF0 to 0x2CBBA0 and 0x2D6550 to 0x2D67F0 were src/l/unlockScreens.c, 0x2D6E10 was in src/l/frontStart.c: they use the same static model */
 #include <string.h>
 #include <math.h>
 #include "front.h"
@@ -5697,4 +5698,397 @@ void sub_2D5F40(Menu *menu)
     sub_771D0(dword_7BB1E8);
     if (onlineIsLive())
         sub_74A00(2, sub_3D7B0(7296), 0, 0);
+}
+
+/* the screens before and behind a game */
+extern int   dword_789E80[122];             /* the screen the front end starts with: shorter than a Menu, other variables follow */
+extern MenuDef off_4E92C4[1], off_4E97E4[1], off_4E9944[1], off_4E98B4[1], off_4E9574[1], off_4E99C4[1], off_4E99D4[1], off_5238E0[1], off_5238F0[1], off_523900[1];
+int   sub_2CB1E0(void), sub_2CB550(void), sub_3533E0(void);
+void *sub_2D28F0(void);
+void  sub_2FE200(void), sub_1979F0(void), sub_2DB420(int a), sub_81470(void), sub_3AAC0(int a), sub_2D9650(void), sub_C6390(int a);
+
+/* the menus begin: after a game with the screen that led to it */
+void sub_2D6E10(void)
+{
+    void *screen = 0;
+
+    dword_7BA16C = 1;
+    dword_75FCBC = 0;
+    sub_3567F0(dword_5236C4);
+    sub_70DB0(0);
+    sub_74F70();
+    if (dword_79094C == 101) {
+        sub_2D2780();
+        if (!g_mapData)
+            sub_2FE200();
+        sub_32A860();
+        if (onlineIsLive() && frontVars.back != 8)
+            memset(g_mapData, 0, 0x7FE0);
+    }
+    sub_2D9650();
+    sub_1979F0();
+    sub_2DB420(0);
+    dword_7613EC = 0;
+    dword_761404 = 1;
+    menuStyleSelect(0);
+    dword_7613E4 = sub_79D20(0, (int)dword_789E80, 0);
+    debugNull();
+    sub_81470();
+    textSetFont(21);
+    *(short *)&frontVars.changed = 0;
+    dword_760048 = 0;
+    if (dword_79094C != 102)
+        dword_75FB4C = 0.0f;
+    blockInitPool(0, 4, 0xB4000);
+    memset(dword_78A140, 0, 4 * sizeof(dword_78A140[0]));
+    memset(&dword_7B6930, 0, sizeof(dword_7B6930));
+    dword_7B6930.yaw[0] = 0.43931f;
+    dword_7B6930.yaw[1] = 2.988966f;
+    dword_7B6930.yaw[2] = 0.0f;
+    dword_7B6930.pitch[0] = 3.697669f;
+    dword_7B6930.pitch[1] = 4.181758f;
+    dword_7B6930.pitch[2] = 0.0f;
+    dword_7B6930.strength[0] = 2.0f;
+    dword_7B6930.strength[1] = 2.0f;
+    dword_7B6930.strength[2] = 2.0f;
+    dword_7B6930.ambient.x = 0.15f;
+    dword_7B6930.ambient.y = 0.2f;
+    dword_7B6930.ambient.z = 0.25f;
+    dword_7894FC = 0;
+    dword_7B6930.colour[0].x = 1.0f;
+    dword_7B6930.colour[0].y = 1.0f;
+    dword_7B6930.colour[0].z = 0.7f;
+    dword_7B6930.colour[1].x = 0.0f;
+    dword_7B6930.colour[1].y = 0.4f;
+    dword_7B6930.colour[1].z = 1.0f;
+    switch (frontVars.back) {
+    case 0:
+    case 1:
+        sub_2D74F0();
+        break;
+    case 7:
+        if (onlineIsLive())
+            sub_3AAC0(0);
+    case 6:
+        if (sub_2CB1E0() || sub_2CB550())
+            screen = off_5238F0;
+        else
+            screen = sub_2D6490();
+        break;
+    case 5:
+    case 10:
+    case 14:
+    case 16:
+        if (onlineIsLive()) {
+            screen = sub_2D28F0();
+            if (!screen) {
+                if (frontVars.back == 16)
+                    frontVars.kind = 7;
+                screen = off_4E97E4;
+            }
+        } else {
+            screen = sub_2D6490();
+        }
+        break;
+    case 12:
+        screen = sub_2D28F0();
+        if (!screen) {
+            if (sub_35970()) {
+                sub_35920();
+                screen = off_4E9944;
+            } else if (sub_3591C0()) {
+                screen = off_4E98B4;
+            } else if (!netIsActive()) {
+                screen = off_4E9824;
+            }
+        }
+        break;
+    case 11:
+    case 13:
+        if (sub_3533E0())
+            screen = off_4E92C4;
+        else if (!netIsActive())
+            screen = off_4E9574;
+        else if (netIsHost())
+            screen = off_4E99C4;
+        else
+            screen = off_4E99D4;
+        break;
+    case 17:
+        screen = off_4E92C4;
+        break;
+    case 9:
+        dword_78CC00.unk00 = *(int *)sub_32A5B0(g_mapData, 0xC77668);
+        screen = sub_2D6490();
+        break;
+    case 8:
+        if (onlineIsLive()) {
+            screen = sub_2D28F0();
+            if (!screen)
+                screen = off_4E9824;
+            frontVars.kind = 12;
+        } else {
+            screen = sub_2D6490();
+        }
+        break;
+    case 2:
+        screen = off_524598;
+        break;
+    case 3:
+    case 4:
+        if (dword_79094C == 106)
+            screen = sub_2CB550() ? off_523900 : off_5236DC;
+        else
+            screen = sub_2CB550() ? off_5238F0 : off_5238E0;
+        break;
+    case 15:
+        screen = sub_2D6490();
+        break;
+    }
+    if (screen && !sub_193BB0(dword_7613E4, screen))
+        sub_79B70(dword_7613E4, screen);
+    frontVars.waveTime = 0.0f;
+    frontVars.idle = dword_4E8CEC * 45;
+    sub_C6390(8);
+}
+
+extern int off_524478[];
+void sub_2CD1D0(int player);
+
+/* end-of-game list of newly unlocked things: the unlock state is recorded before the game
+   and compared afterwards. At most ten lines are shown. */
+
+extern int   dword_75FD88;                  /* first line shown */
+extern int   dword_761260;
+extern int   dword_75FD08[16], dword_75F8A0[], dword_761268[70], dword_75FC50[10], dword_76002C[7], dword_75FCC0[13];
+extern int   dword_78AEC0[10], dword_78AE80[10];    /* caption and name of each line */
+extern float dword_7613F4;
+
+
+int sub_2CB1E0(void)
+{
+    return sub_69930(0, frontVars.challenge)->value > dword_761260;
+}
+
+void sub_2CB210(void)
+{
+    int i;
+
+    dword_75FD88 = 0;
+    dword_761260 = sub_69930(0, frontVars.challenge)->value;
+    for (i = 0; i < 16; i++)
+        dword_75FD08[i] = sub_1CD9F0(i);
+    for (i = 0; i < sizeof(unk_521A18) / sizeof(unk_521A18[0]); i++)
+        dword_75F8A0[i] = sub_1CD980(unk_521A18[i].id, unk_521A18[i].group);
+    for (i = 0; i < 70; i++)
+        dword_761268[i] = sub_1CD9D0(i);
+    for (i = 0; i < 10; i++)
+        dword_75FC50[i] = sub_1CD2A0(i + 1);
+    for (i = 0; i < 7; i++)
+        dword_76002C[i] = sub_1CDA20(i);
+    for (i = 0; i < 13; i++)
+        dword_75FCC0[i] = sub_1CD940(i);
+}
+
+int sub_2CB300(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < 16; i++) {
+        if (dword_75FD08[i] != sub_1CD9F0(i) && line < 10) {
+            dword_78AEC0[line] = 3727;
+            dword_78AE80[line] = dword_4D2388[i].name;
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB360(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < 10; i++) {
+        if (dword_75FC50[i] != sub_1CD2A0(i + 1) && line < 10) {
+            dword_78AEC0[line] = 3730;
+            dword_78AE80[line] = word_53EBCC[i];
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB3C0(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < sizeof(unk_521A18) / sizeof(unk_521A18[0]); i++) {
+        if (dword_75F8A0[i] != sub_1CD980(unk_521A18[i].id, unk_521A18[i].group) && line < 10) {
+            dword_78AEC0[line] = 3728;
+            dword_78AE80[line] = sub_2BE300(i);
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB430(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < 7; i++) {
+        if (dword_76002C[i] != sub_1CDA20(i) && line < 10) {
+            dword_78AEC0[line] = 3729;
+            dword_78AE80[line] = sub_22E070(i)->nameId;
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB490(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < 13; i++) {
+        if (dword_75FCC0[i] != sub_1CD940(i) && line < 10) {
+            dword_78AEC0[line] = 3726;
+            dword_78AE80[line] = dword_4FCC80[i].nameId;
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB4F0(int line)
+{
+    int i, count = 0;
+
+    for (i = 0; i < 70; i++) {
+        if (dword_761268[i] != sub_1CD9D0(i) && line < 10) {
+            dword_78AEC0[line] = 6662;
+            dword_78AE80[line] = dword_4FB190[i].name;
+            line++;
+            count++;
+        }
+    }
+    return count;
+}
+
+int sub_2CB550(void)
+{
+    int count = sub_2CB300(0);
+
+    count += sub_2CB360(count);
+    count += sub_2CB3C0(count);
+    count += sub_2CB430(count);
+    count += sub_2CB490(count);
+    count += sub_2CB4F0(count);
+    return count;
+}
+
+/* next three lines, or leave */
+void sub_2CBAF0(Menu *menu)
+{
+    dword_75FD88 += 3;
+    if (dword_75FD88 >= sub_2CB550())
+        sub_79B70(dword_7613E4, off_5236DC);
+    else
+        sub_78980(menu);
+}
+
+void sub_2CBB60(Menu *menu)
+{
+    dword_7613F4 += dword_4E7948 * (1.0f / dword_4E8CEC);
+    if (dword_7613F4 > 5.0f)
+        sub_2CBAF0(menu);
+}
+
+/* screen: what was unlocked, three lines at a time */
+void sub_2CBBA0(Menu *menu)
+{
+    int count = sub_2CB550();
+    int i;
+
+    dword_7613F4 = 0.0f;
+    sub_75B70(0x100000, sub_3D7B0(5739), 54.6f, sub_2CBAF0, 0);
+    menu->unk218 = 1;
+    sub_71C50(0x10C04);
+    sub_795B0(3.0f);
+    for (i = 0; i < 3; i++) {
+        if (dword_75FD88 + i < count) {
+            sub_79D60(sub_3D7B0(dword_78AEC0[dword_75FD88 + i]), -1, 0x22000, 0.5f, 0, 0);
+            sub_79D60(sub_3D7B0(dword_78AE80[dword_75FD88 + i]), -1, 0x20000, 0.5f, 0, 0);
+            sub_795B0(0.5f);
+        }
+    }
+    sub_795B0(3.0f);
+    sub_771D0(dword_7BB1E8);
+    sub_70F50(menu, 0.0f, 0.6f, 0.25f, 0.25f);
+}
+
+void sub_2D6550(Menu *menu)
+{
+    dword_75FD88 += 3;
+    if (dword_75FD88 >= sub_2CB550())
+        sub_79B70(dword_7613E4, sub_2D6490());
+    else
+        sub_78980(menu);
+}
+
+/* what a challenge or a game has unlocked, with the medal of the challenge */
+void sub_2D65C0(Menu *menu)
+{
+    int count = sub_2CB550();
+    int i;
+
+    sub_75B70(0x100000, sub_3D7B0((count != 0) + 5738), 54.6f, sub_2D6550, 0);
+    menu->unk218 = 1;
+    sub_71C50(0x10C04);
+    if (frontVars.back == 4) {
+        sub_795B0(3.0f);
+    } else {
+        ModeDef *def = gameModeGetDef(frontVars.challenge);
+
+        sub_71BE0(1, 1.0f, 1.0f);
+        sub_79D60(sub_3D7B0(def->nameId), -1, 0x2000, 1.0f, 0, 0);
+        sub_793E0(0, 6.0f, sub_2CB590);
+        if (count)
+            sub_78540();
+    }
+    for (i = 0; i < 3; i++) {
+        if (dword_75FD88 + i < count) {
+            sub_79D60(sub_3D7B0(dword_78AEC0[dword_75FD88 + i]), -1, 0x22000, 0.5f, 0, 0);
+            sub_79D60(sub_3D7B0(dword_78AE80[dword_75FD88 + i]), -1, 0x20000, 0.5f, 0, 0);
+            sub_795B0(0.5f);
+        }
+    }
+    if (frontVars.back == 4)
+        sub_795B0(3.0f);
+    sub_74A00(0, sub_3D7B0(856), 0, 0);
+    if (frontVars.back != 4) {
+        sub_772E0(dword_7BB1E8, 40.0f);
+        sub_77190(dword_7BB1E8);
+    } else {
+        sub_771D0(dword_7BB1E8);
+    }
+    if (dword_79094C != 102) {
+        if (dword_760048) {
+            propFree(dword_760048);
+            dword_760048 = 0;
+        }
+        dword_75FB4C = 0.0f;
+    }
+    sub_70F20(menu, sub_2BFBF0);
+}
+
+void sub_2D67F0(Menu *menu)
+{
+    sub_2CD1D0(frontVars.profile);
+    sub_79B70(dword_7613E4, off_524478);
 }

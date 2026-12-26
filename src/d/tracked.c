@@ -673,23 +673,6 @@ void sub_1133F0(void)
     sub_19650(blend);
 }
 
-/* does what sub_12D80 does (vertexread.h), with floats in the arm that is not packed: with the whole-number copies of that body written in below, the corners a and d
-   go into memory, in the original they stay in registers. Whether both were one function is open */
-static __inline void readVertex(Vec3 *out, void *points, Vec3 *origin, int packed, int index)
-{
-    if (packed) {
-        short *v = (short *)((char *)points + index * 8);
-        out->x = v[0] * (1.0f / 1024) + origin->x;
-        out->y = v[1] * (1.0f / 1024) + origin->y;
-        out->z = v[2] * (1.0f / 1024) + origin->z;
-    } else {
-        float *v = (float *)((char *)points + index * 16);
-        out->x = v[0];
-        out->y = v[1];
-        out->z = v[2];
-    }
-}
-
 static __inline float vecDot(Vec3 *a, Vec3 *b)
 {
     return a->x * b->x + a->y * b->y + a->z * b->z;
@@ -724,11 +707,10 @@ static __inline void cutLine(Vec3 *out, Vec3 *a, Vec3 *b, Vec3 *p, Vec3 *normal)
 #define NEXT_POINT() if (numOut < 7) numOut++;
 #define ADD_SIDE() if (sides && first && numSides < 8) { sides[numSides][0] = i; sides[numSides][1] = next; numSides++; first = 0; }
 
-/* NONMATCHING: 2 of 696 instructions (the operands of p->z * plane.z in the last loop are turned), registers and stack places right, frame exact, 1 byte less.
-   uEdge and vEdge are arrays by the frame: v0, v1 and u0, u1 lie side by side at 60 and 80. The next point is to[numOut] each time, without a pointer of its own (113a3d reads to
-   behind the test of the loop). Guesses, no code shows them: the pointer corner (without it 113b06 and 113ebb turn) and the brackets round the products of d (without them 113ebf)
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (94, 98 and 86 runs the same, none different, 97 to 100% of the code run)
-   cut a mark to the shape of a face, 0 when nothing is left. sides: the sides of the face that it goes over */
+/* cut a mark to the shape of a face, 0 when nothing is left. sides: the sides of the face that it goes over.
+   uEdge and vEdge are arrays by the frame: v0, v1 and u0, u1 lie side by side at 60 and 80.
+   The places of the new points are kept in o and cut while numOut moves on (113aa7, 113bd0, 113c9c). Guesses: cut in the arm that only cuts, a name as in the other arms;
+   the pointer corner for t->points; p walking over the points; the brackets round the products of d. The operands of d in the last loop match only with all of them */
 static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3 *origin, int packed, signed char *index, int n, CutSide *sides)
 {
     Vec3 buffer1[9], buffer2[9];
@@ -784,11 +766,11 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
         int numOut;
         int inside, wasInside;
         Vec3 a, side, d;
-        Vec3 *last;
+        Vec3 *p, *last;
         float len;
 
-        readVertex(&a, points, origin, packed, index[i]);
-        readVertex(&d, points, origin, packed, index[next]);
+        sub_12D80(&a.x, points, &origin->x, packed, index[i]);
+        sub_12D80(&d.x, points, &origin->x, packed, index[next]);
         d.x -= a.x;
         d.y -= a.y;
         d.z -= a.z;
@@ -803,11 +785,10 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
             side.z = scale * side.z;
         }
         numOut = 0;
+        p = from;
         last = &from[count - 1];
         wasInside = isInside(last, &a, &side);
-        for (j = 0; j < count; j++) {
-            Vec3 *p = &from[j];
-
+        for (j = 0; j < count; j++, p++) {
             inside = isInside(p, &a, &side);
             if (wasInside) {
                 if (inside) {
@@ -817,19 +798,22 @@ static int sub_1134D0(Vec3 *normal, Tracked *t, int u, int v, void *points, Vec3
                     o->y = p->y;
                     o->z = p->z;
                 } else {
-                    cutLine(&to[numOut], last, p, &a, &side);
+                    Vec3 *cut = &to[numOut];
+
+                    cutLine(cut, last, p, &a, &side);
                     NEXT_POINT()
                     ADD_SIDE()
                 }
             } else if (inside) {
-                Vec3 *o = &to[numOut];
+                Vec3 *cut = &to[numOut];
+                Vec3 *o;
                 NEXT_POINT()
-                cutLine(o, last, p, &a, &side);
+                cutLine(cut, last, p, &a, &side);
                 o = &to[numOut];
                 NEXT_POINT()
                 o->x = p->x;
-                    o->y = p->y;
-                    o->z = p->z;
+                o->y = p->y;
+                o->z = p->z;
                 ADD_SIDE()
             }
             last = p;

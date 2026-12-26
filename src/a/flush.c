@@ -21,7 +21,6 @@
 #include "drawstate.h"
 
 
-void sub_3D34A0(void);
 
 void sub_1C600(void);
 extern int dword_4B907C[8];             /* how the pictures of the four stages are repeated across and down, -1 = not known */
@@ -331,13 +330,13 @@ void sub_23230(void)
 {
     D3DSurface *from, *to;
     sub_22FF0();
-    sub_3D34A0();
+    D3DDevice_BlockUntilIdle();
     from = D3DDevice_GetBackBuffer2(0);
     to = D3DDevice_GetBackBuffer2(-1);
     D3DDevice_CopyRects(from, 0, 0, to, 0);
     D3DResource_Release((D3DResource *)from);
     D3DResource_Release((D3DResource *)to);
-    sub_3D34A0();
+    D3DDevice_BlockUntilIdle();
 }
 
 unsigned char sub_23270(unsigned char value)

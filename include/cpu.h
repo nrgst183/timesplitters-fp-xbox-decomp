@@ -208,6 +208,169 @@ static __forceinline void asmMatMul(float *dst, float *a, float *b)
     }
 }
 
+/* copy of any length: whole 64-byte blocks with the MMX registers, more than 64 KB past the cache, more than 197 KB (3,152 blocks) also read ahead by 8 KB a time.
+   The rest goes by the 4 bytes and by the byte. One use per function (it has labels); n may not be called size, a word of the assembler */
+#define asmCopyBlocks(dst, src, n) \
+    __asm { \
+        __asm mov ecx, n \
+        __asm mov edi, dst \
+        __asm mov esi, src \
+        __asm mov ebx, ecx \
+        __asm cld \
+        __asm cmp ecx, 64 \
+        __asm jb rest \
+        __asm cmp ecx, 32 * 1024 \
+        __asm jbe toEight \
+        __asm cmp ecx, 64 * 1024 \
+        __asm jbe blocks \
+    __asm toEight:                      /* single bytes until dst is a multiple of 8: jumps into the row of movsb */ \
+        __asm mov ecx, 8 \
+        __asm sub ecx, edi \
+        __asm and ecx, 7 \
+        __asm sub ebx, ecx \
+        __asm neg ecx \
+        __asm add ecx, offset blocks \
+        __asm jmp ecx \
+        __asm align 4 \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+        __asm movsb \
+    __asm blocks: \
+        __asm mov ecx, ebx \
+        __asm shr ecx, 6 \
+        __asm jz words \
+        __asm cmp ecx, 64 * 1024 / 64 \
+        __asm jae large \
+        __asm align 16 \
+    __asm small: \
+        __asm prefetchnta [esi + 200 * 64 / 34 + 192] \
+        __asm movq mm0, [esi + 0] \
+        __asm movq mm1, [esi + 8] \
+        __asm movq [edi + 0], mm0 \
+        __asm movq [edi + 8], mm1 \
+        __asm movq mm2, [esi + 16] \
+        __asm movq mm3, [esi + 24] \
+        __asm movq [edi + 16], mm2 \
+        __asm movq [edi + 24], mm3 \
+        __asm movq mm0, [esi + 32] \
+        __asm movq mm1, [esi + 40] \
+        __asm movq [edi + 32], mm0 \
+        __asm movq [edi + 40], mm1 \
+        __asm movq mm2, [esi + 48] \
+        __asm movq mm3, [esi + 56] \
+        __asm movq [edi + 48], mm2 \
+        __asm movq [edi + 56], mm3 \
+        __asm add esi, 64 \
+        __asm add edi, 64 \
+        __asm dec ecx \
+        __asm jnz small \
+    __asm words: \
+        __asm mov ecx, ebx \
+    __asm rest:                         /* up to 15 times 4 bytes, by a jump into the row of movsd */ \
+        __asm shr ecx, 2 \
+        __asm and ecx, 15 \
+        __asm neg ecx \
+        __asm add ecx, offset bytes \
+        __asm jmp ecx \
+    __asm large: \
+        __asm cmp ecx, 197 * 1024 / 64 \
+        __asm jae ahead \
+    __asm uncached: \
+        __asm or ecx, ecx \
+        __asm jz words \
+        __asm align 16 \
+    __asm uncachedNext: \
+        __asm prefetchnta [esi + 200 * 64 / 34 + 192] \
+        __asm movq mm0, [esi + 0] \
+        __asm add edi, 64 \
+        __asm movq mm1, [esi + 8] \
+        __asm add esi, 64 \
+        __asm movq mm2, [esi - 48] \
+        __asm movntq [edi - 64], mm0 \
+        __asm movq mm0, [esi - 40] \
+        __asm movntq [edi - 56], mm1 \
+        __asm movq mm1, [esi - 32] \
+        __asm movntq [edi - 48], mm2 \
+        __asm movq mm2, [esi - 24] \
+        __asm movntq [edi - 40], mm0 \
+        __asm movq mm0, [esi - 16] \
+        __asm movntq [edi - 32], mm1 \
+        __asm movq mm1, [esi - 8] \
+        __asm movntq [edi - 24], mm2 \
+        __asm movntq [edi - 16], mm0 \
+        __asm dec ecx \
+        __asm movntq [edi - 8], mm1 \
+        __asm jnz uncachedNext \
+        __asm jmp words \
+    __asm ahead: \
+        __asm cmp ecx, 128 \
+        __asm jl uncached \
+        __asm mov eax, 128 / 2 \
+        __asm add esi, 128 * 64 \
+        __asm align 16 \
+    __asm touch:                        /* reads one word of each block, from the last to the first */ \
+        __asm mov edx, [esi - 64] \
+        __asm mov edx, [esi - 128] \
+        __asm sub esi, 128 \
+        __asm dec eax \
+        __asm jnz touch \
+        __asm mov eax, 128 \
+        __asm align 16 \
+    __asm aheadNext: \
+        __asm movq mm0, [esi + 0] \
+        __asm movq mm1, [esi + 8] \
+        __asm movq mm2, [esi + 16] \
+        __asm movq mm3, [esi + 24] \
+        __asm movq mm4, [esi + 32] \
+        __asm movq mm5, [esi + 40] \
+        __asm movq mm6, [esi + 48] \
+        __asm movq mm7, [esi + 56] \
+        __asm add esi, 64 \
+        __asm movntq [edi + 0], mm0 \
+        __asm movntq [edi + 8], mm1 \
+        __asm movntq [edi + 16], mm2 \
+        __asm movntq [edi + 24], mm3 \
+        __asm movntq [edi + 32], mm4 \
+        __asm movntq [edi + 40], mm5 \
+        __asm movntq [edi + 48], mm6 \
+        __asm movntq [edi + 56], mm7 \
+        __asm add edi, 64 \
+        __asm dec eax \
+        __asm jnz aheadNext \
+        __asm sub ecx, 128 \
+        __asm jmp ahead \
+        __asm align 4 \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+        __asm movsd \
+    __asm bytes: \
+        __asm mov ecx, ebx \
+        __asm and ecx, 3 \
+        __asm jz done \
+        __asm rep movsb \
+    __asm done: \
+        __asm emms \
+        __asm sfence \
+    }
+
 /* low half of the time stamp counter */
 static __forceinline unsigned int asmCycles(void)
 {

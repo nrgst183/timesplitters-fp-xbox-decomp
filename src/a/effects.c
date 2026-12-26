@@ -1,4 +1,7 @@
 /* 0x2A630-0x2D556: the effects surfaces are drawn with: textures, matrices and programs of each */
+#define D3DCOMPILE_PUREDEVICE 1         /* the inline functions do not keep the simple states */
+#include <xtl.h>
+#include <xgraphics.h>
 #include <string.h>
 #include <math.h>
 #include "types.h"
@@ -26,15 +29,10 @@ typedef struct EffectLight { Vec4 dir, colour, unk20; } EffectLight;    /* 48 by
 
 extern int dword_4B9184, dword_4B9188;
 
-extern int dword_6654E8[];      /* header of a cube texture */
-extern int dword_665504[];
+extern D3DBaseTexture dword_6654E8[1];      /* header of a cube texture */
+extern D3DCubeTexture dword_665504[1];      /* only to ask for the size of one */
 extern struct { int format, size; } dword_4BFC10[];
 extern float dword_4D1988, dword_4D198C, dword_4D1990;
-
-/* the XDK's own copies of the states, written by its inline functions */
-extern int dword_3E3AB8;            /* which have changed */
-extern int dword_3E3AC0[4][32];     /* states of each texture stage */
-extern int dword_3E3E98, dword_3E3E9C;
 
 /* vertex programs: a word with the number of instructions, then four words for each */
 extern int unk_4B9190[1 + 10 * 4], unk_4B9238[1 + 15 * 4], unk_4B9510[1 + 35 * 4], unk_4B9748[1 + 36 * 4], unk_4B9990[1 + 37 * 4], unk_4B9BE8[1 + 24 * 4];
@@ -50,17 +48,6 @@ extern int unk_4BBD30[60], unk_4BBE20[60], unk_4BBF10[60], unk_4BC228[60], unk_4
 extern int unk_4BD608[60], unk_4BD6F8[60], unk_4BD7E8[60], unk_4BD8D8[60], unk_4BD9C8[60], unk_4BDD60[60], unk_4BE008[60], unk_4BE470[60];
 extern int unk_4BE560[60], unk_4BE650[60], unk_4BE740[60], unk_4BE830[60], unk_4BE920[60], unk_4BEA10[60], unk_4BF640[60], unk_4BF7C8[60];
 extern int unk_4BF8B8[60], unk_4BFA30[60], unk_4BFB20[60];
-
-void __fastcall D3DDevice_SetVertexShaderConstant1Fast(int reg, void *data);
-void __fastcall D3DDevice_SetVertexShaderConstant4(int reg, void *data);
-void __fastcall D3DDevice_SetVertexShaderConstantNotInlineFast(int reg, void *data, int count);
-void __stdcall D3DDevice_SetPixelShaderConstant(int reg, void *data, int count);
-void __stdcall D3DDevice_SetTexture(int stage, void *texture);
-void __stdcall D3DDevice_SetVertexData2f(int reg, float a, float b);
-void __stdcall D3DDevice_SetVertexDataColor(int reg, unsigned int colour);
-void __stdcall D3DResource_Register(void *resource, void *data);
-int  __stdcall XGSetCubeTextureHeader(int edge, int levels, int usage, int format, int pool, void *texture, int data, int pitch);
-
 
 #define PIXEL(program) sub_22720(program)
 #define VERTEX(program) sub_226E0(program, 0, 1)
@@ -78,8 +65,8 @@ int  __stdcall XGSetCubeTextureHeader(int edge, int levels, int usage, int forma
 
 static __forceinline void stageState(int stage, int state, int value)
 {
-    dword_3E3AB8 |= 1 << stage;
-    dword_3E3AC0[stage][state] = value;
+    D3D__DirtyFlags |= 1 << stage;
+    D3D__TextureState[stage][state] = value;
 }
 
 /* a texture for one of the four stages; numbers below 0 are the targets of the drawing */
@@ -931,10 +918,8 @@ void sub_2CE10(void)
         D3DDevice_SetVertexDataColor(2, dword_665448);
     if (dword_665410) {
         D3DDevice_SetVertexData2f(13, dword_665478, dword_665478);
-        dword_3E3AB8 |= 0x100;
-        dword_3E3E98 = 1;
-        dword_3E3AB8 |= 0x800;
-        dword_3E3E9C = 1;
+        D3DDevice_SetRenderState(D3DRS_POINTSPRITEENABLE, TRUE);
+        D3DDevice_SetRenderState(D3DRS_POINTSCALEENABLE, TRUE);
         NO_TEXTURE(0);
         sub_2A630(dword_6652E0[0], 3);
         PIXEL(unk_4BF640);
@@ -960,10 +945,8 @@ void sub_2CE10(void)
 void sub_2CF30(void)
 {
     if (dword_665410) {
-        dword_3E3AB8 |= 0x100;
-        dword_3E3E98 = 0;
-        dword_3E3AB8 |= 0x800;
-        dword_3E3E9C = 0;
+        D3DDevice_SetRenderState(D3DRS_POINTSPRITEENABLE, FALSE);
+        D3DDevice_SetRenderState(D3DRS_POINTSCALEENABLE, FALSE);
         NO_TEXTURE(3);
     }
 }

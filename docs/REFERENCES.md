@@ -72,11 +72,15 @@ An outside statement about the compiler is a question to us, never a rule. This 
 
 No match rests on these documents. *Halo 2* is used for compiler behaviour only: the project itself says that some of its names once came from unreleased builds, so none of its names, comments or file divisions are used here.
 
+Both projects were read again on 2026-12-25: c2scope up to `2817145`, and pull requests, issues and four documents of halo2-decompiled. The questions were about the cases still open here, above all the order in which values are read back from the stack. No statement was adopted. Both also report that unused declarations can change the order of two reads, which agrees with [three functions here](MATCHING_GUIDE.md#measured-behaviour). The cause is not established.
+
 ### What outside work has contributed
 
 | Our name | Outside term | Source | Our own evidence |
 |---|---|---|---|
 | `PakEntry.packedSize`, offset 0x0C, `include/pak.h` (was `unk0C`) | packed length | the PS2 project and tspak, as above | `pakFileRead` (0x62D20): when the field is not 0, it reads that many bytes, places them at the end of the target and passes both on to 0x35DE70 |
+
+**`0x245C0`, `src/a/copy.c` and `asmCopyBlocks` in `include/cpu.h`.** This function is hand-written assembly in the original. By its block sizes, limits and prefetch distance it has the form of the `memcpy` that AMD published for the Athlon. That was recognised from memory: no copy of AMD's source was compared. The instructions here are those of our executable, and the names of the labels are ours. One spelling comes from the published routine as remembered, not from the executable: the prefetch distance as `200 * 64 / 34 + 192`, where the executable only shows 568.
 
 The words of the following names come from the debugging information of the *TimeSplitters 2* demo, through RyanJGray/OpenRadical as above. In the headers they are marked `TS2 demo (A)`, where A stands for an original name from a published build. They show what the developers called something in an earlier game. That our field is the same thing rests on our own executable only.
 

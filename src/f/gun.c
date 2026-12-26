@@ -3613,7 +3613,7 @@ static __forceinline void gunAim(Prop *prop, Chr *chr, HeldGun *held)
     } else if (model) {
         if ((model->flags & 0x100) || !(model->room & 0xFFFF) || !model->obj->mtx) {
             Prop *target;
-            float square;
+
             held->muzzle.x = chr->shotPos.x;
             held->muzzle.y = chr->shotPos.y;
             held->muzzle.z = chr->shotPos.z;
@@ -3625,13 +3625,7 @@ static __forceinline void gunAim(Prop *prop, Chr *chr, HeldGun *held)
                 else
                     chr->unkB7C.y = target->pos.y - prop->pos.y;
                 chr->unkB7C.z = target->pos.z - prop->pos.z;
-                square = chr->unkB7C.x * chr->unkB7C.x + chr->unkB7C.y * chr->unkB7C.y + chr->unkB7C.z * chr->unkB7C.z;
-                if (square > 0.0000001f) {
-                    float inv = divSqrt(1.0f, square);
-                    chr->unkB7C.x *= inv;
-                    chr->unkB7C.y *= inv;
-                    chr->unkB7C.z *= inv;
-                }
+                NORMALISE(chr->unkB7C);
             }
         } else {
             sub_1534E0(place, model->pos.x, model->pos.y, model->pos.z, model->heading * 0.017453292f);

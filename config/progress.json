@@ -1,30 +1,30 @@
 {
  "accepted": "2026-12-25",
- "revision": "e28e3b4",
+ "revision": "c4edc24",
  "functions": {
-  "matching": 10195,
+  "matching": 10200,
   "tested": 17,
-  "written": 212,
-  "missing": 64,
-  "total": 10488
+  "written": 210,
+  "missing": 1,
+  "total": 10428
  },
  "bytes": {
-  "matching": 3068763,
+  "matching": 3073045,
   "tested": 14885,
-  "written": 387488,
-  "missing": 1320,
-  "total": 3472456
+  "written": 384018,
+  "missing": 48,
+  "total": 3471996
  },
  "uncertain_bytes": 1418,
- "unassigned_bytes": 31958,
+ "unassigned_bytes": 31619,
  "other": {
   "library": [
-   1121,
-   218907
+   1169,
+   219663
   ],
   "fesl": [
-   891,
-   114094
+   895,
+   114138
   ]
  }
 }

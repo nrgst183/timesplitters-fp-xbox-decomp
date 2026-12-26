@@ -21,7 +21,6 @@ void sub_31D4C0(int object, void (*chosen)(Menu *), void (*other)(Menu *));
 void sub_325140(Menu *menu);
 
 int mapCountObject(EditorGroup *obj, int variant);
-int snprintf(char *, unsigned int, const char *, ...);
 
 extern MenuDef off_52E9C8[1];
 
@@ -2239,7 +2238,7 @@ void sub_321860(EditorAction *action)
 {
     EditorAction *other = &dword_7844A8->actions[dword_7844A8->groups[action->group].unk7C];
 
-    snprintf(action->name, 63, sub_3D7B0(2599), other->name);
+    _snprintf(action->name, 63, sub_3D7B0(2599), other->name);
 }
 
 /* makes the name and the text of an action; GroupKind.update of most kinds */

@@ -824,6 +824,7 @@
 0x3a9b90 ownippsMax_16s
 0x3a9c60 NuRand
 0x3c837d ??3@YAXPAX@Z
+0x3c83d8 ??2@YAPAXI@Z
 0x3c8382 fclose
 0x3c83e6 vsprintf
 0x3c848c ftol2
@@ -1333,6 +1334,7 @@
 0x3d1feb $L22911
 0x3d1ff3 ehhandler$?Optimize@XGRAPHICS@@YGJAAUD3DPIXELSHADERDEF_OPT@1@_N1PAUXD3DXErrorLog@1@@Z
 0x3d3380 D3DDevice_SetTransform@8
+0x3d34a0 D3DDevice_BlockUntilIdle@0
 0x3d34c0 D3DDevice_GetVisibilityTestResult@12
 0x3d3550 D3DDevice_BlockUntilVerticalBlank@0
 0x3d3580 D3DDevice_SetFlickerFilter@4
@@ -2224,7 +2226,7 @@
 0x402c5c ??1XAsmCD3DXSzStack@XGRAPHICS@@QAE@XZ
 0x402c99 ?Push@XAsmCD3DXSzStack@XGRAPHICS@@QAEJPAD@Z
 0x4067c0 ?RemoveEntryList@@YGPAU_LIST_ENTRY@@PAU1@@Z
-0x4067df ??2@YAPAXI@Z
+0x4067df ??2@YAPAXI@Z_dsound
 0x4067f0 ?Raise@CIrql@DirectSound@@QAEXXZ
 0x406812 ?Lower@CIrql@DirectSound@@QAEXXZ
 0x406829 ?Save@CFpState@DirectSound@@QAEXXZ

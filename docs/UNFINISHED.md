@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-229 functions have source that does not compile to the original's bytes, and 64 have no source yet. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+227 functions have source that does not compile to the original's bytes, and 1 have no source yet. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -30,7 +30,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x03fcf0 | `sub_3FCF0` | [src/a/text.c](../src/a/text.c) | 1,378 | written (end uncertain) |
 | 0x013450 | `sub_13450` | [src/a/fxdraw.c](../src/a/fxdraw.c) | 1,529 | written |
 
-### `src/b`: 22
+### `src/b`: 21
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -40,7 +40,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x0783d0 | `sub_783D0` | [src/b/menu.c](../src/b/menu.c) | 208 | written |
 | 0x0781a0 | `sub_781A0` | [src/b/menu.c](../src/b/menu.c) | 276 | written |
 | 0x07e800 | `sub_7E800` | [src/b/menuitem.c](../src/b/menuitem.c) | 559 | written |
-| 0x04b7e0 | `sub_4B7E0` | [src/b/geometry.c](../src/b/geometry.c) | 560 | written |
 | 0x057f30 | `sub_57F30` | [src/b/anim.c](../src/b/anim.c) | 721 | written |
 | 0x063390 | `sub_63390` | [src/b/loadlist.c](../src/b/loadlist.c) | 903 | written |
 | 0x072b70 | `sub_72B70` | [src/b/menu.c](../src/b/menu.c) | 1,430 | written |
@@ -94,7 +93,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x08a780 | `sub_8A780` | [src/c/bg.c](../src/c/bg.c) | 5,247 | written |
 | 0x0ccab0 | `sub_CCAB0` | [src/c/view.c](../src/c/view.c) | 8,878 | written |
 
-### `src/d`: 35
+### `src/d`: 34
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -124,7 +123,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x127830 | `sub_127830` | [src/d/misc12.c](../src/d/misc12.c) | 2,196 | written |
 | 0x141e30 | `sub_141E30` | [src/d/hud.c](../src/d/hud.c) | 2,456 | written |
 | 0x10ee10 | `sub_10EE10` | [src/d/emitter.c](../src/d/emitter.c) | 2,558 | written |
-| 0x1134d0 | `sub_1134D0` | [src/d/tracked.c](../src/d/tracked.c) | 2,910 | written |
 | 0x0e6b30 | `sub_E6B30` | [src/d/projmove.cpp](../src/d/projmove.cpp) | 3,518 | written |
 | 0x0f2b80 | `sub_F2B80` | [src/d/projmove.cpp](../src/d/projmove.cpp) | 3,520 | written |
 | 0x103a00 | `sub_103A00` | [src/d/fx.c](../src/d/fx.c) | 3,690 | written |
@@ -309,67 +307,6 @@ Before you start on one, look for an open issue or pull request that names its a
 
 | Address | Size |
 |---|---:|
-| 0x01a000 | 1 |
-| 0x0245c0 | 434 |
 | 0x032830 | 48 |
-| 0x069780 | 1 |
-| 0x07d000 | 16 |
-| 0x0c17b0 | 1 |
-| 0x0c181c | 1 |
-| 0x1c527c | 6 |
-| 0x1ce67e | 5 |
-| 0x1ce68d | 1 |
-| 0x1ce888 | 5 |
-| 0x266000 | 1 |
-| 0x37e656 | 5 |
-| 0x382097 | 6 |
-| 0x3847cf | 3 |
-| 0x384830 | 4 |
-| 0x384859 | 8 |
-| 0x384861 | 8 |
-| 0x38486a | 6 |
-| 0x384870 | 6 |
-| 0x384876 | 6 |
-| 0x38487c | 6 |
-| 0x384882 | 6 |
-| 0x384888 | 6 |
-| 0x3855ea | 5 |
-| 0x385b7d | 5 |
-| 0x385b91 | 5 |
-| 0x385b96 | 5 |
-| 0x385b9b | 5 |
-| 0x385c60 | 5 |
-| 0x385ccb | 5 |
-| 0x385e9c | 5 |
-| 0x385ea1 | 8 |
-| 0x385ea9 | 3 |
-| 0x385eac | 3 |
-| 0x385eb4 | 8 |
-| 0x385ecc | 8 |
-| 0x385ed4 | 9 |
-| 0x386940 | 4 |
-| 0x386e1a | 4 |
-| 0x38720e | 58 |
-| 0x3875b3 | 121 |
-| 0x38762c | 72 |
-| 0x387987 | 161 |
-| 0x387ab9 | 1 |
-| 0x38fde0 | 5 |
-| 0x3c837d | 5 |
-| 0x3c8fd0 | 5 |
-| 0x3c907e | 7 |
-| 0x3cafc2 | 14 |
-| 0x3ccb71 | 52 |
-| 0x3ccba5 | 50 |
-| 0x3d188c | 6 |
-| 0x3d1892 | 6 |
-| 0x3d1898 | 6 |
-| 0x3d189e | 6 |
-| 0x3d18a4 | 6 |
-| 0x3d18aa | 6 |
-| 0x3d18b0 | 6 |
-| 0x3d18b6 | 6 |
-| 0x3d3340 | 11 |
-| 0x3d3350 | 11 |
-| 0x3d3360 | 11 |
-| 0x3d3370 | 11 |
+
+`0x032830` is nothing anybody has to write: it is the loop over constructors that the compiler makes by itself (`??_H`). It comes out of `src/a/servermaps.cpp` and `src/n/globals.cpp` with the original's 48 bytes, but the list of matches does not count it yet.

@@ -5198,6 +5198,18 @@ void sub_1AF880(Menu *menu)
     sub_75E70();
 }
 
+/* like sub_1B1D50 with another heading. Only the menu at 0x4E92D4 has it, and nothing names that one */
+void sub_1B1CE0(Menu *menu)
+{
+    sub_75B70(0x2000, sub_3D7B0(3745), 45.0f, debugNull, sub_1B2430);
+    sub_71B10(1, 2.5f, 1, 1);
+    debugNull(menu);
+    sub_75400(menu);
+    sub_77140(dword_7BB1E8);
+    sub_77190(dword_7BB1E8);
+    sub_75E70();
+}
+
 void sub_1B1D50(Menu *menu)
 {
     sub_75B70(0x2000, sub_3D7B0(3742), 45.0f, debugNull, sub_1B2430);

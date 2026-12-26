@@ -2,6 +2,57 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-25, fourth update
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,195 | 10,200 | +5 |
+| Matching bytes | 3,068,763 | 3,073,045 | +4,282, of which 4,076 are new matches |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 212 | 210 | -2 |
+| Not written | 64 | 1 | -63, of which 62 are the new basis |
+| Total functions | 10,488 | 10,428 | -60, new basis |
+| Total bytes | 3,472,456 | 3,471,996 | -460, new basis |
+
+No match was lost. FESL has not been started: 0 of 895 functions.
+
+**New basis: this part is not progress**
+
+The list of the game's functions was reviewed entry by entry, by two independent counts that agree to the byte. The evidence is in the original executable.
+
+- 62 entries were not functions of the game. 48 are library code of Microsoft, for example kernel stubs of 6 bytes. 4 belong to FESL. 10 are parts of other functions, such as one case of a `switch`, and their bytes now belong to the function that holds them. None of the 62 was a match.
+- Two functions of the game were on no list: `0x1B1CE0` and `0x372070`.
+- Eight functions have a corrected size. Some of them gained the bytes of a part.
+
+| Step | Functions | Bytes | Matching functions | Matching bytes |
+|---|---:|---:|---:|---:|
+| Previous state, old basis | 10,488 | 3,472,456 | 10,195 (97.21%) | 3,068,763 (88.37%) |
+| Without the 62 entries, and sizes of two functions corrected | 10,426 | 3,471,819 | 10,195 (97.78%) | 3,068,964 (88.40%) |
+| With the two missing functions and three more sizes | 10,428 | 3,471,996 | 10,195 (97.77%) | 3,068,969 (88.39%) |
+| **With the five new matches** | 10,428 | 3,471,996 | **10,200 (97.81%)** | **3,073,045 (88.51%)** |
+
+So the review alone moved the share of functions by 0.56 points and the share of bytes by 0.02. The new matches moved them by 0.05 and 0.12. The figures of earlier entries stay as they were published, on the basis of 10,488.
+
+**New matches**
+
+- `0x1134D0` (2,910 bytes, `src/d/tracked.c`), `0x4B7E0` (560, `src/b/geometry.c`), `0x245C0` (474, `src/a/copy.c`), `0x1B1CE0` (104, `src/f/screenHandlers.c`) and `0x372070` (28, `src/h/hackScreens.c`).
+- `0x245C0` is hand-written assembly in the original and here. It has the form of a copy routine that AMD published, see [References](docs/REFERENCES.md#what-outside-work-has-contributed).
+
+**Milestones**
+
+- Every known function of the game has been written. `0x32830`, which is still counted as not written, is a loop over constructors that the compiler produces by itself.
+- All source files link into one program for the first time, see [Build readiness](docs/BUILD_READINESS.md). Whether it runs has not been verified for this state. The link has a [known fault](docs/BUILD_READINESS.md#what-has-been-shown): it uses the multithreaded C runtime, retail the single-threaded one.
+
+**Tools**
+
+- New: `gendata.py` makes the game's initial data from your own executable at build time, `link.py` links the program, `test_gendata.py` checks the data and plants errors in it. `standins/fesl` takes the place of the FESL library in such a build. It is not a reconstruction and counts for nothing. [How to build](docs/SETUP.md#building-a-program).
+- `check.py` now also compares variables without an initial value, which start with 0.
+- `config/functions.csv` has a new kind, `part`, for the ten entries that lie inside other functions.
+
+**Source**
+
+- `src/l/unlockScreens.c` is now part of `src/l/setupMenu.c`: its functions use the same private data.
+
 ## 2026-12-25, third update
 
 | Game code | Before | Now | Change |

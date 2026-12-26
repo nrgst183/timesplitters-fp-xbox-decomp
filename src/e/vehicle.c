@@ -25,8 +25,7 @@
 #include "curves.h"
 
 
-void sub_10E1D0(int *);
-char *sub_3F7C0(int number);                                 /* its ending as an ordinal number (guess) */
+char *textOrdinal(int number);
 void sub_17A2E0(Prop *obj, int on);
 void sub_21BC00(Prop *prop, Damage *hit);
 int *sub_1B5660(WeaponDef *def, int mode);
@@ -2542,7 +2541,7 @@ char *sub_177C20(Prop *prop, char *text)
         break;
     case 1:
         if (v->unk5C) {
-            sprintf(text, "%i%s", v->unk5C, sub_3F7C0(v->unk5C));
+            sprintf(text, "%i%s", v->unk5C, textOrdinal(v->unk5C));
             break;
         }
         strcpy(text, sub_3D7B0(0x1913));

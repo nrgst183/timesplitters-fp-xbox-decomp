@@ -167,8 +167,6 @@ void sub_2A5D0(void)
 }
 
 unsigned int sub_2D480(float x, float y, float z);
-void *sub_3C83D8(int size);     /* new and delete of the C++ runtime; xdk.txt has these names at other addresses */
-void sub_3C837D(void *mem);
 void *__stdcall D3DCubeTexture_GetCubeMapSurface2(void *texture, int face, int level);
 void __stdcall D3DSurface_LockRect(void *surface, int *locked, void *rect, int flags);
 void __stdcall D3DResource_Release(void *resource);
@@ -178,7 +176,7 @@ void __stdcall XGSwizzleRect(void *source, int pitch, void *rect, void *dest, in
 void sub_2D560(void *texture)
 {
     unsigned int size = FIELD(unsigned short, texture, 0x18);
-    unsigned int *pixels = (unsigned int *)sub_3C83D8(size * size * 16);
+    unsigned int *pixels = (unsigned int *)operator new(size * size * 16);
     unsigned int face, x, y;
     for (face = 0; face < 6; face++) {
         unsigned int *out = pixels;
@@ -236,7 +234,7 @@ void sub_2D560(void *texture)
         XGSwizzleRect(pixels, 0, 0, (void *)locked[1], size, size, 0, 4);
         D3DResource_Release(surface);
     }
-    sub_3C837D(pixels);
+    operator delete(pixels);
 }
 
 }

@@ -383,8 +383,16 @@ def check_all(paths, want=()):
     return rows, problems
 
 def data_check(objects, addr, read):
-    """Initialised data that has an original address must hold the original's bytes. Code that refers to it by name matches either way."""
-    out = []; checked = 0
+    """Data that has an original address must hold the original's bytes, also a definition WITHOUT a value: it starts at 0. Code that refers to it by name matches either way.
+    The object does not tell the length of a variable without a value, only the place of the next one: up to 7 bytes behind it may be filling, so it ends at the latest where the next known name begins."""
+    out = []; checked = 0; known = set(addr.values()); own = lambda n: re.sub(r"^\?(\w+)@@3.*", r"\1", n).lstrip("_")       # ?name@@3HA: a variable of C++
+    def start(va, n):
+        """the first n bytes there; behind the filled part of a section the original is 0"""
+        b = b""
+        while len(b) < n:
+            try: b += read(va + len(b), 1)
+            except ValueError: break
+        return b + bytes(n - len(b))
     for rel, obj in objects:
         d = open(obj, "rb").read(); _, ns, _, sp, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d); strs = sp + nsym * 18; syms = {}; i = 0
         secs = [struct.unpack_from("<8s6IHHI", d, 20 + opt + k * 40) for k in range(ns)]
@@ -392,9 +400,18 @@ def data_check(objects, addr, read):
             n, v, sec, typ, cls, aux = struct.unpack_from("<8sIhHBB", d, sp + i * 18)
             if n[:4] == b"\0" * 4: o = strs + struct.unpack("<I", n[4:])[0]; n = d[o:d.index(b"\0", o)]
             syms[i] = (n.rstrip(b"\0").decode(), v, sec, cls); i += 1 + aux
+        known |= {lookup(addr, own(x[0])) for x in syms.values()} - {None}
         for name, v, sec, cls in syms.values():
+            if sec == 0 and cls == 2 and v or sec > 0 and cls in (2, 3) and secs[sec - 1][9] & 0x80 and not name.startswith((".", "$")):       # no value: an external of C (v is its size) or a place in .bss
+                va = lookup(addr, own(name))
+                if va is None: continue
+                size = v if sec == 0 else min([x[1] for x in syms.values() if x[2] == sec and x[1] > v] + [secs[sec - 1][3]]) - v
+                size = min([size] + [x - va for x in known if va < x < va + size and x > va + size - 8]) if sec else size; checked += 1
+                want = start(va, size); k = next((i for i, x in enumerate(want) if x), None)
+                if k is not None: out.append((rel, f"{va:#x} {own(name)} ({size} bytes): has no value and starts at 0, the original's is not 0 at +{k:#x} ({want[k & ~3:(k & ~3) + 4].hex()})"))
+                continue
             if sec <= 0 or cls not in (2, 3) or secs[sec - 1][9] & 0x20 or name.startswith((".", "$", "__real@", "??_C@")): continue
-            _, _, _, rs, raw, rl, _, nr, _, fl = secs[sec - 1]; va = lookup(addr, name.lstrip("_"))
+            _, _, _, rs, raw, rl, _, nr, _, fl = secs[sec - 1]; va = lookup(addr, own(name))
             if va is None or not raw or fl & 0x80: continue
             stop = min([x[1] for x in syms.values() if x[2] == sec and x[1] > v] + [rs]); body = bytearray(d[raw + v:raw + stop]); bad = None
             for r in range(nr):

@@ -10,7 +10,7 @@ The compiler and the tools that drive it run on Windows. Nothing here downloads 
 | Python | 3.12 | all tools |
 | `default.xbe` | your own copy of the retail game, see below | every comparison |
 | Xbox SDK (XDK) | 5849, with Visual C++ 7.1 | compiling, disassembling |
-| clang | a recent version | only `tools/analyze.py` and `tools/difftest.py`, to read declarations. It never decides whether something matches |
+| clang | a recent version | only `tools/analyze.py`, `tools/difftest.py` and the build below, to read declarations. It never decides whether something matches |
 
 The SDK is proprietary and was never sold to the public. This project cannot supply it, link to it or advise you on obtaining it. Without it you can still work on names, documentation and review.
 
@@ -56,6 +56,25 @@ The folder `orig/` is ignored by Git. Leave it that way.
    It should end with `passed`.
 
 The rest of the documentation writes `python` for the Python of this environment.
+
+## Building a program
+
+Optional, and for local use only. Matching work does not need it.
+
+```
+python tools/check.py --all                  compile everything
+python tools/libcheck.py                     find the SDK functions in the executable
+python tools/gendata.py                      make the initial data and compare it with the original
+python tools/link.py --fesl-offline --image  link it, and make an executable
+```
+
+`gendata.py` should report that nothing differs and no word is undecided. `link.py` should report `Link.Exe ended with 0 {}` and `imagebld ended with 0`. `python tools/test_gendata.py` checks that the comparison notices planted errors.
+
+- `check.py --all` ends with exit code 1 because of the functions that do not match. That is normal here.
+- The data, the title information and a few small sections come from your own `default.xbe`. Everything is written to `build/link`, which Git ignores. **The result contains data of the game: do not publish it or pass it on.**
+- `--fesl-offline` uses `standins/fesl` instead of EA's network library, for which nobody here has source or a library file. Without it the link fails.
+- The link still uses another C runtime than the retail executable, a known fault.
+- Whether the program runs has not been verified for this state. [Build readiness](BUILD_READINESS.md) says what is known.
 
 ## When something fails
 

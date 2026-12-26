@@ -14,7 +14,7 @@ void sub_6F4D0(void);
 int sub_35DE60(void);                       /* returns 1; the linker folded several functions into this address: */
 int returnOne(int);                         /* callers of this one push an argument (0x196570, 0x5FDC0, ...) */
 
-void sub_245C0(void *, void *, int);
+void *sub_245C0(void *, void *, int);                     /* memcpy for blocks of any length; gives back dst */
 char *sub_24950(int device, int error, char *dst, int op, char *name, char *kind);
 int sub_25980(void);                                        /* 1 when the devices have changed (guess) */
 int streamOpenName(char *name, int base);

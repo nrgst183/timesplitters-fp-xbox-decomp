@@ -79,7 +79,7 @@ extern float dword_4DCB0C;
 extern float dword_7BA038;                                  /* scale of the screen for menus and text */
 int sub_3C420(void);
 extern Vec4 dword_665308[10];                               /* constants for the shaders, handed over together (40 numbers); 0x665318 and the others behind it are parts of it */
-extern Vec4 dword_665318;
+extern Vec4 dword_665318;                                   /* [1] and [2] once more, used by nobody: without these two lines sub_15E4F0 and sub_328D20 have other code */
 extern Vec4 dword_665328;
 extern float dword_665478;
 void sub_1A2E0(float x0, float y0, float x1, float y1, int colour);

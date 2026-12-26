@@ -719,9 +719,9 @@ void sub_217030(void)
 /* the angle of the way x, z in degrees; a guess, as in j/boss.c */
 #define HEADING_OF(x, z) ((float)atan2((x), (z)) * 57.2957764f)
 
-/* a puff of smoke somewhere on the ship that falls */
 #define RANDOM() (syncRand() * 2.3283064e-10f)     /* 0 to 1 */
 
+/* a puff of smoke somewhere on the ship that falls */
 static __forceinline void shipSmoke(Prop *prop)
 {
     Vec3 up, at;

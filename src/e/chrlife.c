@@ -18,7 +18,7 @@ struct LipSync;
 
 int  sub_B13C0(Prop *door, Prop *who);
 void sub_E7CC0(Chr *chr);
-void sub_10E1D0(struct LipSync **handle);
+void emitterHandleRelease(struct Emitter **handle);
 void sub_15B530(char *obj, char *other);
 void sub_27EF70(Prop *prop);
 int  sub_35DE70(Chr *chr);
@@ -238,7 +238,7 @@ void sub_15DDA0(Prop *prop)
     chr->def = 0;
     sub_D74D0(chr);
     chr->target = 0;
-    sub_10E1D0(&chr->lipSync);
+    emitterHandleRelease((struct Emitter **)&chr->lipSync);
     sub_DB590(chr->prop);
     propFree(chr->prop);
     chr->prop = 0;

@@ -9,6 +9,7 @@
 #include "draw.h"
 #include "system.h"
 #include "boxes.h"
+#include "vertexread.h"
 
 
 static __forceinline float absf(float f)
@@ -879,22 +880,6 @@ void sub_54500(Capsule *out, Vec3 *at, Vec3 *size, float *matrix)
         last = next; \
     }
 
-/* corner `index` of a face; packed: shorts, 1024 to a unit, counted from the origin */
-static __inline void faceVertex(Vec3 *out, void *vertices, float *origin, int packed, int index)
-{
-    if (packed) {
-        short (*v)[4] = vertices;
-        out->x = v[index][0] * (1.0f / 1024) + origin[0];
-        out->y = v[index][1] * (1.0f / 1024) + origin[1];
-        out->z = v[index][2] * (1.0f / 1024) + origin[2];
-    } else {
-        float (*v)[4] = vertices;
-        out->x = v[index][0];
-        out->y = v[index][1];
-        out->z = v[index][2];
-    }
-}
-
 static __forceinline float signOf(float f)
 {
     int bits = (*(int *)&f & 0x80000000) | 0x3F800000;
@@ -919,7 +904,7 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
     plane->y = face->normal[1] * (1.0f / 127.0f);
     plane->z = face->normal[2] * (1.0f / 127.0f);
     last = &corners[num - 1];
-    faceVertex(last, vertices, origin, packed, index[num - 1]);
+    sub_12D80(&last->x, vertices, origin, packed, index[num - 1]);
     off = ((plane->x * last->x) + (plane->y * last->y)) + (plane->z * last->z);
     da = (((plane->x * box->a.x) + (plane->z * box->a.z)) + (plane->y * box->a.y)) - off;
     /* the original adds y last here */
@@ -938,7 +923,7 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
         Vec3 v, w, c0, q, d;
         float uu, uv, vv, uw, vw, det, sn, sd, tn, td, s, t, l;
 
-        faceVertex(vertex, vertices, origin, packed, index[i]);
+        sub_12D80(&vertex->x, vertices, origin, packed, index[i]);
         v.x = vertex->x - last->x;
         v.y = vertex->y - last->y;
         v.z = vertex->z - last->z;

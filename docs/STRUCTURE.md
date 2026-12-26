@@ -5,7 +5,8 @@
 | `src/` | the reconstructed source, by area of the executable |
 | `include/` | shared types, globals and prototypes |
 | `config/` | addresses, names, and the lists the tools check against |
-| `tools/` | comparing, testing and counting |
+| `standins/fesl/` | takes the place of the FESL library in a local build: always "no connection". Not a reconstruction, never compared or counted |
+| `tools/` | comparing, testing, counting and linking |
 | `tests/diff/` | small functions with a planted mistake, for `tools/difftest.py --selftest` |
 | `docs/` | documentation |
 | `orig/`, `build/` | your executable, and output of the tools. Both ignored by Git |
@@ -38,11 +39,12 @@ A first line such as `/* flags: /GX */` adds compiler flags for that file. `tool
 
 | File | Contents |
 |---|---|
-| `functions.csv` | every known function of the executable: address, size, kind (`game`, `library`, `fesl`, `candidate`), state, and our name and file |
+| `functions.csv` | every known function of the executable: address, size, kind (`game`, `library`, `fesl`, `part` for a piece of another function, `candidate`), state, and our name and file |
 | `matched.csv` | the accepted matches, each with the hash of its code |
 | `equivalent.csv` | functions that do not match but passed the differential tests, tied to the exact code that was tested |
 | `symbols.txt`, `symbols/*.txt` | addresses of names that do not carry their own. `xdk.txt` holds names of SDK functions that were identified in the executable |
 | `aliases.csv`, `shared.csv` | two special cases, each with its evidence: destructors the linker merged, and inline functions that several files emit |
+| `data_pointers.csv` | words in the game's data that are pointers, or are not, although their type does not say so. Places and reasons, no values |
 | `target.json` | the executable this project targets |
 | `progress.json` | the accepted figures behind the table in the README |
 

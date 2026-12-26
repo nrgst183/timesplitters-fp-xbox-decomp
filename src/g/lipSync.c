@@ -23,7 +23,7 @@ typedef struct LipSync {
 
 extern LipSync g_lipSyncs[3];
 
-void  sub_10E1D0(LipSync **);
+void  emitterHandleRelease(struct Emitter **handle);
 
 static __inline float absf(float x)
 {
@@ -53,7 +53,7 @@ void lipSyncUpdate(Chr *chr)
         while (chr->lipSync->time >= chr->lipSync->keys[chr->lipSync->key + 1].time) {
             chr->lipSync->key++;
             if (chr->lipSync->key >= chr->lipSync->numKeys - 1) {
-                sub_10E1D0(&chr->lipSync);
+                emitterHandleRelease((struct Emitter **)&chr->lipSync);
                 return;
             }
         }

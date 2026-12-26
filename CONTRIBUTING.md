@@ -22,7 +22,7 @@ You do not need to know the project, or to have decompiled anything before. You 
 
 Good first choices are functions whose comment names a missing piece of logic, and functions in an area whose neighbours you have already read. A function that is "only" two exchanged registers away is often the hardest kind.
 
-Leave the entries under "No source yet" alone, or ask first. Whether most of them belong to the game at all is under review.
+Every known function has been written, so the work left is on functions that do not match.
 
 ## Avoiding duplicate work
 
@@ -39,9 +39,9 @@ Most development happens in a separate repository and appears here only when a s
 
 - Keep a pull request to one subject: one function, one group of related functions, or one renaming.
 - Use the shared headers in `include/`. Do not define a second version of a type, global or prototype that exists there.
-- If you define a variable, give it the initial value of the original, and say in the pull request where you read it. The tools do not notice a missing one, see [initial values](docs/VERIFICATION.md#initial-values). A large table of the game's own data should not be added: ask first.
+- If you define a variable, give it the initial value of the original, and say in the pull request where you read it. `check.py` reports a wrong or missing one when the variable's address is known, see [initial values](docs/VERIFICATION.md#initial-values). A large table of the game's own data should not be added: ask first.
 - Changing a shared header can change code in many files. Run the full verification after it.
-- Never commit your executable, SDK files, extracted game data, disassembly dumps or analysis databases. `.gitignore` covers the usual ones, but look at `git status` yourself.
+- Never commit your executable, SDK files, extracted game data, anything from `build/`, disassembly dumps or analysis databases. `.gitignore` covers the usual ones, but look at `git status` yourself.
 - Only submit work that is yours to submit. Do not use leaked source code or other confidential material, and do not submit anything derived from it.
 - If a name or an idea came from another project, say so and show the evidence in our executable. [docs/REFERENCES.md](docs/REFERENCES.md#citing-outside-work) explains how to cite it.
 - Do not edit `docs/UNFINISHED.md`, `config/functions.csv`, `config/matched.csv`, `config/progress.json`, `config/target.json` or the progress table by hand. Maintainers regenerate them when a set of changes has been accepted. `tools/verify.py` reports your new matches as `NEW` until then.

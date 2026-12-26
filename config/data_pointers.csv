@@ -1,0 +1,73 @@
+object,offset,step,rows,when,what,evidence
+ModeGoal,0x8,20,0,0x4=10,pointer,"param of a goal of type 10 is called: src/i/gamemode.c, sub_22D570, case 10"
+off_52EE0C,0x0,8,3,,pointer,member reached is called: src/h/mapScript.c
+dword_52ED18,0x4,8,2,,pointer,member test is called: src/h/mapScript.c
+off_524478,0x0,4,4,,pointer,"handed over as a MenuDef (four functions): src/l/setupMenu.c, sub_2D67F0"
+dword_4BFCE4,0x0,4,3,,pointer,"list of names, handed to the network engine with its length 3: src/a/netsocket.cpp"
+dword_4BFCF0,0x0,4,3,,pointer,"list of names, handed to the network engine with its length 3: src/a/netsocket.cpp"
+dword_4D2CD8,0x4,4,2,,pointer,"copied to LiftSetup.callback (0xA8), which is called: include/level.h"
+dword_4D2CC8,0x4,4,3,,pointer,"index 0 none; copied to offset 0x58 of a unit's setup, which becomes Unit.unk1B4 (include/level.h), and that is called: src/j/kind1b2.c, 0x1B4"
+dword_524BE0,0xc,24,37,,pointer,unk0C is taken as a void * and handed on: src/m/itemMenus.c; 0x31D3A0 stands nowhere else in the original and nobody calls it
+dword_52CF38,0x4c,88,6,,pointer,"unk4C: 0x33E450 (matched, a function with one argument) stands nowhere else in the original and nobody calls it"
+dword_52EBB0,0x10,20,8,,pointer,unk10: 0x338040 (matched) stands nowhere else in the original and nobody calls it
+dword_52EB98,0x0,8,3,,pointer,unk00: 0x3377E0 stands nowhere else in the original and nobody calls it; the second word of each row is called: src/m/mapText.c
+unk_52DDFC,0x0,4,8,,pointer,two MenuDefs (four functions each); off_52CD50 and off_52CD64 lead here and are handed to sub_79860 as screens: src/l/mapSelect.c
+unk_52E078,0x0,4,8,,pointer,"two MenuDefs; off_52CD50 leads to the first, code at 0x31BF48 to the second"
+unk_52E860,0x0,4,20,,pointer,five MenuDefs; the rows of unk_52E8C0 (MissionType) lead to each: src/m/mission.c
+unk_547828,0x4c,112,3,,pointer,"ScreenStyle.unk4C, a function by its type; ScreenSet.style at 0x547ABC, 0x548298, 0x5487F0, 0x548E74 leads here: src/h/widget.h"
+unk_52D1C8,0x0,4,4,,pointer,a MenuDef; the word at 0x52D3A8 leads here
+unk_5479F4,0x0,4,12,,pointer,"three ScreenSavers (four functions each); ScreenStyle.unk48 at 0x547870, 0x5478E0, 0x547950 leads to the second and third: src/h/widget.h"
+unk_4E9ED4,0x0,4,1,,pointer,"0x1AE3F0 stands nowhere else in the original and nobody calls it; a MenuDef by its form, nobody leads here"
+unk_52468C,0x0,4,2,,pointer,"a MenuDef by its form, nobody leads here; 0x2D1E60 is called by nobody and stands in one other table"
+unk_52E050,0x0,4,1,,pointer,"0x31AB80 stands nowhere else in the original and nobody calls it; a MenuDef by its form, nobody leads here"
+unk_52D970,0x0,4,1,,pointer,"0x315060 stands nowhere else in the original and nobody calls it; a MenuDef by its form, nobody leads here"
+unk_4EECD8,0x190,4,1,,pointer,"a WeaponDef by its form in front of the table 0x4EEF74, nobody leads here: anims"
+unk_4EECD8,0x294,4,1,,pointer,the same: a function that also stands in other WeaponDefs
+dword_4BFC2C,0x0,4,1,,pointer,the first word of an object that is handed to the network library; it leads to its table of functions
+dword_4BFC80,0x0,4,1,,pointer,"the first word of an object that is handed to the network library; it leads to its table of functions: NetEngine.v04, src/a/netsocket.cpp"
+dword_4BFCFC,0x0,4,1,,pointer,"the first word of an object that is handed to the network library; it leads to its table of functions: NetEngine.v04, src/a/netsocket.cpp"
+dword_4C02CC,0x0,4,1,,pointer,"the first word of an object that is handed to the network library; it leads to its table of functions: sub_3AE450, src/a/netsocket.cpp"
+dword_4C0448,0x0,4,1,,pointer,"the first word of an object that is handed to the network library; it leads to its table of functions: sub_3AE450, src/a/friendlist.cpp"
+dword_4C0448,0x4,4,1,,pointer,"the second word of the same object; a multiple of 4 in the zero part, beside other variables of the friends"
+dword_4DDAE8,0x48,84,8,,pointer,Callback.fn (include/actors.h): sub_DB2C0 calls it for a row of this table (src/h/capture.c); the function 0x2F7790 in rows 4 to 7
+dword_4DDAE8,0x4c,84,8,,pointer,"the same function as in the word in front of it, in the same rows"
+LevelSetup,0x9c,340,0,,pointer,"leads to the list of AlarmSetups in two setups (0x4FE898, 0x505130), 0 in the others; the type has bytes there"
+unk_52DDF0,0x4,4,1,,pointer,"MenuGroup.items, by the cast in src/m/itemMenus.c, sub_315D10"
+unk_547828,0x48,112,3,,pointer,"ScreenStyle.unk48, a ScreenSaver * by its type: src/h/widget.h"
+unk_548298,0x4,4,1,,pointer,ScreenSet.unk04: leads to a record of its own right in front of the set's lists; the same place in all three sets that use it
+unk_5487F0,0x4,4,1,,pointer,ScreenSet.unk04: leads to a record of its own right in front of the set's lists; the same place in all three sets that use it
+unk_548E74,0x4,4,1,,pointer,ScreenSet.unk04: leads to a record of its own right in front of the set's lists; the same place in all three sets that use it
+unk_4D19D8,0x0,4,1,,pointer,the text 0x478714 stands nowhere else in the original; nobody reads the word
+unk_4D96F8,0x0,4,1,,pointer,"behind a pointer of the same kind (off_4D96F4), to an object other code names; nobody reads the word"
+unk_4E11B8,0x0,16,40,,pointer,"the empty text 0x4766D8 in every row (FxLimit.unk0C and the row in front), which 330 other words name; nobody reads the field"
+off_4E8D98,0x0,32,4,,pointer,the empty text in every row; nobody reads the field
+unk_4E8E80,0x0,4,1,,pointer,"the empty function 0x389B0, which 208 words name; nobody leads here"
+dword_4C0468,0x178,4,1,,number,three letters of a name
+dword_51AD60,0x0,4,64,,number,"bits, put together with others into shownParts: src/j/monitor2.c"
+FlightStep,0x10,24,0,,number,FlightStep.flags: src/j/boss.c
+dword_52DEE0,0x0,4,64,,number,colours of the lights (struct Colours)
+unk_4BDAB8,0x0,4,57,,number,a word of a shader program or of its constants: src/a/effects.c
+unk_4BDBA0,0x0,4,61,,number,a word of a shader program or of its constants: src/a/effects.c
+unk_4BF3F0,0x0,4,61,,number,a word of a shader program or of its constants: src/a/effects.c
+unk_4BF4E8,0x0,4,85,,number,a word of a shader program or of its constants: src/a/effects.c
+unk_47788C,0x0,4,1,,pointer,"the table of functions of the object 0x4C0448: sub_39740, src/a/friendlist.cpp"
+unk_548108,0x34,4,1,,pointer,the record that ScreenSet.unk04 leads to; all three have a function here; this one stands nowhere else and has no caller
+unk_5485E0,0x34,4,1,,pointer,the record that ScreenSet.unk04 leads to; all three have a function here; this one stands nowhere else and has no caller
+unk_548D58,0x34,4,1,,pointer,the record that ScreenSet.unk04 leads to; all three have a function here; this is the empty 0x389B0
+unk_4B9510,0x0,4,141,,number,a word of a shader program: src/a/effects.c
+unk_4B9748,0x0,4,145,,number,a word of a shader program: src/a/effects.c
+unk_4B9990,0x0,4,149,,number,a word of a shader program: src/a/effects.c
+unk_4BA248,0x0,4,161,,number,a word of a shader program: src/a/effects.c
+unk_4BA628,0x0,4,169,,number,a word of a shader program: src/a/effects.c
+unk_4BC828,0x0,4,197,,number,a word of a shader program: src/a/effects.c
+unk_4BCB40,0x0,4,197,,number,a word of a shader program: src/a/effects.c
+unk_4BCE58,0x0,4,197,,number,a word of a shader program: src/a/effects.c
+unk_4BD170,0x0,4,97,,number,a word of a shader program: src/a/effects.c
+unk_4BD2F8,0x0,4,97,,number,a word of a shader program: src/a/effects.c
+unk_4BD480,0x0,4,97,,number,a word of a shader program: src/a/effects.c
+unk_4BD6F8,0x0,4,60,,number,a word of a shader program for pixels: src/a/effects.c
+unk_4BE1C0,0x0,4,149,,number,a word of a shader program: src/a/effects.c
+unk_4BED78,0x0,4,73,,number,a word of a shader program: src/a/effects.c
+unk_4BEEA0,0x0,4,157,,number,a word of a shader program: src/a/effects.c
+unk_4BF118,0x0,4,181,,number,a word of a shader program: src/a/effects.c
+CsPak,0xc,24,0,,number,"CsPak.triggers, one bit for each place: include/loadList.h"

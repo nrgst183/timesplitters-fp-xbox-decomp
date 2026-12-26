@@ -11,29 +11,33 @@ Accepted state of 2026-12-25. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 97.2% | 10,195 of 10,488 |
-| Game code bytes | `██████████████████████████░░░░` | 88.4% | 3,068,763 of 3,472,456 |
+| Game functions | `█████████████████████████████░` | 97.8% | 10,200 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 88.5% | 3,073,045 of 3,471,996 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,195 | 97.2% | 3,068,763 | 88.4% |
+| **Matching**: identical bytes, every address verified | 10,200 | 97.8% | 3,073,045 | 88.5% |
 | **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 212 | 2.0% | 387,488 | 11.2% |
-| **Not written** | 64 | 0.6% | 1,320 | <0.1% |
-| Total | 10,488 | 100% | 3,472,456 | 100% |
+| **Written, not verified**: source exists, behaviour not established | 210 | 2.0% | 384,018 | 11.1% |
+| **Not written** | 1 | <0.1% | 48 | <0.1% |
+| Total | 10,428 | 100% | 3,471,996 | 100% |
 
 | FESL network library, counted separately | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching** | 0 of 891 | 0% | 0 of 114,094 | 0% |
+| **Matching** | 0 of 895 | 0% | 0 of 114,138 | 0% |
 <!-- progress:end -->
 
 These four states are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
 
 The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but comes last: the game's own code has priority, and work on FESL starts when that is finished. It is always counted separately.
 
-The executable also contains 1,121 identified functions of the Xbox SDK and C runtime (218,907 bytes). These are not being decompiled. Another 31,958 bytes in the game's code range belong to no known function. Most of them are jump tables.
+The executable also contains 1,169 identified functions of the Xbox SDK and C runtime (219,663 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**There is no playable build.** The source compiles file by file and is compared function by function. It has never been linked into an executable, and none of it has run on a console or inside the game. Most global data is declared but not yet defined. [Build readiness](docs/BUILD_READINESS.md) lists what is missing.
+**Every known function of the game has been written.** The one that the table still shows as not written, `0x32830`, is a loop that the compiler produces by itself; it appears when our source is compiled, but is not on the list of matches yet. Written does not mean finished: 227 functions do not match, and for 210 of them it is not established that they behave like the original.
+
+The total was 10,488 functions up to the previous state. A review found that 62 entries were not functions of the game, and that two functions were missing. That raised the percentages a little without any new match; [the changelog](CHANGELOG.md) separates the two effects.
+
+**It links, but this is not a playable release.** Since this state all source files link into one program, together with data that a tool reads from your own executable and with stand-ins for the FESL library. This repository makes no claim that the program runs: that has not been verified for this state. [Build readiness](docs/BUILD_READINESS.md) says what has been shown and what has not.
 
 ## What "matching" means
 
@@ -62,7 +66,7 @@ The matches do not depend on trusting any of that: they are byte comparisons wit
 1. Source for every function of the game, and of the FESL library in it, that compiles to the original's bytes.
 2. Source that people can read and maintain. A match does not justify code that nobody would write.
 3. An honest record of what is proven, what is tested and what is only believed.
-4. In the long run, a complete program that can be linked, run and studied.
+4. In the long run, a complete program that can be run and studied.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -72,11 +76,13 @@ See the [roadmap](docs/ROADMAP.md).
 - `tools/check.py` compares every function with the original and verifies every address and constant it refers to.
 - `tools/difftest.py` runs our version and the original's side by side in a CPU emulator, for functions that do not match.
 - `tools/verify.py` checks that no accepted match has been lost.
+- `tools/link.py` links everything into one program, for local use. [How to build it](docs/SETUP.md#building-a-program).
 
 ## What does not
 
 - The unfinished functions are mostly the larger ones, which is why the share of bytes is lower than the share of functions. [docs/UNFINISHED.md](docs/UNFINISHED.md) lists every one.
-- Most of the game's global data is declared but not defined, so the program cannot be linked.
+- The linked program uses another C runtime than the original, a [known fault](docs/BUILD_READINESS.md#what-has-been-shown). Whether it runs like the original has not been verified. It has no online services.
+- Most of the game's global data is declared but not defined in the source. The build takes it from your own executable.
 - Many structure fields are unknown and are named after their offset (`unk4C`). Many functions are still called `sub_` and their address.
 - A few functions are [known to behave slightly differently](docs/KNOWN_DEVIATIONS.md) from the original.
 
@@ -105,7 +111,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 | [docs/STANDARDS.md](docs/STANDARDS.md) | which source is accepted, and which is not even if it matches |
 | [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md) | how to get a match: a method and known compiler patterns |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | the tools, what they prove, how progress is counted |
-| [docs/BUILD_READINESS.md](docs/BUILD_READINESS.md) | what is missing before a program can be linked |
+| [docs/BUILD_READINESS.md](docs/BUILD_READINESS.md) | what the linked program is, and what is still missing |
 | [docs/SYSTEMS.md](docs/SYSTEMS.md) | what is known about the game's main objects |
 | [docs/QUIRKS.md](docs/QUIRKS.md) | oddities of the original that are kept on purpose |
 | [docs/KNOWN_DEVIATIONS.md](docs/KNOWN_DEVIATIONS.md) | where our source is known to differ in behaviour |

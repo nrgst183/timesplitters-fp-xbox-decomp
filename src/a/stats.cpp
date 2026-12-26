@@ -46,13 +46,16 @@ struct StatUpload { BlobOwner owner; int count; StatSlot *slots; StatUpload() { 
 static int dword_4C0278 = 1, dword_68BAA0;      /* ours are being sent */
 static int dword_4C027C = 1;                    /* 1 = asked, 0 = answered */
 extern const char *dword_4BFD00[350];           /* names of the statistics */
-extern const char *dword_4C0280[];
 static int dword_4C02C0 = -1, dword_4C02C4 = 1; /* what the ranking is of; 1 = asked */
 static StatRow dword_68A958[16];                /* the answer; how many */
 static int dword_68B1D8, dword_68B1DC;          /* 0x68B1DC: the last one asked for */
 static StatRow dword_68B1E0[16];                /* the ranking */
 static int dword_68BB6C;
 static char dword_68BAA8[16][12];               /* what was asked for */
+static const char *dword_4C0280[16] = {         /* its rows, as the library wants them */
+    dword_68BAA8[0], dword_68BAA8[1], dword_68BAA8[2], dword_68BAA8[3], dword_68BAA8[4], dword_68BAA8[5], dword_68BAA8[6], dword_68BAA8[7],
+    dword_68BAA8[8], dword_68BAA8[9], dword_68BAA8[10], dword_68BAA8[11], dword_68BAA8[12], dword_68BAA8[13], dword_68BAA8[14], dword_68BAA8[15]
+};
 static int dword_68BB68;
 extern StatSlot data_68BB70[25];
 extern BlobOwner data_68BD00;                   /* the clan, and we */

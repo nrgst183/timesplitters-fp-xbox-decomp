@@ -19,7 +19,7 @@ struct PathNode *pathGetNode(int node);
 extern int dword_76D288;
 
 extern ScreenKind unk_548090, unk_5480A8, unk_5480C0, unk_5480D8, unk_5480F0, unk_548790, unk_5487A8, unk_5487C0, unk_5487D8;
-extern ScreenKind unk_548E40, unk_548E5C;
+extern ScreenKind unk_548E40, unk_548E5C, unk_76C8B4;
 extern float dword_76D084;
 static float dword_76D178;                                   /* seconds until the big gun can be used, -1 now, -2 not again */
 extern int dword_75CCBC, dword_76D264, dword_76D284, dword_76D300;
@@ -73,6 +73,12 @@ void sub_362D00(int);
 void debugNull();
 int  sub_370EA0(int n, ScreenState *screen);
 extern ScreenCameraPos unk_548738[3];
+
+/* init of the ScreenSet at 0x547ABC: a kind of screen without texts */
+void sub_372070(ScreenState *screen, Vec3 *pos)
+{
+    sub_36E460(screen, &unk_76C8B4, 0, pos, 1);
+}
 
 /* the item with a text that is typed, and a line that blinks when it is complete */
 void sub_372090(ScreenState *screen, ScreenItem *item)
