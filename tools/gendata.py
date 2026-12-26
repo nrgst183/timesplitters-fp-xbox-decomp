@@ -1,6 +1,6 @@
 """Write the start values of the game as an object file, from the user's own orig/default.xbe, at build time.
 
-usage: python tools/gendata.py [--out DIR]      DIR: build/link (git-ignored)
+usage: python tools/gendata.py [--out DIR]      DIR: a folder inside build/ (git-ignored), build/link if none is given. Any other place is refused
 
 This file holds no value of the game: types come from the declarations in src/ and include/ (include/gamedata.h for what only tables lead to), names from
 config/symbols*, contents from the user's file. Written: gamedata.obj, words.csv (every word a decision had to be made on), needs.csv (names it asks for).
@@ -79,7 +79,7 @@ def exported(path):
     """names a library gives, from its first index"""
     b = open(path, "rb").read(68 + 4); size = int(b[56:66]); b = open(path, "rb").read(68 + size); n = struct.unpack_from(">I", b, 68)[0]
     return {x.decode("latin1") for x in b[72 + 4 * n:68 + size].split(b"\0") if x}
-LIBS = ("xapilib", "d3d8", "xgraphics", "dsound", "xonlines", "xvoice", "xmv", "libcmt", "xboxkrnl")       # by the library versions in the header of the original and the names our objects ask for
+LIBS = ("xapilib", "d3d8", "xgraphics", "dsound", "xonlines", "xvoice", "xmv", "libc", "xboxkrnl")       # libc and not libcmt: doexit, _ioinit, free and 55 more of the original are the bytes of libc only, and _getptd is nowhere. The others by the library versions in the header of the original and the names our objects ask for
 
 def text_at(img, a, limit=4096):
     """length with its end if a string can stand there, else 0"""
@@ -322,6 +322,7 @@ class Data:
         if p is not None and p in g.defs and (v < p + g.defs[p][1]): return g.defs[p][0], v - p, "static object of src" if g.defs[p][2] else "object of src"
         if v not in g.known and b == ".rdata":
             n = text_at(s.img, v)
+            if n == 1 and v % 4 == 0 and s.start(s.value(v)) == "function": n = 0         # no empty text but a table: its first function starts at a multiple of 256 (0x477664)
             if n and not (p in g.size and v < p + g.size[p]): s.strings.setdefault(v, n); s.add(v); return f"text_{v:X}", 0, "string"
         if v not in g.known and (p is None or s.block(p) != b or v >= p + g.size.get(p, 0)):      # nothing known holds it: a place of its own
             g.known.add(v); bisect.insort(g.starts, v); bisect.insort(g.ends, v); p = v
@@ -403,8 +404,14 @@ def unlinked(d):
             if a not in d.rel and all(d.has[b][i:i + 4]) and d.value(a) and d.img.section(d.value(a)) and told.get(a) != "number": out.append((a, told.get(a, "in no list")))
     return out
 
+def inside(path):
+    """the path, or the end of the program when it does not lie inside build/ (links are followed): what is written there holds contents of the user's executable"""
+    real = lambda p: os.path.normcase(os.path.realpath(p))
+    if not real(path).startswith(real(j("build")) + os.sep): sys.exit(f"refused, not inside build/: {path}")
+    return path
+
 def main():
-    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else j("build", "link"); os.makedirs(out, exist_ok=True)
+    out = inside(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else j("build", "link")); os.makedirs(out, exist_ok=True)
     img = Image(); g = Game(img); d = Data(img, g); path = os.path.join(out, "gamedata.obj"); d.write(path)
     with open(os.path.join(out, "words.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["address", "object", "type", "decision", "why", "to"])

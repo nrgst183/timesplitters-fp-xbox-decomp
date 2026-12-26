@@ -2,7 +2,7 @@
 
 Functions that do not match and are known to calculate something slightly different from the original. All cases come from the order in which floating-point numbers are added or multiplied. For most of them the compiler reorders one copy of an unrolled loop, and no natural source is known that gives the original's order everywhere.
 
-"Runs" are runs on constructed game data, compared bit for bit. How often such cases occur in the game is not known, because nothing here has been tested in the game.
+"Runs" are runs on constructed game data, compared bit for bit. How often such cases occur in the game is hardly known. In an arcade match run beside the original on an emulated processor, `0x4C560` was called 1,356 times and never differed. `0x33B940` and `0x4E2F0` were not entered in those runs.
 
 ## With ordinary numbers
 

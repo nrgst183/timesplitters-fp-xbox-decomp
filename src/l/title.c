@@ -124,7 +124,7 @@ void sub_2D9650(void)
     sub_2DA830(&dword_789834->band[5], 1.3f, 3, 49, -0.95f, 0.45f, 1.0f, pictures[0][19], 0.0f, 1.0f, -3.0f, -3.0f, 0, 0, 0x547F7F7F);
     pair.first = pictures[0][16];
     pair.second = pictures[1][16];
-    if ((char)sub_3C420())
+    if (sub_3C420())
         sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -62.0f, 124.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);
     else
         sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -58.0f, 116.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);

@@ -22,7 +22,7 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 | Reference | Used for | Reliability |
 |---|---|---|
 | The untouched retail `default.xbe` of the North American Xbox release ([hash](SETUP.md#the-executable)) | every comparison, address, constant and text | the authority. If anything disagrees with it, it is right |
-| Xbox SDK 5849 with Visual C++ 7.1 (13.10.3077) | compiling, and identifying SDK functions in the executable by their bytes | the original compiler, as shown by the exact matches |
+| Xbox SDK 5849 with Visual C++ 7.1 (13.10.3077) | compiling, and identifying SDK functions in the executable by their bytes | the original compiler, as shown by the exact matches. The linker's record in the retail header says the same: all 667 C and 265 C++ objects, libraries included, were made by build 3077 |
 
 Neither is distributed here, see [LEGAL.md](LEGAL.md).
 
@@ -43,7 +43,8 @@ These records were read to answer specific questions about our source.
 | Source | State read | Question | Result |
 |---|---|---|---|
 | [ManoloEightBits/timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp), `docs/BINARY.md` | `cf837b0` | the fourth word of an entry in a `P5CK` archive | **used**, see below |
-| [OpenRadical/tspak](https://github.com/OpenRadical/tspak) | not recorded | the same | **used**, see below |
+| ManoloEightBits/timesplitters-fp-ps2-decomp again, five documents, and names and declarations of the network library's classes in `src/fesl` and `src/game/online` | `1a3b39a` | whether the objects that listen to FESL are classes, and what their functions are for | nothing taken. It agrees with what our executable shows: the library calls them with the object in `ecx`. Our names are our own. Its function bodies were not read, and neither was the part of `docs/BINARY.md` about other builds of the engine |
+| [OpenRadical/tspak](https://github.com/OpenRadical/tspak) | not recorded | the fourth word of an entry in a `P5CK` archive | **used**, see below |
 | [TheDoffman/timesplitters-future-perfect-pc](https://github.com/TheDoffman/timesplitters-future-perfect-pc), analysis documents | `4758ad1` | a field that describes how strongly a prop is pulled, and two fields of a bot's settings | nothing taken. The first agreed with a name we already had. For the others no name was changed |
 | [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), [`types.log`](https://github.com/RyanJGray/OpenRadical/blob/daa8c25/ts2/opm53/generated/types.log) and symbol list: debugging information of the *TimeSplitters 2* demo on an *Official PlayStation Magazine* disc of 2001 | `daa8c25` | what fields and records of levels, props, characters, players, views and model parts are called | **used**, see below. The offsets differ from ours everywhere, so only words were taken, never a layout. Several proposals were refuted by our bytes and dropped. The decompiled code in the same repository was not used |
 | [phobos665/split2-recomp](https://github.com/phobos665/split2-recomp), [`xbr.md`](https://github.com/phobos665/split2-recomp/blob/e527805/docs/formats/xbr.md) and other format documents | `e527805` | the parts and bones of a model | a second witness for `Bones`, see below |
@@ -64,10 +65,10 @@ An outside statement about the compiler is a question to us, never a rule. This 
 | Class | Examples |
 |---|---|
 | **Known here before, found by them independently** | the order of operands, stack places and saved registers follows running numbers and weights; the formula for inlining |
-| **Reproduced by our own tests** | instructions that read memory are placed first in whole-number code; a constant that is also stored as a byte is kept in `ebx`; `0 < n` in front of a loop. See the [figures](MATCHING_GUIDE.md#measured-behaviour) |
+| **Reproduced by our own tests** | instructions that read memory are placed first in whole-number code; a constant that is also stored as a byte is kept in `ebx`; `0 < n` in front of a loop; a stretch of instructions is ordered in pieces of 81 steps. See the [figures](MATCHING_GUIDE.md#measured-behaviour) |
 | **Held in part** | which locals share a stack place: the newest free one is preferred, but whole frames could not be predicted |
 | **Hypothesis, not confirmed here** | the exact rank of a product of two fields; most of the other statements, which were read but not tested |
-| **Contradicted by our experiments** | that `0` and `0.0f` are one constant; that of two equally weighted values the one set in the later block gets its register first; that the cycle counts for x87 also explain SSE code. The first and last were stated for x87 code, so this may be a difference of the flags |
+| **Contradicted by our experiments** | that `0` and `0.0f` are one constant; that of two equally weighted values the one set in the later block gets its register first; that the cycle counts for x87 also explain SSE code; that a value read from memory always becomes the second operand of an SSE instruction; that the numbers of an inline function's parameters are given to the variables that follow. Some of these were stated for x87 code or for other versions, so this may be a difference of the flags or the version |
 | **Withdrawn** | our reading that only plain loads are placed first. It was too narrow |
 
 No match rests on these documents. *Halo 2* is used for compiler behaviour only: the project itself says that some of its names once came from unreleased builds, so none of its names, comments or file divisions are used here.

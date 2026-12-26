@@ -15,7 +15,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define TO_FLOAT(x) ((float)(x))
-#define SINE(x)   dword_7A38A0[(int)((x) * 325.94931f + 0.5f) & 0x7FF]
+#define SINE(x)   dword_7A38A0[(int)(((x) * 325.94931f) + 0.5f) & 0x7FF]
 #define MAKE_COLOUR(r, g, b, a) (((((((r) << 8) | ((g) & 0xFF)) << 8) | ((b) & 0xFF)) << 8) | ((a) & 0xFF))
 #define RANDOM() (syncRand() * 2.3283064e-10f)
 #define SWAP_COLOUR(c) (((((c) << 16) | ((c) & 0xFF00)) << 8) | ((((c) >> 16) | ((c) & 0xFF0000)) >> 8))
@@ -60,9 +60,10 @@ static __inline Prop *lockedProp(void)
     return prop;
 }
 
-/* NONMATCHING: 5 instructions: `ring` is loaded for its product a few instructions later than in the original (145999). TO_FLOAT is a guess, for all three calls that return a double: nothing in
-   the original shows it at these calls, but with bare casts 12 instructions differ. Differential test, seeds 1, 77, 5303: INCOMPLETE, 0% of the code reached.
-   1,000 runs on made-up valid records with stubs for the calls are the same, 98% of the code run, arguments in the original's registers.
+/* Two guesses, neither is seen in the original. TO_FLOAT, for all three calls that return a double: with bare casts 12 instructions differed in the text without the brackets below.
+   The product in brackets where an angle becomes a place in the sine table, at all three places: it was found by a count, without it `ring` is loaded for its product later than
+   in the original (145999) and 5 instructions differ. Brackets elsewhere in front of 145999 give the bytes as well, so their place is not shown;
+   the form is that of sineIndex in d/projmove.cpp.
    The map: a ring that spreads, and a dot for each target, bright when the ring has reached it */
 static void sub_145890(int left, int top, int right, int bottom, unsigned int colour)
 {
@@ -98,8 +99,8 @@ static void sub_145890(int left, int top, int right, int bottom, unsigned int co
             distance = TO_FLOAT(sqrt(distance));
             if (absf(distance - ring) < 0.1f)
                 bright = (int)(SINE((distance + 0.1f - ring) * 15.707964f) * 111.0f + 16.0f);
-            angle = (int)((TO_FLOAT(atan2(list[i]->pos.x - dword_7B0CC0->unk27C.x, list[i]->pos.z - dword_7B0CC0->unk27C.z)) + 1.5707964f
-                           - flt_75C0FC * 0.017453292f) * 325.94931f + 0.5f);
+            angle = (int)(((TO_FLOAT(atan2(list[i]->pos.x - dword_7B0CC0->unk27C.x, list[i]->pos.z - dword_7B0CC0->unk27C.z)) + 1.5707964f
+                           - flt_75C0FC * 0.017453292f) * 325.94931f) + 0.5f);
             x = (int)(dword_7A38A0[angle & 0x7FF] * MAP_WIDTH * distance);
             y = (int)(MAP_HEIGHT * dword_7A38A0[(angle + 512) & 0x7FF] * distance);
             sub_1F090(x + midX - 2, y + midY - 2, x + (midX + 2), midY + 2 + y, 0, 0, 80, 80, (bright & 0xFF) | 0x7F000000);

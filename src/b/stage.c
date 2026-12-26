@@ -1909,8 +1909,6 @@ static __inline int isPropPair(int model)
     return model == 2182 || model == 2184 || model == 2186 || model == 2188 || model == 2190 || model == 2192;
 }
 
-#define PORTAL_CORNERS(p) ((Vec3 *)((char *)(p) + 0x18))
-
 typedef struct Ammo { short clip, spare; } Ammo;            /* a guess */
 
 /* the props of a level, without its pick-ups, doors and units. A function of its own: with this loop in sub_6D7A0 the compiler writes sub_6BF10 into the next one, which the original calls.
@@ -2191,24 +2189,24 @@ void sub_6D7A0(int unused)
                             int k;
                             for (k = 0; k < portal->numCorners; k++) {
                                 Vec3 next;
-                                next.x = sum.x + PORTAL_CORNERS(portal)[k].x;
-                                next.y = sum.y + PORTAL_CORNERS(portal)[k].y;
-                                next.z = sum.z + PORTAL_CORNERS(portal)[k].z;
+                                next.x = sum.x + portal->corners[k].x;
+                                next.y = sum.y + portal->corners[k].y;
+                                next.z = sum.z + portal->corners[k].z;
                                 sum.x = next.x;
                                 sum.y = next.y;
                                 sum.z = next.z;
-                                if (PORTAL_CORNERS(portal)[k].x > most.x)
-                                    most.x = PORTAL_CORNERS(portal)[k].x;
-                                if (PORTAL_CORNERS(portal)[k].y > most.y)
-                                    most.y = PORTAL_CORNERS(portal)[k].y;
-                                if (PORTAL_CORNERS(portal)[k].z > most.z)
-                                    most.z = PORTAL_CORNERS(portal)[k].z;
-                                if (least.x > PORTAL_CORNERS(portal)[k].x)
-                                    least.x = PORTAL_CORNERS(portal)[k].x;
-                                if (least.y > PORTAL_CORNERS(portal)[k].y)
-                                    least.y = PORTAL_CORNERS(portal)[k].y;
-                                if (least.z > PORTAL_CORNERS(portal)[k].z)
-                                    least.z = PORTAL_CORNERS(portal)[k].z;
+                                if (portal->corners[k].x > most.x)
+                                    most.x = portal->corners[k].x;
+                                if (portal->corners[k].y > most.y)
+                                    most.y = portal->corners[k].y;
+                                if (portal->corners[k].z > most.z)
+                                    most.z = portal->corners[k].z;
+                                if (least.x > portal->corners[k].x)
+                                    least.x = portal->corners[k].x;
+                                if (least.y > portal->corners[k].y)
+                                    least.y = portal->corners[k].y;
+                                if (least.z > portal->corners[k].z)
+                                    least.z = portal->corners[k].z;
                             }
                             scale = 1.0f / portal->numCorners;
                             sum.x *= scale;

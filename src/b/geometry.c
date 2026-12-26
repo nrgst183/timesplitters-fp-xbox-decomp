@@ -1181,19 +1181,21 @@ static __forceinline void planeThrough(Vec4 *plane, Vec3 *a, Vec3 *b, Vec3 *c)
 }
 
 /* a turned box against a face: up to max points, how deep each is and the direction */
-/* NONMATCHING: registers, stack slots and the order of two sums, 481 instructions, 258 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
-   in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 719 lines differ with the true stack words (it was 772 before, and 669 with two locals). Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
+/* NONMATCHING: registers, stack slots and the order of two sums, 474 instructions, 255 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
+   in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 714 lines differ with the true stack words (it was 772 before, and 669 with two locals). Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
    the w of planes in the page of corners; the result is the same
+   index stands behind best because the original stores it last (0x4C5C4). count stands in front of num although num is stored first (0x4C5A8; count and best at 0x4C5BC, 0x4C5C0):
+   the 0 of count is made in front of that store (0x4C59D), and the sister 0x4E2F0 has this order
    The compiler unrolls the loops and orders the sum of their one line anew in each pass, and in two places ours comes out otherwise: the first corner of the box against the side (0x4D422) and the w of the plane in pass 2 (0x4D885)
    are (x + z) + y in the original, (y + z) + x here. Of 1,000 made-up valid records 41 differ: 32 only in the page of planes, 8 by 6e-5 at most in a point or depth, and in one a point of contact lies 8 cm elsewhere,
    because a corner on a plane counts as before or behind it. Known deviation (docs/KNOWN_DEVIATIONS.md) */
 int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int twoSided, int max, int stride, void *vertices, PartFaces *faces, float *origin, int packed, Face *face)
 {
     Vec3 *corners = sub_3D6E0(1);
-    int num = face->numCorners;
-    signed char *index = faces->corners + face->corners;
     int count = 0;
+    int num = face->numCorners;
     Vec4 *best = 0;
+    signed char *index = faces->corners + face->corners;
     int axis, flip;
     float most;
     Vec4 plane;

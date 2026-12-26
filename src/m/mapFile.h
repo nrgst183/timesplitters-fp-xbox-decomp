@@ -19,7 +19,8 @@ typedef struct BuiltInMap { int firstText, unk04, name; char *file; int unk10; }
 
 /* a tile in the map file, chunk MAP_CHUNK_TILES: 40 bytes, its links, and behind them its items */
 typedef struct SavedLink {      /* 8 bytes, filled in by sub_333BA0 */
-    short unk00, unk02, unk04, unk06;
+    unsigned short unk00, unk02;
+    int   unk04;
 } SavedLink;
 ASSERT_SIZE(SavedLink, 8);
 
@@ -29,11 +30,11 @@ typedef struct SavedTile {
     int   open;                 /* 0x08 sub_2FC680 */
     unsigned int colour[2];     /* 0x0C of the light: sub_338C40 */
     float unk14, unk18;         /* 0x14 TileLight.unk10, unk0C */
-    short unk1C;                /* 0x1C */
+    unsigned short unk1C;  /* 0x1C */
     unsigned short numItems;    /* 0x1E */
     unsigned short numLinks;    /* 0x20 */
     unsigned char unk22;        /* 0x22 TileLight.unk04 */
-    char  unk23;
+    unsigned char unk23;
     short size;                 /* 0x24 of the record without its items */
     char  pad26[2];
     SavedLink links[1];         /* 0x28 */
@@ -44,14 +45,15 @@ SavedTile *sub_32A6D0(void *map, int n);
 /* an item in the map file, 24 bytes and a word for each path node; what the first five hold depends on the type */
 typedef struct SavedItem {
     int   unk00, unk04;
-    short unk08, unk0A;
+    short unk08;
+    unsigned short unk0A;
     unsigned char unk0C;
-    char  drop;                 /* 0x0D */
+    unsigned char drop;  /* 0x0D */
     short type;                 /* 0x0E */
-    short unk10;
+    unsigned short unk10;
     short variant;              /* 0x12 */
     unsigned char numNodes;     /* 0x14 */
-    char  x, y, z;              /* 0x15 */
+    unsigned char x, y, z;  /* 0x15 */
     int   node[1];              /* 0x18 */
 } SavedItem;
 ASSERT_OFFSET(SavedItem, node, 0x18);
@@ -68,23 +70,25 @@ typedef struct SavedEntry {
 } SavedEntry;
 ASSERT_SIZE(SavedEntry, 32);
 
-typedef struct SavedTarget { short node; unsigned char tile, unk03; } SavedTarget;
+typedef struct SavedTarget { unsigned short node; unsigned char tile, unk03; } SavedTarget;
 /* an EditorObject in the map file, chunk MAP_CHUNK_OBJECT, 68 bytes and its targets */
 typedef struct SavedObject {
     char  name[32];
     char  kind;                 /* 0x20 */
     char  pad21;
     short index;                /* 0x22 */
-    short unk24, unk26;
-    char  unk28, pad29;
+    unsigned short unk24;
+    short unk26;
+    unsigned char unk28;
+    char  pad29;
     short unk2A;
-    short numTargets;           /* 0x2C */
-    short unk2E;
-    char  unk30, unk31;
+    unsigned short numTargets;  /* 0x2C */
+    unsigned short unk2E;
+    unsigned char unk30, unk31;
     int   direction;            /* 0x34 */
     int   unk38, unk3C;
-    short unk40;
-    short type;                 /* 0x42 */
+    unsigned short unk40;
+    unsigned short type;        /* 0x42 */
     SavedTarget target[1];      /* 0x44 */
 } SavedObject;
 ASSERT_OFFSET(SavedObject, target, 0x44);

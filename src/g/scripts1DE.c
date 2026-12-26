@@ -30,8 +30,6 @@
 extern CsPak unk_4FE568[8], unk_4FE628[8];
 extern Vec3 unk_4FEA40, unk_75BC14;
 extern float flt_4FE460[];
-extern int dword_75B62C;
-extern int dword_75B638, dword_75B640;
 void bgSetRoomFlags(int room, unsigned short flags);
 void sub_1E8BD0(void *objective, int event);
 void sub_256040(Prop *prop, void *projectile);
@@ -44,8 +42,20 @@ void sub_2532D0(void *objective, int event);
 
 static LevelProps *dword_75BC04;
 void  sub_1E0990(void);
-static int   dword_75B628;
-extern int   dword_75B630;
+
+/* what level 4 keeps at a checkpoint (0x1E9CC0 names its place and its 120 bytes): sub_227C00 clears it, sub_227C90 copies
+   it away and sub_227D60 back. The original names neither unk0C nor unk1C */
+typedef struct Rec75B628 {
+    int mover;                 /* 0x00: state of the mover 'DRAW'; 0x80 when the prop of 'B_DB' has a body (sub_1E4740) */
+    int hatches;               /* 0x04: hatchBits() */
+    int unk08;                 /* 0x08: bits 1, 2: 'POR1', 'POR2'; 4, 8: unk65C, unk660 of the level (sub_1E4660) */
+    int unk0C;
+    int unk10;                 /* 0x10: 1 once 'CMDR' was hit (sub_1E4030) */
+    int unk14;                 /* 0x14: 1 once animation 2831 of 'CPTA' has come to its place (sub_1E40D0) */
+    int doors;                 /* 0x18: doorBits() */
+    int unk1C[23];
+} Rec75B628;
+static Rec75B628 dword_75B628;
 extern Vec3  unk_4FE710[13][2];
 extern EmitterDef unk_75B558;
 extern ParticleDef unk_75B910, unk_75BAF8;
@@ -126,7 +136,6 @@ static __inline Prop *propOf(unsigned int *id)
     }
     return 0;
 }
-extern int dword_75B63C;
 
 /* an actor of the cutscene changes his weapon when his animation gets to the place (guess) */
 static __forceinline void swapWeapon(int name, int anim, int anim2)
@@ -1387,11 +1396,11 @@ void sub_1E4030(Projectile *shot)
     if (shot->owner) {
         if (shot->owner == propFindByName('TANK')) {
             sub_256040(shot->owner, shot);
-        } else if (shot->owner == propFindByName('CMDR') && !dword_75B638) {
+        } else if (shot->owner == propFindByName('CMDR') && !dword_75B628.unk10) {
             shot->owner->obj->shownParts = 2;
             sub_EFBD0(17, 0, &shot->unk01C, &shot->surface, 0, 0, 0.0f, 1);
             sub_1129B0(shot->owner);
-            dword_75B638 = 1;
+            dword_75B628.unk10 = 1;
             sub_2274C0(8, 0.0f);
         }
     }
@@ -1413,7 +1422,7 @@ void sub_1E40D0(void)
     swapWeapon('SOLY', 2913, 2914);
     swapWeapon('LIEU', 2909, 2910);
     swapWeapon('COLO', 2911, 2912);
-    if (!dword_75B63C || !dword_75BC04->unk668) {
+    if (!dword_75B628.unk14 || !dword_75BC04->unk668) {
         Prop *captain = sub_163730('CPTA');
 
         if (captain) {
@@ -1422,7 +1431,7 @@ void sub_1E40D0(void)
             if (sub_61570(captain, 1)) {
                 AnimSlot *slot = modelGetAnimSlot(captain);
 
-                if (!dword_75B63C && S32(slot, 0) == 2831) {
+                if (!dword_75B628.unk14 && S32(slot, 0) == 2831) {
                     his->unk094 = 7;
                     U8(his, 0x551) = 0;
                 }
@@ -1452,7 +1461,7 @@ void sub_1E40D0(void)
             if (sub_61570(captain, 0x2000)) {
                 AnimSlot *slot = modelGetAnimSlot(captain);
 
-                if (!dword_75B63C && S32(slot, 0) == 2831) {
+                if (!dword_75B628.unk14 && S32(slot, 0) == 2831) {
                     Chr *mine = dword_7B0C7C->prop->chr;
 
                     sub_1BFCA0(mine, 56);
@@ -1460,7 +1469,7 @@ void sub_1E40D0(void)
                     sub_1BFCA0(mine, 5);
                     sub_1BA130(his, 5);
                     sub_1BFC00(his, 7);
-                    dword_75B63C = 1;
+                    dword_75B628.unk14 = 1;
                 }
                 if (!dword_75BC04->unk668 && S32(slot, 0) == 2903)
                     dword_75BC04->unk668 = 1;
@@ -1539,7 +1548,7 @@ void sub_1E4660(void)
         mask |= 4;
     if (dword_75BC04->unk660)
         mask |= 8;
-    dword_75B630 = mask;
+    dword_75B628.unk08 = mask;
 }
 
 void sub_1E46D0(void)
@@ -1547,13 +1556,13 @@ void sub_1E46D0(void)
     Prop *first = sub_B2350('POR1');
     Prop *second = sub_B2350('POR2');
 
-    if (dword_75B630 & 1)
+    if (dword_75B628.unk08 & 1)
         sub_B2330(first);
-    if (dword_75B630 & 2)
+    if (dword_75B628.unk08 & 2)
         sub_B2330(second);
-    if (dword_75B630 & 4)
+    if (dword_75B628.unk08 & 4)
         dword_75BC04->unk65C = 1;
-    if (dword_75B630 & 8)
+    if (dword_75B628.unk08 & 8)
         dword_75BC04->unk660 = 1;
 }
 
@@ -1562,20 +1571,20 @@ int sub_1E4740(void)
     Mover *data = propFindByName('DRAW')->mover;
 
     if (sub_B7600('B_DB')->prop->body)
-        dword_75B628 = data->state | 0x80;
+        dword_75B628.mover = data->state | 0x80;
     else
-        dword_75B628 = data->state;
+        dword_75B628.mover = data->state;
     return 1;
 }
 
-/* restore the door and the target from dword_75B628 */
+/* restore the door and the target from dword_75B628.mover */
 void sub_1E4790(int unused)
 {
     Prop *prop = propFindByName('DRAW');
     Mover *data = prop->mover;
     KeyedProp *target = sub_B7600('B_DB');
 
-    data->state = dword_75B628 & 0x7F;
+    data->state = dword_75B628.mover & 0x7F;
     switch (data->state) {
     case 2:
     case 3:
@@ -1590,7 +1599,7 @@ void sub_1E4790(int unused)
         pathDisableLink(sub_9D7C0(2187, 2242));
         break;
     }
-    if (dword_75B628 & 0x80)
+    if (dword_75B628.mover & 0x80)
         propFree(target->prop);
 }
 
@@ -3500,14 +3509,14 @@ void sub_1E8BD0(void *objective, int event)
 {
     switch (event) {
     case 2:
-        dword_75B62C = hatchBits();
-        dword_75B640 = doorBits();
+        dword_75B628.hatches = hatchBits();
+        dword_75B628.doors = doorBits();
         sub_1E4740();
         sub_1E4660();
         break;
     case 1:
-        sub_1E8920(dword_75B62C);
-        sub_1E8A50(dword_75B640);
+        sub_1E8920(dword_75B628.hatches);
+        sub_1E8A50(dword_75B628.doors);
         sub_1E4790(0);
         sub_1E46D0();
         break;
@@ -4010,9 +4019,9 @@ void sub_1E9CC0(void)
         sub_227880(659);
         sub_227A50((int)sub_1E8BD0);
         sub_227620(dword_78CED0);
-        sub_227BE0(&dword_75B628, 120);
+        sub_227BE0(&dword_75B628, sizeof(dword_75B628));
         sub_227C00();
-        dword_75B62C = 3;
+        dword_75B628.hatches = 3;
         dword_75BC04->unk668 = 0;
         sub_227850(21, 0, 2, 2, 2);
         sub_227850(22, 0, 2, 2, 2);

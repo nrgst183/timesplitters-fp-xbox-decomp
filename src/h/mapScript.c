@@ -3228,7 +3228,7 @@ void sub_33E3B0(PickupSetup *setup, SavedItem *item)
     short section = item->variant;
 
     if (section >= 0) {
-        int taken = (unsigned short)item->unk0A;
+        int taken = item->unk0A;
 
         switch (byte_7DE455) {
         case 3:
@@ -3419,9 +3419,9 @@ int sub_33E8D0(SavedItem *item, int layer, int rot, TileShape *shape)
     int i;
 
     tileShapeCopy(shapes, shape);
-    at.x = (unsigned char)item->x;
-    at.y = (unsigned char)item->y;
-    at.z = (unsigned char)item->z;
+    at.x = item->x;
+    at.y = item->y;
+    at.z = item->z;
     pos.x = at.x;
     pos.y = at.y;
     pos.z = at.z;
@@ -3497,14 +3497,14 @@ int sub_33EAE0(SavedItem *item, SavedTile *tile)
 
     if (type >= 54 && type <= 55) {
         SavedTile *top = tile;
-        int z = (unsigned char)item->drop + tile->z;
+        int z = item->drop + tile->z;
         int mode = byte_7DE455;
         TileShape *shape;
         int last, same;
 
         if ((mode == 10 || mode == 3) && sub_33EA60(item->variant))
             return 1;
-        if ((unsigned char)item->drop > 0)
+        if (item->drop > 0)
             top = sub_32A770(tile, g_mapData, z);
         shape = &dword_529510[top->type];
         last = top->z + shape->height - 1;

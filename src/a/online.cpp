@@ -113,7 +113,7 @@ void sub_2E270(void)
 extern unsigned int dword_4C0458, dword_4C045C;
 int sub_3C400(void) { return dword_4C0458; }
 int sub_3C410(void) { return dword_4C045C; }
-int sub_3C420(void) { return dword_4C045C == 9 && dword_4C0458 == 16; }
+bool sub_3C420(void) { return dword_4C045C == 9 && dword_4C0458 == 16; }
 
 /* command line switches */
 extern int dword_6B7A8C, dword_6B7A94, dword_6B7A98, dword_4C0468, dword_6B7A9C, dword_6B7AA0, dword_6B7AA4, dword_6B7A28[];

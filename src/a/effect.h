@@ -6,5 +6,5 @@ typedef struct Effect {         /* 16 bytes, table at 0x476270; the functions ar
     void (*end)(void);
     int  unk0C;                 /* parts of the last step of the pixel shader that it does for itself: sub_22560 */
 } Effect;
-extern Effect unk_476270[];
+extern const Effect unk_476270[];
 #endif

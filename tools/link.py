@@ -1,9 +1,10 @@
-"""First link: the objects of src/, the generated start values and the libraries of the user's XDK. Local use only: everything goes into build/link (git-ignored).
+"""First link: the objects of src/, the generated start values and the libraries of the user's XDK. Local use only: everything goes into build/link, or another folder inside build/ (git-ignored). Any other place is refused.
 
 usage: python tools/link.py [--out DIR] [--fesl-offline] [--force] [--image]
   --fesl-offline     take standins/fesl for the network library FESL (no source, no library): always "no connection". No reconstruction, compared with nothing, counted nowhere
   --force            link in spite of names without an owner, only to see what the steps behind it say: such a program is not to be run
-  --image            make default.xbe of it with the XDK's imagebld
+  --image            make default.xbe of it with the XDK's imagebld; the keys and marks of the certificate come from the user's own orig/default.xbe, so that profiles and saves of one are read by the other
+  --help             print this and do nothing (an unknown option is refused as well)
 
 One name for two spellings (functions the original's linker folded, library functions under a raw name) is bridged by weak externals in names.obj, by the address in
 config/symbols*. link.csv lists what stops the link, sorted by kind."""
@@ -34,8 +35,19 @@ def like(img, out):
             p = os.path.join(out, name.strip("$") + ".bin"); open(p, "wb").write(img.read(va, size)); f.append({"$$XTINFO": f"/titleinfo:{p}", "$$XTIMAGE": f"/titleimage:{p}", "$$XSIMAGE": f"/defaultsaveimage:{p}"}.get(name, f"/insertfile:{p},{name}"))
     return f
 
+OF_THE_FILE = ((0xB0, 16), (0xC0, 16), (0xD0, 256), (0x1D4, 4), (0x1D8, 4), (0x1DC, 16))   # LAN key, signature key, the other titles' keys, online service, flags, the rest. Time and name stay ours
+def certificate(img, path):
+    """put these places of the certificate of orig/default.xbe into a built image; the values are never printed or written anywhere else"""
+    b = bytearray(open(path, "rb").read()); at = lambda d: struct.unpack_from("<I", d, 0x118)[0] - struct.unpack_from("<I", d, 0x104)[0]; x, y = at(img.d), at(b)
+    if struct.unpack_from("<I", img.d, x)[0] != 0x1EC or struct.unpack_from("<I", b, y)[0] != 0x1EC: sys.exit("INCOMPLETE: a certificate of another size: nothing was taken over")
+    for o, n in OF_THE_FILE: b[y + o:y + o + n] = img.d[x + o:x + o + n]
+    open(path, "wb").write(b)
+
 def main():
-    a = sys.argv; out = os.path.abspath(a[a.index("--out") + 1] if "--out" in a else C.j("build", "link")); os.makedirs(out, exist_ok=True)
+    a = sys.argv; k = a.index("--out") + 1 if "--out" in a else 0; odd = [x for i, x in enumerate(a[1:], 1) if i != k and x not in ("--out", "--fesl-offline", "--force", "--image")]
+    if "--help" in a or "-h" in a: print(__doc__); return 0
+    if odd or k == len(a): print("not known, or without its value:", *odd or ["--out"], "\n" + __doc__); return 2
+    out = G.inside(os.path.abspath(a[a.index("--out") + 1] if "--out" in a else C.j("build", "link"))); os.makedirs(out, exist_ok=True)
     img = G.Image(); g = G.Game(img); d = G.Data(img, g); data = os.path.join(out, "gamedata.obj"); d.write(data)
     if G.verify(data, d) or G.unlinked(d): sys.exit("INCOMPLETE: the generated start values do not equal the original: python tools/gendata.py")
     given = {t[0] for t in g.defs.values() if not t[2]} | set(d.symbols()) | g.libnames
@@ -55,7 +67,7 @@ def main():
     names = os.path.join(out, "names.obj"); obj(names, b"", [(t, 0, 0, 2, None) for t in sorted(set(pair.values()))] + [(n, 0, 0, 105, t) for n, t in sorted(pair.items())]); extra.append(names)
     print(f"bridged by address: {len(pair)}; without an owner: FESL {len([n for n in left if n in fesl])}, others {[n for n in left if n not in fesl]}")
     xdk, env = C.toolchain(); exe = os.path.join(out, "game.exe"); rsp = os.path.join(out, "link.rsp")
-    with open(rsp, "w") as f: f.write("\n".join(["/nologo", "/subsystem:xbox", "/fixed:no", "/incremental:no", "/opt:ref", "/nodefaultlib:libc", "/stack:0x10000", "/heap:0x100000,0x1000", f'/libpath:"{os.path.join(xdk, "lib")}"', f'/out:"{exe}"', f'/map:"{os.path.join(out, "game.map")}"']
+    with open(rsp, "w") as f: f.write("\n".join(["/nologo", "/subsystem:xbox", "/fixed:no", "/incremental:no", "/opt:ref", "/nodefaultlib:libcmt", "/stack:0x10000", "/heap:0x100000,0x1000", f'/libpath:"{os.path.join(xdk, "lib")}"', f'/out:"{exe}"', f'/map:"{os.path.join(out, "game.map")}"']
         + (["/force:unresolved"] if "--force" in a else []) + [f'"{o}"' for o in g.objects + [data] + extra] + [l + ".lib" for l in G.LIBS]))
     C.slots.take("check"); r = subprocess.run([os.path.join(xdk, "bin", "vc71", "Link.Exe"), "@" + rsp], capture_output=True, text=True, errors="replace", env=env, cwd=out); text = r.stdout + r.stderr; open(os.path.join(out, "link.log"), "w").write(text)
     kinds = collections.Counter(re.findall(r"(?:error|warning) (LNK\d+)", text)); print("Link.Exe ended with", r.returncode, dict(kinds)); seen = {}
@@ -63,5 +75,7 @@ def main():
     with open(os.path.join(out, "link.csv"), "w", newline="") as f: w = csv.writer(f); w.writerow(["code", "message", "first seen in"]); w.writerows((*k, v) for k, v in sorted(seen.items()))
     if r.returncode or "--image" not in a: return r.returncode
     r = subprocess.run([os.path.join(xdk, "bin", "imagebld.exe"), "/nologo", f"/in:{exe}", f"/out:{os.path.join(out, 'default.xbe')}", "/nolibwarn", *like(img, out)], capture_output=True, text=True, errors="replace", env=env, cwd=out)
-    print("imagebld ended with", r.returncode, (r.stdout + r.stderr)[-1500:]); return r.returncode
+    print("imagebld ended with", r.returncode, (r.stdout + r.stderr)[-1500:])
+    if not r.returncode: certificate(img, os.path.join(out, "default.xbe"))
+    return r.returncode
 if __name__ == "__main__": sys.exit(main())

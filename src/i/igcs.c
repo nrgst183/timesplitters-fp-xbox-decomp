@@ -53,7 +53,7 @@ void sub_23E930(int igcs)
         S32(&g_players[i], 0x1574) = 1;
         sub_258C90(&g_players[i]);
     }
-    letterboxEnd(0x7FFFFFFF, (unsigned char)sub_3C420());
+    letterboxEnd(0x7FFFFFFF, sub_3C420());
     sub_CB110(g_players);
 }
 

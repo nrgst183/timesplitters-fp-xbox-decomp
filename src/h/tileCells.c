@@ -634,7 +634,7 @@ int sub_332D70(MapTile *tile, MapTile *other, SavedLink *out)
     if (tile && other && (dword_529510[tile->type].flags & 2) && (dword_529510[other->type].flags & 2)) {
         out->unk00 = sub_332490(1004, tile);
         out->unk02 = sub_332490(1001, other);
-        *(int *)&out->unk04 = 0;
+        out->unk04 = 0;
         return 1;
     }
     return 0;
@@ -833,8 +833,8 @@ static void sub_333780(Vec3 *pos, SavedLink *link)
             id = nodeAt(tile, spot[0], spot[1], spot[2], &node);
             link->unk02 = sub_332490(id, tile);
         }
-        if ((unsigned short)link->unk02 >= FIRST_NODE)
-            *(int *)&link->unk04 = 1;
+        if (link->unk02 >= FIRST_NODE)
+            link->unk04 = 1;
     }
 }
 
@@ -977,7 +977,7 @@ int sub_333BA0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
         if (tile->rot)
             sub_332C30(tile, &from, &at);
         link->unk00 = sub_332490(sub_332560(tile->type, from, at.x, at.y, at.z, open, &height), tile);
-        if ((unsigned short)link->unk00 < FIRST_NODE)
+        if (link->unk00 < FIRST_NODE)
             return 0;
     } else {
         Vec3 at;
@@ -1011,7 +1011,7 @@ int sub_333BA0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
     }
     if ((((other & 0x1000) && !(other & 0x40)) || z == there->z) && sub_331920(there->type, OPEN(there))) {
         sub_333780(&next, link);
-        if ((unsigned short)link->unk02 >= FIRST_NODE && !sub_333AF0(&next, height))
+        if (link->unk02 >= FIRST_NODE && !sub_333AF0(&next, height))
             return 0;
     } else if ((other & 0x1000) && !(other & 0x40)) {
         Vec3 at;
@@ -1033,24 +1033,24 @@ int sub_333BA0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
                 if (below->rot)
                     sub_332C30(below, &from, &at);
                 link->unk02 = sub_332490(sub_332560(below->type, from, at.x, at.y, at.z, 0, &height2), below);
-                *(int *)&link->unk04 = 0;
+                link->unk04 = 0;
             }
         }
-        if ((unsigned short)link->unk02 < FIRST_NODE) {
+        if (link->unk02 < FIRST_NODE) {
             at.x = x - below->x;
             at.y = y - below->y;
             at.z = z - below->z - 1.0f;
             if (below->rot)
                 sub_332C30(below, &from, &at);
             link->unk02 = sub_332490(sub_332560(below->type, from, at.x, at.y, at.z, 0, &height2), below);
-            *(int *)&link->unk04 = 1;
+            link->unk04 = 1;
         }
         height2 += below->z * 5.0f;
-        if ((unsigned short)link->unk02 > FIRST_NODE - 1 && (unsigned short)link->unk00 > FIRST_NODE - 1 && absBits(height - height2) > 0.1f) {
+        if (link->unk02 > FIRST_NODE - 1 && link->unk00 > FIRST_NODE - 1 && absBits(height - height2) > 0.1f) {
             next.z += 1.0f;
             if (!sub_333AF0(&next, height))
                 return 0;
-            *(int *)&link->unk04 = 1;
+            link->unk04 = 1;
         }
     } else {
         Vec3 at;
@@ -1073,11 +1073,11 @@ int sub_333BA0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
         if (fall > 0.3f) {
             if (!sub_333AF0(&next, height))
                 return 0;
-            *(int *)&link->unk04 = 1;
+            link->unk04 = 1;
         } else
-            *(int *)&link->unk04 = 0;
+            link->unk04 = 0;
     }
-    return (unsigned short)link->unk02 > FIRST_NODE - 1 && (unsigned short)link->unk00 > FIRST_NODE - 1;
+    return link->unk02 > FIRST_NODE - 1 && link->unk00 > FIRST_NODE - 1;
 }
 
 /* May an entry of the first list stand between a cell and its neighbour, to the left (kind odd) or below */
@@ -1150,7 +1150,7 @@ int sub_3344E0(ItemPos pos, int kind)
 
 int sub_3346E0(SavedLink *link)
 {
-    return (unsigned short)link->unk00 >= FIRST_NODE && (unsigned short)link->unk02 >= FIRST_NODE;
+    return link->unk00 >= FIRST_NODE && link->unk02 >= FIRST_NODE;
 }
 
 void sub_334700(SavedLink *link)
@@ -1293,7 +1293,7 @@ static void sub_334C70(int id, MapTile *tile, int *cell, SavedTile *out)
             sub_333780(&at, link);
         }
         if (sub_3346E0(link)) {
-            *(int *)&link->unk04 = 1;
+            link->unk04 = 1;
             out->numLinks++;
         }
     }

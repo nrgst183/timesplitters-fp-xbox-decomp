@@ -384,7 +384,7 @@ static int sub_347480(PhaseView *view, Phase *phase)
         screen[1] = (int)(dword_4E8CF4 * 0.13f);
         screen[2] = dword_4E8CF0;
         screen[3] = (int)(dword_4E8CF4 * 0.87f);
-        if ((char)sub_3C420()) {
+        if (sub_3C420()) {
             screen[1] = 0;
             screen[3] = dword_4E8CF4;
         }

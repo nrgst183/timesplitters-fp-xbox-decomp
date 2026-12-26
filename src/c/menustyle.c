@@ -3,10 +3,14 @@
 #include "system.h"
 #include "menulook.h"
 
-static BoxStyle   *g_boxStyles, *g_boxStyleLast, *g_editBoxStyle, *g_curBoxStyle;
-static ItemStyle  *g_itemStyles, *g_itemStyleLast, *g_editItemStyle, *g_curItemStyle;
-static FrameStyle *g_frameStyles, *g_frameStyleLast, *g_editFrameStyle, *g_curFrameStyle;
-static MenuStyleSet  *g_menuStyles, *g_menuStyleLast, *g_editMenuStyle, *g_curMenuStyle;
+static BoxStyle   *g_boxStyles, *g_boxStyleLast, *g_editBoxStyle;
+BoxStyle *g_curBoxStyle;
+static ItemStyle  *g_itemStyles, *g_itemStyleLast, *g_editItemStyle;
+ItemStyle *g_curItemStyle;
+static FrameStyle *g_frameStyles, *g_frameStyleLast, *g_editFrameStyle;
+FrameStyle *g_curFrameStyle;
+static MenuStyleSet  *g_menuStyles, *g_menuStyleLast, *g_editMenuStyle;
+MenuStyleSet *g_curMenuStyle;
 extern int         g_curMenuState;
 
 void menuStyleClearEdit(void)

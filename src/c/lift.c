@@ -17,7 +17,7 @@
 /* Lifts: props that move along a line, with path nodes and sometimes another prop. The names are guesses. */
 
 static int   dword_732A00;
-static Lift  g_rec780[10];
+Lift  g_rec780[10];
 
 void sub_2341D0(Action *action);
 void sub_6B5A0(Prop *prop, int, int);

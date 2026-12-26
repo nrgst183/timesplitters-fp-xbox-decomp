@@ -152,7 +152,7 @@ void sub_6F150(void)
             float t = clock->unk08 <= 0.0f ? 0.0f : MIN(clock->unk08 * 2.0f, 1.0f);
             sub_1EFB0(0, 0, dword_4E8CF0, dword_4E8CF4, (int)(127.0f - t * 127.0f) & 0xFF);
         }
-        if (!(char)sub_3C420()) {
+        if (!sub_3C420()) {
             sub_1EFB0(0, 0, dword_4E8CF0, (int)(dword_4E8CF4 * 0.145f), 0x7F);
             sub_1EFB0(0, dword_4E8CF4 - (int)(dword_4E8CF4 * 0.145f), dword_4E8CF0, dword_4E8CF4, 0x7F);
         }

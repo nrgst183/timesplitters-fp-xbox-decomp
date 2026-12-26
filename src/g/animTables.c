@@ -3,7 +3,7 @@
 #include "model.h"
 
 extern int dword_75A02C;
-extern AnimEntry dword_47E758[20], dword_47E938[41], dword_47ED10[4], dword_47ED70[18], dword_47EF20[21], dword_47F118[18],
+extern const AnimEntry dword_47E758[20], dword_47E938[41], dword_47ED10[4], dword_47ED70[18], dword_47EF20[21], dword_47F118[18],
     dword_47F2C8[23], dword_47F4F0[34], dword_47F820[24], dword_47FA60[20], dword_47FC40[18], dword_47FDF0[27],
     dword_480078[2], dword_4800A8[10], dword_480198[15], dword_480300[15], dword_480468[1], dword_480480[10],
     dword_480570[5], dword_4805E8[51], dword_480AB0[18], dword_480C60[73], dword_481338[34], dword_481668[19],

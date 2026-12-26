@@ -43,13 +43,13 @@
 0x3AA5F0 ?sub_3AA5F0@FeslCore@@QAEPAVFeslPages@@XZ
 0x3AAC70 ?sub_3AAC70@FeslCore@@QAEPAVFeslListener@@XZ
 0x3ABB50 ?sub_3ABB50@FeslId@@QAEXXZ
-0x3AE450 ?sub_3AE450@FeslAccounts@@QAEXPAXH@Z
+0x3AE450 ?sub_3AE450@FeslAccounts@@QAEXPAVFeslStateListener@@H@Z
 0x3AA6C0 ?sub_3AA6C0@FeslCore@@QAEPAVFeslStats@@XZ
 0x3AA700 ?sub_3AA700@FeslCore@@QAEPAVFeslClans@@XZ
 0x3AB2B0 ?sub_3AB2B0@FeslCore@@QAEPAVFeslFriends@@XZ
 0x3AB510 ?sub_3AB510@FeslCore@@QAEXXZ
 0x3AC070 ?sub_3AC070@FeslBuffer@@QAEXXZ
-0x3AE450 ?sub_3AE450@FeslFriends@@QAEXPAXH@Z
+0x3AE450 ?sub_3AE450@FeslFriends@@QAEXPAVFeslStateListener@@H@Z
 0x3AA680 ?sub_3AA680@FeslCore@@QAEPAVFeslFeedback@@XZ
 0x3AA740 ?sub_3AA740@FeslCore@@QAEPAVNetEngine@@XZ
 0x3AAC20 ?sub_3AAC20@FeslCore@@QAEXPBD@Z

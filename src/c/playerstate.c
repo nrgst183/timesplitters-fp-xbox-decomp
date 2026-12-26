@@ -1981,7 +1981,7 @@ void sub_D5EB0(void)
         dy = dword_7B0C7C->unk0AC - dword_7B0C7C->unk14C.y;
         dz = dword_7B0C7C->unk0B0 - dword_7B0C7C->unk14C.z;
         dword_7B0C7C->unk16C = ((float)sqrt(dx * dx + dy * dy + dz * dz));
-        dword_7B0C7C->unk170 = (float)sqrt(dx * dx + dz * dz);
+        dword_7B0C7C->movedFlat = (float)sqrt(dx * dx + dz * dz);
         dword_7B0C7C->unk14C.x = dword_7B0C7C->unk0A8;
         dword_7B0C7C->unk14C.y = dword_7B0C7C->unk0AC;
         dword_7B0C7C->unk14C.z = dword_7B0C7C->unk0B0;
@@ -1990,9 +1990,9 @@ void sub_D5EB0(void)
         dword_7B0C7C->unk158.x = dword_7B0C7C->unk0B4.x;
         dword_7B0C7C->unk158.y = dword_7B0C7C->unk0B4.y;
         dword_7B0C7C->unk158.z = dword_7B0C7C->unk0B4.z;
-        if (S32(dword_7B0C7C, 0x10C) > 0)
-            dword_7B0C7C->unk148 = S32(dword_7B0C7C, 0x10C);
-        S32(dword_7B0C7C, 0x10C) = dword_4E7944;
+        if (dword_7B0C7C->ticks > 0)
+            dword_7B0C7C->lastTicks = dword_7B0C7C->ticks;
+        dword_7B0C7C->ticks = dword_4E7944;
         sub_D2330();
         sub_25E650();
         sub_25A080();

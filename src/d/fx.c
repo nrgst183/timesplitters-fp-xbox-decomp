@@ -1688,14 +1688,8 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
 #define HALFWAY(a, b) (((b) - (a)) * 0.5f + (a))
 #define LENGTH_2D(x, y) ((float)sqrt(SQUARE(x) + SQUARE(y)))
 
-/* least to least + 0.05 */
-static __forceinline float randomFrom(float least)
-{
-    float x = sub_153BD0();
-
-    x *= 0.05f;
-    return x + least;
-}
+/* least to least + 0.05. That it was a macro with these brackets is a guess: they decide where the product and the sum of r5 stand (1040D1) */
+#define RANDOM_FROM(least) ((sub_153BD0() * 0.05f) + (least))
 
 /* the direction of (x, y), of length 1 */
 static __forceinline void setDirection(float *out, float x, float y)
@@ -1708,9 +1702,9 @@ static __forceinline void setDirection(float *out, float x, float y)
     out[1] *= 1.0f / length;
 }
 
-/* NONMATCHING: 10 of 867 instructions: the two factors of one product of fx->pos.x exchanged (103B53), and from 1040D1 to 104114 the place of the product and the sum of r5
-   among the loads of x and y; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit, 5% of the code run, no run differs); 100 runs on made-up records, 98% of the code
-   executed: none different */
+/* NONMATCHING: 10 of 867 instructions: the two factors of one product of fx->pos.x exchanged (103B53), and from 1040DB to 104114 the place of two loads, a difference and two stores;
+   400 runs on made-up records, 99% of the code executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit, 5% of the code
+   run, no run differs) */
 /* the pieces of a pane that breaks: five rings of 16 around the hole */
 Fx *sub_103A00(Fx **handle, BrokenPane *b)
 {
@@ -1803,12 +1797,12 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
         float sin0 = turnSin(angle0);
         float cos1 = turnCos(angle1);
         float sin1 = turnSin(angle1);
-        float r0 = randomFrom(0.2f);
-        float r1 = randomFrom(0.3f);
-        float r2 = randomFrom(0.5f);
-        float r3 = randomFrom(r2);
-        float r4 = randomFrom(0.7f);
-        float r5 = randomFrom(0.85f);
+        float r0 = RANDOM_FROM(0.2f);
+        float r1 = RANDOM_FROM(0.3f);
+        float r2 = RANDOM_FROM(0.5f);
+        float r3 = RANDOM_FROM(r2);
+        float r4 = RANDOM_FROM(0.7f);
+        float r5 = RANDOM_FROM(0.85f);
         float x = HALFWAY(from[i][0], from[k][0]);
         float y = HALFWAY(from[i][1], from[k][1]);
         float p0[2], p1[2], p2[2], p3[2];

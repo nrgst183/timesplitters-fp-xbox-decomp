@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-227 functions have source that does not compile to the original's bytes, and 1 have no source yet. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+225 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -16,13 +16,13 @@ Before you start on one, look for an open issue or pull request that names its a
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x3d18c8 | `ehhandler$?sub_313D0@NetSocket@@QAEHXZ` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d18e8 | `ehhandler$?sub_31560@@YGXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d1908 | `ehhandler$?sub_36010@@YGXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
+| 0x3d18e8 | `ehhandler$?v2C@LanListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
+| 0x3d1908 | `ehhandler$?v2C@OnlineListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
 | 0x3d192b | `ehhandler$?sub_39760@@YAXPAVOnlineResult@@H@Z` | [src/a/friendlist.cpp](../src/a/friendlist.cpp) | 10 | written (end uncertain) |
 | 0x02fde0 | `sub_2FDE0` | [src/a/voice.cpp](../src/a/voice.cpp) | 165 | written |
 | 0x022040 | `sub_22040` | [src/a/state.c](../src/a/state.c) | 205 | written |
 | 0x022560 | `sub_22560` | [src/a/flush.c](../src/a/flush.c) | 379 | written |
-| 0x036010 | `?sub_36010@@YGXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 558 | written |
+| 0x036010 | `?v2C@OnlineListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 558 | written |
 | 0x028d50 | `fileRead` | [src/a/file.c](../src/a/file.c) | 727 | written |
 | 0x03f050 | `sub_3F050` | [src/a/block.c](../src/a/block.c) | 750 | written |
 | 0x03acb0 | `sub_3ACB0` | [src/a/friendlist.cpp](../src/a/friendlist.cpp) | 763 | written |
@@ -132,7 +132,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x13ab60 | `sub_13AB60` | [src/d/hud.c](../src/d/hud.c) | 4,769 | written |
 | 0x0edd40 | `sub_EDD40` | [src/d/explosion.c](../src/d/explosion.c) | 7,637 | written |
 
-### `src/e`: 16
+### `src/e`: 15
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -143,7 +143,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x15e120 | `sub_15E120` | [src/e/chrstate.c](../src/e/chrstate.c) | 807 | written |
 | 0x150960 | `sub_150960` | [src/e/quat.c](../src/e/quat.c) | 861 | tested |
 | 0x157600 | `sub_157600` | [src/e/misc15.c](../src/e/misc15.c) | 872 | written |
-| 0x145890 | `sub_145890` | [src/e/lockView.c](../src/e/lockView.c) | 1,092 | written |
 | 0x16da90 | `sub_16DA90` | [src/e/physbody.cpp](../src/e/physbody.cpp) | 1,227 | written |
 | 0x17e010 | `sub_17E010` | [src/e/vehicle.c](../src/e/vehicle.c) | 1,395 | written |
 | 0x174120 | `sub_174120` | [src/e/vehicle.c](../src/e/vehicle.c) | 1,702 | written |
@@ -237,14 +236,13 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x217050 | `sub_217050` | [src/i/props21.c](../src/i/props21.c) | 5,599 | written |
 | 0x21e6d0 | `sub_21E6D0` | [src/i/props21.c](../src/i/props21.c) | 7,198 | written |
 
-### `src/j`: 15
+### `src/j`: 14
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x2743a0 | `sub_2743A0` | [src/j/players2.c](../src/j/players2.c) | 33 | tested |
 | 0x23fb90 | `sub_23FB90` | [src/j/mapSetup.c](../src/j/mapSetup.c) | 382 | written |
 | 0x24cf60 | `sub_24CF60` | [src/j/boss.c](../src/j/boss.c) | 549 | tested |
-| 0x244b20 | `sub_244B20` | [src/j/kind1b2.c](../src/j/kind1b2.c) | 865 | written |
 | 0x251450 | `sub_251450` | [src/j/boss.c](../src/j/boss.c) | 931 | written |
 | 0x242780 | `sub_242780` | [src/j/kind1b2.c](../src/j/kind1b2.c) | 1,049 | written |
 | 0x27ea10 | `sub_27EA10` | [src/j/chrupdate.c](../src/j/chrupdate.c) | 1,115 | written |
@@ -302,11 +300,3 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x308730 | `tileShapeRotate` | [src/m/tileShapes.c](../src/m/tileShapes.c) | 644 | written |
 | 0x30aea0 | `sub_30AEA0` | [src/m/mapDraw.c](../src/m/mapDraw.c) | 664 | written |
 | 0x32eb00 | `sub_32EB00` | [src/m/preview.c](../src/m/preview.c) | 667 | tested |
-
-## No source yet
-
-| Address | Size |
-|---|---:|
-| 0x032830 | 48 |
-
-`0x032830` is nothing anybody has to write: it is the loop over constructors that the compiler makes by itself (`??_H`). It comes out of `src/a/servermaps.cpp` and `src/n/globals.cpp` with the original's 48 bytes, but the list of matches does not count it yet.

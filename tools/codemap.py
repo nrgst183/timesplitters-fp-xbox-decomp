@@ -120,7 +120,8 @@ def lite(md, code, va, *more):
 
 def jumped_into(md, code, va, off):
     """a place inside the code that the operand at off names, worked out into a register and jumped to at once: `add r, label; jmp r`, as hand-written copies do (0x245C0). Nothing else: the same register, no instruction between"""
-    i = next(md.disasm_lite(bytes(code[off - 2:off + 4]), va + off - 2, 1), None) if off >= 2 else None; j = next(md.disasm_lite(bytes(code[off + 4:off + 6]), va + off + 4, 1), None)
+    if off < 2 or code[off - 2] != 0x81 or not 0xC0 <= code[off - 1] <= 0xC7: return False      # only `add r, imm32`: `add r, [label]` reads a table, `add [r], label` works out no place in r
+    i = next(md.disasm_lite(bytes(code[off - 2:off + 4]), va + off - 2, 1), None); j = next(md.disasm_lite(bytes(code[off + 4:off + 6]), va + off + 4, 1), None)
     return bool(i and j and i[1] == 6 and i[2] == "add" and j[2] == "jmp" and i[3].split(",")[0] == j[3])
 
 def proof(code, rels, sec, start, va=0x1000000):
@@ -132,7 +133,7 @@ def proof(code, rels, sec, start, va=0x1000000):
     m = split(b, va); starts = {i[0] for x, y in m.parts() for i in MD.disasm_lite(bytes(b[x:y]), va + x)}; inside = {o for a, e, k in m.spans if k == WORDS for o in range(a, e, 4)}; named = {to for off, to in own.items() if m.kind(off) != WORDS and to}; bad = list(m.problems)
     truth = {off for off in own if off not in inside and m.kind(off) != CODE}                         # a marked word that the map does not take for an entry of a table
     bad += [f"+{o:#x} is an entry of a table, the map says {m.kind(o)}" for o in sorted(truth)[:3]] + [f"+{o:#x} is taken for an entry, the compiler has no label there" for o in sorted(inside - set(own))[:3]]
-    bad += [f"+{t:#x} is named by an instruction, the map says {m.kind(t)}" for t in sorted(named) if m.kind(t) not in TABLES and not (m.kind(t) == CODE and va + t in starts and all(jumped_into(MD, b, va, off) for off, to in own.items() if to == t and m.kind(off) != WORDS))][:3]
+    bad += [f"+{t:#x} is named by an instruction, the map says {m.kind(t)}" for t in sorted(named) if m.kind(t) not in TABLES and not (m.kind(t) == CODE and va + t in starts and all(va + off - 2 in starts and jumped_into(MD, b, va, off) for off, to in own.items() if to == t and m.kind(off) != WORDS))][:3]
     return len(m.tables()), len(inside), bad
 
 def main(a):

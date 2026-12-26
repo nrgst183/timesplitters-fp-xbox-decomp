@@ -61,6 +61,7 @@ These were counted on matching functions, or on small test functions compiled wi
 | A sum of products of locals, such as `dx * dx + dy * dy`: products of the locals that are set last come first | 33 of 35 sums where each local is set once |
 | The order inside a block of whole-number code: of the instructions that could come next, those that read memory go first, then the one with the longest chain of others waiting for it. In blocks with SSE code this formula fails more often than it holds | 14,314 of 16,023 blocks |
 | A constant that is kept in a register over a call and also stored as a byte is kept in `ebx` | 34 of 34 |
+| Instructions are ordered in pieces of at most 81 steps, counted from the last label or jump. Calls do not start a new piece. Some steps leave no instruction behind, so the visible place can be lower. This can tell you why an order changes in the middle of a long stretch, not which source is right | the sign of a new piece at place 81 in 39 of 208 long stretches, counted from a call in 0 of 76 |
 | `0` and `0.0f` are two different constants: `0.0f` is made anew with `xorps` | 15 test functions |
 | `if (0 < n)` in front of a counting loop often adds no instruction but can change registers, `n > 0` usually adds one | 12 and 9 of 12 functions |
 

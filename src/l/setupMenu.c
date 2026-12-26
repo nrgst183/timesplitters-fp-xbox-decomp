@@ -2347,7 +2347,7 @@ static void sub_2C4420(Menu *menu, Rect *rect)
     rect->y0 = menu->unk64 * dword_7BA188;
     rect->x1 = (dword_7BA038 * menu->unk60 + dword_7BA180) + menu->unkB0;
     rect->y1 = menu->unk64 * dword_7BA188 + menu->unkB4;
-    if ((char)sub_3C420()) {
+    if (sub_3C420()) {
         if (dword_5236C4 == 1) {
             rect->x0 = 0.0f;
             rect->x1 = (float)dword_4E8CF0;
@@ -4866,7 +4866,7 @@ void sub_2D3BF0(Menu *menu)
     if (sub_70D90()) {
         sub_46260(0.02f);
         if (frontVars.kind == 1) {
-            if ((char)sub_3C420())
+            if (sub_3C420())
                 sub_30210(40, (int)((1.0f - 1.3333334f / ((float)dword_4C0458 / (float)dword_4C045C)) * (dword_4E8CF0 >> 1) - 15.0f), 0);
             else
                 sub_30210(40, -1, 1);

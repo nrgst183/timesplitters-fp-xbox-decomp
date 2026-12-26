@@ -66,15 +66,17 @@ python tools/check.py --all                  compile everything
 python tools/libcheck.py                     find the SDK functions in the executable
 python tools/gendata.py                      make the initial data and compare it with the original
 python tools/link.py --fesl-offline --image  link it, and make an executable
+python tools/linkaudit.py build/link         compare the result with the retail executable
 ```
 
-`gendata.py` should report that nothing differs and no word is undecided. `link.py` should report `Link.Exe ended with 0 {}` and `imagebld ended with 0`. `python tools/test_gendata.py` checks that the comparison notices planted errors.
+`gendata.py` should report that nothing differs and no word is undecided. `link.py` should report `Link.Exe ended with 0 {}` and `imagebld ended with 0`. `linkaudit.py` takes about two minutes and should end with `FAULTS: 0`. It also lists differences that are no faults, see [Auditing the linked program](VERIFICATION.md#auditing-the-linked-program). `python tools/test_gendata.py` and `python tools/test_linkaudit.py` check that the two comparisons notice planted errors.
 
 - `check.py --all` ends with exit code 1 because of the functions that do not match. That is normal here.
-- The data, the title information and a few small sections come from your own `default.xbe`. Everything is written to `build/link`, which Git ignores. **The result contains data of the game: do not publish it or pass it on.**
+- The data, the title information, the keys of the certificate and a few small sections come from your own `default.xbe`. Everything is written to `build/link`, which Git ignores. The tools refuse to write outside `build/`. **The result contains data of the game: do not publish it or pass it on.**
 - `--fesl-offline` uses `standins/fesl` instead of EA's network library, for which nobody here has source or a library file. Without it the link fails.
-- The link still uses another C runtime than the retail executable, a known fault.
-- Whether the program runs has not been verified for this state. [Build readiness](BUILD_READINESS.md) says what is known.
+- The result is `build/link/default.xbe`. It takes the place of the original executable beside the game's own files, which you have to supply. It has been run in xemu only, not on a console. This project gives no help with emulators, BIOS files or disc images.
+- Use a copy of your saves. Exchanging them with the retail game worked in the tests, but the program is not finished.
+- [Build readiness](BUILD_READINESS.md) says what has been tested and what has not.
 
 ## When something fails
 

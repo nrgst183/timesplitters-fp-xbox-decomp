@@ -2,6 +2,10 @@
 
 A matching decompilation of the original Xbox version of *TimeSplitters: Future Perfect* (2005): C and C++ source that compiles, with the original compiler, to the same machine code as the retail executable.
 
+**It now builds and runs.** Together with your own copy of the game, the source links into a program that starts in the xemu emulator. Its menus, arcade matches, map maker and story levels load and can be played offline. It is a playable offline reconstruction undergoing compatibility testing, not a finished release: see [what has been shown](#does-it-run).
+
+New to decompilation? The game was shipped as machine code only. This project writes source code again that produces the same machine code, function by function, so that the game can be read, studied and preserved.
+
 This repository contains source code, tools and documentation. It contains no game executable, no assets and no Microsoft development files. You need your own copy of the game to check anything against it. Please read the [legal notes](docs/LEGAL.md).
 
 ## Progress
@@ -11,15 +15,15 @@ Accepted state of 2026-12-25. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 97.8% | 10,200 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 88.5% | 3,073,045 of 3,471,996 |
+| Game functions | `█████████████████████████████░` | 97.8% | 10,203 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 88.6% | 3,075,050 of 3,471,996 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,200 | 97.8% | 3,073,045 | 88.5% |
+| **Matching**: identical bytes, every address verified | 10,203 | 97.8% | 3,075,050 | 88.6% |
 | **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 210 | 2.0% | 384,018 | 11.1% |
-| **Not written** | 1 | <0.1% | 48 | <0.1% |
+| **Written, not verified**: source exists, behaviour not established | 208 | 2.0% | 382,061 | 11.0% |
+| **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,471,996 | 100% |
 
 | FESL network library, counted separately | Functions | Share | Code bytes | Share |
@@ -33,11 +37,25 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,169 identified functions of the Xbox SDK and C runtime (219,663 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has been written.** The one that the table still shows as not written, `0x32830`, is a loop that the compiler produces by itself; it appears when our source is compiled, but is not on the list of matches yet. Written does not mean finished: 227 functions do not match, and for 210 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 225 functions do not match, and for 208 of them it is not established that they behave like the original.
 
-The total was 10,488 functions up to the previous state. A review found that 62 entries were not functions of the game, and that two functions were missing. That raised the percentages a little without any new match; [the changelog](CHANGELOG.md) separates the two effects.
+The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
-**It links, but this is not a playable release.** Since this state all source files link into one program, together with data that a tool reads from your own executable and with stand-ins for the FESL library. This repository makes no claim that the program runs: that has not been verified for this state. [Build readiness](docs/BUILD_READINESS.md) says what has been shown and what has not.
+## Does it run?
+
+Yes, in an emulator and offline. This is a separate question from the matching figures above. [Build readiness](docs/BUILD_READINESS.md) has every test with its limits.
+
+| Shown so far | Not shown |
+|---|---|
+| all 15 arcade levels and all 13 modes played briefly | a story level from beginning to end, or the campaign |
+| a full 10-minute match with two players on one screen and six bots, with results | bosses, vehicles, all films |
+| all 13 story levels loaded and played briefly, 11 of them continued from a checkpoint | sound compared with the original by ear |
+| profiles and custom maps exchanged with the retail game, both ways | real Xbox hardware |
+| the map maker | System Link and online play, which need the FESL library |
+
+Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. The last build has the same code and data as this repository produces.
+
+Tests like these find faults. They do not prove that the program behaves like the original everywhere, and a few differences [are known](docs/KNOWN_DEVIATIONS.md).
 
 ## What "matching" means
 
@@ -57,7 +75,7 @@ Other regions and versions have not been examined.
 
 ## How this was made
 
-Most of this work was done by AI agents, directed by the maintainer. They wrote the reconstructed source, including its names and comments, as well as the tools and the documentation. The review that each accepted state goes through was also done by an AI agent, separate from the ones that wrote the code. It was not a line-by-line review by a person.
+Most of this work was done by AI agents, directed by the maintainer. They wrote the reconstructed source, including its names and comments, as well as the tools and the documentation. The review that each accepted state goes through was also done by an AI agent, separate from the ones that wrote the code. It was not a line-by-line review by a person. The tests of the running game were mostly automated as well.
 
 The matches do not depend on trusting any of that: they are byte comparisons with the original executable, and anyone with the game and the compiler can repeat them. Names, comments and functions that do not match have no such proof, so read them critically and [report mistakes](CONTRIBUTING.md#reporting-a-mistake). Contributors are free to work with or without AI tools.
 
@@ -66,7 +84,7 @@ The matches do not depend on trusting any of that: they are byte comparisons wit
 1. Source for every function of the game, and of the FESL library in it, that compiles to the original's bytes.
 2. Source that people can read and maintain. A match does not justify code that nobody would write.
 3. An honest record of what is proven, what is tested and what is only believed.
-4. In the long run, a complete program that can be run and studied.
+4. A complete program that can be run and studied, and that behaves like the original.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -77,11 +95,12 @@ See the [roadmap](docs/ROADMAP.md).
 - `tools/difftest.py` runs our version and the original's side by side in a CPU emulator, for functions that do not match.
 - `tools/verify.py` checks that no accepted match has been lost.
 - `tools/link.py` links everything into one program, for local use. [How to build it](docs/SETUP.md#building-a-program).
+- `tools/linkaudit.py` compares the linked program with the retail executable and finds faults that a comparison of single functions cannot see. [What it checks](docs/VERIFICATION.md#auditing-the-linked-program).
 
 ## What does not
 
 - The unfinished functions are mostly the larger ones, which is why the share of bytes is lower than the share of functions. [docs/UNFINISHED.md](docs/UNFINISHED.md) lists every one.
-- The linked program uses another C runtime than the original, a [known fault](docs/BUILD_READINESS.md#what-has-been-shown). Whether it runs like the original has not been verified. It has no online services.
+- There is no online play and no System Link. A small stand-in that always answers "offline" takes the place of the FESL library. It is not a reconstruction and is not part of any figure.
 - Most of the game's global data is declared but not defined in the source. The build takes it from your own executable.
 - Many structure fields are unknown and are named after their offset (`unk4C`). Many functions are still called `sub_` and their address.
 - A few functions are [known to behave slightly differently](docs/KNOWN_DEVIATIONS.md) from the original.
@@ -111,7 +130,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 | [docs/STANDARDS.md](docs/STANDARDS.md) | which source is accepted, and which is not even if it matches |
 | [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md) | how to get a match: a method and known compiler patterns |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | the tools, what they prove, how progress is counted |
-| [docs/BUILD_READINESS.md](docs/BUILD_READINESS.md) | what the linked program is, and what is still missing |
+| [docs/BUILD_READINESS.md](docs/BUILD_READINESS.md) | how the program was run and tested, and what is still open |
 | [docs/SYSTEMS.md](docs/SYSTEMS.md) | what is known about the game's main objects |
 | [docs/QUIRKS.md](docs/QUIRKS.md) | oddities of the original that are kept on purpose |
 | [docs/KNOWN_DEVIATIONS.md](docs/KNOWN_DEVIATIONS.md) | where our source is known to differ in behaviour |

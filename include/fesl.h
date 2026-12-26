@@ -30,6 +30,18 @@ public:
     virtual void listen(const char *tag, OnlineCallback callback, int arg);     /* 0x10 */
 };
 
+/* who is told when the state of a connection changes. The library calls the first place of the table with the object in ecx, for each of up to eight listeners (0x3C1150).
+   That the game has a class for each is also said by names of the PS2 version (docs/REFERENCES.md, a hint only); the names here are ours. */
+class FeslStateListener {
+public:
+    virtual void v00(int state, int arg, int *status) = 0;      /* arg: what was given with the listener; status: the error, 0 = none */
+};
+
+class AccountListener : public FeslStateListener {      /* 0x4C02CC, table 0x477664 */
+public:
+    virtual void v00(int state, int, int *status);              /* 0x37600 */
+};
+
 /* the services of the server; each writes a question into a buffer. The names are guesses. */
 class FeslAccounts {
 public:
@@ -40,7 +52,7 @@ public:
     virtual void terms(FeslBuffer *question);                   /* 0x28 the text of the terms of use */
     virtual void v2C(); virtual void v30(); virtual void v34();
     virtual void v38(); virtual void v3C(); virtual void v40(); virtual void v44(); virtual void v48(); virtual void v4C();
-    void sub_3AE450(void *, int);
+    void sub_3AE450(FeslStateListener *who, int arg);
     virtual void login(FeslBuffer *question);                   /* 0x50 */
     virtual void add(FeslBuffer *question, bool, bool);         /* 0x54 */
 };
@@ -83,7 +95,7 @@ public:
     virtual void v08(); virtual void v0C();
     virtual void login(FeslBuffer *question, const char *session, const char *product, const char *version, const char *game, const char *resource);    /* 0x10 */
     virtual void leave(FeslBuffer *question);                   /* 0x14 */
-    void sub_3AE450(void *, int);
+    void sub_3AE450(FeslStateListener *who, int arg);
     virtual void v18(FeslBuffer *question, const char *name, int, int, int, int);
     virtual void v1C(); virtual void v20();
     virtual void show(FeslBuffer *question, int, int state, const char *text, const char *address, int flags, int, const char *game, int, const char *);    /* 0x24 */

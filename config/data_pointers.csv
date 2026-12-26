@@ -71,3 +71,4 @@ unk_4BED78,0x0,4,73,,number,a word of a shader program: src/a/effects.c
 unk_4BEEA0,0x0,4,157,,number,a word of a shader program: src/a/effects.c
 unk_4BF118,0x0,4,181,,number,a word of a shader program: src/a/effects.c
 CsPak,0xc,24,0,,number,"CsPak.triggers, one bit for each place: include/loadList.h"
+data_477664,0x0,4,1,,pointer,"the table of functions of AccountListener (dword_4C02CC): its only place is the method 0x37600, include/fesl.h; an empty text by its first byte, but a text is not led to from the first word of an object"

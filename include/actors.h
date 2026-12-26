@@ -1113,7 +1113,7 @@ typedef struct Player {
     float yaw;                  /* 0x100 degrees, 0 to 360: sub_25D520 */
     float pitch;                /* 0x104 degrees, within dword_7B0C80 */
     int   pitchReturn;          /* 0x108 0 to 2: how the pitch goes back to the middle, sub_25D520 */
-    char  pad10C[4];
+    int   ticks;                /* 0x10C ticks (dword_4E7944) of the present step: sub_D5EB0 */
     int   prevState;            /* 0x110 */
     unsigned int state;         /* 0x114 (unsigned: switch in sub_25B350) bit value; 0x10 and 0x40000 are treated alike */
     int   stateTime;            /* 0x118 */
@@ -1123,12 +1123,13 @@ typedef struct Player {
     float unk134;               /* 0x134 size of the sway while flag 0x80 is set, sub_259E50 */
     float unk138, unk13C;       /* 0x138 its two angles, degrees */
     float unk140, unk144;       /* 0x140 angles, sub_CCAB0 */
-    int   unk148;               /* 0x148 */
+    int   lastTicks;            /* 0x148 those of the step before, in which the way at 0x16C was gone */
     Vec3  unk14C;               /* 0x14C place at the last tick, sub_C0540 */
-    Vec3  unk158;               /* 0x158 */
+    Vec3  unk158;               /* 0x158 0x0B4 at the last tick */
     float unk164, unk168;       /* 0x164 yaw and pitch at the last tick */
     float unk16C;               /* 0x16C how far he moved in this tick */
-    float unk170, unk174;       /* 0x170 how much the gun sways, and the phase */
+    float movedFlat;            /* 0x170 the same without the height; the gun sways by it, sub_1C4400 */
+    float unk174;               /* 0x174 how far the gun is in its sway */
     Vec3  unk178;               /* 0x178 the gun moved by it */
     Gun   gun[3];               /* 0x184, 0x55C, 0x934 */
     HeldGun unkD0C;             /* 0xD0C */

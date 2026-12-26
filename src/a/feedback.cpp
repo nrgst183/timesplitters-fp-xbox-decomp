@@ -124,7 +124,7 @@ int sub_375D0(int *failed)
 }
 
 /* what became of signing in(?); status: the error of the library, 0 = none */
-void __stdcall sub_37600(int event, int, int *status)
+void AccountListener::v00(int event, int, int *status)      /* 0x037600 */
 {
     if (event == 0) {
         dword_68C534 = 1;

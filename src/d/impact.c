@@ -28,7 +28,7 @@ typedef struct {            /* 0x3A0 bytes */
 ASSERT_SIZE(SlotList, 0x3A0);
 
 extern SlotList g_slots[2];
-extern int  g_slotModels[4];
+extern const int g_slotModels[4];
 
 
 void slotsLoadModels(void)

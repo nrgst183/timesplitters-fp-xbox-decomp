@@ -28,8 +28,8 @@ extern PowerLink dword_548F58[3];
 extern WidgetClass off_548F70;
 extern TextLog unk_548F90;
 extern ScreenItem unk_548FE8, unk_549038, unk_549088, unk_5490D8;
-extern int   unk_4A1394[12];        /* a wave */
-extern float dword_4A1384[4];       /* how much of a state passes in a tick */
+extern const int unk_4A1394[12];        /* a wave */
+extern const float dword_4A1384[4];       /* how much of a state passes in a tick */
 extern int   dword_548EA8;          /* slider that is held, -1 = none */
 static unsigned char byte_76D5CC;
 static int   dword_76D5C8;          /* one bit for each line that was used */

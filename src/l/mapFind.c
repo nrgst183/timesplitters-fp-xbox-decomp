@@ -81,7 +81,7 @@ extern SavedExtra dword_762C20;
 
 void sub_71590(Rect *rect), sub_77720(void);
 void sub_74BF0(int *list, int kind, int *values, int count);
-int   sub_81470(), sub_86130(), sub_8E800();
+int   sub_81470(), sub_86130();
 int   sub_2FC030(Menu *a);
 void  sub_30B480(Menu *menu);
 void  sub_31DF30(Menu *item);
@@ -2173,10 +2173,10 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
     ItemDef *def;
 
     item.type = si->type;
-    item.unk08 = (unsigned short)si->unk10;
-    pos.x = (unsigned char)si->x;
-    pos.y = (unsigned char)si->y;
-    pos.z = (unsigned char)si->z;
+    item.unk08 = si->unk10;
+    pos.x = si->x;
+    pos.y = si->y;
+    pos.z = si->z;
     item.variant = si->variant;
     def = &word_524F58[item.type];
     if (item.type == 53 || item.type == 54 || item.type == 55) {
@@ -2185,7 +2185,7 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
         item.setting[0] = si->unk00;
         item.setting[1] = si->unk04;
         item.setting[2] = si->unk08;
-        item.setting[5] = (unsigned short)si->unk0A;
+        item.setting[5] = si->unk0A;
         item.drop = si->drop;
         bits = si->unk0C;
         item.setting[3] = bits >> 4;
@@ -2211,7 +2211,7 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
 
         item.setting[2] = (bits >> 4) & 0xF;
         item.setting[3] = bits & 0xF;
-        bits = (unsigned short)si->unk0A;
+        bits = si->unk0A;
         item.setting[0] = bits & 0xF;
         item.setting[1] = (bits >> 4) & 0xF;
         item.setting[4] = si->unk04;
@@ -2356,7 +2356,7 @@ int sub_301A90(void *map, int flags)
                 tile->light.unk0C = in->unk18;
                 tile->light.unk10 = in->unk14;
                 tile->light.flags = lightColourFind((((unsigned int)in->colour[1] >> 1) & 0x7F7F7F00) + 0x80);
-                tile->unk44 = (unsigned short)in->unk1C;
+                tile->unk44 = in->unk1C;
                 mapAddTiles(tile, 0);
                 tiles[i] = tile;
                 at += (sub_333700(in->type) + sub_2FDF50(in->type)) * 8 + 40;
@@ -2374,28 +2374,28 @@ int sub_301A90(void *map, int flags)
             ObjectTarget *target = NEW_OBJECT.target;
             int i;
 
-            for (i = 0; i < (unsigned short)in->numTargets; i++, target++) {
+            for (i = 0; i < in->numTargets; i++, target++) {
                 target->tile = tiles[in->target[i].tile];
-                sub_332330(target->tile, &target->pos, (unsigned short)in->target[i].node);
+                sub_332330(target->tile, &target->pos, in->target[i].node);
                 target->unk0C = in->target[i].unk03;
             }
-            NEW_OBJECT.numTargets = (unsigned short)in->numTargets;
-            NEW_OBJECT.unk5C = (unsigned short)in->unk2E;
+            NEW_OBJECT.numTargets = in->numTargets;
+            NEW_OBJECT.unk5C = in->unk2E;
             strcpy(NEW_OBJECT.name, in->name);
             NEW_OBJECT.unk24 = in->index;
             NEW_OBJECT.unk38 = in->unk38;
             NEW_OBJECT.unk3C = in->unk3C;
-            NEW_OBJECT.unk40 = (unsigned short)in->unk40;
-            NEW_OBJECT.unk28 = (unsigned short)in->unk24;
+            NEW_OBJECT.unk40 = in->unk40;
+            NEW_OBJECT.unk28 = in->unk24;
             NEW_OBJECT.unk2C = in->unk26;
-            NEW_OBJECT.unk30 = (unsigned char)in->unk28;
+            NEW_OBJECT.unk30 = in->unk28;
             NEW_OBJECT.kind = in->kind;
             NEW_OBJECT.unk48 = in->unk2A + 1;
             NEW_OBJECT.direction = in->direction;
-            NEW_OBJECT.unk4C = (unsigned char)in->unk30;
-            NEW_OBJECT.unk44 = (unsigned char)in->unk31;
-            NEW_OBJECT.unk40 = (unsigned short)in->unk40;
-            NEW_OBJECT.type = (unsigned short)in->type;
+            NEW_OBJECT.unk4C = in->unk30;
+            NEW_OBJECT.unk44 = in->unk31;
+            NEW_OBJECT.unk40 = in->unk40;
+            NEW_OBJECT.type = in->type;
             EDITOR->numObjects++;
             break;
         }
@@ -2503,7 +2503,7 @@ void sub_302A60(void)
     dword_7844A8->soundOn = 1;
     sub_2FE2B0();
     sub_3381A0();
-    blockInitPool(1, 6, (int)sub_8E800);
+    blockInitPool(1, 6, 570 * 1024);                 /* 0x8E800; as 570 * 1024 a guess */
     dword_783B90 = memAlloc(656, 1);
     memset(dword_783B90, 0, 652);
     sub_86130();

@@ -70,6 +70,9 @@ extern int dword_4D2CF0[8][3];
 
 #define SECONDS() ((1.0f / dword_4E8CEC) * dword_4E794C)
 #define DEGREES(x) ((x) * 57.295776f)
+#define TO_FLOAT(x) ((float)(x))
+#define SUM_SQ(x, y) ((x) * (x) + (y) * (y))
+#define LENGTH(x, y) TO_FLOAT(sqrt(SUM_SQ(x, y)))
 #define RADIANS(x) ((x) * 0.017453292f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define FX_FLAGS() (sub_1CDAE0() != 1 ? 0x80000 : 0)
@@ -117,7 +120,7 @@ static __forceinline float absf(float x)
 
 static __forceinline float wrapDegrees(float x)
 {
-    return x - (float)floor((x - -180.0f) * (1.0f / 360.0f)) * 360.0f;
+    return (x - (TO_FLOAT(floor((x - -180.0f) * (1.0f / 360.0f))) * 360.0f));
 }
 
 void sub_242680(void)
@@ -893,8 +896,10 @@ void sub_244720(Prop *p, UnitSetup *setup)
 }
 
 /* does the unit see the target: distance, angles and, when look is set, a free line; flags are added for sub_88C60.
-   NONMATCHING: the constant 360 is loaded one instruction earlier, all else is the same. difftest INCOMPLETE (seeds 1, 77, 5303; 86-98% of
-   the code, 553 runs the same, none different) */
+   Guesses, all of them brackets that leave no instruction: TO_FLOAT at floor and at both atan2, the length by SUM_SQ and LENGTH as in ladder.c, and in
+   wrapDegrees the pairs round the product and round the returned value (the last as in walker53.c). The original shows only HOW MANY such steps stand in
+   front of 0x244D6C, where the 360 of the loops is loaded, not where they stand: with a plain sum of squares under TO_FLOAT(sqrt()) that load comes one
+   instruction too late, with the two squares in brackets add esp comes too early; ROOT with the squares in brackets gives the same bytes as this */
 int sub_244B20(Prop *p, Prop *target, int look, int flags)
 {
     Unit *u = p->unit;
@@ -926,8 +931,8 @@ int sub_244B20(Prop *p, Prop *target, int look, int flags)
     if ((u->reach == 0.0f || u->reach * u->reach >= dist) && dist >= u->nearest * u->nearest) {
         pitch = wrapDegrees(p->unk0C0 + u->unk1C);
         yaw = wrapDegrees(p->heading + u->unk24);
-        toPitch = wrapDegrees(-DEGREES((float)atan2(way.y, (float)sqrt(way.x * way.x + way.z * way.z))));
-        toYaw = wrapDegrees(DEGREES((float)atan2(way.x, way.z)));
+        toPitch = wrapDegrees(-DEGREES(TO_FLOAT(atan2(way.y, LENGTH(way.x, way.z)))));
+        toYaw = wrapDegrees(DEGREES(TO_FLOAT(atan2(way.x, way.z))));
         a = yaw - toYaw;
         while (a <= -180.0f)
             a += 360.0f;
@@ -1430,8 +1435,8 @@ static void sub_246000(Prop *p)
                     vecSetLength(&way, 1.0f);
                     sub_153440(m, 0.0f - RADIANS(p->heading));
                     matRotateVec(m, &way);
-                    pitch = mathWrap(-DEGREES((float)atan2(way.y, (float)sqrt(way.x * way.x + way.z * way.z))), -180.0f, 180.0f);
-                    yaw = DEGREES((float)atan2(way.x, way.z));
+                    pitch = mathWrap(-DEGREES(TO_FLOAT(atan2(way.y, LENGTH(way.x, way.z)))), -180.0f, 180.0f);
+                    yaw = DEGREES(TO_FLOAT(atan2(way.x, way.z)));
                     seen = 1 - (limitAngle(&pitch, u->unk34, u->unk38) || limitAngle(&yaw, u->unk3C, u->unk40));
                     if (absf(mathAngleDiffDeg(yaw, u->unk24)) < 4.0f)
                         {

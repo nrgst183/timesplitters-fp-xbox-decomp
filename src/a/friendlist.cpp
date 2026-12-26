@@ -41,7 +41,11 @@ char *sub_3D7B0(int text);
 
 /* asking the server; sub_39760 gets the answers and knows them by the numbers in 0x4C02D0 */
 extern struct { const char *tag; int kind; } dword_4C02D0[23];
-extern int dword_4C0448[];
+class FriendListener : public FeslStateListener {       /* table 0x47788C */
+public:
+    virtual void v00(int state, int, int *status);
+};
+extern FriendListener dword_4C0448;
 extern FeslFriends *dword_68DDF0;
 extern FeslCore *dword_68C530;
 extern FeslId data_68C5D8;
@@ -946,7 +950,7 @@ int sub_396B0(int player, int fresh)
 
 void sub_39720(int i) { g_friends[i].flags |= 4; }
 
-void __stdcall sub_39740(int state, int, int)
+void FriendListener::v00(int state, int, int *)        /* 0x039740 */
 {
     if (state == 3)
         dword_68DDA8 = 2;
@@ -1392,7 +1396,7 @@ void sub_3A5F0(void)
 {
     int i;
 
-    dword_68C530->sub_3AB2B0()->sub_3AE450(dword_4C0448, 0);
+    dword_68C530->sub_3AB2B0()->sub_3AE450(&dword_4C0448, 0);
     dword_68DDA8 = 1;
     dword_68C530->sub_3AB510();
     dword_68DDF0 = dword_68C530->sub_3AB2B0();

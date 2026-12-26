@@ -720,7 +720,7 @@ void sub_2E5C20(Grid *grid, float amount)
     int i, j;
 
     top *= 0.5f;
-    if ((char)sub_3C420()) {
+    if (sub_3C420()) {
         width = -1.0666667f;
         left = 0.53333336f;
     }
@@ -5177,7 +5177,7 @@ void sub_2F3460(float open)
     grid.cols = 10;
     grid.rows = 10;
     grid.points = unk_761C80;
-    if ((char)sub_3C420())
+    if (sub_3C420())
         sub_2E5A30(&grid, -0.16666667f, 0.0f, 1.1666666f, 1.0f, u0, v0, u1, v1, 0);
     else
         sub_2E5A30(&grid, 0.0f, 0.0f, 1.0f, 1.0f, u0, v0, u1, v1, 0);

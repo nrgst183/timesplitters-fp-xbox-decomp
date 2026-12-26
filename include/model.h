@@ -268,7 +268,7 @@ void sub_5A120(void);
 void sub_5BA00(ObjInst *state);
 char *sub_613C0(char *name);                                /* it does not read the name */
 void sub_5A0E0(int i, int a, char *name, int unused, int keep);
-void sub_5B980(char *folder, AnimEntry *list, int count);
+void sub_5B980(char *folder, const AnimEntry *list, int count);
 void sub_5EFD0(struct Prop *prop, int anim, float time, float speed);
 void sub_5BC20(struct Prop *prop, int anim, float, float, float);
 void sub_5C1C0(ObjInst *obj, int which, float seconds);

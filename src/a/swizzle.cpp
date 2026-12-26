@@ -1,4 +1,6 @@
 /* 0x2A200-0x2A626 and 0x2D560: texture swizzling masks, the table of effects, two pictures of a ramp and a spot */
+#include <xtl.h>
+#include <xgraphics.h>
 #include <math.h>
 #include "types.h"
 #include "cpu.h"
@@ -7,50 +9,17 @@ extern "C" {
 #include "sound.h"
 }
 
-class Swizzler {
-public:
-    unsigned int width, height, depth;
-    unsigned int maskU, maskV, maskW;
-    unsigned int u, v, w;
-    void init(unsigned int width_, unsigned int height_, unsigned int depth_);
-};
-
-void Swizzler::init(unsigned int width_, unsigned int height_, unsigned int depth_)
-{
-    unsigned int i, j, k;
-    width = width_;
-    height = height_;
-    depth = depth_;
-    maskU = 0;
-    maskV = 0;
-    maskW = 0;
-    u = 0;
-    v = 0;
-    w = 0;
-    i = 1;
-    j = 1;
-    do {
-        k = 0;
-        if (i < width_) { maskU |= j; k = (j <<= 1); }
-        if (i < height_) { maskV |= j; k = (j <<= 1); }
-        if (i < depth_) { maskW |= j; k = (j <<= 1); }
-        i <<= 1;
-    } while (k);
-}
-
 extern "C" {
 
 #include "effect.h"
 extern int dword_6654E8[];      /* header of a cube texture */
 
 extern int dword_4B9184, dword_4B9188, dword_4B917C, dword_4B9180;
-extern Effect *dword_665470;
+extern const Effect *dword_665470;
 
 int  sub_2D3E0(unsigned short edge, unsigned short format);
 void sub_2D420(unsigned short edge, unsigned short format, void *texture, void *data);
 void sub_2D560(void *texture);
-void *__stdcall XPhysicalAlloc(int size, int address, int align, int protect);
-void __stdcall D3DTexture_LockRect(void *texture, int level, int *locked, void *rect, int flags);
 
 void sub_2A280(void)
 {
@@ -58,7 +27,7 @@ void sub_2A280(void)
     dword_665470 = 0;
     dword_4B917C = -1;
     size = sub_2D3E0(64, 1);
-    sub_2D420(64, 1, dword_6654E8, XPhysicalAlloc(size, -1, 0, 4));
+    sub_2D420(64, 1, dword_6654E8, XPhysicalAlloc(size, MAXULONG_PTR, 0, PAGE_READWRITE));
     sub_2D560(dword_6654E8);
 }
 
@@ -104,23 +73,22 @@ static void sub_2A370(int texture, float power)
 {
     TexInfo *t = &g_texTable->info[texture];
     int width = t->width, height = t->height;
-    int locked[2];
+    D3DLOCKED_RECT locked;
     int x, y;
     unsigned int *pixels;
-    Swizzler s;
-    D3DTexture_LockRect(t, 0, locked, 0, 0);
+    D3DTexture_LockRect((D3DTexture *)t, 0, &locked, 0, 0);
     t->unk20 = 1;
     t->unk21 = 1;
-    s.init(width, height, 1);
-    pixels = (unsigned int *)locked[1];
+    Swizzler s(width, height, 1);
+    pixels = (unsigned int *)locked.pBits;
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++) {
-            unsigned int at = s.v | s.u;
+            unsigned int at = s.Get2D();
             unsigned int v = (unsigned int)(powf((float)x / (float)(width - 1), power) * 255.0f);
             pixels[at] = COLOUR(255, v, v, v);
-            s.u = (s.u - s.maskU) & s.maskU;
+            s.IncU();
         }
-        s.v = (s.v - s.maskV) & s.maskV;
+        s.IncV();
     }
 }
 
@@ -129,18 +97,17 @@ static void sub_2A470(int texture)
 {
     TexInfo *t = &g_texTable->info[texture];
     int width = t->width, height = t->height;
-    int locked[2];
+    D3DLOCKED_RECT locked;
     int x, y;
     unsigned int *pixels;
-    Swizzler s;
-    D3DTexture_LockRect(t, 0, locked, 0, 0);
+    D3DTexture_LockRect((D3DTexture *)t, 0, &locked, 0, 0);
     t->unk20 = 1;
     t->unk21 = 1;
-    s.init(width, height, 1);
-    pixels = (unsigned int *)locked[1];
+    Swizzler s(width, height, 1);
+    pixels = (unsigned int *)locked.pBits;
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++) {
-            unsigned int at = s.v | s.u;
+            unsigned int at = s.Get2D();
             unsigned int v = (unsigned int)(cosf((float)y / (float)(height - 1) * 1.5707964f) * 255.0f);
             unsigned int a = (unsigned int)(cosf((float)x / (float)(width - 1) * 1.5707964f) * 255.0f);
             if (y == 0 || y == height - 1)
@@ -148,9 +115,9 @@ static void sub_2A470(int texture)
             if (x == 0 || x == width - 1)
                 a = 0;
             pixels[at] = COLOUR(a, v, v, v);
-            s.u = (s.u - s.maskU) & s.maskU;
+            s.IncU();
         }
-        s.v = (s.v - s.maskV) & s.maskV;
+        s.IncV();
     }
 }
 
@@ -167,10 +134,6 @@ void sub_2A5D0(void)
 }
 
 unsigned int sub_2D480(float x, float y, float z);
-void *__stdcall D3DCubeTexture_GetCubeMapSurface2(void *texture, int face, int level);
-void __stdcall D3DSurface_LockRect(void *surface, int *locked, void *rect, int flags);
-void __stdcall D3DResource_Release(void *resource);
-void __stdcall XGSwizzleRect(void *source, int pitch, void *rect, void *dest, int width, int height, void *point, int bytes);
 
 /* fills a cube texture with the directions to its points, length 1, as colours */
 void sub_2D560(void *texture)
@@ -180,8 +143,8 @@ void sub_2D560(void *texture)
     unsigned int face, x, y;
     for (face = 0; face < 6; face++) {
         unsigned int *out = pixels;
-        void *surface = D3DCubeTexture_GetCubeMapSurface2(texture, face, 0);
-        int locked[2];
+        D3DSurface *surface = D3DCubeTexture_GetCubeMapSurface2((D3DCubeTexture *)texture, (D3DCUBEMAP_FACES)face, 0);
+        D3DLOCKED_RECT locked;
         for (y = 0; y < size; y++) {
             float v = (float)y / (float)(size - 1) * 2.0f - 1.0f;
             for (x = 0; x < size; x++) {
@@ -230,8 +193,8 @@ void sub_2D560(void *texture)
                 *out++ = sub_2D480(dir.x, dir.y, dir.z);
             }
         }
-        D3DSurface_LockRect(surface, locked, 0, 0);
-        XGSwizzleRect(pixels, 0, 0, (void *)locked[1], size, size, 0, 4);
+        D3DSurface_LockRect(surface, &locked, 0, 0);
+        XGSwizzleRect(pixels, 0, 0, locked.pBits, size, size, 0, 4);
         D3DResource_Release(surface);
     }
     operator delete(pixels);

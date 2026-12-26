@@ -485,7 +485,7 @@ int NetSocket::sub_313D0()
 extern "C" {
 extern FeslId data_68C5D8;
 extern int dword_68C534, dword_756F0C, dword_79094C;
-extern int dword_4C02CC[];
+extern AccountListener dword_4C02CC;
 extern int dword_68C120, dword_74CF60, g_language;
 extern FeslBuffer data_68C53C;
 static int dword_68C124;                        /* the cable is in (guess) */
@@ -505,16 +505,34 @@ void sub_3ABC80(void);
 void sub_3ABD10(void *(*alloc)(unsigned int, int), void (*release)(void *));
 }
 
+/* The two listeners of the game. A place without a body in this file does nothing; the linker kept one such function for each number of parameters (0x3C4720 one, 0x31780 two,
+   0x31550 three), so the table of the original does not say more. The objects and their tables come with the data of the original (config/data_pointers.csv).
+   That these are classes is shown by the library: it calls the places with the object in ecx. Names of the PS2 version say the same (docs/REFERENCES.md, a hint); these are ours. */
+class LanListener : public EngineListener {      /* matches in the local network: 0x4BFC80, table 0x476710 */
+public:
+    virtual void v00(int); virtual void v04(int); virtual void v08(int); virtual void v0C(int); virtual void v10(int);
+    virtual void v14(int, int count); virtual void v18(int, int); virtual void v1C(int, int count, int error); virtual void v20(int, int);
+    virtual void v24(int room, int id); virtual void v28(int room, int id, int who); virtual void v2C(NetJoin *match, int error); virtual void v30(int, int, int);
+    virtual void v34(int error); virtual void v38(int); virtual void v3C(int id); virtual void v40(int, int); virtual void v44(int); virtual void v48(int); virtual void v4C(int);
+};
+class OnlineListener : public EngineListener {      /* matches over the internet: 0x4BFCFC, table 0x476AE0 */
+public:
+    virtual void v00(int); virtual void v04(int); virtual void v08(int); virtual void v0C(int); virtual void v10(int);
+    virtual void v14(int, int count); virtual void v18(int, int); virtual void v1C(int, int count, int error); virtual void v20(int, int);
+    virtual void v24(int room, int id); virtual void v28(int room, int id, int who); virtual void v2C(NetJoin *match, int error); virtual void v30(int, int, int);
+    virtual void v34(int error); virtual void v38(int); virtual void v3C(int id); virtual void v40(int, int); virtual void v44(int); virtual void v48(int); virtual void v4C(int);
+};
+
 extern "C" {
 
-void __stdcall sub_31510(int) { dword_687EC0 = 1; }
-void __stdcall sub_31520(int) { dword_687ECC = 1; }
-void __stdcall sub_31530(int, int) { dword_687EC8 = 1; dword_688F30 = -1; }
-void __stdcall sub_31550(int, int, int) { }
+void LanListener::v00(int) { dword_687EC0 = 1; }      /* 0x031510 */
+void LanListener::v08(int) { dword_687ECC = 1; }      /* 0x031520 */
+void LanListener::v14(int, int) { dword_687EC8 = 1; dword_688F30 = -1; }      /* 0x031530 */
+void LanListener::v1C(int, int, int) { }      /* 0x031550 */
 
 }
 
-void __stdcall sub_31560(NetJoin *match, int error)
+void LanListener::v2C(NetJoin *match, int error)      /* 0x031560 */
 {
     if (error) {
         dword_76B1A4 = 0;
@@ -543,9 +561,9 @@ void __stdcall sub_31560(NetJoin *match, int error)
 
 extern "C" {
 
-void __stdcall sub_31680(int, int, int) { dword_687EE4 = 1; }
+void LanListener::v30(int, int, int) { dword_687EE4 = 1; }      /* 0x031680 */
 
-void __stdcall sub_31690(int)
+void LanListener::v34(int)      /* 0x031690 */
 {
     char text[52];
     NetSettingsList *list = dword_687E9C->settings();
@@ -561,12 +579,13 @@ void __stdcall sub_31690(int)
     dword_687ED0 = 1;
 }
 
-void __stdcall sub_31760(int id) { dword_687E9C->v70(id, 1, 0); }
+void LanListener::v3C(int id) { dword_687E9C->v70(id, 1, 0); }      /* 0x031760 */
 
-void __stdcall sub_31780(int, int) { }
+void LanListener::v40(int, int) { }      /* 0x031780 */
 
 extern FeslCore *dword_687E74;
-extern int dword_4BFC70[4], dword_4BFC80;
+extern int dword_4BFC70[4];
+extern LanListener dword_4BFC80;
 void sub_2E8E0(void);
 
 /* start the library, and the matches in the local network */
@@ -692,7 +711,8 @@ static NetLobby *dword_68A904;                  /* the room */
 static NetMatch *dword_68A900;                  /* the match */
 extern char byte_68C5F8[64];
 extern int dword_4E8CEC;
-extern int dword_4BFC88[], dword_4BFCE4[], dword_4BFCF0[], dword_4BFCFC[];      /* what the engine is told: tables of names (guess) */
+extern int dword_4BFC88[], dword_4BFCE4[], dword_4BFCF0[];      /* what the engine is told: tables of names (guess) */
+extern OnlineListener dword_4BFCFC;
 static unsigned short word_68A920;              /* ticks waited */
 static int dword_6891E4, dword_6891E8, dword_6891EC;
 static int dword_6891F0;
@@ -727,7 +747,6 @@ static int dword_68A91C, dword_68A924, dword_68A92C, dword_68A930, dword_68A934,
 extern int dword_68A94C, dword_68A950;
 
 void sub_357A0(int, NetAddr *where);
-void __stdcall sub_359A0(int);
 
 /* what a machine is told about a player who has come */
 void sub_33E10(int id, char *text, int player)
@@ -886,7 +905,7 @@ void sub_34920(void)
     dword_68A3B4 = 1;
     dword_68A8C0 = dword_68C530->sub_3AA740();
     dword_68A8C0->v08(dword_687F00.port);
-    dword_68A8C0->v04(dword_4BFCFC);
+    dword_68A8C0->v04(&dword_4BFCFC);
     dword_68A924 = 23;
     dword_68A8C0->v0C(dword_4BFC88, 23);
     dword_68A8C0->v14(dword_4BFCF0, 3);
@@ -1373,7 +1392,7 @@ void sub_35980(void)
         dword_68A948 = 1;
 }
 
-void __stdcall sub_359A0(int)
+void OnlineListener::v00(int)      /* 0x0359A0 */
 {
     if (dword_68A8C0 && dword_68A8C0->v20())
         dword_68A3B8 = 2;
@@ -1381,17 +1400,17 @@ void __stdcall sub_359A0(int)
         dword_68A3B8 = -1;
 }
 
-void __stdcall sub_359D0(int)
+void OnlineListener::v08(int)      /* 0x0359D0 */
 {
     if (dword_68A8C0 && dword_68A8C0->v24())
         dword_68A8EC = 1;
 }
 
-void __stdcall sub_359F0(int) { dword_68A91C = 0; dword_68A3B4 = 2; }
+void OnlineListener::v10(int) { dword_68A91C = 0; dword_68A3B4 = 2; }      /* 0x0359F0 */
 
-void __stdcall sub_35A10(int, int) { dword_68A8D8 = 1; }
+void OnlineListener::v14(int, int) { dword_68A8D8 = 1; }      /* 0x035A10 */
 
-void __stdcall sub_35A20(int, int count, int error)
+void OnlineListener::v1C(int, int count, int error)      /* 0x035A20 */
 {
     if (error == 'ngam') {
         dword_68A8E8 = 1;
@@ -1412,7 +1431,7 @@ void __stdcall sub_35A20(int, int count, int error)
 }
 
 /* how far a match is, has arrived */
-void __stdcall sub_35A70(int room, int id)
+void OnlineListener::v24(int room, int id)      /* 0x035A70 */
 {
     NetLobby *lobby = dword_68A8C0->lobbyById(room);
 
@@ -1447,7 +1466,7 @@ static __inline void clearPlayer(int i)
 }
 
 /* a member of a match in the list: his name, score and rank, up to four of them for the players on one machine */
-void __stdcall sub_35B40(int room, int id, int who)
+void OnlineListener::v28(int room, int id, int who)      /* 0x035B40 */
 {
     NetMember *member = dword_68A8C0->lobbyById(room)->matchById(id)->memberById(who);
 
@@ -1513,10 +1532,10 @@ void __stdcall sub_35B40(int room, int id, int who)
     dword_68A8E0 = 1;
 }
 
-int  __stdcall sub_35E40(int, int, int) { dword_68A8F4 = 1; dword_68A8FC = 1; dword_68A94C = 0; return 1; }
+void OnlineListener::v30(int, int, int) { dword_68A8F4 = 1; dword_68A8FC = 1; dword_68A94C = 0; }      /* 0x035E40 */
 
 /* our match is open */
-void __stdcall sub_35E60(int error)
+void OnlineListener::v34(int error)      /* 0x035E60 */
 {
     if (error == 0) {
         NetSettingsList *list = dword_68A8C0->settings();
@@ -1535,10 +1554,10 @@ void __stdcall sub_35E60(int error)
     }
 }
 
-void __stdcall sub_35F50(int) { dword_68A8D0 = 1; }
+void OnlineListener::v38(int) { dword_68A8D0 = 1; }      /* 0x035F50 */
 
 /* somebody wants to come in */
-void __stdcall sub_35F60(int id)
+void OnlineListener::v3C(int id)      /* 0x035F60 */
 {
     NetSettingsList *list = dword_68A8C0->settings();
 
@@ -1566,7 +1585,7 @@ void __stdcall sub_35F60(int id)
 /* NONMATCHING: sub_35980 is inlined, in the original it is called, and the 1 is kept in a register: 66 of 181 instructions; the reasons -203 to -201 are compared as a range in the original;
    differential test DIFFERENT, a limit of the tester: the runs break off in made-up code that reads eax, ebx or the depth of the stack, and the original with two scratch registers exchanged differs from itself
    in the same way; on valid records 400 of 400 the same, all instructions, 37 of 37 planted mistakes seen */
-void __stdcall sub_36010(NetJoin *match, int error)
+void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
 {
     if (error == 0 && match->v0C()) {
         if (match->v0C() == 5) {
@@ -1773,7 +1792,7 @@ int sub_36620(int wait)
     return dword_68A8F4;
 }
 
-void __stdcall sub_366A0(int) { sub_362F0(); }
+void OnlineListener::v04(int) { sub_362F0(); }      /* 0x0366A0 */
 
 void sub_36FC0(void)
 {
@@ -1880,7 +1899,7 @@ void sub_371D0(void)
 
 void sub_372C0(void)
 {
-    dword_68C530->sub_3AA640()->sub_3AE450(dword_4C02CC, 0);
+    dword_68C530->sub_3AA640()->sub_3AE450(&dword_4C02CC, 0);
     sub_3AA340()->listen(0, sub_389B0);
     sub_31AA0();
 }

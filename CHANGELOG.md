@@ -2,6 +2,50 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-25, fifth update
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,200 (97.81%) | 10,203 (97.84%) | +3 |
+| Matching bytes | 3,073,045 (88.51%) | 3,075,050 (88.57%) | +2,005 |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 210 | 208 | -2 |
+| Not written | 1 | 0 | -1 |
+
+No match was lost, and the totals are unchanged: 10,428 functions, 3,471,996 bytes. FESL has not been started: 0 of 895 functions.
+
+**New matches**
+
+- `0x145890` (1,092 bytes, `src/e/lockView.c`) and `0x244B20` (865, `src/j/kind1b2.c`).
+- `0x32830` (48 bytes) is a loop over constructors that the compiler produces by itself. It came out of our source before, but was not counted. The tool now recognises it, and only it, when every byte agrees. So two of the three are functions that somebody had to solve.
+
+**Milestone: it runs**
+
+- The linked program starts in the xemu emulator. Menus, arcade matches, the map maker and all story levels load and can be played offline, with known gaps. [Build readiness](docs/BUILD_READINESS.md#runs-in-xemu) lists each test, the build it was done with, and what has not been shown.
+
+**Faults found by running it, all corrected**
+
+- Story level 4 stopped while loading: a record of 120 bytes had been declared as a single number, in `src/g/scripts1DE.c`.
+- The map maker had 569,760 bytes less memory than in the original: `src/l/mapFind.c` had the name of a function where the original has the number `0x8E800`.
+- The table of the object that is told about accounts was empty in the generated data.
+- Profiles saved by the retail game counted as damaged, because the program carried the SDK's test keys. The keys are now taken from your own executable when you build.
+- The link used the multithreaded C runtime. It now uses the single-threaded one, as retail does. This was the known fault of the previous update.
+
+The first two sat in functions that match in every byte. A match says nothing about data.
+
+**Source**
+
+- More exact types: the map file (`src/m/mapFile.h`), three fields of the player, the objects that listen to the online library as C++ classes, read-only tables, and several shared variables.
+- `src/a/swizzle.cpp` uses the SDK's own class by including its header, instead of a class of ours.
+- Three unfinished functions are closer to the original: `0x1FE500`, `0x103A00` and `0x4C560`.
+- The FESL stand-in reads the accounts stored on the console. It is still always offline.
+
+**Tools**
+
+- New: `linkaudit.py` compares the linked program with the retail executable, and `test_linkaudit.py` tests it with planted mistakes. [What it can and cannot see](docs/VERIFICATION.md#auditing-the-linked-program).
+- `link.py`, `gendata.py`, `test_gendata.py` and the list of `linkaudit.py` write only below `build/` and refuse any other place, because their output holds contents of the game.
+- `test_gendata.py` also looks for records that are declared shorter than the original uses them.
+
 ## 2026-12-25, fourth update
 
 | Game code | Before | Now | Change |
@@ -41,7 +85,7 @@ So the review alone moved the share of functions by 0.56 points and the share of
 **Milestones**
 
 - Every known function of the game has been written. `0x32830`, which is still counted as not written, is a loop over constructors that the compiler produces by itself.
-- All source files link into one program for the first time, see [Build readiness](docs/BUILD_READINESS.md). Whether it runs has not been verified for this state. The link has a [known fault](docs/BUILD_READINESS.md#what-has-been-shown): it uses the multithreaded C runtime, retail the single-threaded one.
+- All source files link into one program for the first time, see [Build readiness](docs/BUILD_READINESS.md). Whether it runs has not been verified for this state. The link has a known fault: it uses the multithreaded C runtime, retail the single-threaded one.
 
 **Tools**
 

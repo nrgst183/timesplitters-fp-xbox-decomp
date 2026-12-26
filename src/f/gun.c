@@ -5245,12 +5245,12 @@ void sub_1C4400(void)
                 sub_1BF140();
         }
     }
-    if (dword_7B0C7C->unk148 > 0)
-        dword_7B0C7C->unk174 += dword_7B0C7C->unk170 * 0.15f / dword_7B0C7C->unk148 * dword_4E794C;
+    if (dword_7B0C7C->lastTicks > 0)
+        dword_7B0C7C->unk174 += dword_7B0C7C->movedFlat * 0.15f / dword_7B0C7C->lastTicks * dword_4E794C;
     {
         float side = 0.017453292f * (dword_7B0C7C->unk174 * 360.0f);
         float height = 0.017453292f * (dword_7B0C7C->unk174 * 720.0f + 45.0f);
-        sway = dword_7B0C7C->unk170 / MAX((float)dword_7B0C7C->unk148, 1.0f);
+        sway = dword_7B0C7C->movedFlat / MAX((float)dword_7B0C7C->lastTicks, 1.0f);
         dword_7B0C7C->unk178.x = SINE(side) * sway * 0.05f;
         dword_7B0C7C->unk178.y = SINE(height) * sway * 0.05f;
         dword_7B0C7C->unk178.z = 0.0f;

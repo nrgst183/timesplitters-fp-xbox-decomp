@@ -2979,7 +2979,7 @@ void sub_8A780(void)
                 int x, y, z;
 
                 place.type = tile->type;
-                place.unk178 = (unsigned char)tile->unk23;
+                place.unk178 = tile->unk23;
                 z = tile->z;
                 y = tile->y;
                 x = tile->x;

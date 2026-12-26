@@ -359,6 +359,15 @@ def settle_shared(rows, read, texts=None):
             else: r["status"] = "MATCH" if r["file"] == e["owner"] else "SHARED"
     return rows
 
+MADE = ("??_H@YGXPAXIHP6EPAX0@Z@Z",)
+def settle_made(rows):
+    """a function the compiler makes by itself in every file that needs it, named here one by one: further copies are SHARED, but only when every copy at the address has this name, COMDAT selection 2 and the bytes of the original"""
+    for name in MADE:
+        va = {r["address"] for r in rows if r["name"] == name} - {None}; copies = [r for r in rows if r["address"] in va]
+        if len(va) == 1 and all(r["name"] == name and r["selection"] == 2 and r["status"] in ("MATCH", "DUPLICATE") for r in copies):
+            for r in copies: r["status"] = "SHARED" if r["status"] == "DUPLICATE" else r["status"]
+    return rows
+
 def check_all(paths, want=()):
     read, addr, sizes = load_xbe(), load_syms(), original_sizes(); rows = []; seen = {}; objects = []
     problems = [("CONFLICT", "config/symbols", c) for c in CONFLICTS] + header_asm([j("include"), j("src")])
@@ -378,7 +387,7 @@ def check_all(paths, want=()):
                 if va in seen: st = "DUPLICATE"
                 else: seen[va] = rel
             row.update(status=st, size=len(body), same=same, first=first, missing=missing, refs=refs, sha=hashlib.sha256(body).hexdigest(), code=body)
-    settle_aliases(rows, read, addr); settle_shared(rows, read)
+    settle_aliases(rows, read, addr); settle_shared(rows, read); settle_made(rows)
     problems += [("DATA", rel, text) for rel, text in data_check(objects, addr, read)[0]]
     return rows, problems
 

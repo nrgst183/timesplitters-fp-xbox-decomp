@@ -1,8 +1,10 @@
-/* STAND-IN, NOT A RECONSTRUCTION. Takes the place of the network library FESL 1.4 in a local build (tools/link.py): it is always "no connection, not signed in".
+/* STAND-IN, NOT A RECONSTRUCTION. Takes the place of the network library FESL 1.4 in a local build (tools/link.py): it is always "no connection, not signed in";
+   only the accounts on the console are real.
    Written from what the callers in src/ do with each answer, not from the library's code; it matches nothing, is never compared and counts for nothing.
    Where an answer follows the original library, its address stands beside it. Every pointer that src/ follows without asking leads to an object whose functions do nothing. */
 #include <string.h>
 #include <xtl.h>
+#include <xonline.h>
 #include "../../src/a/engine.h"
 
 #define CLOSED (-205)                                           /* the library's own status when it is closed by the game: 0x3AA8DA. No case of sub_37600, so it is silent */
@@ -17,9 +19,9 @@ FeslBuffer::FeslBuffer(char *buffer, int size) { memset(data, 0, sizeof(data)); 
 void FeslBuffer::sub_3AC070() {}
 FeslId::FeslId() { id = 0; }
 FeslId::~FeslId() {}                                            /* empty in the original as well, folded into 0x389B0 */
-OnlineObject::OnlineObject() { data = 0; }
+OnlineObject::OnlineObject() { data = new char[256]; if (data) memset(data, 0, 256); }     /* an account: +4 its options, +8 its name; 256 bytes as in the original, 0x3AB9F0 */
 OnlineObject::~OnlineObject() {}
-char *OnlineObject::sub_3ABA20() { return ""; }                 /* no account has a name */
+char *OnlineObject::sub_3ABA20() { return data ? (char *)data + 8 : ""; }                  /* 0x3ABA20 */
 int   OnlineObject::sub_3ABA30(char *) { return 0; }
 
 /* ---- signing in ---- */
@@ -27,7 +29,47 @@ void FeslId::sub_3ABA60(const char *) {}
 void FeslId::sub_3ABA70(int) {}
 void FeslId::sub_3ABA90(int) {}
 void FeslId::sub_3ABB50() {}
-int  FeslId::sub_3ABAA0(int, OnlineObject *, int) { return -3; }        /* no accounts to be had: 0x3B5760; sub_31B40 then says "none" */
+/* the accounts on the console and its memory units, asked of the XDK, which needs no network for it. The answers are the original's (0x3ABAA0, 0x3B5670): how many there are, 0 as well;
+   -1 nothing was put in or pulled out since the last count; -2 a memory unit is still being looked at; -3 they cannot be read. The original keeps XOnline running from the start of the
+   library to its end; here it runs only for the question, as in sub_32030, so that nothing else of the offline program changes */
+static FeslCore *running_;                                      /* 0 until the library is started, as in the original (0x771C58) */
+static bool asked_, count_;                                     /* the memory units were asked for before; the accounts have to be counted (again) */
+int FeslId::sub_3ABAA0(int, OnlineObject *out, int max)
+{
+    static XONLINE_USER users[XONLINE_MAX_STORED_ONLINE_USERS];
+    DWORD in, gone, n = 0;
+    HRESULT result;
+
+    if (max <= 0 || !out || !running_)
+        return -3;
+    if (!asked_) {
+        XGetDevices(XDEVICE_TYPE_MEMORY_UNIT);
+        asked_ = true;
+    } else if (XGetDeviceChanges(XDEVICE_TYPE_MEMORY_UNIT, &in, &gone)) {
+        count_ = true;
+    }
+    if (!count_)
+        return -1;
+    if (XGetDeviceEnumerationStatus() == XDEVICE_ENUMERATION_BUSY)
+        return -2;
+    result = XOnlineStartup(0);
+    if (FAILED(result))
+        return -3;
+    result = XOnlineGetUsers(users, &n);
+    XOnlineCleanup();
+    if (FAILED(result))
+        return -3;
+    for (int i = 0; i < (int)n && i < max; i++) {
+        char *account = (char *)out[i].data;
+        if (!account)
+            continue;
+        memset(account, 0, 256);
+        *(DWORD *)(account + 4) = users[i].dwUserOptions;
+        strcpy(account + 8, users[i].szGamertag);
+    }
+    count_ = false;
+    return n;
+}
 int  FeslId::sub_3ABB30(OnlineObject *, const char *) { return -1; }    /* no connection: 0x3B57C8; sub_31CC0 then gives text 177 and nothing is asked any more */
 int  FeslId::sub_3ABB60(int, int, int) { return 0; }                    /* 'open', 'conn', 'onln': not open, no step, not on line */
 
@@ -53,8 +95,8 @@ FeslSender *FeslAccounts::sender() { return &sender_; }
 void FeslAccounts::terms(FeslBuffer *) {}
 void FeslAccounts::login(FeslBuffer *) {}
 void FeslAccounts::add(FeslBuffer *, bool, bool) {}
-static void *listener_;                                         /* the game's object at 0x4C02CC; the first place of its table is sub_37600 */
-void FeslAccounts::sub_3AE450(void *who, int) { listener_ = who; }
+static void *listener_;                                         /* the game's object at 0x4C02CC; the first place of its table is 0x37600 */
+void FeslAccounts::sub_3AE450(FeslStateListener *who, int) { listener_ = who; }
 
 void FeslBlobs::v00(int) {}
 NONE(FeslBlobs, v08) NONE(FeslBlobs, v14) NONE(FeslBlobs, v18) NONE(FeslBlobs, v20)
@@ -78,7 +120,7 @@ NONE(FeslFriends, v54) NONE(FeslFriends, v5C) NONE(FeslFriends, v60)
 FeslSender *FeslFriends::sender() { return &sender_; }
 void FeslFriends::login(FeslBuffer *, const char *, const char *, const char *, const char *, const char *) {}
 void FeslFriends::leave(FeslBuffer *) {}
-void FeslFriends::sub_3AE450(void *, int) {}
+void FeslFriends::sub_3AE450(FeslStateListener *, int) {}
 void FeslFriends::v18(FeslBuffer *, const char *, int, int, int, int) {}
 void FeslFriends::show(FeslBuffer *, int, int, const char *, const char *, int, int, const char *, int, const char *) {}
 void FeslFriends::add(FeslBuffer *, int, const char *, int, int, int, int) {}
@@ -117,7 +159,7 @@ void FeslPages::end(FeslBuffer *) {}
 /* ---- matches: no room, no match, and no callback, so the driver of src/h/network.c stays at "not opened yet" ---- */
 NONE(NetEngine, v00) NONE(NetEngine, v28) NONE(NetEngine, v2C) NONE(NetEngine, v30) NONE(NetEngine, v34) NONE(NetEngine, v38) NONE(NetEngine, v3C) NONE(NetEngine, v40) NONE(NetEngine, v44)
 NONE(NetEngine, publish) NONE(NetEngine, v6C)
-void NetEngine::v04(int *) {}
+void NetEngine::v04(EngineListener *) {}
 void NetEngine::v08(int) {}
 void NetEngine::v0C(int *, int) {}
 void NetEngine::v10(int *, int) {}
@@ -168,11 +210,10 @@ void FeslCore::sub_3AAB10()
 }
 
 static FeslCore core_;
-static FeslCore *running_;                                      /* 0 until it is started, as in the original (0x771C58) */
 extern "C" {
 void __stdcall sub_3C4720(int) {}                               /* does nothing in the original either (ret 4); stands in the tables of functions at 0x476710 and 0x476AE0 */
 FeslCore *sub_3AB990(void) { return running_; }
-void sub_3AB8F0(const char *, const char *, char *, const char *, int, int) { running_ = &core_; }
+void sub_3AB8F0(const char *, const char *, char *, const char *, int, int) { running_ = &core_; asked_ = false; count_ = true; }
 void sub_3AB9A0(void) { running_ = 0; listener_ = 0; }
 void sub_3ABC80(void) {}
 void sub_3ABD10(void *(*)(unsigned int, int), void (*)(void *)) {}

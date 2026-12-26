@@ -30,7 +30,7 @@ extern TexInfo unk_56516C;              /* stands for: not known */
 #define TWICE_COLOUR(c) (((((c) | ((c) << 7)) & 0xFFFFFFC0) << 18) | (((((((c) & 0x3FC000) | ((c) & 0x3FC00000)) | ((c) & 0xC0003FFF)) >> 7) | ((c) & 0x7000000) | ((c) & 0x7F0000) | ((c) & 0x7F00)) >> 7))
 
 extern int dword_4B917C;                /* effect in use */
-extern Effect *dword_665470;
+extern const Effect *dword_665470;
 extern int dword_4B909C, dword_4B90A0, dword_4B90A4, dword_4B90A8;     /* what the card has: state, format, size and stream of the vertices */
 extern int  dword_563914;
 extern char byte_563034[];

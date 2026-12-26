@@ -1,7 +1,7 @@
 #ifndef VECCROSS_H
 #define VECCROSS_H
 
-/* the cross product a x b of two vectors as a function; CROSS of maths.h is the same as a macro. Used by corpse.c, tracked.c, physbody.cpp and scripts1F8.c.
+/* the cross product a x b of two vectors as a function; CROSS of maths.h is the same as a macro. Used by corpse.c, tracked.c and physbody.cpp.
    That it was one function for these files, and the name, are guesses */
 static __inline void vecCross(Vec3 *out, Vec3 *a, Vec3 *b)
 {

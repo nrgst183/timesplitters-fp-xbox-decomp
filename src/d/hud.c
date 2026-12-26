@@ -52,7 +52,7 @@
 #define TICK ((1.0f / (float)dword_4E8CEC) * dword_4E794C)
 #define SCREEN_MIDDLE() (((dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148) >> 1) + dword_7E71C8->x0 + dword_7A6140)
 #define SCREEN_CENTRE() (((dword_7E71C8->y1 - dword_7E71C8->y0 - dword_7A614C - dword_7A6144) >> 1) + dword_7E71C8->y0 + dword_7A6144)
-#define WIDE() ((unsigned char)sub_3C420() ? 1.333f : 1.0f)
+#define WIDE() (sub_3C420() ? 1.333f : 1.0f)
 #define USED_UP() (1.0f - (!prop ? part : prop->health / prop->maxHealth))
 #define CLAMP_UNIT(x) MAX(0.0f, MIN(x, 1.0f))
 #define SQUARE(a) ((a) * (a))
@@ -329,7 +329,7 @@ __inline float splitScale(void)
 {
     int views = sub_1CDAE0();
     if (views == 4 || (views == 3 && dword_7B0C7C && dword_7B0C7C->controller > 0))
-        return (unsigned char)sub_3C420() ? 0.933f : 0.8f;
+        return sub_3C420() ? 0.933f : 0.8f;
     return 1.0f;
 }
 
@@ -2304,7 +2304,7 @@ static void sub_1325D0(int clip, int ammo, AmmoLook *look, float x, int row, int
     int address = sub_1ED60(1);
     int font = textSetFont(dword_4E7278);
     int players = sub_1CDAE0();
-    float size = players == 4 || (players == 3 && dword_7B0C7C && dword_7B0C7C->controller > 0) ? ((unsigned char)sub_3C420() ? 0.933f : 0.8f) : 1.0f;
+    float size = players == 4 || (players == 3 && dword_7B0C7C && dword_7B0C7C->controller > 0) ? (sub_3C420() ? 0.933f : 0.8f) : 1.0f;
     float sx = (fromRight ? -1.0f : 1.0f) * dword_4E68F4 * size;
     float sy = dword_4E68F8 * size;
     float base = (float)(dword_7E71C8->y1 - dword_7A614C) - row * sy * 49.0f;
@@ -6954,7 +6954,7 @@ void sub_1446E0(void)
 /* 1.333 on a wide screen */
 __forceinline float wideFactor(void)
 {
-    int   on = (unsigned char)sub_3C420();
+    int   on = sub_3C420();
     float wide = on ? 1.333f : 1.0f;
 
     return wide;
@@ -7373,8 +7373,8 @@ void sub_148400(void)
     }
     dword_4E68F4 = (float)dword_4E8CF0 * 0.001953125f;
     dword_4E68F8 = ((float)dword_4C0458 / (float)dword_4C045C * 0.75f) * dword_4C0464;
-    dword_4E68F4 *= (unsigned char)sub_3C420() ? 0.75f : 1.0f;
-    dword_4E68F8 *= (unsigned char)sub_3C420() ? 0.75f : 1.0f;
+    dword_4E68F4 *= sub_3C420() ? 0.75f : 1.0f;
+    dword_4E68F8 *= sub_3C420() ? 0.75f : 1.0f;
     g_numMessages = 0;
     memset(g_huds, 0, sizeof(g_huds));
     memset(flt_7A5DA0, 0, 4 * sizeof(flt_7A5DA0[0]));

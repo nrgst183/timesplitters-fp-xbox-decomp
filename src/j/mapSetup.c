@@ -552,9 +552,9 @@ void sub_240590(LevelSetup *setup)
 
         for (i = 0, count = 0; i < setup->numPatrolRoutes; i++) {
             if (objects[i]->unk2E == 0)
-                count += (unsigned short)objects[i]->numTargets * 2 + 2;
+                count += objects[i]->numTargets * 2 + 2;
             else
-                count += (unsigned short)objects[i]->numTargets * 4 + 2;
+                count += objects[i]->numTargets * 4 + 2;
         }
         lists = setup->numPatrolRoutes * 8;
         setup->patrolRoutes = memAlloc((count * 32 + lists + 15) & ~15, 1);
@@ -562,9 +562,9 @@ void sub_240590(LevelSetup *setup)
         for (i = 0; i < setup->numPatrolRoutes; i++) {
             setup->patrolRoutes[i].steps = (RouteStep *)steps;
             if (objects[i]->unk2E == 0)
-                steps += (unsigned short)objects[i]->numTargets * 24 + 28;
+                steps += objects[i]->numTargets * 24 + 28;
             else
-                steps += (unsigned short)objects[i]->numTargets * 48 + 28;
+                steps += objects[i]->numTargets * 48 + 28;
         }
         setup->numUpdates = 1;
         setup->updates = memAlloc(16, 1);
@@ -742,8 +742,8 @@ void sub_240C50(LevelSetup *setup)
             door->holdTime = 0.0f;
             door->speed = 0.0012f;
             door->range = 2.5f;
-            door->node = (unsigned short)entry->link[0].unk00;
-            door->unk10 = (unsigned short)entry->link[0].unk02;
+            door->node = entry->link[0].unk00;
+            door->unk10 = entry->link[0].unk02;
             if (entry->kind == 11) {
                 door->heading = 135.0f;
                 door->pos.x += 3.0f;
@@ -789,7 +789,7 @@ void sub_240C50(LevelSetup *setup)
                     SavedItem *item = (SavedItem *)at;
                     int (*usable)(SavedItem *, SavedTile *) = (int (*)(SavedItem *, SavedTile *))sub_2F7770(item->type)->unk14;
                     int id = word_524F58[item->type].unk08;
-                    float heading = (8 - (unsigned short)item->unk10) * 45.0f;
+                    float heading = (8 - item->unk10) * 45.0f;
                     int node;
 
                     if (usable && !usable(item, tile)) {
@@ -998,9 +998,9 @@ void sub_240C50(LevelSetup *setup)
                         PathNode *place = sub_9CCA0(node);
                         unsigned int high = ((unsigned int)item->unk00 >> 4) & 15, low = item->unk00 & 15;
                         float first = (float)(unsigned int)item->unk04;
-                        int kind = (unsigned short)item->unk0A & 15;
+                        int kind = item->unk0A & 15;
                         float second = item->unk08;
-                        int flags = ((unsigned short)item->unk0A & 0xF0 ? 0x8000 : 0) | (low ? 0x20000 : 0) | (high ? 0x10000 : 0);
+                        int flags = (item->unk0A & 0xF0 ? 0x8000 : 0) | (low ? 0x20000 : 0) | (high ? 0x10000 : 0);
 
                         unkAC->node = sub_23F300(node);
                         unkAC->unk00[1] = sub_2F7920(item->type);
@@ -1080,7 +1080,7 @@ void sub_240C50(LevelSetup *setup)
                             unit->minPitch = intBits(item->unk04) * -180.0f;
                             unit->maxPitch = intBits(item->unk04) * 180.0f;
                             unit->unk48 = intBits(item->unk00) * 2.0f;
-                            unit->flags = (unsigned short)item->unk0A;
+                            unit->flags = item->unk0A;
                             unit->weapon = item->unk08;
                             floatRangeWiden(&unit->minPitch, &unit->maxPitch);
                             if ((unit->flags & 4) && item->type == 55)
@@ -1161,7 +1161,7 @@ void sub_240C50(LevelSetup *setup)
             }
             if (object->numTargets == 1) {
                 target = object->target;
-                node = sub_23F300((unsigned short)target->node);
+                node = sub_23F300(target->node);
                 list->steps[0].kind = 0;
                 list->steps[0].node = node;
                 list->steps[0].arg = -1;
@@ -1179,12 +1179,12 @@ void sub_240C50(LevelSetup *setup)
                 list->steps[n].node = -1;
                 list->steps[n].arg = -1;
                 n++;
-                sub_9CCA0((unsigned short)target->node)->heading = (8 - object->direction) * 45.0f;
+                sub_9CCA0(target->node)->heading = (8 - object->direction) * 45.0f;
             } else {
                 int from, next, k;
 
                 target = object->target;
-                from = sub_23F300((unsigned short)target->node);
+                from = sub_23F300(target->node);
                 list->steps[0].kind = 0;
                 list->steps[0].node = from;
                 list->steps[0].arg = -1;
@@ -1192,20 +1192,20 @@ void sub_240C50(LevelSetup *setup)
                 if (object->unk2E == 0) {
                     int first = from;
 
-                    for (k = 0; k < (unsigned short)object->numTargets - 1; k++) {
-                        next = sub_23F300((unsigned short)object->target[k + 1].node);
+                    for (k = 0; k < object->numTargets - 1; k++) {
+                        next = sub_23F300(object->target[k + 1].node);
                         sub_23F970(&object->target[k + 1], from, &n, list->steps, next);
                         from = next;
                     }
                     sub_23F970(target, from, &n, list->steps, first);
                 } else {
-                    for (k = 0; k < (unsigned short)object->numTargets - 1; k++) {
-                        next = sub_23F300((unsigned short)object->target[k + 1].node);
+                    for (k = 0; k < object->numTargets - 1; k++) {
+                        next = sub_23F300(object->target[k + 1].node);
                         sub_23F970(&object->target[k + 1], from, &n, list->steps, next);
                         from = next;
                     }
-                    for (k = (unsigned short)object->numTargets - 1; k > 0; k--) {
-                        next = sub_23F300((unsigned short)object->target[k - 1].node);
+                    for (k = object->numTargets - 1; k > 0; k--) {
+                        next = sub_23F300(object->target[k - 1].node);
                         sub_23F970(&object->target[k - 1], from, &n, list->steps, next);
                         from = next;
                     }
@@ -1217,9 +1217,9 @@ void sub_240C50(LevelSetup *setup)
             }
             list->count = n;
             if (n) {
-                def->unk0C = sub_2F7920((unsigned short)object->unk24 + 56);
+                def->unk0C = sub_2F7920(object->unk24 + 56);
                 def->unk88 = -1;
-                def->node = sub_23F300((unsigned short)target->node);
+                def->node = sub_23F300(target->node);
                 def->unk16 = object->unk24;
                 def->unk14 = -1;
                 def->unk18 = sub_33E6C0(object->unk26) > 0 ? object->unk26 : -1;
@@ -1260,19 +1260,19 @@ void sub_240C50(LevelSetup *setup)
                     }
                     def->handler = sub_25F250;
                 }
-                if ((unsigned short)object->numTargets > 1) {
+                if (object->numTargets > 1) {
                     def->patrolRoute = list - setup->patrolRoutes;
                 } else {
                     def->patrolRoute = -2;
                     sub_9CCA0(def->node)->heading = (8 - object->direction) * 45.0f;
                 }
-                def->target = (unsigned char)object->unk31;
+                def->target = object->unk31;
                 def->findTarget = 0;
                 if (object->unk40 == 0)
                     def->alarms = 0;
                 else
-                    def->alarms = (unsigned short)object->unk40;
-                def->unk4E = sub_31BA70((unsigned char)object->unk30);
+                    def->alarms = object->unk40;
+                def->unk4E = sub_31BA70(object->unk30);
                 def->anim94 = -1;
                 def->anim48 = -1;
                 def++;

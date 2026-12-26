@@ -127,9 +127,28 @@ public:
     virtual NetMatch *matchById(int id);                        /* 0x38 */
 };
 
+/* who is told what happens to the matches: the engine keeps it at 0x1C and calls it through its table of 20 functions with the object in ecx (18 of the 20 places were found in the
+   library). The parameters are read from the functions of the game, what the places mean is a guess from them. */
+class EngineListener {
+public:
+    virtual void v00(int) = 0; virtual void v04(int) = 0; virtual void v08(int) = 0; virtual void v0C(int) = 0; virtual void v10(int) = 0;
+    virtual void v14(int, int count) = 0;                       /* the end of a list of matches */
+    virtual void v18(int, int) = 0;
+    virtual void v1C(int, int count, int error) = 0;            /* a match for the list */
+    virtual void v20(int, int) = 0;
+    virtual void v24(int room, int id) = 0;                     /* the state of a match */
+    virtual void v28(int room, int id, int who) = 0;            /* a member of a match in the list */
+    virtual void v2C(NetJoin *match, int error) = 0;            /* what came of joining */
+    virtual void v30(int, int, int) = 0;                        /* we have left */
+    virtual void v34(int error) = 0;                            /* our match is open */
+    virtual void v38(int) = 0;
+    virtual void v3C(int id) = 0;                               /* somebody wants to come in */
+    virtual void v40(int, int) = 0; virtual void v44(int) = 0; virtual void v48(int) = 0; virtual void v4C(int) = 0;
+};
+
 class NetEngine {
 public:
-    virtual void v00(); virtual void v04(int *); virtual void v08(int port); virtual void v0C(int *, int);
+    virtual void v00(); virtual void v04(EngineListener *who); virtual void v08(int port); virtual void v0C(int *, int);
     virtual void v10(int *, int); virtual void v14(int *, int); virtual void v18(int, int, NetSocket *);
     virtual void v1C(char *, char *);
     virtual bool v20(); virtual bool v24(); virtual void v28(); virtual void v2C();

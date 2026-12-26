@@ -29,7 +29,7 @@ ASSERT_SIZE(SaverShape, 1060);
 
 extern int dword_76C8AC;
 extern int   dword_5479E4, dword_5479E8, dword_5479EC, dword_5479F0;
-extern char byte_4A1318[2], byte_4A131C[2];
+extern const char byte_4A1318[2], byte_4A131C[2];
 extern Saver dword_76C488;
 void sub_2BBC40(int, int);
 void sub_2BC170(int picture);

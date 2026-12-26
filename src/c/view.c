@@ -1653,7 +1653,7 @@ void sub_C95E0(void)
         dword_7B0CC0->mtx208[14] = m.m[3][2] * -0.01f;
         dword_7B0CC0->mtx208[15] = 1.0f;
         fov = FOV_OF_LENS(m.m[3][3]);
-        if ((char)sub_3C420())
+        if (sub_3C420())
             fov *= 0.79f;
         sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, fov);
         dword_7B0CC0->fov = fov;
@@ -2947,7 +2947,7 @@ void sub_CCAB0(void)
                     dword_7B0CC0->wantedFov = dword_7B0CC0->fov;
                 } else {
                     float angle = FOV_OF_LENS(fov);
-                    if ((char)sub_3C420())
+                    if (sub_3C420())
                         angle *= 0.79f;
                     dword_7B0CC0->fov = angle;
                     dword_7B0CC0->wantedFov = angle;

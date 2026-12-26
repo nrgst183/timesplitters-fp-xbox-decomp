@@ -24,7 +24,6 @@
 #include "propcalls.h"
 #include "worldcalls.h"
 #include "soundcalls.h"
-#include "vecCross.h"
 
 
 /* level scripts, 0x1F74B0 to 0x1FE960; levelScripts2.c was part of this file (dword_78DD98) */
@@ -2087,13 +2086,13 @@ void sub_1FD950(Prop *unused)
 
 /* 0 to 1. The brackets are seen at 0x1FE551: without them the number is stored four instructions earlier */
 #define RANDOM() (syncRand() * 2.3283064e-10f)
-/* a guess that this was a macro, as in d/hud.c and d/glass.c */
-#define ROOT(a) ((float)sqrt(a))
+#define TO_FLOAT(x) ((float)(x))
 
 /* a beam between two places, turned to the camera; its texture starts at random.
-   NONMATCHING: 15 of 237 instructions, size exact: the order of loads and stores around the vertex buffer (0x1FE67D, 0x1FE743, 0x1FE7AB to 0x1FE7E3).
-   vecSet, vecCross, square as a value of its own (0x1FACF0 has one too) and the division by the length are guesses: the six products of the cross product come right with them;
-   without square, or with the macro CROSS in place of vecCross, two of them are exchanged.
+   NONMATCHING: 4 of 237 instructions, size exact: at 0x1FE743 the step of g_vtxOut stands in front of the sum of z and the load of 1.0f, in the original behind them.
+   Guesses: vecSet, square as a value of its own (0x1FACF0 has one too), the division by the length, TO_FLOAT round the root (as in e/lockView.c and h/pieces.c) and the macro CROSS for the
+   cross product. The last two were found by a count, not read in the original: together they put the loads and stores of the corners (0x1FE67D, 0x1FE7BA to 0x1FE7E0) and the six products right.
+   TO_FLOAT alone puts the corners right and exchanges two products (0x1FE5B6, 0x1FE5D7); CROSS alone exchanges four (0x1FE5AF, 0x1FE5B6, 0x1FE5D7, 0x1FE5EB)
    Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
 void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigned int colour, unsigned int colour2, float width, float width2)
 {
@@ -2103,11 +2102,11 @@ void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigne
 
     vecSet(&way, x2 - x, y2 - y, z2 - z);
     square = SQ(way.x) + SQ(way.y) + SQ(way.z);
-    length = ROOT(square);
+    length = TO_FLOAT(sqrt(square));
     way.x /= length;
     way.y /= length;
     way.z /= length;
-    vecCross(&side, &way, &dword_7B0CC0->unk334);
+    CROSS(&side, &way, &dword_7B0CC0->unk334)
     sub_1CD90(2, 146, 0, 4, texGetId(829));
     x += (width * 0.05f) * side.x;
     y += (width * 0.05f) * side.y;

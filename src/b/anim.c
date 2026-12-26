@@ -1725,7 +1725,7 @@ int sub_5B720(Prop *prop, int anim, float part, Vec3 *out)
 }
 
 /* files of a list of animations in a folder */
-void sub_5B980(char *folder, AnimEntry *list, int count)
+void sub_5B980(char *folder, const AnimEntry *list, int count)
 {
     char path[128];
     int i;
