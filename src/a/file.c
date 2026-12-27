@@ -49,7 +49,7 @@ static StreamFile *g_streamCurrent;
 static int         g_numStreams;
 static HANDLE      g_streamEvent;
 static char        g_filePath[128];
-static char        g_filePathRead[128];
+static char        g_filePathRead[264];        /* 257 to 264: the room up to g_fileCache. Which of them is a guess */
 static char        g_fileCache[SECTOR];
 
 

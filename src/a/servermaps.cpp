@@ -2,6 +2,7 @@
 #include <string.h>
 #include <xtl.h>
 #include "engine.h"
+#include "fesl/blobquery.h"
 
 extern "C" {
 #include "net.h"
@@ -52,76 +53,6 @@ extern const char byte_4768DC[] = "platform";
 extern const char byte_4768E8[] = "1";
 extern const char byte_4768EC[] = "0";
 }
-
-/* one pair that must be there */
-struct Filter {
-    NetPair *pair;
-    int unk04;
-    Filter() { pair = 0; unk04 = 0; }
-    void set(NetPair *p) { unk04 = 0; if (p) pair = p; }
-};
-
-/* what is said about a map when it is sent */
-class BlobInfo {                /* 48 bytes */
-public:
-    BlobInfo();
-    void setKind(int kind);
-    void setAuthor(const char *text);
-    void setName(const char *text);
-    void setVersion(const char *text);
-    void setText(const char *text);
-    void setLanguage(const char *text);
-    void setUnk(const char *text);
-    void setPairs(NetPair *pairs, int count);
-    int data[12];
-};
-
-/* what is asked for */
-class BlobQuery {               /* 48 bytes */
-public:
-    BlobQuery();
-    void setKind(int kind);
-    void setOwner(BlobOwner *owner);
-    void setName(const char *text);
-    void setMaxSize(int size);
-    void setPairs(Filter *pairs, int count);
-    void sub_3ACB30(int);
-    void sub_3ACB40(int);
-    int data[12];
-};
-
-/* a map in an answer; the size is a guess */
-class BlobEntry {
-public:
-    BlobEntry();
-    bool pair(char *name, int nameSize, char *value, int valueSize);    /* the next one; false at the end */
-    int   unk00[2];
-    __int64 id;                 /* 0x008 */
-    __int64 owner;              /* 0x010 */
-    char  pad18[0x30];
-    char  author[32];           /* 0x048 */
-    char  name[36];             /* 0x068 */
-    float rating;               /* 0x08C */
-    int   unk90;
-    char  pad94[0x70];
-    char  text[300];            /* 0x104 */
-};
-
-class BlobList {
-public:
-    BlobList(OnlineMessage *m);
-    bool next(BlobEntry *entry);
-    int data[3];
-};
-
-class BlobData {
-public:
-    BlobData(OnlineMessage *m);
-    void copy(void *dst, int size);
-    int data[4];
-    int size;                   /* 0x10 */
-    int unk14;
-};
 
 extern "C" {
 
@@ -429,9 +360,9 @@ void sub_330E0(OnlineResult *r, int kind)
             strncpy(dword_689198[i].name, entry.name, 32);
             strncpy(dword_689198[i].text, entry.text, 255);
             dword_689198[i].id = entry.id;
-            dword_689198[i].owner = entry.owner;
+            dword_689198[i].owner = entry.owner.id;
             dword_689198[i].rating = entry.rating;
-            dword_689198[i].unk144 = entry.unk90;
+            dword_689198[i].unk144 = entry.reviewCount;
             dword_689198[i].unk148 = sub_32E20(&entry, &dword_689198[i]);
             dword_6891B8++;
         }
@@ -447,9 +378,9 @@ void sub_330E0(OnlineResult *r, int kind)
             strncpy(dword_689198[i].name, entry.name, 32);
             strncpy(dword_689198[i].text, entry.text, 255);
             dword_689198[i].id = entry.id;
-            dword_689198[i].owner = entry.owner;
+            dword_689198[i].owner = entry.owner.id;
             dword_689198[i].rating = entry.rating;
-            dword_689198[i].unk144 = entry.unk90;
+            dword_689198[i].unk144 = entry.reviewCount;
             dword_689198[i].unk148 = sub_32E20(&entry, &dword_689198[i]);
             dword_6891B8++;
         }
@@ -465,9 +396,9 @@ void sub_330E0(OnlineResult *r, int kind)
             strncpy(dword_689198[i].name, entry.name, 32);
             strncpy(dword_689198[i].text, entry.text, 255);
             dword_689198[i].id = entry.id;
-            dword_689198[i].owner = entry.owner;
+            dword_689198[i].owner = entry.owner.id;
             dword_689198[i].rating = entry.rating;
-            dword_689198[i].unk144 = entry.unk90;
+            dword_689198[i].unk144 = entry.reviewCount;
             dword_689198[i].unk148 = sub_32E20(&entry, &dword_689198[i]);
             dword_6891B8++;
         }
@@ -573,17 +504,17 @@ void sub_33880(MapQuery *query, SharedMap *out, int max)
         data_6891D0.kind = 1;
         ask.setOwner((BlobOwner *)&data_6891D0);
     case 0:
-        dword_68C530->sub_3AA5B0()->v28(&data_68C53C, query->unk04, query->max08, query->unk0C, query->max10, query->unk14, 32, &ask);
+        dword_68C530->sub_3AA5B0()->search(&data_68C53C, query->unk04, query->max08, query->unk0C, query->max10, query->unk14, 32, &ask);
         dword_68C530->sub_3AA5B0()->sender()->send(&data_68C53C, sub_330E0, query->unk00, 60000);
         dword_6891A0 = query->unk00;
         break;
     case 3:
-        dword_68C530->sub_3AA5B0()->v2C(&data_68C53C, query->unk04, query->max08, query->unk14, order, query->unk1C, 32, &ask);
+        dword_68C530->sub_3AA5B0()->topRatings(&data_68C53C, query->unk04, query->max08, query->unk14, order, query->unk1C, 32, &ask);
         dword_68C530->sub_3AA5B0()->sender()->send(&data_68C53C, sub_330E0, query->unk00, 10000);
         dword_6891A0 = query->unk00;
         break;
     case 2:
-        dword_68C530->sub_3AA5B0()->v30(&data_68C53C, query->unk0C, query->max10, query->unk14, order, query->unk1C, 32, &ask);
+        dword_68C530->sub_3AA5B0()->topDownloads(&data_68C53C, query->unk0C, query->max10, query->unk14, order, query->unk1C, 32, &ask);
         dword_68C530->sub_3AA5B0()->sender()->send(&data_68C53C, sub_330E0, query->unk00, 60000);
         dword_6891A0 = query->unk00;
         break;
@@ -608,7 +539,7 @@ void sub_33BA0(SharedMap *map)
     info.setUnk("Blah");
     info.setVersion("3.0");
     dword_68C530->sub_3AA5B0()->add(&data_68C53C, &owner, 3, map->data, map->size, &info);
-    sub_37270("AddBlob", (OnlineResult *)&data_68C53C, "Problem adding replay (input txn)");
+    sub_37270("AddBlob", &data_68C53C, "Problem adding replay (input txn)");
     dword_68C530->sub_3AA5B0()->sender()->send(&data_68C53C, (OnlineCallback)sub_32F60, 0, 60000);
 }
 
@@ -626,7 +557,7 @@ void sub_33CD0(char *name)
     owner.id = data_68C5E8;
     owner.kind = 1;
     query.setOwner(&owner);
-    dword_68C530->sub_3AA5B0()->v28(&data_68C53C, -1, -1, -1, -1, 1, 1, &query);
+    dword_68C530->sub_3AA5B0()->search(&data_68C53C, -1, -1, -1, -1, 1, 1, &query);
     dword_68C530->sub_3AA5B0()->sender()->send(&data_68C53C, (OnlineCallback)sub_32FE0, 0, 10000);
 }
 

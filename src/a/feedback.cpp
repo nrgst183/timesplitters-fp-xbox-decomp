@@ -109,8 +109,8 @@ void sub_37570(void)
 
     dword_68C678 = 0;
     accounts->terms(&data_68C5A4);
-    if (((OnlineResult *)&data_68C5A4)->sub_3ABE60())
-        ((OnlineResult *)&data_68C5A4)->sub_3BE4D0();
+    if (data_68C5A4.sub_3ABE60())
+        data_68C5A4.sub_3BE4D0();
     accounts->sender()->send(&data_68C5A4, sub_37440, 0, 30000);
 }
 
@@ -195,7 +195,7 @@ static void sub_37770(int kind, __int64 who, int reason)
     default: return;
     }
     dword_68C530->sub_3AA680()->byNumber(&data_68C5A4, code, &who, 1, data_68C5E8, 0, sub_376C0(reason), 0, 0, 0);
-    sub_37270("SendFeedback", (OnlineResult *)&data_68C5A4, "Error in input SendFeedback transaction");
+    sub_37270("SendFeedback", &data_68C5A4, "Error in input SendFeedback transaction");
     dword_68C530->sub_3AA680()->sender()->send(&data_68C5A4, (OnlineCallback)sub_37740, 0, 10000);
 }
 
@@ -205,7 +205,7 @@ static void sub_37820(int kind, char *name, int reason)
     if (kind != 0)
         return;
     dword_68C530->sub_3AA680()->byName(&data_68C5A4, 1, &name, 1, data_68C5E8, 0, sub_376C0(reason), 0, 0, 0);
-    sub_37270("SendFeedback", (OnlineResult *)&data_68C5A4, "Error in input SendFeedback transaction");
+    sub_37270("SendFeedback", &data_68C5A4, "Error in input SendFeedback transaction");
     dword_68C530->sub_3AA680()->sender()->send(&data_68C5A4, (OnlineCallback)sub_37740, 0, 10000);
 }
 

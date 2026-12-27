@@ -86,7 +86,7 @@ int   sub_2FC030(Menu *a);
 void  sub_30B480(Menu *menu);
 void  sub_31DF30(Menu *item);
 void sub_312D60(void), sub_3132D0(void), sub_32CCB0(void), sub_334EB0(void), sub_3366A0(void), sub_3381A0(void);
-extern int   unk_7842C0, unk_7840C0;
+extern int   unk_7842C0[122], unk_7840C0[122];     /* a screen without a menu, and its list of values: sub_70C30, sub_70C50. Both are the same record: a count, 60 ids, a kind at 0xF4, 60 values at 0xF8 */
 extern float dword_7844AC, flt_783B80[3];
 extern Colours dword_52DEE0;                /* the colours a new map starts with */
 extern TileLight dword_783A60;
@@ -1625,7 +1625,7 @@ void sub_2FEBF0(int fresh)
     dword_7844A8->list[1].count[1] = 0;
     dword_7844A8->list[1].count[2] = 0;
     dword_7844A8->list[1].total = 0;
-    sub_70C50(&unk_7840C0);
+    sub_70C50(unk_7840C0);
     dword_78407C = 0;
 }
 
@@ -2590,9 +2590,9 @@ void sub_302A60(void)
     menuStyleSetFrame(0);
     menuStyleClearEdit();
     menuStyleSelect(0);
-    sub_70C30(&unk_7842C0, 0);
-    sub_74BF0(&unk_7840C0, 1, &off_52CD50[5], 5);
-    dword_7842A8 = sub_79D20(0, (int)&unk_7842C0, (int)&unk_7840C0);
+    sub_70C30(unk_7842C0, 0);
+    sub_74BF0(unk_7840C0, 1, &off_52CD50[5], 5);
+    dword_7842A8 = sub_79D20(0, (int)unk_7842C0, (int)unk_7840C0);
     sub_71010();
     dword_783FFC = memAlloc(MAP_MAX_TILES * sizeof(MapTile), 1);
     dword_784008 = memAlloc((MAP_MAX_ITEMS * sizeof(MapItem) + 15) & ~15, 1);

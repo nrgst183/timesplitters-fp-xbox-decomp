@@ -3,35 +3,7 @@
 #include <stdio.h>
 #include <xtl.h>
 #include "engine.h"
-
-struct StatEntry {              /* 0x158 */
-    BlobOwner owner;            /* 0x000 .owner */
-    char  name[32];             /* 0x010 .name */
-    char  key[32];              /* 0x030 .key */
-    float value;                /* 0x050 .value */
-    char  text[256];            /* 0x054 .text */
-    int   rank;                 /* 0x154 .rank */
-    StatEntry() { name[0] = 0; key[0] = 0; value = 0.0f; text[0] = 0; rank = 0; }
-};
-
-/* reads the statistics in an answer, "stats.%d.value" and so on */
-class StatReader {
-public:
-    StatReader(OnlineMessage *m) { message = m; index = 0; }
-    bool next(StatEntry *entry);
-    OnlineMessage *message;
-    int  index;
-};
-
-/* the same for the answer with a ranking */
-class RankReader {
-public:
-    RankReader(OnlineMessage *m) { message = m; index = 0; added = 0; }
-    bool nextRanked(StatEntry *entry);
-    bool nextAdded(StatEntry *entry);                           /* one more of the same player, "stats.%d.addStats.%d.value" */
-    OnlineMessage *message;
-    int  index, added;
-};
+#include "fesl/statentry.h"
 
 extern "C" {
 #include "net.h"
@@ -39,9 +11,6 @@ extern "C" {
 
 int  sub_35EAE0(int stat);                      /* 1 to 3: a number with a fraction */
 int  sub_35EAB0(int stat);                      /* it belongs to the clan (guess) */
-
-struct StatSlot { int kind; const char *name; union { float f; int i; } value; char *text; };       /* 16 bytes, as in src/n/globals.cpp */
-struct StatUpload { BlobOwner owner; int count; StatSlot *slots; StatUpload() { count = 0; slots = 0; } };
 
 static int dword_4C0278 = 1, dword_68BAA0;      /* ours are being sent */
 static int dword_4C027C = 1;                    /* 1 = asked, 0 = answered */

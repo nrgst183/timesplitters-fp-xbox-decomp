@@ -81,7 +81,7 @@ If you cannot run the full verification, for example because you do not have the
 
 ## What happens after that
 
-1. A reviewer checks the change against the newest state with the reference compiler, SDK 5849, and reads the source.
+1. A reviewer checks the change against the newest state with the reference compiler and [SDK](docs/SETUP.md#which-sdk), and reads the source.
 2. When it is merged, you stay the author of your commits.
 3. `tools/verify.py` reports a new match as `NEW` until the next accepted state. The lists and the progress table are updated then, not in your pull request.
 4. The change is brought into the separate repository with you as its author. Updates from there are checked so that they do not overwrite it.
@@ -96,7 +96,7 @@ If the original itself does something odd, that is not a mistake to fix. It is k
 
 ## Licensing
 
-The project's own work is under the MIT License with a limited scope. Please read [LICENSE.md](LICENSE.md): it does **not** cover the game or the reconstructed game code, and nobody here can license those.
+The project's own work is under the MIT License with a limited scope. Please read [LICENSE.md](LICENSE.md): it does **not** cover the game, the reconstructed game code or the reconstructed FESL library. No license to the underlying third-party material is granted by this project.
 
 By opening a pull request after this section was published, you agree to the following:
 

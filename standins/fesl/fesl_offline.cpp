@@ -6,26 +6,27 @@
 #include <xtl.h>
 #include <xonline.h>
 #include "../../src/a/engine.h"
+#include "fesl/blobentry.h"
 
 #define CLOSED (-205)                                           /* the library's own status when it is closed by the game: 0x3AA8DA. No case of sub_37600, so it is silent */
 
 /* ---- objects made before main (src/n/globals.cpp), all fields 0 ---- */
-FeslAddressBase::FeslAddressBase() { memset((char *)this + 4, 0, 12); }                 /* 16 bytes: FeslAddress in engine.h */
+FeslAddressBase::FeslAddressBase() { ip = 0; port = 0; type = 0; }
 FeslAddressBase::~FeslAddressBase() {}
 FeslSocket::~FeslSocket() {}
 void NetSocket::setListener(FeslListener *who) { listener = who; }     /* 0x3B06E0, a store and nothing else */
-FeslBuffer::FeslBuffer() { memset(data, 0, sizeof(data)); }
-FeslBuffer::FeslBuffer(char *buffer, int size) { memset(data, 0, sizeof(data)); if (buffer) *buffer = 0; }
+FeslBuffer::FeslBuffer() { text = 0; size = 0; pieces = 0; kind = 0; flags = 0; error = 0; question = 0; state = 0; plain = false; }
+FeslBuffer::FeslBuffer(char *buffer, int) { text = 0; size = 0; pieces = 0; kind = 0; flags = 0; error = 0; question = 0; state = 0; plain = false; if (buffer) *buffer = 0; }
 void FeslBuffer::sub_3AC070() {}
 FeslId::FeslId() { id = 0; }
 FeslId::~FeslId() {}                                            /* empty in the original as well, folded into 0x389B0 */
 OnlineObject::OnlineObject() { data = new char[256]; if (data) memset(data, 0, 256); }     /* an account: +4 its options, +8 its name; 256 bytes as in the original, 0x3AB9F0 */
 OnlineObject::~OnlineObject() {}
 char *OnlineObject::sub_3ABA20() { return data ? (char *)data + 8 : ""; }                  /* 0x3ABA20 */
-int   OnlineObject::sub_3ABA30(char *) { return 0; }
+void  OnlineObject::sub_3ABA30(char *) {}
 
 /* ---- signing in ---- */
-void FeslId::sub_3ABA60(const char *) {}
+int  FeslId::sub_3ABA60(const char *) { return 0; }
 void FeslId::sub_3ABA70(int) {}
 void FeslId::sub_3ABA90(int) {}
 void FeslId::sub_3ABB50() {}
@@ -81,126 +82,215 @@ int     OnlineMessage::sub_3ABEB0(char *, int other) { return other; }
 __int64 OnlineMessage::sub_3ABEE0(char *, __int64 other) { return other; }
 bool    OnlineMessage::sub_3ABF70(char *, bool other) { return other; }
 
-void FeslSender::v00() {}  void FeslSender::v04() {}  void FeslSender::v0C() {}
-void FeslSender::send(FeslBuffer *question, OnlineCallback callback, int arg, int) { if (callback) callback((OnlineResult *)question, arg); }
-void FeslSender::listen(const char *, OnlineCallback, int) {}
-static FeslSender sender_;
+FeslSender::~FeslSender() {}
+class OfflineSender : public FeslSender {
+public:
+    virtual void block(FeslBuffer *, FeslBuffer *, int) {}
+    virtual void send(FeslBuffer *question, OnlineCallback callback, int arg, int) { question->error = CLOSED; if (callback) callback((OnlineResult *)question, arg); }   /* 0x24: where the library's own readers look for it */
+    virtual int  reply(FeslBuffer *) { return CLOSED; }
+    virtual void listen(const ServiceTag *, OnlineCallback, int) {}
+    virtual void giveUp(int) {}
+};
+/* made at the first call: the list of what runs before main holds the original's functions and none of the stand-in's (tools/linkaudit.py) */
+static FeslSender *offlineSender(void) { static OfflineSender one; return &one; }
 
 /* ---- the services ---- */
-#define NONE(c, f) void c::f() {}
-NONE(FeslAccounts, v00) NONE(FeslAccounts, v08) NONE(FeslAccounts, v0C) NONE(FeslAccounts, v10) NONE(FeslAccounts, v14) NONE(FeslAccounts, v18) NONE(FeslAccounts, v1C)
-NONE(FeslAccounts, v20) NONE(FeslAccounts, v24) NONE(FeslAccounts, v2C) NONE(FeslAccounts, v30) NONE(FeslAccounts, v34) NONE(FeslAccounts, v38) NONE(FeslAccounts, v3C)
-NONE(FeslAccounts, v40) NONE(FeslAccounts, v44) NONE(FeslAccounts, v48) NONE(FeslAccounts, v4C)
-FeslSender *FeslAccounts::sender() { return &sender_; }
-void FeslAccounts::terms(FeslBuffer *) {}
-void FeslAccounts::login(FeslBuffer *) {}
-void FeslAccounts::add(FeslBuffer *, bool, bool) {}
-static void *listener_;                                         /* the game's object at 0x4C02CC; the first place of its table is 0x37600 */
-void FeslAccounts::sub_3AE450(FeslStateListener *who, int) { listener_ = who; }
+FeslService::~FeslService() {}
 
-void FeslBlobs::v00(int) {}
-NONE(FeslBlobs, v08) NONE(FeslBlobs, v14) NONE(FeslBlobs, v18) NONE(FeslBlobs, v20)
-FeslSender *FeslBlobs::sender() { return &sender_; }
-void FeslBlobs::add(FeslBuffer *, BlobOwner *, int, void *, int, BlobInfo *) {}
-void FeslBlobs::remove(FeslBuffer *, __int64) {}
-void FeslBlobs::rate(FeslBuffer *, __int64, int) {}
-void FeslBlobs::fetch(FeslBuffer *, __int64) {}
-void FeslBlobs::v28(FeslBuffer *, int, int, int, int, int, int, BlobQuery *) {}
-void FeslBlobs::v2C(FeslBuffer *, int, int, int, int, int, int, BlobQuery *) {}
-void FeslBlobs::v30(FeslBuffer *, int, int, int, int, int, int, BlobQuery *) {}
+class OfflineAccounts : public FeslAccounts {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void loginByName(FeslBuffer *, const char *, const char *, bool, const char *) {}
+    virtual void addAccount(FeslBuffer *, const char *, const char *, const char *, int, int, int, const char *, const char *, bool, bool) {}
+    virtual void addSubAccount(FeslBuffer *, const char *) {}
+    virtual void disableSubAccount(FeslBuffer *, const char *) {}
+    virtual void sendAccountName(FeslBuffer *, const char *) {}
+    virtual void sendPassword(FeslBuffer *, const char *) {}
+    virtual void countries(FeslBuffer *) {}
+    virtual void terms(FeslBuffer *) {}
+    virtual void suggestNames(FeslBuffer *, const char *, const char **, int, int) {}
+    virtual void suggestSubNames(FeslBuffer *, const char *, const char **, int, int) {}
+    virtual void registerGame(FeslBuffer *, const char *, const char *, const char *, const char *, const char *, const char *) {}
+    virtual void changePassword(FeslBuffer *, const char *, const char *) {}
+    virtual void loginSubAccount(FeslBuffer *, const char *) {}
+    virtual void account(FeslBuffer *) {}
+    virtual void subAccounts(FeslBuffer *) {}
+    virtual void updateAccount(FeslBuffer *, const char *, const char *, const char *, bool, bool) {}
+    virtual void gameSpyPreAuth(FeslBuffer *) {}
+    virtual void login(FeslBuffer *) {}
+    virtual void add(FeslBuffer *, bool, bool) {}
+};
 
-NONE(FeslStats, v00) NONE(FeslStats, v08) NONE(FeslStats, v0C) NONE(FeslStats, v10) NONE(FeslStats, v14) NONE(FeslStats, v18) NONE(FeslStats, v20) NONE(FeslStats, v28)
-FeslSender *FeslStats::sender() { return &sender_; }
-void FeslStats::put(FeslBuffer *, int, StatUpload *, int) {}
-void FeslStats::ask(FeslBuffer *, BlobOwner *, const char **, int, int, int) {}
-void FeslStats::rank(FeslBuffer *, const char *, int, int, int, int, int, const char **, int) {}
+class OfflineBlobs : public FeslBlobs {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void add(FeslBuffer *, struct BlobOwner *, int, void *, int, class BlobInfo *) {}
+    virtual void remove(FeslBuffer *, __int64) {}
+    virtual void change(FeslBuffer *, __int64, bool, const char **, int, BlobInfo *) {}
+    virtual void replace(FeslBuffer *, __int64, void *, int, const char *) {}
+    virtual void rate(FeslBuffer *, __int64, int) {}
+    virtual void info(FeslBuffer *, __int64) {}
+    virtual void fetch(FeslBuffer *, __int64) {}
+    virtual void search(FeslBuffer *, int, int, int, int, int, int, class BlobQuery *) {}
+    virtual void topRatings(FeslBuffer *, int, int, int, int, int, int, BlobQuery *) {}
+    virtual void topDownloads(FeslBuffer *, int, int, int, int, int, int, BlobQuery *) {}
+};
 
-NONE(FeslFriends, v00) NONE(FeslFriends, v08) NONE(FeslFriends, v0C) NONE(FeslFriends, v1C) NONE(FeslFriends, v20) NONE(FeslFriends, v34) NONE(FeslFriends, v38)
-NONE(FeslFriends, v54) NONE(FeslFriends, v5C) NONE(FeslFriends, v60)
-FeslSender *FeslFriends::sender() { return &sender_; }
-void FeslFriends::login(FeslBuffer *, const char *, const char *, const char *, const char *, const char *) {}
-void FeslFriends::leave(FeslBuffer *) {}
-void FeslFriends::sub_3AE450(FeslStateListener *, int) {}
-void FeslFriends::v18(FeslBuffer *, const char *, int, int, int, int) {}
-void FeslFriends::show(FeslBuffer *, int, int, const char *, const char *, int, int, const char *, int, const char *) {}
-void FeslFriends::add(FeslBuffer *, int, const char *, int, int, int, int) {}
-void FeslFriends::ask(FeslBuffer *, const char *, int, int, int) {}
-void FeslFriends::answer(FeslBuffer *, const char *, int, int) {}
-void FeslFriends::take(FeslBuffer *, int, const char *, int, int, int) {}
-void FeslFriends::remove(FeslBuffer *, const char *, int, int) {}
-void FeslFriends::list(FeslBuffer *, int, int, int, int, int) {}
-void FeslFriends::invite(FeslBuffer *, const char *, int, int, const char *) {}
-void FeslFriends::answerInvite(FeslBuffer *, const char *, int) {}
-void FeslFriends::cancelInvite(FeslBuffer *, const char *, const char *) {}
-void FeslFriends::message(FeslBuffer *, int, const char *, const char *, const char *, int) {}
-void FeslFriends::pong(FeslBuffer *, const char *, int) {}
+class OfflineStats : public FeslStats {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void sessionId(FeslBuffer *, int) {}
+    virtual void startReport(FeslBuffer *, const char *) {}
+    virtual void endReport(FeslBuffer *, const char *) {}
+    virtual void addGameInfo(FeslBuffer *, const char *, const char *, const char *) {}
+    virtual void put(FeslBuffer *, const char *, struct StatUpload *, int) {}
+    virtual void get(FeslBuffer *, struct BlobOwner *, const char **, int, int, int) {}
+    virtual void ask(FeslBuffer *, BlobOwner *, const char **, int, int, int) {}
+    virtual void top(FeslBuffer *, const char *, int, int, int, int, int) {}
+    virtual void rank(FeslBuffer *, const char *, int, int, int, int, int, const char **, int) {}
+    virtual void dates(FeslBuffer *, const char *, int) {}
+};
 
-NONE(FeslFeedback, v00) NONE(FeslFeedback, v08)
-FeslSender *FeslFeedback::sender() { return &sender_; }
-void FeslFeedback::byName(FeslBuffer *, int, char **, int, __int64, int, int, int, int, int) {}
-void FeslFeedback::byNumber(FeslBuffer *, int, __int64 *, int, __int64, int, int, int, int, int) {}
+class OfflineFriends : public FeslFriends {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void loginName(FeslBuffer *, const char *, const char *, const char *, const char *, const char *, const char *) {}
+    virtual void login(FeslBuffer *, const char *, const char *, const char *, const char *, const char *) {}
+    virtual void leave(FeslBuffer *) {}
+    virtual void find(FeslBuffer *, const char *, const char *, const char *, bool, int) {}
+    virtual void addPresence(FeslBuffer *, const char *) {}
+    virtual void removePresence(FeslBuffer *, const char *) {}
+    virtual void show(FeslBuffer *, const char *, int, const char *, const char *, int, const char *, const char *, int, const char *) {}
+    virtual void add(FeslBuffer *, int, const char *, const char *, const char *, bool, int) {}
+    virtual void ask(FeslBuffer *, const char *, const char *, const char *, bool) {}
+    virtual void answer(FeslBuffer *, const char *, int, bool) {}
+    virtual void change(FeslBuffer *, const char *, const char *, const char *) {}
+    virtual void tickle(FeslBuffer *, const char *) {}
+    virtual void take(FeslBuffer *, int, const char *, const char *, const char *, bool) {}
+    virtual void remove(FeslBuffer *, const char *, const char *, const char *) {}
+    virtual void list(FeslBuffer *, int, const char *, const char *, bool, bool) {}
+    virtual void invite(FeslBuffer *, const char *, const char *, int, const char *) {}
+    virtual void answerInvite(FeslBuffer *, const char *, int) {}
+    virtual void cancelInvite(FeslBuffer *, const char *, const char *) {}
+    virtual void send(FeslBuffer *, int, const char *, const char *, const char *, int) {}
+    virtual void message(FeslBuffer *, int, const char *, const char *, const char *, int) {}
+    virtual void setMail(FeslBuffer *, const char *, bool) {}
+    virtual void getMail(FeslBuffer *) {}
+    virtual void pong(FeslBuffer *, char *, int) {}
+    virtual void v68(const char *) {}
+};
 
-NONE(FeslClans, v00) NONE(FeslClans, v08) NONE(FeslClans, v1C) NONE(FeslClans, v20)
-FeslSender *FeslClans::sender() { return &sender_; }
-void FeslClans::create(FeslBuffer *, const char *, const char *, int, int, int, int) {}
-void FeslClans::add(FeslBuffer *, __int64, __int64, int, int) {}
-void FeslClans::setState(FeslBuffer *, __int64, __int64, int) {}
-void FeslClans::remove(FeslBuffer *, __int64, __int64) {}
-void FeslClans::destroy(FeslBuffer *, __int64) {}
-void FeslClans::find(FeslBuffer *, bool, const char *, __int64, int, int) {}
-void FeslClans::v2C(FeslBuffer *, __int64) {}
-void FeslClans::v30(FeslBuffer *, __int64, int) {}
+class OfflineFeedback : public FeslFeedback {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void byName(FeslBuffer *, int, char **, int, __int64, const char *, int, struct ChatLine *, int, const char *) {}
+    virtual void byNumber(FeslBuffer *, int, __int64 *, int, __int64, const char *, int, ChatLine *, int, const char *) {}
+    virtual void reputation(FeslBuffer *, __int64 *, int) {}
+};
 
-NONE(FeslPages, v00) NONE(FeslPages, v08)
-FeslSender *FeslPages::sender() { return &sender_; }
-void FeslPages::more(FeslBuffer *) {}
-void FeslPages::end(FeslBuffer *) {}
+class OfflineClans : public FeslClans {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void create(FeslBuffer *, const char *, const char *, int, int, struct NetPair *, int) {}
+    virtual void add(FeslBuffer *, __int64, __int64, NetPair *, int) {}
+    virtual void setState(FeslBuffer *, __int64, __int64, int) {}
+    virtual void remove(FeslBuffer *, __int64, __int64) {}
+    virtual void change(FeslBuffer *, __int64, __int64, NetPair *, int) {}
+    virtual void changeClan(FeslBuffer *, __int64, const char *, const char *, int, int, __int64, NetPair *, int, const char **, int) {}
+    virtual void destroy(FeslBuffer *, __int64) {}
+    virtual void find(FeslBuffer *, bool, const char *, __int64, int, int) {}
+    virtual void clan(FeslBuffer *, __int64) {}
+    virtual void members(FeslBuffer *, __int64, int) {}
+};
+
+class OfflinePages : public FeslPages {
+public:
+    virtual FeslSender *sender() { return offlineSender(); }
+    virtual const ServiceTag *tag(FeslBuffer *) { return 0; }
+    virtual void more(FeslBuffer *) {}
+    virtual void end(FeslBuffer *) {}
+};
 
 /* ---- matches: no room, no match, and no callback, so the driver of src/h/network.c stays at "not opened yet" ---- */
-NONE(NetEngine, v00) NONE(NetEngine, v28) NONE(NetEngine, v2C) NONE(NetEngine, v30) NONE(NetEngine, v34) NONE(NetEngine, v38) NONE(NetEngine, v3C) NONE(NetEngine, v40) NONE(NetEngine, v44)
-NONE(NetEngine, publish) NONE(NetEngine, v6C)
-void NetEngine::v04(EngineListener *) {}
-void NetEngine::v08(int) {}
-void NetEngine::v0C(int *, int) {}
-void NetEngine::v10(int *, int) {}
-void NetEngine::v14(int *, int) {}
-void NetEngine::v18(int, int, NetSocket *) {}
-void NetEngine::v1C(char *, char *) {}
-bool NetEngine::v20() { return false; }
-bool NetEngine::v24() { return false; }
-void NetEngine::v48(int, int, int, int, int, int, int, int, int, int, int, int) {}
-int  NetEngine::numLobbies() { return 0; }
-NetLobby *NetEngine::lobby(int) { return 0; }
-NetLobby *NetEngine::lobbyById(int) { return 0; }
-void NetEngine::join(int, int) {}
-void NetEngine::leave(int, int) {}
-NetSettingsList *NetEngine::settings() { return 0; }
-void NetEngine::create(EngineId, int, char *, char *, int, int, int, int, int, int, int, int, int) {}
-void NetEngine::v70(int, int, int) {}
-void NetEngine::v74(int, char *) {}
-void NetEngine::v78(EngineId) {}
+class OfflineEngine : public NetEngine {
+public:
+    virtual void setListener(EngineListener *) {}
+    virtual void setPort(int) {}
+    virtual void setMatchNames(const char **, int) {}
+    virtual void setStatusNames(const char **, int) {}
+    virtual void setPlayerNames(const char **, int) {}
+    virtual void start(bool, bool, NetSocket *) {}
+    virtual void login(char *, char *) {}
+    virtual bool online() { return false; }
+    virtual bool signedIn() { return false; }
+    virtual bool localOnline() { return false; }
+    virtual bool localSignedIn() { return false; }
+    virtual void clearRegions() {}
+    virtual void askRegions() {}
+    virtual int  numRegions() { return 0; }
+    virtual NetRegion *region(int) { return 0; }
+    virtual NetRegion *regionById(int) { return 0; }
+    virtual void clearLobbies() {}
+    virtual void askLobbies(bool, bool, bool, int, NetPair *, int, const char *, const char *, __int64 *, int, const char **, int) {}
+    virtual int  numLobbies() { return 0; }
+    virtual NetLobby *lobby(int) { return 0; }
+    virtual NetLobby *lobbyById(int) { return 0; }
+    virtual void join(int, int) {}
+    virtual void leave(int, int) {}
+    virtual NetSettingsList *settings() { return 0; }
+    virtual void create(EngineId, int, char *, char *, NetPair *, int, int, bool, struct BlobOwner *, int, int, const char *, const char *) {}
+    virtual void publish() {}
+    virtual void close() {}
+    virtual void answer(int, bool, int) {}
+    virtual void arrived(int, char *) {}
+    virtual void left(EngineId) {}
+    virtual void reportHost(int, int, int, const char *) {}
+    virtual void report(int, int, EngineId, int, const char *) {}
+    virtual void reserve(__int64 *, int, int, int) {}
+    virtual void keep(int) {}
+    virtual void takeOver(const char *, const char *) {}
+};
 
-NONE(FeslListener, v00)
-bool FeslListener::wants(FeslAddress *, char *, int) { return false; }  /* no packet is the library's */
-void FeslListener::take(FeslAddress *, char *, int) {}
+class OfflineListener : public FeslListener {
+public:
+    virtual bool wants(FeslAddress *, char *, int) { return false; }    /* no packet is the library's */
+    virtual bool take(FeslAddress *, char *, int) { return false; }
+};
 
-static FeslAccounts accounts_;  static FeslBlobs blobs_;  static FeslStats stats_;  static FeslFriends friends_;  static FeslFeedback feedback_;
-static FeslClans clans_;        static FeslPages pages_;  static NetEngine engine_; static FeslListener packets_;
+/* as offlineSender() */
+static OfflineAccounts *accounts(void) { static OfflineAccounts one; return &one; }
+static OfflineBlobs *blobs(void) { static OfflineBlobs one; return &one; }
+static OfflineStats *stats(void) { static OfflineStats one; return &one; }
+static OfflineFriends *friends(void) { static OfflineFriends one; return &one; }
+static OfflineFeedback *feedback(void) { static OfflineFeedback one; return &one; }
+static OfflineClans *clans(void) { static OfflineClans one; return &one; }
+static OfflinePages *pages(void) { static OfflinePages one; return &one; }
+static OfflineListener *packets(void) { static OfflineListener one; return &one; }
+static NetEngine *engine(void) { static OfflineEngine one; return &one; }        /* as offlineSender() */
+
+static void *listener_;                                         /* the game's object at 0x4C02CC; the first place of its table is 0x37600 */
+void FeslService::sub_3AE450(FeslStateListener *who, int) { if (this == accounts()) listener_ = who; }     /* who listens to the friends is never told anything */
 
 /* ---- the library itself ---- */
-FeslAccounts *FeslCore::sub_3AA640() { return &accounts_; }
-FeslBlobs    *FeslCore::sub_3AA5B0() { return &blobs_; }
-FeslPages    *FeslCore::sub_3AA5F0() { return &pages_; }
-FeslStats    *FeslCore::sub_3AA6C0() { return &stats_; }
-FeslFeedback *FeslCore::sub_3AA680() { return &feedback_; }
-FeslClans    *FeslCore::sub_3AA700() { return &clans_; }
-FeslFriends  *FeslCore::sub_3AB2B0() { return &friends_; }
-NetEngine    *FeslCore::sub_3AA740() { return &engine_; }
-FeslListener *FeslCore::sub_3AAC70() { return &packets_; }
+FeslAccounts *FeslCore::sub_3AA640() { return accounts(); }
+FeslBlobs    *FeslCore::sub_3AA5B0() { return blobs(); }
+FeslPages    *FeslCore::sub_3AA5F0() { return pages(); }
+FeslStats    *FeslCore::sub_3AA6C0() { return stats(); }
+FeslFeedback *FeslCore::sub_3AA680() { return feedback(); }
+FeslClans    *FeslCore::sub_3AA700() { return clans(); }
+FeslFriends  *FeslCore::sub_3AB2B0() { return friends(); }
+NetEngine    *FeslCore::sub_3AA740() { return engine(); }
+FeslListener *FeslCore::sub_3AAC70() { return packets(); }
 void FeslCore::sub_3AB510() {}
 void FeslCore::sub_3AAC20(const char *) {}
 void FeslCore::sub_3AB480(int) {}
-int  FeslCore::sub_3AADE0() { return 0; }
+void FeslCore::sub_3AADE0() {}
 /* closing tells the game's listener event 0 (0x3AA86A): sub_371D0 waits for it without an end once somebody has tried to sign in */
 void FeslCore::sub_3AAB10()
 {
@@ -209,27 +299,35 @@ void FeslCore::sub_3AAB10()
         (*(void (__stdcall **)(int, int, int *))*(void **)listener_)(0, 0, &status);
 }
 
-static FeslCore core_;
+static FeslCore *core(void) { static FeslCore one; return &one; }    /* the same */
 extern "C" {
 void __stdcall sub_3C4720(int) {}                               /* does nothing in the original either (ret 4); stands in the tables of functions at 0x476710 and 0x476AE0 */
 FeslCore *sub_3AB990(void) { return running_; }
-void sub_3AB8F0(const char *, const char *, char *, const char *, int, int) { running_ = &core_; asked_ = false; count_ = true; }
+void sub_3AB8F0(const char *, const char *, char *, const char *, int, int) { running_ = core(); asked_ = false; count_ = true; }
 void sub_3AB9A0(void) { running_ = 0; listener_ = 0; }
 void sub_3ABC80(void) {}
 void sub_3ABD10(void *(*)(unsigned int, int), void (*)(void *)) {}
 }
 
-void FeslLog::listen(int, void (*)(int)) {}
-void FeslLog::v04() {}
-void FeslLog::print(int, const char *, ...) {}
-void FeslLog::failed(const char *, const char *, int) {}
-void FeslClock::v00() {}
-
-void FeslClock::wait(int milliseconds) { Sleep(milliseconds); }
-static FeslLog log_;
-static FeslClock clock_;
-extern "C" FeslLog *sub_3AA340(void) { return &log_; }          /* asked for before the library runs as well: src/a/account.cpp, sub_32080 */
-extern "C" FeslClock *sub_3ABD20(void) { return &clock_; }
+class OfflineLog : public FeslLog {
+public:
+    virtual void listen(int, void (*)(int)) {}
+    virtual void v04(const char *) {}
+    virtual void print(int, const char *, ...) {}
+    virtual int  failed(const char *, const char *, int) { return 0; }
+    virtual int  error(int, const char *, const char *, int) { return 0; }
+};
+FeslClock::FeslClock() {}
+FeslClock::~FeslClock() {}
+class OfflineClock : public FeslClock {
+public:
+    virtual void wait(int milliseconds) { Sleep(milliseconds); }
+    virtual unsigned int now() { return GetTickCount(); }
+    virtual void lock() {}
+    virtual void unlock() {}
+};
+extern "C" FeslLog *sub_3AA340(void) { static OfflineLog one; return &one; }          /* asked for before the library runs as well: src/a/account.cpp, sub_32080 */
+extern "C" FeslClock *sub_3ABD20(void) { static OfflineClock one; return &one; }
 
 /* ---- readers of answers, declared in the .cpp files of src/a that use them; here only as much as their names need. No answer ever has an entry ---- */
 class BlobInfo { public: BlobInfo(); void setKind(int); void setAuthor(const char *); void setName(const char *); void setVersion(const char *); void setText(const char *);
@@ -245,25 +343,24 @@ void BlobInfo::setUnk(const char *) {}
 void BlobInfo::setPairs(NetPair *, int) {}
 
 class BlobQuery { public: BlobQuery(); void setKind(int); void setOwner(BlobOwner *); void setName(const char *); void setMaxSize(int); void setPairs(struct Filter *, int);
-    void sub_3ACB30(int); void sub_3ACB40(int); int data[12]; };
+    void sub_3ACB30(bool); void sub_3ACB40(bool); int data[12]; };
 BlobQuery::BlobQuery() { memset(data, 0, sizeof(data)); }
 void BlobQuery::setKind(int) {}
 void BlobQuery::setOwner(BlobOwner *) {}
 void BlobQuery::setName(const char *) {}
 void BlobQuery::setMaxSize(int) {}
 void BlobQuery::setPairs(Filter *, int) {}
-void BlobQuery::sub_3ACB30(int) {}
-void BlobQuery::sub_3ACB40(int) {}
+void BlobQuery::sub_3ACB30(bool) {}
+void BlobQuery::sub_3ACB40(bool) {}
 
-class BlobEntry { public: BlobEntry(); bool pair(char *, int, char *, int); };
+FeslDate::FeslDate() { month = 1; day = 0; year = 1900; }
 BlobEntry::BlobEntry() {}                                       /* its fields are read only after next() was true */
 bool BlobEntry::pair(char *, int, char *, int) { return false; }
-class BlobList { public: BlobList(OnlineMessage *); bool next(BlobEntry *); int data[3]; };
-BlobList::BlobList(OnlineMessage *) { memset(data, 0, sizeof(data)); }
+BlobList::BlobList(OnlineMessage *) { message = 0; index = 0; more = false; }
 bool BlobList::next(BlobEntry *) { return false; }
-class BlobData { public: BlobData(OnlineMessage *); void copy(void *, int); int data[6]; };     /* the fifth is the size */
+class BlobData { public: BlobData(OnlineMessage *); bool copy(void *, int); int data[6]; };     /* the fifth is the size */
 BlobData::BlobData(OnlineMessage *) { memset(data, 0, sizeof(data)); }
-void BlobData::copy(void *, int) {}
+bool BlobData::copy(void *, int) { return false; }
 class StatReader { public: bool next(struct StatEntry *); };
 bool StatReader::next(StatEntry *) { return false; }
 class RankReader { public: bool nextRanked(StatEntry *); bool nextAdded(StatEntry *); };

@@ -13,25 +13,26 @@
 |---|---|
 | tools in `tools/`, documentation | original work of the project |
 | source in `src/` and `include/` | a reconstruction made by studying the compiled game. The rights in the original program belong to its owners. It includes short texts and constants that the program contains, because the code cannot match without them |
-| `include/fesl.h` and the declarations of the same library | a description of the interface of EA's network library, as far as the game's code shows it |
+| `src/fesl/`, `include/fesl/` and `include/fesl.h` | a reconstruction of EA's FESL network library, which is part of the game's executable, made in the same way. The rights in it belong to its owners |
 | lists in `config/` | addresses, sizes, hashes and names. `config/symbols/xdk.txt` holds names and addresses of SDK functions found in the executable, but none of their code |
 
 ## License
 
-The repository has a **scoped** license, [LICENSE.md](../LICENSE.md). It separates three things:
+The repository has a **scoped** license, [LICENSE.md](../LICENSE.md). It separates these things:
 
 | Material | License |
 |---|---|
 | **the project's own work**: tools, tests, documentation, its own lists, and original contributions to the source such as comments and explanations | MIT, to the extent that the authors have rights to license |
-| **reconstructed game material**: the code in `src/` and `include/` as far as it reproduces or derives from the original program, and texts and constants of the game wherever they appear | **none**. The rights belong to the holders of the rights in the game. Nobody here can grant them |
-| **material of other third parties**: names and interfaces of the Xbox SDK and of FESL, the memory copy routine at `0x245C0`, trademarks | **none** from this project |
+| **reconstructed game material**: the code in `src/` and `include/` as far as it reproduces or derives from the original program, and texts and constants of the game wherever they appear | **none**. The rights belong to the holders of the rights in the game. No license to the underlying third-party material is granted by this project. |
+| **EA's FESL library**: its reconstruction in `src/fesl/` and `include/fesl/`, and the description of its interface | **none**. The rights belong to the owners of the library. No license to the underlying third-party material is granted by this project. |
+| **material of other third parties**: names and interfaces of the Xbox SDK, the memory copy routine at `0x245C0`, trademarks | **none** from this project |
 
 What follows from this:
 
 - You may use, change and pass on the tools and the documentation under the terms of the MIT License.
-- The license is **no permission to use or distribute the game, the reconstructed game code or a program built from it**. It does not say that this is allowed, and the MIT text does not apply to it.
+- The license is **no permission to use or distribute the game, the reconstructed game code, the reconstructed FESL library or a program built from them**. It does not say that this is allowed, and the MIT text does not apply to it.
 - That a file lies in this repository, or that a function matches the original, does not make it Licensed Material.
-- The project does not claim to own the original game or any part of it.
+- The project does not claim to own the original game, EA's FESL library or any part of them.
 - Contributors license only their own original work, see [CONTRIBUTING.md](../CONTRIBUTING.md#licensing).
 
 ## Requests of rights holders

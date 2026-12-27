@@ -1,6 +1,6 @@
 # Roadmap
 
-**Reached:** every known function of the game has source, and the linked program runs in an emulator, offline.
+**Reached:** every known function of the game and of its network library has source. The linked program runs in an emulator, and an experimental build has played System Link matches against the retail game.
 No dates: this is a spare-time project, and the remaining functions are the difficult ones.
 
 ## 1. Finish the functions
@@ -24,7 +24,14 @@ This can happen at any time and is a good way in.
 
 ## 4. Decompile FESL
 
-FESL 1.4 is EA's network library: 895 functions, 114,138 bytes, from 0x3A9CB0 to 0x3C837C. None of it has source yet. The project has neither source nor a library file for it, so System Link and online play wait for it. A local build uses stand-ins that are always offline. `config/functions.csv` lists its functions with the kind `fesl`. The game's own code has priority, so this starts when that is finished. Until then, please choose [functions of the game](UNFINISHED.md).
+FESL 1.4 is EA's network library: 1,100 functions, 120,136 bytes, from 0x3A9CB0 on. All have source now, in `src/fesl`, and 1,079 count as matches. `python tools/fesl.py` shows the state. What is left:
+
+- Match the 19 functions that differ.
+- Use the library in the normal build in place of the stand-in. That needs an audit without open places.
+- Test more of System Link: more consoles, players who leave, lossy connections, real hardware.
+- Name more of its types and fields. Most names are our own.
+
+A replacement for EA's former servers is outside the scope of this project.
 
 ## 5. From a program that runs to a verified one
 
@@ -32,7 +39,7 @@ FESL 1.4 is EA's network library: 895 functions, 114,138 bytes, from 0x3A9CB0 to
 - Play story levels to their end, with bosses, vehicles and films, and compare the sound. People do this better than scripts.
 - Settle the size of variables that start as zero, where only our own declaration gives it today.
 - Run the unfinished functions that have never been entered beside the original.
-- Try real hardware.
+- Try voice chat, and real hardware.
 - Settle the last names that differ between definition and use, which the linker is told about today.
 
-[BUILD_READINESS.md](BUILD_READINESS.md) says where this stands. Step 3 has hardly begun, and step 4 not at all. Ports, new features and changes to the game are outside the scope of this repository.
+[BUILD_READINESS.md](BUILD_READINESS.md) says where this stands. Step 3 has hardly begun. Ports, new features and changes to the game are outside the scope of this repository.

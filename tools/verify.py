@@ -37,10 +37,10 @@ def links():
     return out, n
 
 def quick():
-    bad, n = links(); known = {r["address"].lower(): r for r in rows("functions.csv")}; matched = rows("matched.csv")
+    bad, n = links(); known = {r["address"].lower(): r for r in rows("functions.csv")}; matched = rows("matched.csv") + rows("matched_fesl.csv")
     listed = {a for a, r in known.items() if r["state"] == "matching"}
     if listed != {f"0x{int(r['address'], 16):06x}" for r in matched}:
-        bad.append("config/functions.csv and config/matched.csv do not list the same matches")
+        bad.append("config/functions.csv and config/matched.csv with config/matched_fesl.csv do not list the same matches")
     for r in known.values():
         if r["file"] and not os.path.exists(j(*r["file"].split("/"))):
             bad.append(f"config/functions.csv: {r['file']} does not exist")
@@ -60,11 +60,11 @@ def full():
         print("INCOMPLETE: orig/default.xbe is not the untouched retail executable this project targets (docs/SETUP.md). Nothing was compiled."); return None
     import check as C
     paths = C.sources(); found, problems = C.check_all(paths); bad = [f"{k} {f}: {t.strip()[:200]}" for k, f, t in problems if k != "WARNING"]
-    match = {r["address"]: r for r in found if r["status"] == "MATCH"}; want = {int(r["address"], 16): r for r in rows("matched.csv")}; made = {r["address"]: r for r in found if r["address"]}
+    match = {r["address"]: r for r in found if r["status"] == "MATCH"}; game, fesl = ({int(r["address"], 16): r for r in rows(n)} for n in ("matched.csv", "matched_fesl.csv")); want = {**game, **fesl}; apart = set(C.not_counted()); made = {r["address"]: r for r in found if r["address"]}
     for a, r in sorted(want.items()):
         if a not in match:
             bad.append(f"LOST {a:#x} {r['name']} ({r['file']}) no longer matches")
-    for a in sorted(set(match) - set(want)):
+    for a in sorted(set(match) - set(want) - apart):
         print(f"NEW   {a:#x} {match[a]['name']} ({match[a]['file']}) matches")
     for r in rows("equivalent.csv"):
         a = int(r["address"], 16)
@@ -73,7 +73,8 @@ def full():
     for r in found:
         if r["status"] in ("DUPLICATE", "PADDING", "SHORT"):
             bad.append(f"{r['status']} {r['address']:#x} {r['name']} ({r['file']})")
-    print(f"{len(paths)} files and {len(found):,} functions compiled; {len(match):,} match, {len(want):,} are on the accepted list")
+    print(f"{len(paths)} files and {len(found):,} functions compiled; {len(set(match) - apart):,} match, {len(want):,} are on the accepted list")
+    print(f"game: {len(game):,} matches on the list; FESL, counted separately: {len(fesl):,}; identical but not counted: {len(apart & set(match))}")
     if not paths or not found or not want:
         print("INCOMPLETE: nothing to compare"); return None
     return bad

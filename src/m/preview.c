@@ -25,6 +25,7 @@
 #include "mapcalls.h"
 #include "menucalls.h"
 #include "worldcalls.h"
+#include "viewplace.h"
 
 #define DEGREES 0.017453292f
 #define NO_TURN 15656.342f              /* Preview 0x74: nothing to turn */
@@ -37,10 +38,7 @@
 #define PREVIEW_PROP   dword_7844A8->previewProp
 #define PREVIEW_PROP2  dword_7844A8->previewProp2
 
-extern Vec3  dword_7B0D00, dword_7B0D0C;                /* place and direction of the view, src/c/view.c */
 typedef struct ViewPair { float a, b; } ViewPair;
-typedef struct PreviewView { Vec3 pos, at; float unk18, unk1C; } PreviewView;    /* what begins at dword_7B0D00 */
-#define PREVIEW_VIEW  ((PreviewView *)&dword_7B0D00)
 #define PREVIEW_TILES dword_778D34->tiles
 
 static float dword_765B08, dword_765B0C;                /* speed and direction of the turning */
@@ -390,14 +388,14 @@ int sub_32D780(PreviewTile *a, PreviewTile *b)
     two.x = (b->high.x + b->low.x) * 0.5f;
     two.y = (b->high.y + b->low.y) * 0.5f;
     two.z = (b->high.z + b->low.z) * 0.5f;
-    toOne.x = one.x - dword_7B0D00.x;
-    toOne.y = one.y - dword_7B0D00.y;
-    toOne.z = one.z - dword_7B0D00.z;
-    toTwo.x = two.x - dword_7B0D00.x;
-    toTwo.y = two.y - dword_7B0D00.y;
-    toTwo.z = two.z - dword_7B0D00.z;
-    farOne = distSqOf(&dword_7B0D00, &one) * dotOf(&dword_765B10, &toOne);
-    farTwo = distSqOf(&dword_7B0D00, &two) * dotOf(&dword_765B10, &toTwo);
+    toOne.x = one.x - dword_7B0D00.pos.x;
+    toOne.y = one.y - dword_7B0D00.pos.y;
+    toOne.z = one.z - dword_7B0D00.pos.z;
+    toTwo.x = two.x - dword_7B0D00.pos.x;
+    toTwo.y = two.y - dword_7B0D00.pos.y;
+    toTwo.z = two.z - dword_7B0D00.pos.z;
+    farOne = distSqOf(&dword_7B0D00.pos, &one) * dotOf(&dword_765B10, &toOne);
+    farTwo = distSqOf(&dword_7B0D00.pos, &two) * dotOf(&dword_765B10, &toTwo);
     if (farOne > farTwo)
         return -1;
     if (farTwo > farOne)
@@ -406,7 +404,7 @@ int sub_32D780(PreviewTile *a, PreviewTile *b)
 }
 
 /* the two numbers of an item for the view */
-static void sub_32D950(PreviewView *view, int item)
+static void sub_32D950(ViewPlace *view, int item)
 {
     ItemDef *def = &word_524F58[item];
     ViewPair pair;
@@ -471,18 +469,18 @@ void sub_32E7F0(void)
 {
     float matrix[16];
 
-    dword_7B0D00.x = dword_778D34->distance;
-    dword_7B0D00.y = 0.0f;
-    dword_7B0D00.z = 0.0f;
+    dword_7B0D00.pos.x = dword_778D34->distance;
+    dword_7B0D00.pos.y = 0.0f;
+    dword_7B0D00.pos.z = 0.0f;
     sub_153240(matrix);
     matFromEuler(matrix, 0.0f, dword_778D34->angle * DEGREES, dword_778D34->pitch * DEGREES);
-    matRotateVec(matrix, &dword_7B0D00);
-    dword_7B0D00.x += dword_778D34->centre.x;
-    dword_7B0D00.y += dword_778D34->centre.y;
-    dword_7B0D00.z += dword_778D34->centre.z;
-    dword_7B0D0C.x = dword_778D34->centre.x;
-    dword_7B0D0C.y = dword_778D34->centre.y;
-    dword_7B0D0C.z = dword_778D34->centre.z;
+    matRotateVec(matrix, &dword_7B0D00.pos);
+    dword_7B0D00.pos.x += dword_778D34->centre.x;
+    dword_7B0D00.pos.y += dword_778D34->centre.y;
+    dword_7B0D00.pos.z += dword_778D34->centre.z;
+    dword_7B0D00.at.x = dword_778D34->centre.x;
+    dword_7B0D00.at.y = dword_778D34->centre.y;
+    dword_7B0D00.at.z = dword_778D34->centre.z;
 }
 
 #define NORMALISE(X, Y, Z) { \
@@ -749,7 +747,7 @@ static void sub_32E8E0(Vec3 *ahead, Vec3 *move)
             step.y = ahead->y * speed;
             step.z = ahead->z * speed;
             NORMALISE_VEC(&step)
-            vecAdd(&place, &dword_7B0D00, &step);
+            vecAdd(&place, &dword_7B0D00.pos, &step);
             distance = vecDistance(&place, &dword_778D34->home);
             if (!(distance < 42.0f) && !(distance > 100.0f)) {
                 vecAdd(move, move, &step);
@@ -805,18 +803,18 @@ static void sub_32EDA0(void)
 
     if (climbing) {
         int climb = dword_778D34->climb;
-        float height = dword_7B0D00.y - dword_7B0D0C.y;
-        float y = (dword_4E7948 * 0.5f) * climb + dword_7B0D00.y;
+        float height = dword_7B0D00.pos.y - dword_7B0D00.at.y;
+        float y = (dword_4E7948 * 0.5f) * climb + dword_7B0D00.pos.y;
 
         if (climb != -1 ? climb == 1 && y >= dword_778D34->toLevel : y <= dword_778D34->toLevel) {
             dword_778D34->flags &= ~0x800;
             dword_778D34->climb = 0;
-            dword_7B0D00.y = dword_778D34->toLevel;
-            dword_7B0D0C.y = dword_7B0D00.y - height;
+            dword_7B0D00.pos.y = dword_778D34->toLevel;
+            dword_7B0D00.at.y = dword_7B0D00.pos.y - height;
             dword_7844A8->floor = dword_778D34->level;
         }
-        dword_7B0D00.y = y;
-        dword_7B0D0C.y = y - height;
+        dword_7B0D00.pos.y = y;
+        dword_7B0D00.at.y = y - height;
     } else if (pressed) {
         float step = 0.0f;
 
@@ -831,7 +829,7 @@ static void sub_32EDA0(void)
             step -= 10.0f;
         }
         if (step != 0.0f) {
-            dword_778D34->toLevel = dword_7B0D00.y + step;
+            dword_778D34->toLevel = dword_7B0D00.pos.y + step;
             dword_778D34->flags |= 0x800;
             sub_2F79E0(5501);
         }
@@ -881,9 +879,9 @@ static void sub_32F0E0(void)
     Vec3 ahead;
     float matrix[16], turn[16], tilt[16];
 
-    ahead.x = dword_7B0D0C.x - dword_7B0D00.x;
-    ahead.y = dword_7B0D0C.y - dword_7B0D00.y;
-    ahead.z = dword_7B0D0C.z - dword_7B0D00.z;
+    ahead.x = dword_7B0D00.at.x - dword_7B0D00.pos.x;
+    ahead.y = dword_7B0D00.at.y - dword_7B0D00.pos.y;
+    ahead.z = dword_7B0D00.at.z - dword_7B0D00.pos.z;
     NORMALISE(ahead.x, ahead.y, ahead.z)
     if (dword_7844A8->gameMode)
         sub_32EDA0();
@@ -891,18 +889,18 @@ static void sub_32F0E0(void)
     sub_32E8E0(&ahead, &move);
     sub_32EB00(&ahead, &move);
     sub_153550(matrix, move.x, move.y, move.z);
-    matTransformPoint(matrix, &dword_7B0D00);
-    matTransformPoint(matrix, &dword_7B0D0C);
+    matTransformPoint(matrix, &dword_7B0D00.pos);
+    matTransformPoint(matrix, &dword_7B0D00.at);
     matTransformPoint(matrix, &dword_778D34->home);
     dword_778D34->home.y = homeY;
     sub_153240(matrix);
     sub_153240(turn);
     sub_153240(tilt);
-    sub_1536E0(tilt, (dword_778D34->pitch - pitch) * DEGREES, &sideAxis, &dword_7B0D0C);
-    sub_1536E0(turn, (dword_778D34->angle - angle) * DEGREES, &upAxis, &dword_7B0D0C);
+    sub_1536E0(tilt, (dword_778D34->pitch - pitch) * DEGREES, &sideAxis, &dword_7B0D00.at);
+    sub_1536E0(turn, (dword_778D34->angle - angle) * DEGREES, &upAxis, &dword_7B0D00.at);
     sub_153650(matrix, turn);
     sub_153650(matrix, tilt);
-    matTransformPoint(matrix, &dword_7B0D00);
+    matTransformPoint(matrix, &dword_7B0D00.pos);
 }
 
 /* it turns by itself, or a fifth of what is left to a side */
@@ -974,8 +972,8 @@ void sub_32F680(void)
         if (PREVIEW_PROP->modelNum == 1953 && PREVIEW_PROP->data) {
             fxFree((struct Fx *)PREVIEW_PROP->data);
             PREVIEW_PROP->data = 0;
-            dword_7B0D00.y = 0.0f;
-            dword_7B0D0C.y = 0.0f;
+            dword_7B0D00.pos.y = 0.0f;
+            dword_7B0D00.at.y = 0.0f;
         }
         propFree(PREVIEW_PROP);
         PREVIEW_PROP = 0;
@@ -1066,9 +1064,9 @@ void sub_32F8E0(void)
     prop->pos.x = 0.0f;
     prop->pos.y = 0.0f;
     prop->pos.z = 0.0f;
-    dword_765B10.x = dword_7B0D0C.x - dword_7B0D00.x;
-    dword_765B10.y = dword_7B0D0C.y - dword_7B0D00.y;
-    dword_765B10.z = dword_7B0D0C.z - dword_7B0D00.z;
+    dword_765B10.x = dword_7B0D00.at.x - dword_7B0D00.pos.x;
+    dword_765B10.y = dword_7B0D00.at.y - dword_7B0D00.pos.y;
+    dword_765B10.z = dword_7B0D00.at.z - dword_7B0D00.pos.z;
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
@@ -1304,12 +1302,12 @@ void sub_32F8E0(void)
         }
     }
     if (prop->modelNum == 1953) {
-        dword_7B0D00.x = 0.0f;
-        dword_7B0D00.y = SINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance + 1000.0f;
-        dword_7B0D00.z = COSINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
-        dword_7B0D0C.x = 0.0f;
-        dword_7B0D0C.y = 1000.0f;
-        dword_7B0D0C.z = 0.0f;
+        dword_7B0D00.pos.x = 0.0f;
+        dword_7B0D00.pos.y = SINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance + 1000.0f;
+        dword_7B0D00.pos.z = COSINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
+        dword_7B0D00.at.x = 0.0f;
+        dword_7B0D00.at.y = 1000.0f;
+        dword_7B0D00.at.z = 0.0f;
     } else if (dword_778D34->shape2 <= -1) {
         if (dword_778D34->item > -1) {
             Vec3 colour;
@@ -1326,18 +1324,18 @@ void sub_32F8E0(void)
             if (PREVIEW_PROP2)
                 objSetFade(PREVIEW_PROP2->obj, 1.0f, r, g, b);
         }
-        dword_7B0D00.x = 0.0f;
-        dword_7B0D00.y = SINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
-        dword_7B0D00.z = COSINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
-        dword_7B0D0C.x = 0.0f;
-        dword_7B0D0C.y = 0.0f;
-        dword_7B0D0C.z = 0.0f;
+        dword_7B0D00.pos.x = 0.0f;
+        dword_7B0D00.pos.y = SINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
+        dword_7B0D00.pos.z = COSINE(dword_778D34->pitch * DEGREES) * dword_778D34->distance;
+        dword_7B0D00.at.x = 0.0f;
+        dword_7B0D00.at.y = 0.0f;
+        dword_7B0D00.at.z = 0.0f;
     }
     item = dword_778D34->item;
     if (item != -1)
-        sub_32D950(PREVIEW_VIEW, item);
+        sub_32D950(&dword_7B0D00, item);
     else {
-        PREVIEW_VIEW->unk18 = 0.0f;
-        PREVIEW_VIEW->unk1C = -1.078125f;
+        dword_7B0D00.unk18 = 0.0f;
+        dword_7B0D00.unk1C = -1.078125f;
     }
 }

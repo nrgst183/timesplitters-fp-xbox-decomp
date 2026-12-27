@@ -197,3 +197,5 @@
 0x0DCF90 rayHitGetTex
 0x0DD130 rayHitGetTexUsage
 0x35DE60 viewFolded35DE60
+0x47D664 src/c/playerstate.c:turnUp
+0x47D668 src/c/playerstate.c:mostUp

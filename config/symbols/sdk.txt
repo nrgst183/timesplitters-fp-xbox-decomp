@@ -1,0 +1,47 @@
+# Tables of the SDK's libraries: names of the linker's map of our program, addresses by contents and distance.
+# xonlines, xrlutil.obj and stats.obj: all at ONE distance from ours, 1,469 words equal, 38 pointers to the same place. 38 are named by a word of the original;
+# 0x54AB38 is named by nothing there and rests on contents and distance alone. 0x54C278 is read by code as a list, [i*4 + 0x54C274].
+0x54AB38 ?rgxrltypeFromxstatstype@@3PAW4XRL_TYPE@@A
+0x54AB58 ?g_PresenceThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54AD74 ?g_PresenceThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54AD80 ?g_StringThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54AE58 ?g_StringThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54AE60 ?g_AutoUpdateThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54AECC ?g_AutoUpdateThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54AED8 ?g_BaseSubAndContentAvailThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54AFB0 ?g_BaseSubAndContentAvailThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54AFB8 ?g_UserAccountThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B024 ?g_UserAccountThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B030 ?g_MatchThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B174 ?g_MatchThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B180 ?g_StatsThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B4E0 ?g_StatsThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B4E8 ?g_FeedbackThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B554 ?g_FeedbackThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B560 ?g_BillingThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B5CC ?g_BillingThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B5D8 ?g_DiagnosticThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B644 ?g_DiagnosticThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B650 ?g_TOUThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B6BC ?g_TOUThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B6C8 ?g_SignatureThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54B7A0 ?g_SignatureThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54B7A8 ?g_QueryThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BB08 ?g_QueryThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BB10 ?g_ResolveThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BBE8 ?g_ResolveThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BBF0 ?g_StorageThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BC5C ?g_StorageThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BC68 ?g_ArbitrationThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BE18 ?g_ArbitrationThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BE20 ?g_GameDataThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BE8C ?g_GameDataThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BE98 ?g_MessagingThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54BFDC ?g_MessagingThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54BFE8 ?g_TeamsThrottleTypeInfos@@3PAUTHROTTLE_TYPE_INFO@@A
+0x54C270 ?g_TeamsThrottleInfo@@3USERVICE_THROTTLE_INFO@@A
+0x54C278 ?s_pServiceThrottleInfos@@3PAPAUSERVICE_THROTTLE_INFO@@A
+# libc: the table of the kinds of characters, 768 bytes equal; the original's pointer at 0x54D7F0 (pctype) leads to its entry 128, so it is read downwards for negative characters
+0x4B6AF0 newctype
+# xgraphics: the table of an abstract class with one entry, a pure call; the original stores 0x47765C in its constructor (0x3F22A2)
+0x47765C ??_7?$collection@PAVRegister@VS_GRAPH_OPTIMIZER@XGRAPHICS@@@VS_GRAPH_OPTIMIZER@XGRAPHICS@@6B@

@@ -1,8 +1,8 @@
 # Build readiness
 
-How far the project is from a program that behaves like the original. State of 2026-12-25, fifth update.
+How far the project is from a program that behaves like the original. State of 2026-12-27, sixth update.
 
-**It builds, and it runs in an emulator.** The source links into a program that starts in [xemu](https://xemu.app/), and its menus, arcade matches, map maker and story levels load and can be played offline. It is a reconstruction undergoing compatibility testing, not a finished game: no story level has been played to its end, and there are [known gaps](#not-shown). [SETUP.md](SETUP.md#building-a-program) has the commands.
+**It builds, and it runs in an emulator.** The source links into a program that starts in [xemu](https://xemu.app/), and its menus, arcade matches, map maker and story levels load and can be played offline. An experimental build with the reconstructed network library has played [System Link](#system-link) matches against the retail game. It is a reconstruction undergoing compatibility testing, not a finished game: no story level has been played to its end, and there are [known gaps](#not-shown). [SETUP.md](SETUP.md#building-a-program) has the commands.
 
 This page is separate from the matching figures on purpose. The two answer different questions and are never combined.
 
@@ -10,12 +10,13 @@ This page is separate from the matching figures on purpose. The two answer diffe
 
 | Question | What answers it |
 |---|---|
-| Is our code the original's code? | matching: 10,203 of 10,428 functions, 88.6% of the bytes |
-| Does code that does not match behave the same? | tests: 17 functions passed. For 208 others it is not established |
+| Is there source? | reconstruction: all 10,428 functions of the game and all 1,100 of the FESL network library |
+| Is our code the original's code? | matching: 10,204 of 10,428 functions, 88.6% of the bytes. FESL, counted separately: 1,079 of 1,100, 90.7% |
+| Does code that does not match behave the same? | tests: 17 functions of the game passed. For 207 others it is not established, and neither is it for the 19 of FESL |
 | Can it be linked, and does the linked program refer to the right things? | [the build](#the-build) and [the audit of the linked program](#the-audit-of-the-linked-program) |
 | Does it run? | [runs in an emulator](#runs-in-xemu), beside the original |
 
-A matching function says nothing about the data it uses: its bytes are the same whether a variable has the right size or not. Two of the faults that running the program brought to light sat in functions that match in every byte.
+A matching function says nothing about the data it uses: its bytes are the same whether a variable has the right size or not. Several faults that running the program or reading its data brought to light sat in functions that match in every byte.
 
 ## The build
 
@@ -29,20 +30,28 @@ Repeated from a clean checkout of this repository, with its own tools:
 | Microsoft's linker with `--fesl-offline` | ends with 0, no errors, no warnings, nothing forced |
 | C runtime | the single-threaded one (`libc`) as in retail, nothing from the multithreaded one (`libcmt`) |
 | the SDK's tool that makes an `.xbe` | ends with 0 |
-| the same link without the FESL stand-ins | fails, as it should: 78 names of FESL have no owner |
-| the audit of the linked program against retail | 0 faults |
+| the same link without the FESL stand-ins | fails, as it should: names of FESL have no owner |
+| the audit of the linked program against retail | passed: 0 faults, 0 incomplete checks |
+| the link with the reconstructed FESL (`--fesl-trial`) | ends with 0. Its audit is **incomplete**, with 0 faults |
 
-The linked program is not identical to the retail executable and is not meant to be: code and data lie at other addresses, some functions do not match, and FESL is replaced.
+The linked program is not identical to the retail executable and is not meant to be: code and data lie at other addresses, some functions do not match, and in the normal build FESL is replaced.
 
 ## Runs in xemu
 
-**Which program was run.** The tests were spread over three successive builds. The newest one, called C here, is the one this repository produces: a build from a clean checkout has the same code and data as C, byte for byte. They differ only in the header, which holds times, hashes and names of folders.
+### Which program was run
+
+The offline tests were spread over three successive builds, A, B and C. **All of them are older than this state of the source.** C was the state of the fifth update. The System Link tests used a program of their own, S.
 
 | Build | What was wrong with it |
 |---|---|
 | A | story level 4 stopped while loading; the map maker had too little memory; the account table was empty; retail's saves counted as damaged |
 | B | the same without the fault of level 4 |
-| C | these four faults corrected. **This is the published state** |
+| C | these four faults corrected. The state of the fifth update |
+| S | System Link only: this state of the source with the whole of `src/fesl` and no stand-in. Program made on 2026-12-27, SHA-256 beginning `bbcac5b07eb9ff17` |
+
+- **S and this repository.** S was built in an empty folder from the source of this state with the unmodified SDK 5849.15. The commit it was made from differs from the accepted one only in documents and notes, not in source or tools. For this update the program was built again from this repository: everything behind the file's header is the same, byte for byte.
+- **The normal offline build of this state has not itself been played by the project.** It passed the static checks and the audit. Since C it changed in the points listed in the [changelog](../CHANGELOG.md): among them the SDK, a linker option, the voice modes, the keyboard's tables and sizes of variables.
+- A contributor started a program of his own making, from the state before this one with the changes of [#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5) and [#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6). By [his report](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6) the menus, a saved profile, the beginning of a story level and an arcade match worked, without a crash. The project has not repeated that run.
 
 **What was run.** Nearly everything was led by a script that presses buttons, with the retail game beside it under the same input.
 
@@ -64,12 +73,40 @@ The linked program is not identical to the retail executable and is not meant to
 
 **How to read this**
 
-- The arcade levels and modes were not repeated on build C. The changes since build A are mainly the four corrections above, more exact types, two more matching functions and small changes to three unfinished ones.
+- The arcade levels and modes were not repeated on build C or later. The changes since build A are mainly the four corrections above, more exact types, two more matching functions and small changes to three unfinished ones.
 - Levels and modes were opened with the game's own cheat code, and the story was played on "easy".
 - The checkpoints were not reached by playing. The test called the game's own save function in the middle of a level, in both programs. The menu and the restoring are the game's own. In one of the other two levels the player died first in both programs, and one level has no checkpoint.
 - In a level the two programs drift apart after a while. Runs like these find failures that show on the screen, not small differences.
 - One version of xemu (0.8.141), with a replacement for the console's BIOS and 64 MB of memory.
 - The scripts that drove the emulator are not in this repository, so these runs cannot be repeated with it alone. The program itself can be built, and the static checks can be repeated.
+
+## System Link
+
+**A build with the reconstructed network library played complete System Link matches against the retail game, once in each direction.** Two copies of xemu ran on one computer, joined by an emulated local network, each as a console of its own. Scripts pressed the buttons for both players. The program is S of the [table above](#which-program-was-run).
+
+| | Our build hosts, retail joins | Retail hosts, our build joins |
+|---|---|---|
+| match found, joined and started, the same places and health on both consoles | yes | yes |
+| both players moved, were hurt, and killed each other, seen by both consoles | yes | yes |
+| kills | our build 20, retail 17 | our build 8, retail 14 |
+| both consoles agree on the counts, in memory and on the score screens | yes, in the second try | yes |
+| functions of FESL that do not match and ran in our build | 7 of 19 | 6 of 19 |
+
+**One try failed and was repeated.** With our build as host, the last reading at the end of the first match gave 11 kills for the retail player in the memory of the retail console, and 10 in ours. The score screens of both consoles, seconds later, were the same and showed 10. So the final result agreed with our side. Why the other count was 11 is not known; a kill at the very end that was not kept is a guess. Nothing pointed to a fault in our program. The script has since read the counts for two seconds longer. That does not explain the difference, and the second try does not prove it gone: a difference shorter than that would now be missed.
+
+Before these runs, the same steps were seen with the retail game on both sides, as the reference, and with earlier programs of ours, once in each direction.
+
+**Not shown**
+
+- more than two consoles, so nothing about 16 players, and two players on one console over System Link
+- a player or host who leaves, a rematch, other rules or levels chosen by the host
+- a connection with losses or delay, and other network addresses: both consoles had 0.0.0.0, in retail too
+- voice, sound by ear, real hardware
+- Xbox Live and everything that needs EA's former servers. The sign-in code was watched and not entered
+- the network packets, which were not compared
+- the 12 or 13 unmatched functions that did not run
+
+These runs show that the two programs understood each other in this case. They do not show that the library behaves like the original everywhere. The scripts are not in this repository.
 
 ## Beside the original on an emulated processor
 
@@ -84,9 +121,11 @@ The program and the retail executable also ran side by side on an emulated proce
 
 Comparing functions one by one cannot see a mistake that appears only when everything is put together. `tools/linkaudit.py` therefore compares the finished program with the retail executable, place by place. [VERIFICATION.md](VERIFICATION.md#auditing-the-linked-program) explains what it checks, what makes it fail, and what it cannot see. In short:
 
-- On this state it reports **0 faults**.
+- **The normal offline build passes:** 0 faults and 0 incomplete checks. 11,912 references at 746 places cannot be decided. All of them are on the list, each with its reason.
+- **The build with the reconstructed FESL is `INCOMPLETE`, which is not a failure and not a pass.** 0 faults, but three places are undecided and on no list: `0x3AA1D0`, `0x3B1C00` and `0x3B64F0`. Each is a function that matches when it is compared by itself. Only functions that do not match call it, and in our program the compiler or linker placed it differently, so this tool cannot compare it there. The places stay open on purpose.
+- One start function of the C library that only code compiled with `/GS` needs, `___security_init_cookie`, is not in the normal build. By reading, this has no effect.
 - On the older builds it names the faults that running them had shown, without being told where they are: level 4, the map maker, the account table and the save keys.
-- **For 1,326,887 of the 2,740,988 bytes of memory that start as zero, the size of the variables rests on our own declarations.** No code of the original shows where they end. A mistake there would stay unseen.
+- **For 1,330,419 of the 2,740,988 bytes of memory that start as zero, the size of the variables rests on our own declarations.** No code of the original shows where they end. A mistake there would stay unseen. In one series of runs on the emulated processor no access left its variable. It reached only part of them, so this is evidence from some paths and no proof.
 - 0 faults does not mean equal behaviour.
 
 ## Not shown
@@ -97,9 +136,11 @@ Comparing functions one by one cannot see a mistake that appears only when every
 | the whole campaign | not tested |
 | sound | not silent, and not judged further. Nobody has compared it with the original by ear |
 | real Xbox hardware | not tested |
-| System Link and online play | not possible: both need FESL |
+| System Link in the normal build | not possible: it uses the stand-in. For the experimental build see [System Link](#system-link) |
+| voice chat | never tried, with any build |
+| online play, Xbox Live | not tested. EA's servers no longer exist |
 | signing in and out | offline the menus answer. What the game does when an account signs in or out has never run |
-| behaviour of 208 functions that do not match | not established. Four are [known to differ slightly](KNOWN_DEVIATIONS.md) |
+| behaviour of 207 functions of the game that do not match | not established. Four are [known to differ slightly](KNOWN_DEVIATIONS.md) |
 | the end of many variables that start as zero | see [above](#the-audit-of-the-linked-program) |
 
 ## Code
@@ -129,9 +170,9 @@ How the game's own tables should be handled in the source is undecided. Extracte
 
 ### Initial values
 
-All definitions in our source that have a known address were compared with the original: 1,035 definitions at 978 addresses, 1,170,079 bytes, most of them zero. All are the same. `tools/check.py` makes this comparison as well. See [VERIFICATION.md](VERIFICATION.md#initial-values).
+All definitions in our source that have a known address were compared with the original: 1,409 definitions at 1,193 addresses, 1,212,820 bytes, most of them zero. All are the same. `tools/check.py` makes this comparison as well. See [VERIFICATION.md](VERIFICATION.md#initial-values).
 
 ## Libraries
 
-- **SDK and C runtime.** They come from the SDK, which everybody has to supply. The retail executable was linked with later fixes of five libraries than the SDK 5849 examined here has: Direct3D, its graphics helpers, DirectSound, Xbox Live and voice. A few of their functions therefore differ from retail in our program, and the audit lists them as differences between versions.
-- **FESL.** Our source needs 78 names of EA's network library, for which neither source nor a library file exists here. `standins/fesl` takes its place in a local build and always answers "no connection". Only the accounts stored on the console are read, through the SDK. It was written from what our source does with the answers; where an answer follows the original library, its address stands beside it. It is **not a reconstruction**, is compared with nothing and counts for nothing. FESL itself is planned as a later step, see the [roadmap](ROADMAP.md#4-decompile-fesl).
+- **SDK and C runtime.** They come from the SDK, which everybody has to supply. The retail executable was linked with later fixes of five libraries: Direct3D, its graphics helpers, DirectSound, Xbox Live and voice. Since this state the project uses SDK 5849.15, which has the same revisions. JizzyRivers reported this version in [#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1), and the project had come to it independently. [SETUP.md](SETUP.md#which-sdk) has the details.
+- **FESL.** EA's network library is reconstructed in `src/fesl`: all 1,100 functions have source, 1,079 count as matches. The normal build does not use it yet. There `standins/fesl` takes its place and always answers "no connection". Only the accounts stored on the console are read, through the SDK. The stand-in was written from what our source does with the answers; where an answer follows the original library, its address stands beside it. It is **not a reconstruction**, is compared with nothing and counts for nothing.

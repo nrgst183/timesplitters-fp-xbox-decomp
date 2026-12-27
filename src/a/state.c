@@ -105,8 +105,7 @@ void sub_214C0(void)
 }
 
 extern char  byte_563910;               /* the 40 numbers from here on have changed */
-extern float dword_563078[4];           /* a colour(?) and 1 */
-extern float unk_563088[];              /* up to 3 lamps(?), 12 numbers each */
+extern float dword_563078[40];          /* a colour(?) and 1, then up to 3 lamps(?), 12 numbers each; src/a/flush.c hands all over at once */
 
 static __inline float absf(float x)
 {
@@ -123,7 +122,7 @@ void sub_22110(float *colour, int count, float *in)
     dword_563078[2] = colour[2];
     dword_563078[3] = 1.0f;
     if (in) {
-        float *out = unk_563088;
+        float *out = &dword_563078[4];
         int i;
 
         for (i = 0; i < count; i++) {

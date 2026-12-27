@@ -19,4 +19,8 @@ If two operands are both NaN, the processor keeps the first one, so exchanged op
 
 `0x777E0`, `0xC66F0`, `0xE8490`, `0x101B80`, `0x1028E0`, `0x108780`, `0x10D5E0`, `0x1EEBD0`, `0x251450`
 
+## In the FESL library
+
+Five functions of `src/fesl` that do not match gave other results than the original in tests with made-up input: `0x3B07D0`, `0x3B1BF0`, `0x3B7EA0`, `0x3BF000`, `0x3C4A40`. The first and the last of them ran in the [System Link tests](BUILD_READINESS.md#system-link) without a visible effect. Of the other 14, one gave the same results, and for 13 the tests decided nothing.
+
 This list holds what is known. The other functions that are written but not verified may differ in ways nobody has noticed. If you find a case, please [report it](../CONTRIBUTING.md#reporting-a-mistake).

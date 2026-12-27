@@ -109,6 +109,7 @@ while changed:                         # pass 2: follow references to short/ambi
                 if nm in addr and (typ == 0x20 or cls == 2) and fits(s, addr[nm] - v):
                     place(s, addr[nm] - v); changed = True; break
 bad = {id(c[0]) for c in conflicts}
+import sdk; sdk.label("being made")                                                  # whoever runs this, the names say for which SDK they are
 with open(j("build", "lib_symbols.txt"), "w") as f:
     seen = set()
     for s in sorted((s for s in allsecs if s.va is not None), key=lambda s: s.va):
@@ -137,4 +138,8 @@ for n, va, rs, b in scan:
     c = cov.count(1); z = cov.count(0); rep.append(f"{n:10} {rs:8} {c:8} ({100*c/rs:5.1f}%)  not explained {z:7}  gaps {len(gaps)} largest {sorted(gaps, key=lambda g: -g[1])[:3] and [(hex(a), l) for a, l in sorted(gaps, key=lambda g: -g[1])[:3]]}")
 rep.append(f"\nambiguous in pass 1: {ambiguous}; address conflicts: {len(conflicts)}")
 for s, nm, v, o in conflicts[:15]: rep.append(f"  {s.lib}:{s.member} @{s.va:#x} {nm} {v:#x} vs {o:#x}")
-open(j("build", "lib_report.txt"), "w").write("\n".join(rep)); print("\n".join(rep))
+open(j("build", "lib_report.txt"), "w").write("\n".join(rep)); print("\n".join(rep)); import verdict
+# names that two objects of the libraries put at two places. lib_symbols.txt marks them CONFLICT and every reader leaves such a line out, so none of them says anything about a function. Seen in retail with these libraries; a further one counts
+KNOWN = {("__woutput", 0x3CB59D), ("__wcsicmp", 0x3CA928), ("??_C@_0M@EKAMBPKE@1?400?45849?41?$AA@", 0x4035F8), ("?Stop@CMcpxBuffer@DirectSound@@QAEJK@Z", 0x40B3C3), ("?CreateSoundStream@CDirectSound@DirectSound@@QAGJPBU_DSSTREAMDESC@@PAPAUIDirectSoundStream@@PAUIUnknown@@@Z", 0x409121),
+         ("?CreateSoundBuffer@CDirectSound@DirectSound@@QAGJPBU_DSBUFFERDESC@@PAPAUIDirectSoundBuffer@@PAUIUnknown@@@Z", 0x4091BD), ("?ASN1BEREncCharString@@YGHPAUASN1encoding_s@@KKPAD@Z", 0x43052D), ("_IDirectSoundStream_FlushEx@16", 0x4074EC), ("__imp__MmQueryAllocationSize@4", 0x47579C)}
+new = [(nm, v) for _, nm, v, _ in conflicts if (nm, v) not in KNOWN]; print(f"conflicts that are not on the list: {len(new)}", *(f"{n} {v:#x}" for n, v in new)); sdk.label("not decided: conflicts" if new else "another SDK" if sdk.odd(xdk) else sdk.NAME); sys.exit(verdict.close(len(new)))

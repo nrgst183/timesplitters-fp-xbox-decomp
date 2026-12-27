@@ -35,7 +35,7 @@ extern int dword_4B909C, dword_4B90A0, dword_4B90A4, dword_4B90A8;     /* what t
 extern int  dword_563914;
 extern char byte_563034[];
 extern Mtx  unk_563188[];
-extern float dword_563078[4];
+extern float dword_563078[40];
 
 int  sub_1E6B0(void);
 int  sub_1E970(VtxInput *in, int format);

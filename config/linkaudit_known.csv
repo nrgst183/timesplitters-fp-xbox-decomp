@@ -1,0 +1,821 @@
+address,kind,ours,count,end,reason
+,.bss: bytes without a partner,,,,"bytes without a start value that no operand of retail's code and no word of its data leads into, and that ours has no place for: up to 12 bytes, the room up to the next multiple of 4, 8 or 16 or unused variables. Longer ones have a reason of their own that names the object in front"
+,"a place retail's code reads, ours has it nowhere",,,,who reads it stands behind each place
+,"called a match, in the program, no length in the list of functions: code not compared here",,,,"reached through tables only and missing in the exported list of lengths, so this audit has no end for it; its bytes are compared by check.py"
+,"called a match, not in the final program",,,,left out by the linker: no call and no table leads to it (0x35980 is written into its only caller 0x36010); its bytes are compared by check.py
+,code: an open function names another place,,,,
+,code: line without a partner,,,,lines of a function whose code differs: a line without a counterpart has nothing to be compared with here; behaviour is asked by difftest.py
+,code: other number in an open function,,,,"a line of a function that does not match, set beside another line of ours"
+,"code: same number, but a place other code reads through a register or an index",,,,"both programs hold the same number, and it happens to be a place of data in retail. The uses that were followed do not show an address; not read one by one"
+,"code: same number, but start of a function",,,,"both programs hold the same number, and it happens to be the start of a function in retail; each was read in retail: sizes, flags, masks, arguments and commands of the graphics chip, no address"
+,"data: ours ends before this value, nothing in retail is seen to reach it",,,,
+,"data: same number, but a place other code reads through a register or an index",,,,"a word of data, the same in both; it happens to be a place in retail and no type or use says address; not read one by one"
+,"data: same number, but start of a function",,,,"a word of data, the same in both; it happens to be the start of a function in retail and no type or use says address; not read one by one"
+,data: seen in open functions only,,,,a constant that only functions with other code name: the lines set beside each other are no proof which place is meant; the constants of both are compared by value in check.py
+,"data: without a partner, named by functions that ours has",,,,
+,"data: without a partner, named by no code",,,,"no operand of retail's code and no word of its data leads into the stretch, and ours has no place for it: constants, texts and tables that nobody uses. What stands in front is told for each place"
+,extent: its start has no partner,,,,the piece of data begins at a place ours has not; who uses it stands behind each place
+,function that does not match: jump,,,,a jump of a function whose code differs goes elsewhere
+0x54e558,.bss: bytes without a partner,,8,,
+0x54e60c,.bss: bytes without a partner,,4,,
+0x6654c8,.bss: bytes without a partner,,24,,"in front 0x6654c4, read or written only by itself by 10 functions, 4 bytes"
+0x687eec,.bss: bytes without a partner,,4,,
+0x68911c,.bss: bytes without a partner,,4,,
+0x689164,.bss: bytes without a partner,,4,,
+0x6891f4,.bss: bytes without a partner,,4,,
+0x6892c4,.bss: bytes without a partner,,4,,
+0x68a3bc,.bss: bytes without a partner,,4,,
+0x68a4bc,.bss: bytes without a partner,,4,,
+0x68a594,.bss: bytes without a partner,,4,,
+0x68a61c,.bss: bytes without a partner,,4,,
+0x68ba60,.bss: bytes without a partner,,64,,"in front dword_68B1E0, 16 rows of 136 bytes; one row more does not fit into the 64 bytes"
+0x68baa4,.bss: bytes without a partner,,4,,
+0x68c128,.bss: bytes without a partner,,8,,
+0x68ddfc,.bss: bytes without a partner,,4,,
+0x69721c,.bss: bytes without a partner,,4,,
+0x6b7afc,.bss: bytes without a partner,,4,,
+0x6b94c4,.bss: bytes without a partner,,4,,"the end that a loop compares with, never read: 1 of the game (in our program with the same code: 0x42720)"
+0x6b98c4,.bss: bytes without a partner,,4,,
+0x6b992c,.bss: bytes without a partner,,4,,
+0x6d6184,.bss: bytes without a partner,,4,,
+0x6f1e24,.bss: bytes without a partner,,4,,
+0x6f32fc,.bss: bytes without a partner,,4,,
+0x6fe924,.bss: bytes without a partner,,4,,
+0x70283c,.bss: bytes without a partner,,4,,
+0x70e174,.bss: bytes without a partner,,4,,
+0x711ffc,.bss: bytes without a partner,,4,,
+0x712054,.bss: bytes without a partner,,4,,
+0x715ee0,.bss: bytes without a partner,,64,,"in front 0x715edc, read or written only by itself by 3 functions, 4 bytes"
+0x715f54,.bss: bytes without a partner,,4,,
+0x715f5c,.bss: bytes without a partner,,60,,"in front 0x715f58, read or written only by itself by 1 functions, 4 bytes"
+0x72f5fc,.bss: bytes without a partner,,4,,
+0x72f734,.bss: bytes without a partner,,4,,
+0x73131c,.bss: bytes without a partner,,4,,
+0x7325fc,.bss: bytes without a partner,,4,,
+0x7327ac,.bss: bytes without a partner,,4,,
+0x7368bc,.bss: bytes without a partner,,4,,
+0x737e4c,.bss: bytes without a partner,,4,,
+0x73890c,.bss: bytes without a partner,,4,,
+0x73b924,.bss: bytes without a partner,,4,,
+0x73bbac,.bss: bytes without a partner,,4,,
+0x73d9c4,.bss: bytes without a partner,,4,,
+0x7421a4,.bss: bytes without a partner,,4,,"the end that a loop compares with, never read: 1 of the game (in our program with other code: 0x126de0)"
+0x742354,.bss: bytes without a partner,,4,,
+0x749164,.bss: bytes without a partner,,4,,
+0x74c4a0,.bss: bytes without a partner,,16,,"in front word_74C49C[2], both read and written by themselves only"
+0x74c504,.bss: bytes without a partner,,4,,
+0x74c674,.bss: bytes without a partner,,4,,
+0x74c734,.bss: bytes without a partner,,4,,
+0x750b14,.bss: bytes without a partner,,4,,
+0x752310,.bss: bytes without a partner,,4,,
+0x756f14,.bss: bytes without a partner,,4,,
+0x759d1c,.bss: bytes without a partner,,4,,
+0x759ecc,.bss: bytes without a partner,,4,,
+0x75af24,.bss: bytes without a partner,,4,,
+0x75baf4,.bss: bytes without a partner,,4,,
+0x75bd3c,.bss: bytes without a partner,,4,,
+0x75bdf4,.bss: bytes without a partner,,4,,
+0x75bf34,.bss: bytes without a partner,,4,,
+0x75cccc,.bss: bytes without a partner,,4,,
+0x75fb54,.bss: bytes without a partner,,4,,
+0x762cb4,.bss: bytes without a partner,,4,,
+0x762cd4,.bss: bytes without a partner,,4,,
+0x762f80,.bss: bytes without a partner,,4,,
+0x762f9c,.bss: bytes without a partner,,4,,
+0x7630dc,.bss: bytes without a partner,,4,,
+0x763e4c,.bss: bytes without a partner,,4,,
+0x7657a4,.bss: bytes without a partner,,4,,
+0x7657fc,.bss: bytes without a partner,,4,,
+0x765a84,.bss: bytes without a partner,,4,,
+0x765b1c,.bss: bytes without a partner,,4,,
+0x765c34,.bss: bytes without a partner,,4,,
+0x765f3c,.bss: bytes without a partner,,4,,
+0x7670f4,.bss: bytes without a partner,,4,,
+0x7676e4,.bss: bytes without a partner,,4,,
+0x76a8ec,.bss: bytes without a partner,,4,,"the end that a loop compares with, never read: 1 of the game (in our program with the same code: 0x34c0f0)"
+0x76adfc,.bss: bytes without a partner,,4,,
+0x76bcac,.bss: bytes without a partner,,4,,
+0x76bcdc,.bss: bytes without a partner,,4,,
+0x76c484,.bss: bytes without a partner,,4,,
+0x76d17c,.bss: bytes without a partner,,4,,
+0x76d29c,.bss: bytes without a partner,,4,,
+0x7715d0,.bss: bytes without a partner,,8,,
+0x7715e4,.bss: bytes without a partner,,4,,
+0x7715f0,.bss: bytes without a partner,,24,,"named by functions that are not in our program: 4 of the SDK (not in our program: 0x41bf26, 0x41c761 ..)"
+0x771684,.bss: bytes without a partner,,12,,"named by functions that are not in our program: 1 of the SDK (not in our program: 0x4285b2); 3 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x771bfc,.bss: bytes without a partner,,12,,
+0x771c54,.bss: bytes without a partner,,276,,named by functions that are not in our program: 1 of FESL (not in our program: 0x3acc30); 1 of FESL (not in our program: 0x3acc80); 1 of FESL (not in our program: 0x3acce0)
+0x772980,.bss: bytes without a partner,,4,,
+0x77298c,.bss: bytes without a partner,,4,,named by functions that are not in our program: 1 of the SDK (not in our program: 0x3c9b80)
+0x772994,.bss: bytes without a partner,,36,,"in front 0x772990, read or written only by itself by 2 functions, 4 bytes"
+0x7729c0,.bss: bytes without a partner,,4,,
+0x7729cc,.bss: bytes without a partner,,4,,
+0x7729e0,.bss: bytes without a partner,,4,,
+0x772a2c,.bss: bytes without a partner,,8,,
+0x772a44,.bss: bytes without a partner,,8,,
+0x772a50,.bss: bytes without a partner,,196,,named by functions that are not in our program: 1 of the SDK (not in our program: 0x3cf9f6)
+0x772b44,.bss: bytes without a partner,,12,,
+0x7897f0,.bss: bytes without a partner,,16,,"in front dword_789660, two curves of 25 points, both loops of 0x2E01A0 end at 25"
+0x7ba1a4,.bss: bytes without a partner,,28,,"in front g_curBoxStyle, read or written only by itself by 2 functions, 4 bytes"
+0x7eb450,.bss: bytes without a partner,,16,,"in front a table of the SDK, 0x471E20"
+0x7eb4b0,.bss: bytes without a partner,,1,,
+0x7eb4c0,.bss: bytes without a partner,,4,,
+0x7eb4cc,.bss: bytes without a partner,,624,,named by functions that are not in our program: 1 of the SDK (not in our program: 0x38494b); 1 of the SDK (not in our program: 0x384cc2); 1 of the SDK (not in our program: 0x384f74)
+0x4757ac,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x37cbe2)
+0x475860,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (in our program with the same code: 0x46e099)
+0x4758a4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x37ffb1)
+0x4758a8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x380009)
+0x4758ec,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x381bd2)
+0x47598c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3d18b0)
+0x475990,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x42287c)
+0x475994,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4366b0)
+0x47599c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4366b0)
+0x4759a0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4366b0)
+0x4759a4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4366b0)
+0x4759c0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x425813)
+0x4759d8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3d15c5)
+0x49e3f8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the game (not in our program: 0x1f74b0)
+0x49f4f0,"a place retail's code reads, ours has it nowhere",,1,,"a constant of 0x2AE400 (open); ours has the same number, in a line that is not set beside this one"
+0x4b5310,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b7560)
+0x4b5314,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b7560)
+0x4b5318,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b7560)
+0x4b531c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b7560)
+0x4b6668,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3c32f0)
+0x4b666a,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3c32f0)
+0x4b67f0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3c2410)
+0x54aaf8,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x4157e1, 0x416cb2)"
+0x54aafc,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x415ef5)
+0x54ab30,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x41a605, 0x41cda0)"
+0x54ab34,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x41a15e)
+0x54c340,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x42801f)
+0x54c344,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x42801f)
+0x54c3e0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x42b1ee)
+0x54c3e4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x42b1ee)
+0x54c400,"a place retail's code reads, ours has it nowhere",,1,,"read by 4 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x54c404,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384f2a ..)"
+0x54d480,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ac090)
+0x54d484,"a place retail's code reads, ours has it nowhere",,1,,"read by 10 of FESL (not in our program: 0x3d21e0, 0x3d2200 ..)"
+0x54d488,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3acd80)
+0x54d4b4,"a place retail's code reads, ours has it nowhere",,1,,"read by 11 of FESL (not in our program: 0x3d2320, 0x3d2340 ..)"
+0x54d4b8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ae320)
+0x54d4e8,"a place retail's code reads, ours has it nowhere",,1,,"read by 29 of FESL (not in our program: 0x3d2480, 0x3d24a0 ..)"
+0x54d4f0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3af1c0)
+0x54d568,"a place retail's code reads, ours has it nowhere",,1,,"read by 20 of FESL (not in our program: 0x3d2820, 0x3d2840 ..)"
+0x54d570,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3afa60)
+0x54d5c4,"a place retail's code reads, ours has it nowhere",,1,,"read by 11 of FESL (not in our program: 0x3d2aa0, 0x3d2ac0 ..)"
+0x54d5c8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b05b0)
+0x54d5f8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3d2c00)
+0x54d604,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3d2c20, 0x3d2c40)"
+0x54d608,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b0ab0)
+0x54d614,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3d2c60, 0x3d2c80)"
+0x54d618,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b0c90)
+0x54d624,"a place retail's code reads, ours has it nowhere",,1,,"read by 4 of FESL (not in our program: 0x3d2ca0, 0x3d2cc0 ..)"
+0x54d63c,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of FESL (not in our program: 0x3d2d20, 0x3d2d40 ..)"
+0x54d640,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b17a0)
+0x54d644,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b1680)
+0x54d65c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b1110)
+0x54d660,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b5f10)
+0x54d664,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b5f30)
+0x54d668,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b6020)
+0x54d66c,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3b60c0, 0x3d3340)"
+0x54d670,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3b82a0, 0x3b82c0)"
+0x54d674,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3b8320, 0x3d3350)"
+0x54d678,"a place retail's code reads, ours has it nowhere",,1,,"read by 35 of FESL (not in our program: 0x3d2de0, 0x3d2e00 ..)"
+0x54d67c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b8890)
+0x54d680,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b9700)
+0x54d710,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3b97a0, 0x3b97c0)"
+0x54d714,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3b9820, 0x3d3360)"
+0x54d718,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3b98c0)
+0x54d71c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3bc300)
+0x54d720,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3bf9c0, 0x3d3370)"
+0x54d790,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of FESL (not in our program: 0x3c0fe0, 0x3c1020 ..)"
+0x54d7a8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3c7510)
+0x771684,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4285b2)
+0x771688,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x4285b2)
+0x77168c,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x771c54,"a place retail's code reads, ours has it nowhere",,1,,"read by 6 of FESL (not in our program: 0x3aa340, 0x3aa360 ..)"
+0x771c58,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of FESL (not in our program: 0x3ab8f0, 0x3ab990 ..)"
+0x771c5c,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3ab8f0, 0x3ab9a0)"
+0x771c5d,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3ab8f0, 0x3ab9a0)"
+0x771c60,"a place retail's code reads, ours has it nowhere",,1,,"read by 6 of FESL (not in our program: 0x3ab8f0, 0x3abbe0 ..)"
+0x771c64,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of FESL (not in our program: 0x3abd20, 0x3d21b0 ..)"
+0x771c68,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of FESL (not in our program: 0x3d21b0, 0x3d3310)"
+0x771c70,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ad770)
+0x771c7c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3acc80)
+0x771c88,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ace40)
+0x771c94,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ad380)
+0x771ca0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3acc30)
+0x771cac,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ad0d0)
+0x771cb8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3acce0)
+0x771cc4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ad310)
+0x771cd0,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ad6c0)
+0x771cdc,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3acd30)
+0x771ce8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3adca0)
+0x771cf4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3adce0)
+0x771d00,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3add20)
+0x771d0c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3adfb0)
+0x771d18,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ae2d0)
+0x771d24,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ae130)
+0x771d30,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3add80)
+0x771d48,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ae1d0)
+0x771d54,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3adc60)
+0x771d60,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of FESL (not in our program: 0x3ae0d0)
+0x77298c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3c9b80)
+0x772a50,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3cf9f6)
+0x7eb4f4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x385305)
+0x7eb4f8,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x3851d5, 0x385305)"
+0x7eb4fc,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x385305)
+0x7eb500,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384f74, 0x3851d5)"
+0x7eb504,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384f74, 0x3851d5)"
+0x7eb508,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x384f74)
+0x7eb50c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x384f74)
+0x7eb510,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x384f74)
+0x7eb514,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of the SDK (not in our program: 0x384f74, 0x3851d5 ..)"
+0x7eb518,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384f74, 0x385305)"
+0x7eb530,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x3851d5, 0x385305)"
+0x7eb534,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x385305)
+0x7eb54c,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb550,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb570,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384c06 ..)"
+0x7eb574,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384c06, 0x385305)"
+0x7eb580,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x7eb584,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384a64, 0x384fd9)"
+0x7eb5a0,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x38494b, 0x3851d5)"
+0x7eb5a2,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb5a4,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb5a8,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb610,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x38494b)
+0x7eb724,"a place retail's code reads, ours has it nowhere",,1,,read by 1 of the SDK (not in our program: 0x38494b)
+0x7eb728,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x7eb730,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x7eb734,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384fd9, 0x385305)"
+0x177c20,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
+0x1b1ce0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
+0x1c51e0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
+0x1c6aa0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
+0x3257a0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
+0x35980,"called a match, not in the final program",,1,,
+0x1f74b0,"called a match, not in the final program",,1,,
+0x36e7b0,"called a match, not in the final program",,1,,
+0x36e7c0,"called a match, not in the final program",,1,,
+0x678d7,code: an open function names another place,_g_numPlayers,1,,"0x674c0: only the order of the lines differs, ours names every place of retail's as many times"
+0x678dd,code: an open function names another place,_dword_7A2958,1,,"0x674c0: only the order of the lines differs, ours names every place of retail's as many times"
+0x10491e,code: an open function names another place,__real@3fc90fdb,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
+0x104926,code: an open function names another place,__real@43a2f983,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
+0x10492e,code: an open function names another place,__real@bf000000,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
+0x133d1f,code: an open function names another place,_g_numPlayers,1,,"0x133ab0: only the order of the lines differs; ours names every place of retail's, dword_7A2C14 once more; the end 0x77AD94 has the same distance from its start"
+0x133d25,code: an open function names another place,_dword_7A2958,1,,"0x133ab0: only the order of the lines differs; ours names every place of retail's, dword_7A2C14 once more; the end 0x77AD94 has the same distance from its start"
+0x13b1eb,code: an open function names another place,__real@3fb6db6e,1,,"0x13ab60: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1c8c,code: an open function names another place,_dword_78F640+0x130,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1c94,code: an open function names another place,_dword_78F640+0x270,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1ca0,code: an open function names another place,_dword_790280+0x138,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1ca8,code: an open function names another place,_dword_78F640+0x138,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1cb0,code: an open function names another place,_dword_78F640+0x278,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1cfc,code: an open function names another place,__real@3ea0d97c,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1d04,code: an open function names another place,__real@3e4ccccd,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d1d50,code: an open function names another place,_dword_78F380,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
+0x1d7320,code: an open function names another place,__real@be99999a,1,,"0x1d7200: only the order of the lines differs, ours names every place of retail's as many times"
+0x1ecda5,code: an open function names another place,_sub_1ED60,1,,"0x1ecc70: only the order of the lines differs, ours names every place of retail's as many times"
+0x1ecdaf,code: an open function names another place,_sub_19650,1,,"0x1ecc70: only the order of the lines differs, ours names every place of retail's as many times"
+0x209796,code: an open function names another place,__real@40000000,1,,"0x209680: only the order of the lines differs; the constant 1.0 stands twice less in ours, all else as many times"
+0x21e79e,code: an open function names another place,__real@3c8efa35,1,,"0x21e6d0: only the order of the lines differs; every place outside of the function as many times, tables and labels of its own aside"
+0x21e7b8,code: an open function names another place,__real@3fd11aba,1,,"0x21e6d0: only the order of the lines differs; every place outside of the function as many times, tables and labels of its own aside"
+0x22a8bf,code: an open function names another place,__real@42fe0000,1,,"0x22a580: only the order of the lines differs, ours names every place of retail's as many times"
+0x2429d1,code: an open function names another place,_dword_78B7A0,1,,"0x242780: only the order of the lines differs, ours names every place of retail's as many times"
+0x30afad,code: an open function names another place,_dword_7844A8,1,,0x30aea0: only the order of the lines differs; every place outside of the function is named by ours
+0x30afc2,code: an open function names another place,_sub_3FA80,1,,0x30aea0: only the order of the lines differs; every place outside of the function is named by ours
+0x3c83df,code: an open function names another place,?MemAlloc@CMemoryManager@DirectSound@@SGPAXW4DSOUND_POOL_TAG@@KH@Z,1,,"0x3C83D8 is operator new of the C library, 14 bytes, and ours has the same under that name; the tool set MemAlloc of DSOUND beside it"
+0x13450,code: line without a partner,,16,,
+0x13a50,code: line without a partner,,2,,
+0x22560,code: line without a partner,,4,,
+0x2fde0,code: line without a partner,,1,,
+0x36010,code: line without a partner,,9,,
+0x3acb0,code: line without a partner,,7,,
+0x3fcf0,code: line without a partner,,1,,
+0x4bbd0,code: line without a partner,,4,,
+0x4c560,code: line without a partner,,40,,
+0x4e2f0,code: line without a partner,,16,,
+0x50630,code: line without a partner,,163,,
+0x54730,code: line without a partner,,1,,
+0x57f30,code: line without a partner,,4,,
+0x5cef0,code: line without a partner,,9,,
+0x668f0,code: line without a partner,,3,,
+0x71be0,code: line without a partner,,4,,
+0x72b70,code: line without a partner,,2,,
+0x744f0,code: line without a partner,,1,,
+0x777e0,code: line without a partner,,1,,
+0x7e800,code: line without a partner,,1,,
+0x814b0,code: line without a partner,,1,,
+0x82f20,code: line without a partner,,8,,
+0x85030,code: line without a partner,,3,,
+0x88430,code: line without a partner,,7,,
+0x89280,code: line without a partner,,5,,
+0x8c300,code: line without a partner,,1,,
+0x8d040,code: line without a partner,,4,,
+0x8dd10,code: line without a partner,,3,,
+0x9b900,code: line without a partner,,2,,
+0xa0130,code: line without a partner,,2,,
+0xa0559,code: line without a partner,,8,,
+0xa3ae0,code: line without a partner,,1,,
+0xa46a0,code: line without a partner,,2,,
+0xa92f0,code: line without a partner,,1,,
+0xbb850,code: line without a partner,,1,,
+0xc2090,code: line without a partner,,13,,
+0xc54a0,code: line without a partner,,8,,
+0xc66f0,code: line without a partner,,64,,
+0xca040,code: line without a partner,,4,,
+0xccab0,code: line without a partner,,15,,
+0xd73b0,code: line without a partner,,2,,
+0xe4ea0,code: line without a partner,,1,,
+0xe8490,code: line without a partner,,3,,
+0xedd40,code: line without a partner,,5,,
+0xf2b80,code: line without a partner,,1,,
+0xf89e0,code: line without a partner,,1,,
+0x101b80,code: line without a partner,,8,,
+0x1028e0,code: line without a partner,,34,,
+0x103a00,code: line without a partner,,1,,
+0x104870,code: line without a partner,,15,,
+0x106bd0,code: line without a partner,,1,,
+0x108780,code: line without a partner,,2,,
+0x10d5e0,code: line without a partner,,1,,
+0x10ee10,code: line without a partner,,3,,
+0x116ec0,code: line without a partner,,14,,
+0x126de0,code: line without a partner,,1,,
+0x127830,code: line without a partner,,6,,
+0x12ed10,code: line without a partner,,1,,
+0x12f060,code: line without a partner,,1,,
+0x131c60,code: line without a partner,,2,,
+0x133ab0,code: line without a partner,,16,,
+0x13ab60,code: line without a partner,,42,,
+0x13e090,code: line without a partner,,1,,
+0x141e30,code: line without a partner,,5,,
+0x148ee0,code: line without a partner,,1,,
+0x15e120,code: line without a partner,,10,,
+0x162710,code: line without a partner,,1,,
+0x167540,code: line without a partner,,3,,
+0x168500,code: line without a partner,,7,,
+0x16a0d0,code: line without a partner,,4,,
+0x16da90,code: line without a partner,,1,,
+0x16df60,code: line without a partner,,22,,
+0x173790,code: line without a partner,,2,,
+0x174120,code: line without a partner,,2,,
+0x17aee0,code: line without a partner,,3,,
+0x17e010,code: line without a partner,,1,,
+0x181d40,code: line without a partner,,6,,
+0x189aa0,code: line without a partner,,3,,
+0x18d030,code: line without a partner,,1,,
+0x18ea90,code: line without a partner,,8,,
+0x18ff70,code: line without a partner,,5,,
+0x192770,code: line without a partner,,18,,
+0x19a130,code: line without a partner,,9,,
+0x1b2ff0,code: line without a partner,,30,,
+0x1b5300,code: line without a partner,,9,,
+0x1bd020,code: line without a partner,,3,,
+0x1be870,code: line without a partner,,1,,
+0x1d1bd0,code: line without a partner,,11,,
+0x1d7200,code: line without a partner,,1,,
+0x1ecc70,code: line without a partner,,5,,
+0x1eebd0,code: line without a partner,,2,,
+0x1f2380,code: line without a partner,,5,,
+0x1f3400,code: line without a partner,,1,,
+0x1f9330,code: line without a partner,,1,,
+0x1fd950,code: line without a partner,,1,,
+0x1fe500,code: line without a partner,,1,,
+0x2007d0,code: line without a partner,,2,,
+0x204e20,code: line without a partner,,3,,
+0x209680,code: line without a partner,,5,,
+0x219ca0,code: line without a partner,,5,,
+0x21bca0,code: line without a partner,,1,,
+0x21c900,code: line without a partner,,8,,
+0x21e6d0,code: line without a partner,,14,,
+0x2249e0,code: line without a partner,,6,,
+0x22a580,code: line without a partner,,3,,
+0x232270,code: line without a partner,,1,,
+0x23fb90,code: line without a partner,,9,,
+0x242780,code: line without a partner,,1,,
+0x24aba0,code: line without a partner,,36,,
+0x25fb70,code: line without a partner,,1,,
+0x269240,code: line without a partner,,2,,
+0x272800,code: line without a partner,,20,,
+0x2743a0,code: line without a partner,,1,,
+0x27ea10,code: line without a partner,,3,,
+0x28ca40,code: line without a partner,,6,,
+0x28da10,code: line without a partner,,1,,
+0x28e650,code: line without a partner,,1,,
+0x28e9e0,code: line without a partner,,1,,
+0x29ff40,code: line without a partner,,1,,
+0x2ae400,code: line without a partner,,1,,
+0x2b2750,code: line without a partner,,10,,
+0x2b4870,code: line without a partner,,2,,
+0x2b9990,code: line without a partner,,3,,
+0x2d2c70,code: line without a partner,,1,,
+0x2d5f40,code: line without a partner,,1,,
+0x2e0500,code: line without a partner,,7,,
+0x2e0a20,code: line without a partner,,3,,
+0x2e5480,code: line without a partner,,2,,
+0x2e5f20,code: line without a partner,,5,,
+0x2edce0,code: line without a partner,,3,,
+0x301a90,code: line without a partner,,16,,
+0x308730,code: line without a partner,,1,,
+0x30aea0,code: line without a partner,,9,,
+0x316b50,code: line without a partner,,1,,
+0x31e490,code: line without a partner,,1,,
+0x32eb00,code: line without a partner,,1,,
+0x32ef60,code: line without a partner,,2,,
+0x332490,code: line without a partner,,1,,
+0x333780,code: line without a partner,,1,,
+0x33ae50,code: line without a partner,,3,,
+0x33af40,code: line without a partner,,5,,
+0x33db60,code: line without a partner,,3,,
+0x33f7d0,code: line without a partner,,2,,
+0x341280,code: line without a partner,,1,,
+0x343550,code: line without a partner,,3,,
+0x3445e0,code: line without a partner,,1,,
+0x34f5b0,code: line without a partner,,1,,
+0x356620,code: line without a partner,,3,,
+0x363d90,code: line without a partner,,5,,
+0x3644c0,code: line without a partner,,1,,
+0x369940,code: line without a partner,,31,,
+0x37acf0,code: line without a partner,,6,,
+0x38024d,code: line without a partner,,12,,
+0x3c837d,code: line without a partner,,1,,
+0x36200,code: other number in an open function,0xfffffc17,1,,"0x36010: the chain of comparisons with the reasons -201, -203, -1001, -200 stands in another order in ours"
+0x83013,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
+0x838fb,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
+0x83920,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
+0x88ee0,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
+0x3d9a6b,"code: same number, but a place other code reads through a register or an index",0x600800,1,,
+0x3d9a83,"code: same number, but a place other code reads through a register or an index",0x6813c8,1,,
+0x3d9aa6,"code: same number, but a place other code reads through a register or an index",0x6813c9,1,,
+0x3d9aae,"code: same number, but a place other code reads through a register or an index",0x6813c9,1,,
+0x3d9abb,"code: same number, but a place other code reads through a register or an index",0x6813c9,1,,
+0x3dc319,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dc392,"code: same number, but a place other code reads through a register or an index",0x600100,1,,
+0x3dc3dc,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dc54c,"code: same number, but a place other code reads through a register or an index",0x68084c,1,,
+0x3dc568,"code: same number, but a place other code reads through a register or an index",0x68084c,1,,
+0x3dcb02,"code: same number, but a place other code reads through a register or an index",0x600100,1,,
+0x3dceb4,"code: same number, but a place other code reads through a register or an index",0x700008,1,,
+0x3dceba,"code: same number, but a place other code reads through a register or an index",0x70000c,1,,
+0x3dced5,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3dd130,"code: same number, but a place other code reads through a register or an index",0x680680,1,,
+0x3dd136,"code: same number, but a place other code reads through a register or an index",0x6806a0,1,,
+0x3dfa96,"code: same number, but a place other code reads through a register or an index",0x680504,1,,
+0x3dfb05,"code: same number, but a place other code reads through a register or an index",0x680508,1,,
+0x3dfb70,"code: same number, but a place other code reads through a register or an index",0x680500,1,,
+0x3dfc21,"code: same number, but a place other code reads through a register or an index",0x700000,1,,
+0x3dfc98,"code: same number, but a place other code reads through a register or an index",0x700000,1,,
+0x3dfcca,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfcd2,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfcd8,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfcdf,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfce6,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfced,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfcf3,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfcfd,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfd55,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfd5c,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfd63,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfd6a,"code: same number, but a place other code reads through a register or an index",0x600804,1,,
+0x3dfd70,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3dfd88,"code: same number, but a place other code reads through a register or an index",0x6013d4,1,,
+0x3dfd8f,"code: same number, but a place other code reads through a register or an index",0x6013d5,1,,
+0x3e00e8,"code: same number, but a place other code reads through a register or an index",0x600100,1,,
+0x3e00ee,"code: same number, but a place other code reads through a register or an index",0x600140,1,,
+0x3e0311,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0318,"code: same number, but a place other code reads through a register or an index",0x700008,1,,
+0x3e0322,"code: same number, but a place other code reads through a register or an index",0x70000c,1,,
+0x3e0755,"code: same number, but a place other code reads through a register or an index",0x70055c,1,,
+0x3e0b16,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0b45,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0b73,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0ba1,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0bcb,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0bf1,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0c14,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0c3b,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0c5e,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0c81,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0cae,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0cba,"code: same number, but a place other code reads through a register or an index",0x700004,1,,
+0x3e0cd7,"code: same number, but a place other code reads through a register or an index",0x700014,1,,
+0x3e0cde,"code: same number, but a place other code reads through a register or an index",0x700018,1,,
+0x3e0cec,"code: same number, but a place other code reads through a register or an index",0x70001c,1,,
+0x3e0cf7,"code: same number, but a place other code reads through a register or an index",0x700024,1,,
+0x3e0cff,"code: same number, but a place other code reads through a register or an index",0x700028,1,,
+0x3e0d06,"code: same number, but a place other code reads through a register or an index",0x70002c,1,,
+0x18ca3,"code: same number, but start of a function",0x1a000,1,,
+0x2a0f5,"code: same number, but start of a function",0x12000,1,,
+0x2a11f,"code: same number, but start of a function",0x12000,1,,
+0x2a126,"code: same number, but start of a function",0x12000,1,,
+0x2a16a,"code: same number, but start of a function",0x12000,1,,
+0x310d2,"code: same number, but start of a function",0xd4820,1,,
+0x3e69a,"code: same number, but start of a function",0x266000,1,,
+0x617bb,"code: same number, but start of a function",0x7d000,1,,
+0x67319,"code: same number, but start of a function",0x31ec0,1,,
+0x68264,"code: same number, but start of a function",0x18000,1,,
+0x69efb,"code: same number, but start of a function",0x32000,1,,
+0xaaeb4,"code: same number, but start of a function",0x400040,1,,
+0xaaf99,"code: same number, but start of a function",0x400040,1,,
+0xd1ed1,"code: same number, but start of a function",0x1121e0,1,,
+0xd1f3f,"code: same number, but start of a function",0x1121e0,1,,
+0x19c6b7,"code: same number, but start of a function",0x28000,1,,
+0x19e492,"code: same number, but start of a function",0x32000,1,,
+0x1a07f2,"code: same number, but start of a function",0x32000,1,,
+0x1a0a2f,"code: same number, but start of a function",0x28000,1,,
+0x1a1136,"code: same number, but start of a function",0x32000,1,,
+0x1cc945,"code: same number, but start of a function",0x32000,1,,
+0x1cc96b,"code: same number, but start of a function",0x32000,1,,
+0x247731,"code: same number, but start of a function",0x24900,1,,
+0x2477a8,"code: same number, but start of a function",0x12000,1,,
+0x2598b6,"code: same number, but start of a function",0x18000,1,,
+0x259b1d,"code: same number, but start of a function",0x18000,1,,
+0x27baec,"code: same number, but start of a function",0x18000,1,,
+0x2cf8f9,"code: same number, but start of a function",0x28000,1,,
+0x2d07f1,"code: same number, but start of a function",0x32000,1,,
+0x2d0817,"code: same number, but start of a function",0x32000,1,,
+0x2d083d,"code: same number, but start of a function",0x32000,1,,
+0x2d09f9,"code: same number, but start of a function",0x32000,1,,
+0x2d0a1f,"code: same number, but start of a function",0x32000,1,,
+0x2d31eb,"code: same number, but start of a function",0x18000,1,,
+0x2d31fb,"code: same number, but start of a function",0x18000,1,,
+0x2eba7d,"code: same number, but start of a function",0x32000,1,,
+0x2ebaa1,"code: same number, but start of a function",0x32000,1,,
+0x2f01e4,"code: same number, but start of a function",0x32000,1,,
+0x2f518b,"code: same number, but start of a function",0x28000,1,,
+0x2f55a4,"code: same number, but start of a function",0x28000,1,,
+0x2f55cc,"code: same number, but start of a function",0x32000,1,,
+0x302ff1,"code: same number, but start of a function",0x12000,1,,
+0x316b8e,"code: same number, but start of a function",0x28000,1,,
+0x3179f7,"code: same number, but start of a function",0x28000,1,,
+0x31d5b8,"code: same number, but start of a function",0x28000,1,,
+0x31fe06,"code: same number, but start of a function",0x28000,1,,
+0x322be5,"code: same number, but start of a function",0x28000,1,,
+0x327b50,"code: same number, but start of a function",0x28000,1,,
+0x327ff4,"code: same number, but start of a function",0x28000,1,,
+0x328387,"code: same number, but start of a function",0x28000,1,,
+0x32888b,"code: same number, but start of a function",0x28000,1,,
+0x32a277,"code: same number, but start of a function",0x28000,1,,
+0x32af54,"code: same number, but start of a function",0x20800,1,,
+0x32c993,"code: same number, but start of a function",0x32000,1,,
+0x32ca53,"code: same number, but start of a function",0x32000,1,,
+0x32cab8,"code: same number, but start of a function",0x1e5b0,1,,
+0x3cc2bc,"code: same number, but start of a function",0x1ffe0,1,,
+0x3d101e,"code: same number, but start of a function",0x18000,1,,
+0x3d806e,"code: same number, but start of a function",0x40370,1,,
+0x3ddf94,"code: same number, but start of a function",0x802a0,1,,
+0x3de6cc,"code: same number, but start of a function",0xc17b0,1,,
+0x3dec2f,"code: same number, but start of a function",0x300580,1,,
+0x3e0c32,"code: same number, but start of a function",0xfe000,1,,
+0x3e1336,"code: same number, but start of a function",0x18000,1,,
+0x43a24b,"code: same number, but start of a function",0x69780,1,,
+0x49e68c,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,the name of another file behind the text; only the unused level setup behind 0x504E50 leads to it
+0x49f280,"data: ours ends before this value, nothing in retail is seen to reach it",,2,,two numbers behind the pair for unk11C 0 and 1; no operand of retail names them
+0x49f290,"data: ours ends before this value, nothing in retail is seen to reach it",,4,,four numbers behind the pair for unk11C 0 and 1; no operand of retail names them
+0x4b9420,"data: ours ends before this value, nothing in retail is seen to reach it",,11,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4b9d70,"data: ours ends before this value, nothing in retail is seen to reach it",,73,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4ba0a0,"data: ours ends before this value, nothing in retail is seen to reach it",,79,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4ba4d0,"data: ours ends before this value, nothing in retail is seen to reach it",,64,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4ba8d0,"data: ours ends before this value, nothing in retail is seen to reach it",,73,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4bb4d0,"data: ours ends before this value, nothing in retail is seen to reach it",,161,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x4bbaa8,"data: ours ends before this value, nothing in retail is seen to reach it",,15,,"the next shaders of the graphics chip behind this one, which is whole by the number of steps in its head or by the 240 bytes of a pixel shader; nobody loads them"
+0x500c38,"data: ours ends before this value, nothing in retail is seen to reach it",,485,,"further level setups with their tables behind this one, which is whole with 344 bytes; only words among themselves lead into them"
+0x504fa8,"data: ours ends before this value, nothing in retail is seen to reach it",,6,,"further level setups with their tables behind this one, which is whole with 344 bytes; only words among themselves lead into them"
+0x5075e8,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further level setups with their tables behind this one, which is whole with 344 bytes; only words among themselves lead into them"
+0x508640,"data: ours ends before this value, nothing in retail is seen to reach it",,13,,"further level setups with their tables behind this one, which is whole with 344 bytes; only words among themselves lead into them"
+0x537488,"data: ours ends before this value, nothing in retail is seen to reach it",,18,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537588,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537648,"data: ours ends before this value, nothing in retail is seen to reach it",,17,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537748,"data: ours ends before this value, nothing in retail is seen to reach it",,8,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537848,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5378c8,"data: ours ends before this value, nothing in retail is seen to reach it",,51,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537b08,"data: ours ends before this value, nothing in retail is seen to reach it",,26,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537c08,"data: ours ends before this value, nothing in retail is seen to reach it",,10,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537c88,"data: ours ends before this value, nothing in retail is seen to reach it",,25,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537d88,"data: ours ends before this value, nothing in retail is seen to reach it",,10,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537e08,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537e88,"data: ours ends before this value, nothing in retail is seen to reach it",,18,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x537f48,"data: ours ends before this value, nothing in retail is seen to reach it",,32,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538088,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538108,"data: ours ends before this value, nothing in retail is seen to reach it",,14,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5381c8,"data: ours ends before this value, nothing in retail is seen to reach it",,26,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538348,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538508,"data: ours ends before this value, nothing in retail is seen to reach it",,18,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5385c8,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5387c8,"data: ours ends before this value, nothing in retail is seen to reach it",,29,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538948,"data: ours ends before this value, nothing in retail is seen to reach it",,20,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538a88,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538b48,"data: ours ends before this value, nothing in retail is seen to reach it",,8,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538bc8,"data: ours ends before this value, nothing in retail is seen to reach it",,8,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538c48,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538cc8,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538d48,"data: ours ends before this value, nothing in retail is seen to reach it",,17,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538e88,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x538f88,"data: ours ends before this value, nothing in retail is seen to reach it",,14,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5391c8,"data: ours ends before this value, nothing in retail is seen to reach it",,6,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x539248,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x539308,"data: ours ends before this value, nothing in retail is seen to reach it",,7,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x5393c8,"data: ours ends before this value, nothing in retail is seen to reach it",,9,,"further lists of sounds of 64 bytes behind this one, which is whole; no operand and no word leads to them"
+0x4bf438,"data: same number, but a place other code reads through a register or an index",,1,,
+0x4bf5d0,"data: same number, but a place other code reads through a register or an index",,1,,
+0x4fdb6c,"data: same number, but a place other code reads through a register or an index",,1,,
+0x4fdbfc,"data: same number, but a place other code reads through a register or an index",,1,,
+0x54a6ec,"data: same number, but a place other code reads through a register or an index",,1,,
+0x475b08,"data: same number, but start of a function",,1,,
+0x475ba0,"data: same number, but start of a function",,1,,
+0x4d1c18,"data: same number, but start of a function",,1,,
+0x50f218,"data: same number, but start of a function",,1,,
+0x50f3b0,"data: same number, but start of a function",,1,,
+0x51ad7c,"data: same number, but start of a function",,1,,
+0x51ad94,"data: same number, but start of a function",,1,,
+0x51adfc,"data: same number, but start of a function",,1,,
+0x51ae10,"data: same number, but start of a function",,1,,
+0x51b260,"data: same number, but start of a function",,1,,
+0x51b278,"data: same number, but start of a function",,1,,
+0x54a010,"data: same number, but start of a function",,1,,
+0x47db5c,data: seen in open functions only,,1,,
+0x47ddb4,data: seen in open functions only,,1,,
+0x475860,"data: without a partner, named by functions that ours has",,1,,0x475860 is used by 1 of the SDK (in our program with the same code: 0x46e099)
+0x49f4f0,"data: without a partner, named by functions that ours has",,1,,"a constant of 0x2AE400 (open); ours has the same number, in a line that is not set beside this one"
+0x549798,"data: without a partner, named by functions that ours has",,12,,0x549798 is used by 1 of the SDK (in our program with the same code: 0x3ed7d1)
+0x475e1c,"data: without a partner, named by no code",,1,,
+0x475f79,"data: without a partner, named by no code",,1,,
+0x47604c,"data: without a partner, named by no code",,1,,
+0x47626c,"data: without a partner, named by no code",,1,,
+0x4765f8,"data: without a partner, named by no code",,16,,"16 words, 12 not 0; in front 0x4765f4, read or written only by itself by 184 functions, 4 bytes"
+0x476adc,"data: without a partner, named by no code",,1,,
+0x478259,"data: without a partner, named by no code",,2,,"2 words, 2 not 0; in front a text that is whole at 0x478254; the last byte is the empty text of FESL, whose tables lead to it; 1 byte patterns in the code look like a place in it, none is an operand"
+0x4783a0,"data: without a partner, named by no code",,2,,"2 words, 2 not 0; in front 0x47839c, read or written only by itself by 7 functions, 4 bytes"
+0x478604,"data: without a partner, named by no code",,1,,
+0x47d28f,"data: without a partner, named by no code",,2,,"2 words, 2 not 0; in front a text that is whole at 0x47d28c"
+0x47d86c,"data: without a partner, named by no code",,1,,
+0x47d890,"data: without a partner, named by no code",,20,,"20 words, 20 not 0; in front 0x47d88c, read or written only by itself by 1 functions, 4 bytes"
+0x47dbcc,"data: without a partner, named by no code",,1,,
+0x47dfe4,"data: without a partner, named by no code",,2,,"2 words, 1 not 0; in front 0x47dfe0, read or written only by itself by 2 functions, 4 bytes"
+0x47e292,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front a text that is whole at 0x47e288"
+0x47e751,"data: without a partner, named by no code",,1,,
+0x49e134,"data: without a partner, named by no code",,1,,
+0x49e2bc,"data: without a partner, named by no code",,1,,
+0x49e644,"data: without a partner, named by no code",,1,,
+0x49e8d8,"data: without a partner, named by no code",,8,,"8 words, 7 not 0; in front 0x49e8d4, read or written only by itself by 1 functions, 4 bytes; name of a file, led to by the unused level setup behind 0x507490 only"
+0x49eab8,"data: without a partner, named by no code",,6,,"6 words, 6 not 0; in front 0x49eab4, read or written only by itself by 2 functions, 4 bytes; names of files, led to by the unused level setups behind 0x5084E8 only"
+0x49ebf4,"data: without a partner, named by no code",,1,,
+0x49f2dc,"data: without a partner, named by no code",,1,,
+0x49f3dc,"data: without a partner, named by no code",,1,,
+0x49f424,"data: without a partner, named by no code",,1,,
+0x49f4dc,"data: without a partner, named by no code",,1,,
+0x49f674,"data: without a partner, named by no code",,21,,"21 words, 21 not 0; in front 0x49f670, read or written only by itself by 1 functions, 4 bytes"
+0x4a129c,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front a text that is whole at 0x4a127c"
+0x4a13e8,"data: without a partner, named by no code",,2,,"2 words, 2 not 0; in front 0x4a13e4, read or written only by itself by 1 functions, 4 bytes"
+0x4a140b,"data: without a partner, named by no code",,56,,"56 words, 53 not 0; in front a text that is whole at 0x4a1404"
+0x4a1541,"data: without a partner, named by no code",,3,,"3 words, 3 not 0; in front a text that is whole at 0x4a1524; a name of the SDK, led to by a table no code of ours has a place for"
+0x4a1563,"data: without a partner, named by no code",,1,,
+0x4a16bd,"data: without a partner, named by no code",,20,,"20 words, 20 not 0; in front a text that is whole at 0x4a16b8"
+0x4a19f3,"data: without a partner, named by no code",,5,,"5 words, 5 not 0; in front a text that is whole at 0x4a19e4"
+0x4a1c64,"data: without a partner, named by no code",,1,,
+0x4a1ca4,"data: without a partner, named by no code",,1,,
+0x4a1f94,"data: without a partner, named by no code",,1,,
+0x4a20c8,"data: without a partner, named by no code",,1034,,"1034 words, 964 not 0; in front 0x4a20c0, read or written only by itself by 1 functions, 8 bytes; 24 byte patterns in the code look like a place in it, none is an operand"
+0x4a4164,"data: without a partner, named by no code",,3,,"3 words, 2 not 0; in front 0x4a4160, read or written only by itself by 1 functions, 4 bytes"
+0x4a573c,"data: without a partner, named by no code",,1,,
+0x4a5924,"data: without a partner, named by no code",,1,,
+0x4a6358,"data: without a partner, named by no code",,8,,"8 words, 8 not 0; in front 0x4a5b78, 2016 bytes, used by 1 of the SDK (in our program with the same code: 0x394562)"
+0x4a7058,"data: without a partner, named by no code",,5,,"5 words, 5 not 0; in front 0x4a6b6c, 1260 bytes, used by 1 of the SDK (in our program with the same code: 0x3943ec)"
+0x4a8ee0,"data: without a partner, named by no code",,16,,"16 words, 16 not 0; in front 0x4a8ec0, 32 bytes, used by 1 of the SDK (in our program with the same code: 0x38e4f9)"
+0x4a93c0,"data: without a partner, named by no code",,4681,,"4681 words, 4652 not 0; in front 0x4a93b8, read or written only by itself by 1 functions, 8 bytes; 9 byte patterns in the code look like a place in it, none is an operand"
+0x4b2268,"data: without a partner, named by no code",,7,,"7 words, 7 not 0; in front 0x4b2264, read or written only by itself by 3 functions, 4 bytes"
+0x4b2a84,"data: without a partner, named by no code",,8,,"8 words, 7 not 0; in front 0x4b2a80, read or written only by itself by 1 functions, 4 bytes"
+0x4b6aec,"data: without a partner, named by no code",,1,,"one word, 0: the room in front of the table of the characters (ctype.obj) at 0x4B6AF0, which ours has"
+0x4b716c,"data: without a partner, named by no code",,3,,"3 words, 3 not 0; in front 0x4b7164, read or written only by itself by 1 functions, 8 bytes"
+0x4b769a,"data: without a partner, named by no code",,1,,
+0x4b77cb,"data: without a partner, named by no code",,1,,
+0x4b8328,"data: without a partner, named by no code",,136,,"136 words, 136 not 0; in front 0x4b82cc, 92 bytes, used by 1 of the SDK (in our program with the same code: 0x381ce2); 3 byte patterns in the code look like a place in it, none is an operand"
+0x4c02c8,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front 0x4c02c4, read or written only by itself by 3 functions, 4 bytes"
+0x4d2cec,"data: without a partner, named by no code",,1,,
+0x4d978c,"data: without a partner, named by no code",,1,,
+0x4dd35c,"data: without a partner, named by no code",,1,,
+0x4fce74,"data: without a partner, named by no code",,1,,
+0x51c3d4,"data: without a partner, named by no code",,1,,
+0x52486c,"data: without a partner, named by no code",,1,,
+0x541cdc,"data: without a partner, named by no code",,1,,
+0x541ea8,"data: without a partner, named by no code",,2,,"2 words, 1 not 0; in front 0x541ea4, read or written only by itself by 2 functions, 4 bytes"
+0x54780c,"data: without a partner, named by no code",,7,,"7 words, 2 not 0; in front 0x547808, read or written only by itself by 2 functions, 4 bytes"
+0x548034,"data: without a partner, named by no code",,16,,"16 words, 2 not 0; in front a text that is whole at 0x548030"
+0x548d14,"data: without a partner, named by no code",,17,,"17 words, 2 not 0; in front a text that is whole at 0x548d10"
+0x549128,"data: without a partner, named by no code",,4,,"4 words, 4 not 0; in front 0x549124, read or written only by itself by 2 functions, 4 bytes"
+0x54913c,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front 0x549138, read or written only by itself by 1 functions, 4 bytes"
+0x54920c,"data: without a partner, named by no code",,1,,
+0x54aab8,"data: without a partner, named by no code",,4,,"4 words, 4 not 0; in front a text that is whole at 0x54aa98"
+0x54d7bc,"data: without a partner, named by no code",,2,,"2 words, 2 not 0; in front a text that is whole at 0x54d7b8"
+0x54d7c8,"data: without a partner, named by no code",,2,,
+0x54d800,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front a text that is whole at 0x54d7fc"
+0x54d80c,"data: without a partner, named by no code",,1,,
+0x54d868,"data: without a partner, named by no code",,6,,"6 words, 1 not 0; in front a text that is whole at 0x54d860"
+0x54dc20,"data: without a partner, named by no code",,2,,"2 words, 1 not 0; in front 0x54dc18, read or written only by itself by 1 functions, 8 bytes"
+0x54dc48,"data: without a partner, named by no code",,35,,"35 words, 25 not 0; in front 0x54dc3c, read or written only by itself by 1 functions, 12 bytes"
+0x54dce2,"data: without a partner, named by no code",,5,,"5 words, 4 not 0; in front 0x54dcd8, read or written only by itself by 7 functions, 10 bytes; 1 byte patterns in the code look like a place in it, none is an operand"
+0x54dd58,"data: without a partner, named by no code",,1,,"1 words, 1 not 0; in front 0x54dd50, read or written only by itself by 1 functions, 8 bytes; 2 byte patterns in the code look like a place in it, none is an operand"
+0x54dd70,"data: without a partner, named by no code",,4,,"4 words, 1 not 0; in front a text that is whole at 0x54dd6c"
+0x54dd84,"data: without a partner, named by no code",,3,,"3 words, 2 not 0; in front 0x54dd80, read or written only by itself by 1 functions, 4 bytes"
+0x54de04,"data: without a partner, named by no code",,71,,"71 words, 35 not 0; in front a text that is whole at 0x54ddfc"
+0x4b657c,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3c23c0)
+0x4b67f0,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3c2410)
+0x4b7240,extent: its start has no partner,,1,,used by 1 of the SDK (not in our program: 0x3cf9f6)
+0x549798,extent: its start has no partner,,1,,used by 1 of the SDK (in our program with the same code: 0x3ed7d1)
+0x54c2d0,extent: its start has no partner,,1,,"used by 2 of the SDK (not in our program: 0x426dda, 0x427b7f)"
+0x54c348,extent: its start has no partner,,1,,used by 1 of the SDK (not in our program: 0x42a299)
+0x54d488,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3acd80)
+0x54d4b8,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3ae320)
+0x54d4f0,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3af1c0)
+0x54d570,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3afa60)
+0x54d5c8,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3b05b0)
+0x54d608,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3b0ab0)
+0x54d618,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3b0c90)
+0x54d644,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3b1680)
+0x54d680,extent: its start has no partner,,1,,used by 1 of FESL (not in our program: 0x3b9700)
+0x700000,extent: its start has no partner,,1,,used by 1 of the SDK (in our program with the same code: 0x3dfbc8)
+0x771700,extent: its start has no partner,,1,,used by 1 of the SDK (in our program with the same code: 0x4756c9)
+0x771770,extent: its start has no partner,,1,,used by 1 of the SDK (in our program with the same code: 0x4756f9)
+0x7720e8,extent: its start has no partner,,2,,"used by 4 of FESL (not in our program: 0x3b5dd0, 0x3b5e20 ..)"
+0x772168,extent: its start has no partner,,1,,"used by 3 of FESL (not in our program: 0x3b5ca0, 0x3b5e70 ..)"
+0x7eb4e0,extent: its start has no partner,,1,,"used by 2 of the SDK (not in our program: 0x38494b, 0x3851d5)"
+0x7eb514,extent: its start has no partner,,1,,"used by 3 of the SDK (not in our program: 0x384f74, 0x3851d5 ..)"
+0x7eb530,extent: its start has no partner,,1,,"used by 2 of the SDK (not in our program: 0x3851d5, 0x385305)"
+0x7eb54c,extent: its start has no partner,,1,,used by 1 of the SDK (not in our program: 0x3851d5)
+0x7eb570,extent: its start has no partner,,2,,"used by 5 of the SDK (not in our program: 0x38494b, 0x384c06 ..)"
+0x7eb580,extent: its start has no partner,,1,,"used by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x7eb5a0,extent: its start has no partner,,1,,"used by 2 of the SDK (not in our program: 0x38494b, 0x3851d5)"
+0x7eb730,extent: its start has no partner,,2,,"used by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
+0x268a29,function that does not match: jump,_sub_2682A0+0x789,1,,
+0x383257,library of the SDK: another object or offset,_RtlCreateHeap@24+0x3,1,,"heap of the SDK: the table of its exception handler (retail 0x4A1B30). It has no name, so the tool measures from the nearest text, which the linker puts elsewhere. Same contents: both handlers lie 41h and 4Fh into the function on both sides"
+0x3d6d15,library of the SDK: another object or offset,_D3DDevice_SetRenderStateNotInline@8+0x55,1,,base of an index that begins at 88h: the table itself is retail's 0x3E1B68. All its 30 functions are the same in ours
+0x3fef90,library of the SDK: another object or offset,?d3dxasm_parse@XGRAPHICS@@YGHXZ+0x93,1,,"last place of the parser's stack d3dxasm_ss, 3E6h behind its begin on both sides; the function is the same"
+0x3ff28d,library of the SDK: another object or offset,?d3dxasm_parse@XGRAPHICS@@YGHXZ+0x390,1,,as at 0x3FEF90: the same end of the same stack
+0x3ff32c,library of the SDK: another object or offset,?d3dxasm_parse@XGRAPHICS@@YGHXZ+0x42f,1,,as at 0x3FEF90: the same end of the same stack
+0x41efda,library of the SDK: another object or offset,?KRB5_Module_Startup@@YGXPAUtagASN1module_t@@@Z+0x6,1,,"table of 52 words handed to ASN.1 (retail 0x7F2F38), without a name: the tool measures from the table in front, and retail has texts between the two. All 52 are the same numbers"
+0x41efdf,library of the SDK: another object or offset,?KRB5_Module_Startup@@YGXPAUtagASN1module_t@@@Z+0xb,1,,"as at 0x41EFDA, retail 0x7F2E68: all 52 words the same, 0"
+0x41efe4,library of the SDK: another object or offset,?KRB5_Module_Startup@@YGXPAUtagASN1module_t@@@Z+0x10,1,,"as at 0x41EFDA, retail 0x7F2D98: 9 functions, the same ones, and 43 zeros"
+0x41efe9,library of the SDK: another object or offset,?KRB5_Module_Startup@@YGXPAUtagASN1module_t@@@Z+0x15,1,,"as at 0x41EFDA, retail 0x7F2CC8: 12 functions, the same ones, and 40 zeros"
+0x3dfca5,library of the SDK: number for an address,?HalFbControlInit@CMiniport@D3D@@AAEXXZ+0xdd,1,,"the end of a loop that writes 0 from a base plus 700000h on: a number, no address, also in the library's own object; the same function in ours"
+0x3cab12,library of the SDK: object cut up,??_7type_info@@6B@+0x4,1,,"the pattern of an exception that _CxxThrowException copies: its 32 bytes are the same in ours. The tool cuts it because printf uses an index base 20h in front of its own table, which falls into it"
+0x4b8304,a start or exit function at another turn,_$E1,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x46E099 writes only variables of its own library"
+0x4b8308,a start or exit function at another turn,_$E3,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x3F88AA only registers an exit function of its own library"
+0x4b830c,a start or exit function at another turn,_$E6,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x3F88B6 only registers an exit function of its own library"
+0x4b8310,a start or exit function at another turn,_$E9,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x3F88C2 only registers an exit function of its own library"
+0x4b8314,a start or exit function at another turn,_$E1,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x409911 writes only variables of its own library"
+0x4b8318,a start or exit function at another turn,_$E3,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x40991C writes only variables of its own library"
+0x4b831c,a start or exit function at another turn,_$E1,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x40C74C writes only variables of its own library"
+0x4b8320,a start or exit function at another turn,_$E3,1,,"only in a build with src/fesl whole. Retail runs it before the start functions of FESL, because FESL was a library behind the SDK's there; ours are single objects, which the linker puts first. Read in the original: 0x40C757 writes only variables of its own library"
+0x4b5c68,"data: without a partner, named by no code",,96,0x4b5de8,"nobody reads it: tables for base 32 and the days of the months behind tagNameChar. No four bytes of the file are an address in it (gap12.py); tagNameChar is read with a byte as index and has 256 entries; behind it 0x4B5E05 is read with a signed character, but each is compared before (0x3BA3F5 to 0x3BA41F: below 0x2B it leaves), so it begins at 0x4B5E30. Owner not known; a guess: functions of the same file that retail's linker left out"
+0x4b4fc0,"data: without a partner, named by no code",,4,0x4b4fd0,"nobody reads it: 16 hexadecimal digits without a 0 behind them. No four bytes of the file are an address in it; the table of functions in front ends by itself; every base up to 4,096 bytes behind it is read with a byte or with and 0Fh as index (behind.py). Owner not known"
+0x54d794,"data: ours ends before this value, nothing in retail is seen to reach it",,1,0x54d798,"nobody reads it: a -1 behind g_threadRuns, which is read and written as 4 bytes only. Behind it 0x54D798 is read with and 0Fh as index. Owner not known"
+0x77234c,.bss: bytes without a partner,,20,0x772360,"nobody reads it: 20 bytes behind g_nameServer, which is read and written as 4 bytes only. The bases behind it, 0x772398 to 0x7723A4, are g_threadCalls with its count or the count less 1 as index: from 0x772398 on. Owner not known"
+0x7724f4,.bss: bytes without a partner,,1160,0x77297c,"nobody reads it: 1,160 bytes between g_adverts, a pointer read and written as 4 bytes only, and the C library's (0x77297C). Behind it 0x7729F8 is read with 0 or 1 as index; the next ones, from 0x773640 on, are tables of the game, more than 3,000 bytes away. Owner not known"
+0x772338,.bss: bytes without a partner,,4,0x77233c,"nobody reads it: behind g_streamStart, written as 4 bytes only; bases behind it as at 0x77234C. No filling: g_sockets needs 4 only. Owner not known"
+0x7724d4,.bss: bytes without a partner,,8,0x7724dc,"nobody reads it: in front g_thread, read and written as 4 bytes; behind it no base below 0x7729F8. No filling: g_chance needs 4 only. Owner not known"
+0x37db67,library of the SDK: another object or offset,_XMountUtilityDrive@4+0xd8,1,,"the same text \??\Z: with its lengths, in ours at another distance from the nearest name; the two texts read"
+0x3aa0cb,code: an open function names another place,??0FeslAddressBase@@QAE@XZ,1,,"retail calls the constructor 0x3AA1D0, ours has its body written in and calls that of the base class"
+0x3ac090,code: line without a partner,,1,,"1 of the lines whose code differs, function does not match"
+0x3b07d0,code: line without a partner,,1,,"1 of the lines whose code differs, function does not match"
+0x3b07f8,code: an open function names another place,??0FeslAddressBase@@QAE@XZ,1,,as at 0x3AA0CB: 0x3AA1D0 against its body written in
+0x3b0a00,code: line without a partner,,1,,"1 of the lines whose code differs, function does not match"
+0x3b1bfa,code: an open function names another place,?sub_3AAB20@ServiceHubImpl@@QAEXH@Z,1,,"retail calls 0x3B1C00, ours has its body written in; 0x3AAB20 is the call of that body"
+0x3b5229,"code: same number, but start of a function",0x1510f0,1,,"0x1510F0 is a result code (XONLINE writes it into a task at 0x418E16): compared, never used as an address, the same on both sides"
+0x3b5472,"code: same number, but start of a function",0x1510f0,1,,"0x1510F0 is a result code (XONLINE writes it into a task at 0x418E16): compared, never used as an address, the same on both sides"
+0x3b5670,code: line without a partner,,2,,"2 of the lines whose code differs, function does not match"
+0x3b7ea0,code: line without a partner,,8,,"8 of the lines whose code differs, function does not match"
+0x3b98c0,code: line without a partner,,2,,"2 of the lines whose code differs, function does not match"
+0x3bca00,code: line without a partner,,9,,"9 of the lines whose code differs, function does not match"
+0x3bcb80,code: line without a partner,,6,,"6 of the lines whose code differs, function does not match"
+0x3bccbf,code: an open function names another place,_sub_3BC460,1,,"retail has the body of 0x3BC460 written in and calls 0x431D53 (the last error of the socket) here, ours calls 0x3BC460"
+0x3bf000,code: line without a partner,,2,,"2 of the lines whose code differs, function does not match"
+0x3c4a40,code: line without a partner,,3,,"3 of the lines whose code differs, function does not match"
+0x3c51b0,code: line without a partner,,9,,"9 of the lines whose code differs, function does not match"
+0x3c54cf,code: an open function names another place,??_C@_03DDCGHMCJ@GID?$AA@,1,,crossed lines: texts and calls of the function are the same in number on both sides; here retail's 0x4B54D0 stands beside our GID
+0x3c54d8,code: an open function names another place,?sub_3ABE80@FeslBuffer@@QAEXPBDH@Z,1,,"crossed lines, as at 0x3C54CF: 0x3ABFC0 beside 0x3ABE80"
+0x3c54e5,code: an open function names another place,??_C@_0N@GHNMJICD@FAV?9GAME?9UID?$AA@,1,,"crossed lines, as at 0x3C54CF: retail's 0x4B694C beside our FAV-GAME-UID"
+0x3c6950,code: line without a partner,,8,,"8 of the lines whose code differs, function does not match"
+0x3caecd,library of the SDK: another object or offset,_rand+0x1,1,,"rand: 8 lines the same, the word starts with 1 on both sides; it has no name, and the nearest one stands at another distance"
+0x3caee5,library of the SDK: another object or offset,_rand+0x19,1,,as at 0x3CAECD: the upper half of the same word
+0x4759dc,"data: without a partner, named by no code",,9,0x475a00,"the linker's: the last 0 of the list of the kernel's functions, then its debug directory from 0x4759E0 on. Shown: the time in it is the one in the header (0x42230D73), type 2, length 0x37 is exactly the RSDS record at 0x4B77EC with its name, whose distance from the address in it is the header's PE base (0x11B60). Nobody reads it, no address in it anywhere"
+0x476657,"data: without a partner, named by no code",,5,0x476668,"in front the end of a text of xbShared.cpp; then -1, 0, -1 and 0.5 as floats, which no operand and no word of the file names. The next one, 0.1 at 0x476668, is a constant of 0x3D2050 and compared now. TAKES THE PLACE of the row of this address with the kind ""named by functions that ours has"""
+0x4b4161,"data: without a partner, named by no code",,1,0x4b4168,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b4168 (FeslFriends's table); no four bytes of the file are an address in it"
+0x4b41d4,"data: without a partner, named by no code",,1,0x4b41d8,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b41d8 (MessengerServiceImpl's table); no four bytes of the file are an address in it"
+0x4b4299,"data: without a partner, named by no code",,1,0x4b42a0,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b42a0 (FeslAccounts's table); no four bytes of the file are an address in it"
+0x4b4334,"data: without a partner, named by no code",,1,0x4b4338,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b4338 (AccountServiceImpl's table); no four bytes of the file are an address in it"
+0x4b4dac,"data: without a partner, named by no code",,1,0x4b4db0,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b4db0 (the text of a file's name); no four bytes of the file are an address in it"
+0x4b5f24,"data: without a partner, named by no code",,1,0x4b5f28,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b5f28 (the text of a file's name); no four bytes of the file are an address in it"
+0x4b6184,"data: without a partner, named by no code",,1,0x4b6188,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b6188 (NetLobby's table); no four bytes of the file are an address in it"
+0x4b6571,"data: without a partner, named by no code",,1,0x4b6578,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b6578 (g_objectIds, first in its section); no four bytes of the file are an address in it"
+0x4b666c,"data: without a partner, named by no code",,1,0x4b6670,"4 bytes of 0 between g_cipher and the key behind it, INSIDE one section of secure.c: the compiler puts the key on a multiple of 8, ours has it at the same distance; no address in it anywhere. No filling by the rule, which speaks of the section behind"
+0x4b6ab9,"data: without a partner, named by no code",,1,0x4b6ac0,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b6ac0 (libc, the exception table of the object with ??_L); no four bytes of the file are an address in it"
+0x4b7024,"data: without a partner, named by no code",,1,0x4b7028,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b7028 (libc, the table of the formats); no four bytes of the file are an address in it"
+0x4b7311,"data: without a partner, named by no code",,1,0x4b7318,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x4b7318 (libc, the texts of the security error); no four bytes of the file are an address in it"
+0x4b73fc,"data: without a partner, named by no code",,16,0x4b743c,nobody reads it: the C library's names of the days and months. No four bytes of the file are an address in it; in front the exception table of 12 bytes at 0x4B73F0; ours has not linked them
+0x4b82cc,library of the SDK: not run at the start or end,___xc_a+0x274,1,,"ours runs a start function of XVOICE here (0x4756C9 in retail, the same function), which retail runs in front of FESL's: the same object (hawk2.obj) in another order of the link"
+0x4b82cc,library of the SDK: not run at the start or end,___xc_a+0x278,1,,"ours runs a start function of XVOICE here (0x4756F9 in retail, the same function), which retail runs in front of FESL's: the same object (hawk2.obj) in another order of the link"
+0x54e0bc,"data: without a partner, named by no code",,1,0x54e0c0,"filling: all 0, shorter than the 8 bytes on which the object file sets what stands behind it at 0x54e0c0 (libc, _rterrs, first in its section); no four bytes of the file are an address in it"
+0x772370,.bss: bytes without a partner,,8,0x772378,"nobody reads it: 8 bytes behind LobbyImpl::gameOrderRules, a pointer read and written as 4 bytes only; no four bytes of the file are an address in it; bases behind it as at 0x77234C. Owner not known"
+0x54c600,"data: without a partner, named by functions that ours has",,850,0x54d348,"_piNLogA, _piNLogB, _piNLogC and the tables behind them in the voice codec (melcep_int.obj, 818 numbers), then 32 addresses of the table of transforms (psffts.obj). Ours has them, from _piNLogA on: the numbers the same, the addresses lead to the same functions. The two functions named (0x38F8B0, 0x38FB70) use only the begin, as the end of a loop over the table in front, and that shows no partner"
+0x4a2080,"data: without a partner, named by no code",,6,0x4a2098,"the table of functions of XHawkMediaObject (hawk2.obj), retail 0x4A207C, from its second entry on. Ours has it by name; all 7 entries lead to the same functions. The two start functions that name it (0x4756C9, 0x4756F9) have no partner by name; the first word lies behind the table of loopback (0x4A2010), which in ours is followed by 4 bytes of room"
+0x418e19,"code: same number, but start of a function",0x1510f0,1,,"LogonTaskContinue writes the result code 0x1510F0 into its task; the same instruction in ours, and no address in the library's own object. The same code as at 0x3B5229 and 0x3B5472"

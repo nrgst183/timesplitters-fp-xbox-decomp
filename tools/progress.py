@@ -9,16 +9,17 @@ Four states, always kept apart:
   tested     other bytes, but it passed the differential tests recorded in config/equivalent.csv
   written    source exists; its behaviour is not verified
   missing    no source yet
+FESL has one more: uncounted, which matches in every byte and is left out of the count (config/not_counted.csv says why).
 Bytes are those of the original's functions without the jump tables behind them, each byte once. A byte that two functions share counts for the lower state.
 Functions whose end in the original is uncertain are counted, but their bytes are left out. XDK and C runtime code is never part of these figures. FESL, the network library, is counted by itself.
 """
 import collections, csv, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 j = lambda *a: os.path.join(ROOT, *a)
-STATES = ("matching", "tested", "written", "missing")
+STATES = ("matching", "tested", "written", "missing"); FESL_STATES = ("matching", "tested", "uncounted", "written", "missing")
 START, END = "<!-- progress:start (written by tools/progress.py) -->", "<!-- progress:end -->"
 
-def count(kind="game"):
+def count(kind="game", states=STATES):
     functions, level, uncertain = collections.Counter(), {}, set()
     with open(j("config", "functions.csv"), encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -31,11 +32,11 @@ def count(kind="game"):
                 if r["end"] == "uncertain":
                     uncertain.add(x)
                 else:
-                    level[x] = max(level.get(x, 0), STATES.index(state))
-    n = collections.Counter(STATES[k] for x, k in level.items() if x not in uncertain)
-    if set(functions) - set(STATES) or not functions:
+                    level[x] = max(level.get(x, 0), states.index(state))
+    n = collections.Counter(states[k] for x, k in level.items() if x not in uncertain)
+    if set(functions) - set(states) or not functions:
         sys.exit("INCOMPLETE: config/functions.csv is empty or has an unknown state")
-    out = {"functions": {s: functions[s] for s in STATES}, "bytes": {s: n[s] for s in STATES}}
+    out = {"functions": {s: functions[s] for s in states}, "bytes": {s: n[s] for s in states}}
     for v in out.values():
         v["total"] = sum(v.values())
     return out
@@ -64,23 +65,29 @@ def block(c, l, accepted):
         line("**Written, not verified**: source exists, behaviour not established", "written"), line("**Not written**", "missing"),
         f"| Total | {f['total']:,} | 100% | {b['total']:,} | 100% |", "",
         "| FESL network library, counted separately | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
-        f"| **Matching** | {l['functions']['matching']:,} of {l['functions']['total']:,} | {percent(l['functions']['matching'], l['functions']['total'])} | {l['bytes']['matching']:,} of {l['bytes']['total']:,} | {percent(l['bytes']['matching'], l['bytes']['total'])} |", END])
+        *(f"| {name} | {l['functions'][k]:,} | {percent(l['functions'][k], l['functions']['total'])} | {l['bytes'][k]:,} | {percent(l['bytes'][k], l['bytes']['total'])} |" for name, k in (("**Matching**", "matching"), ("**Tested, not matching**", "tested"),
+          ("**Identical bytes, not counted**", "uncounted"), ("**Written, not matching**", "written"), ("**Not written**", "missing")) if l["functions"][k] or k == "matching"),
+        f"| Total | {l['functions']['total']:,} | 100% | {l['bytes']['total']:,} | 100% |", END])
 
 def main():
     c = count(); stored = json.load(open(j("config", "progress.json"), encoding="utf-8")); wrong = []
+    fesl = count("fesl", FESL_STATES)
+    if fesl != stored["fesl"]:
+        wrong.append("config/progress.json does not agree with config/functions.csv (FESL)")
     for k in c:
         if c[k] != stored[k]:
             wrong.append(f"config/progress.json does not agree with config/functions.csv ({k})")
     text = open(j("README.md"), encoding="utf-8").read()
     if text.count(START) != 1 or text.count(END) != 1:
         sys.exit("INCOMPLETE: README.md does not have its progress markers")
-    a, z = text.index(START), text.index(END) + len(END); new = block(c, count("fesl"), stored["accepted"])
+    a, z = text.index(START), text.index(END) + len(END); new = block(c, fesl, stored["accepted"])
     if "--write" in sys.argv and not wrong:
         open(j("README.md"), "w", encoding="utf-8", newline="\n").write(text[:a] + new + text[z:])
     elif text[a:z] != new:
         wrong.append("the progress table in README.md is out of date: python tools/progress.py --write")
     for k, v in c.items():
         print(f"{k:9} " + ", ".join(f"{s} {v[s]:,} ({percent(v[s], v['total'])})" for s in STATES) + f", total {v['total']:,}")
+    print("FESL      " + ", ".join(f"{s} {fesl['functions'][s]:,}" for s in FESL_STATES) + f", total {fesl['functions']['total']:,} functions; {fesl['bytes']['matching']:,} of {fesl['bytes']['total']:,} bytes match")
     if "--check" in sys.argv or "--write" in sys.argv:
         for w in wrong:
             print("WRONG", w)

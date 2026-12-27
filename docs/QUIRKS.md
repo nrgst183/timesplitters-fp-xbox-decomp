@@ -256,3 +256,20 @@
 | 0x26740 | when the first signature of saved content cannot be made (`sub_24F40` fails), it goes on to the second one and copies -1 bytes to address 0 (0x269BA) |
 | 0x25FB70 | looks for the next character of the computer that may look (0x260342 to 0x26039C): when a player is the present one and none may, the search never ends, in the original too. Whether the game ever comes to it is not shown |
 | 0x24F010 | puts the boss on the third key of a list that has two (route 9 of `dword_51B778`, list 0x51B2C8): 0x24F2EC to 0x24F31B read the first four words of the route's own step at 0x51B2E8 as a place and a heading. They are the whole numbers 1, 0, 1, 0, as floats next to 0, so he stands beside the origin, moved in x by `dword_78B604`. A build has to keep the step right behind the list. Read in the original; not seen in a run |
+| FESL: 0x3C4BB0 | asks for the details of a game among its settings (calls 0x3BE100, not 0x3BE140) |
+| FESL: 0x3C5540 | goes on with a game that is 0 behind its answer |
+| FESL: 0x3B0E00 | sends the lower half of a number of 64 bits |
+| FESL: 0x3B11B0 | fills an array of 32 pieces with as many as the server names, without a look at the limit |
+| FESL: 0x3AA8D0 | never gives back the feedback service |
+| FESL: 0x3B52D0 | goes on to state 3 also when XNetConnect failed |
+| FESL: 0x3C7B90 | numbers a new advert with what the memory held |
+| FESL: 0x3C8170 | loses the list when no socket can be made |
+| FESL: 0x3C7660, 0x3C15C0 | ask whether a pointer is 0 and use it all the same |
+| FESL: 0x3C0FE0 | the thread's function takes no argument, so it gives back no 4 bytes at its end |
+| FESL: 0x3AC700 | reads ownerType and updateDate without their place in the list, and up to 32 letters of a date into 12 bytes |
+| FESL: 0x3AD6C0, 0x3AD770 | the list by rating is asked for as TopNBlobDownloads, the one by downloads as TopNBlobRatings |
+| FESL: 0x3B70B0 | writes "Send Transaction Failed" when the sending went well |
+| FESL: 0x3AC2C0 | takes the size of a pointer for the size of the memory (4, at 0x3AC328) and counts without a sign (0x3AC362, 0x3AC3B6): a name of up to three letters fails, from four letters on there is no limit at all. The memory is not given back without a value (0x3AC2F4) or without room (0x3AC3B8). Read in the original; our function does not match yet |
+| FESL: 0x3C2410 | reads what stands behind the signed part of a certificate with the end of a field INSIDE that part (0x3C2B51, set at 0x3C2557): the end lies in front of the place it begins at, so nothing ends that read. Read in the original; our function does not match yet |
+| FESL: 0x3C1DC0 | stirs its chance numbers with the sum of 32 words of the stack from its own counter on (0x3C1E00 to 0x3C1E0C), so with whatever its callers left there |
+| FESL: 0x3B9660 | sends INT-IP as a number, where 0x3B8C90 sends it as text, and tests the address with a sign (0x3B96C1, 0x3B96C3): from 128.0.0.0 on nothing is sent |

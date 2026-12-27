@@ -3,7 +3,7 @@
 | Tool | What it establishes |
 |---|---|
 | `check.py` | compiles source with the original compiler and compares each function with the original, with every call target, data address and literal resolved and verified |
-| `verify.py` | everything at once, against the accepted lists: no match lost, no tested function changed, figures and links in order |
+| `verify.py` | everything at once, against the accepted lists of the game and of FESL: no match lost, no tested function changed, figures and links in order |
 | `difftest.py` | runs our function and the original's on the same inputs in an emulator |
 | `analyze.py` | types, layouts, signatures and globals that contradict each other, from clang's view of the source |
 | `callconv.py` | what the original's code says about a function's arguments and result |
@@ -16,9 +16,15 @@
 | `link.py` | that all source files link into one program. Not that it runs |
 | `linkaudit.py` | that the linked program refers to the same things as the retail executable, as far as the original shows it. Not that it behaves the same |
 | `test_linkaudit.py` | that this audit notices planted mistakes |
+| `fesl.py`, `test_fesl.py` | the progress of the FESL library by part, and that this report counts correctly |
+| `copies.py` | which functions the original's linker merged into one, with the evidence for each |
+| `sdk.py` | whether your SDK files are the ones this project builds with |
+| `verdict.py` | starts one of the checks and calls it passed only when its exit code and its own last line agree |
 | `pak.py` | lists the contents of one of the game's archives |
 
-Each tool explains its options at the top of its file. Exit codes of `verify.py` and `difftest.py`: 0 passed, 1 a problem or a difference, 2 incomplete.
+Each tool explains its options at the top of its file. Exit codes of `verify.py`, `difftest.py` and `linkaudit.py`: 0 passed, 1 a problem or a difference, 2 incomplete. **Incomplete means that something could not be decided. It is not a pass, and it does not say that something is wrong.**
+
+`fesl.py` ends with exit code 1 and names nine `COPIES` when it runs alone. It compiles only `src/fesl`, and the files that settle these copies are elsewhere. Its counts are right. `verify.py` compiles everything: a `COPIES` line there is a real problem.
 
 ## Results of `check.py`
 
@@ -92,25 +98,25 @@ Every function can match and the program can still be wrong. A function that cle
 
 | In the output | Exit code |
 |---|---|
-| `FAULTS`: a difference that nothing explains, in functions that are listed as matching, in data, in the borders of variables, in the header | 1 |
-| `INCOMPLETE`: something could not be read | 1 |
-| differences in the SDK's libraries, whose version differs from retail's: 111 in this state | 0 |
-| differences in functions that do not match: 1 in this state | 0 |
-| `doubtful`: places a person should read, 5,094 in this state. Most are addresses or lengths that only our own declaration supports | 0 |
-| `declaration` and `undecided` in the counts | 0 |
+| problems: a difference that nothing explains, in functions that are listed as matching, in data, in the borders of variables, in the header | 1 |
+| incomplete checks: a place that cannot be decided and is not on the list `config/linkaudit_known.csv`, or something that could not be read | 2 |
+| undecided places on that list. Each row names the place and gives the reason | 0 |
+| differences inside the SDK's libraries and in functions that do not match | 0, printed |
 
-So exit code 0 means "no fault found", not "no difference". The last lines of the output repeat these numbers. `--list build/audit.csv` writes every finding to a file; it holds values of the game, so other places are refused.
+The list holds places, not permissions: another place of the same kind, or a further one beside it, counts again. Earlier versions of this tool reported undecided places without counting them, so "0 faults" said less then than it does now. A program that was linked with other SDK libraries is not audited, because the list says nothing about it. The last lines of the output repeat the numbers. `--list build/audit.csv` writes every finding to a file; it holds values of the game, so other places are refused.
+
+The two builds of this state: the normal one passes. The one with the reconstructed FESL library is incomplete, with 0 faults and [three open places](BUILD_READINESS.md#the-audit-of-the-linked-program).
 
 **How it was tested**
 
-- `test_linkaudit.py` makes two small programs and plants nine kinds of mistakes. Each has to be named, and the correct program has to pass.
+- `test_linkaudit.py` makes two small programs and plants mistakes of many kinds. Each has to be named, and the correct program has to pass. It has 132 cases.
 - It was run on two older builds with known faults. It named every one: the record of story level 4, the number in the map maker, the empty account table, and the three keys that made retail's saves unreadable. No address of these faults is written in the tool. An early version missed the record of level 4, so its rules for lengths were extended in general; the older builds therefore show that the rules work, but were not a blind test of that case.
-- Blind test: of 40 mistakes planted at random places, 33 were reported as faults, 3 only in the weaker lists, and **4 were not seen at all**. Three of these four were variables in zero-initialised memory that had been moved together with all references to them.
+- Blind test of the version of the fifth update: of 40 mistakes planted at random places, 33 were reported as faults, 3 only in the weaker lists, and **4 were not seen at all**. Three of these four were variables in zero-initialised memory that had been moved together with all references to them.
 
 **What it cannot see**
 
-- **The end of many variables that start as zero.** For 1,326,887 of 2,740,988 bytes, no code of the original shows how long the variable is, so our declaration stands alone.
-- Values for which the original offers no evidence: 1,687 places in unfinished functions, and about 8,000 words of data, most of which no code is seen to reach.
+- **The end of many variables that start as zero.** For 1,330,419 of 2,740,988 bytes, no code of the original shows how long the variable is, so our declaration stands alone.
+- Values for which the original offers no evidence, above all in unfinished functions and in data that no code is seen to reach.
 - A wrong name for a right address.
 - Faults in the unfinished functions are only listed, because their code differs anyway.
 - Behaviour. An audit without faults does not prove that the two programs do the same.
@@ -123,7 +129,10 @@ So exit code 0 means "no fault found", not "no difference". The last lines of th
 - A byte that two functions share has the lower of their states.
 - A few functions have an uncertain end in the original. They are counted as functions, but their bytes are left out. When such a function is matched, its end is known and its bytes join the total, so the total can grow. The size of a function can also be corrected while it is matched. For example, the end of `0x70410` in `src/b/menu.c` turned out to be 40 bytes further on: 3,472,416 became 3,472,456.
 - The list of functions can be corrected too. With the fourth update of 2026-12-25 it changed from 10,488 functions to 10,428, because 62 entries were library code, FESL or parts of other functions, and two functions had been missing. Such a step is published apart from new matches, and older figures are not recalculated: [changelog](../CHANGELOG.md). A figure from before that date and one from after it have different bases.
-- FESL has a table of its own and is never added to the game's code. Code of the SDK and the C runtime is not counted.
+- FESL has a table of its own and is never added to the game's code. Its matches are listed in `config/matched_fesl.csv`.
+- **Not counted:** a FESL function with identical bytes that is left out on purpose, because finding it took more attempts than the project's rules allow. `config/not_counted.csv` names the two.
+- **Reconstruction, matching and runtime are three questions.** A function can have source without matching, and a program can work in a test without either being shown for all of it. The figures here answer only the second one.
+- FESL's list grew from 895 to 1,100 functions with the sixth update. 201 functions had been missing, mostly small start functions, and 4 entries came from the list of libraries. That is a correction, no progress. Code of the SDK and the C runtime is not counted.
 
 `python tools/progress.py` counts from `config/functions.csv`.
 

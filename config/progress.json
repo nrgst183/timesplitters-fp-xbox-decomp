@@ -1,17 +1,17 @@
 {
- "accepted": "2026-12-25",
- "revision": "663cead",
+ "accepted": "2026-12-27",
+ "revision": "f69fff6",
  "functions": {
-  "matching": 10203,
+  "matching": 10204,
   "tested": 17,
-  "written": 208,
+  "written": 207,
   "missing": 0,
   "total": 10428
  },
  "bytes": {
-  "matching": 3075050,
+  "matching": 3075240,
   "tested": 14885,
-  "written": 382061,
+  "written": 381871,
   "missing": 0,
   "total": 3471996
  },
@@ -19,12 +19,30 @@
  "unassigned_bytes": 31619,
  "other": {
   "library": [
-   1169,
-   219663
+   1165,
+   219615
   ],
   "fesl": [
-   895,
-   114138
+   1100,
+   120136
   ]
+ },
+ "fesl": {
+  "functions": {
+   "matching": 1079,
+   "tested": 0,
+   "written": 19,
+   "uncounted": 2,
+   "missing": 0,
+   "total": 1100
+  },
+  "bytes": {
+   "matching": 108905,
+   "tested": 0,
+   "written": 10453,
+   "uncounted": 778,
+   "missing": 0,
+   "total": 120136
+  }
  }
 }

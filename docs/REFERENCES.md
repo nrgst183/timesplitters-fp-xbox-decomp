@@ -1,6 +1,6 @@
 # References
 
-What this project rests on, which outside work was consulted, and which other projects are related to it. Reviewed on 2026-12-25. Projects change, so check their own pages for their present state.
+What this project rests on, which outside work was consulted, and which other projects are related to it. Reviewed on 2026-12-27. Projects change, so check their own pages for their present state.
 
 Being listed here does **not** mean that a project contributed to this one. Contributions are listed under [What outside work has contributed](#what-outside-work-has-contributed), with the evidence.
 
@@ -22,7 +22,7 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 | Reference | Used for | Reliability |
 |---|---|---|
 | The untouched retail `default.xbe` of the North American Xbox release ([hash](SETUP.md#the-executable)) | every comparison, address, constant and text | the authority. If anything disagrees with it, it is right |
-| Xbox SDK 5849 with Visual C++ 7.1 (13.10.3077) | compiling, and identifying SDK functions in the executable by their bytes | the original compiler, as shown by the exact matches. The linker's record in the retail header says the same: all 667 C and 265 C++ objects, libraries included, were made by build 3077 |
+| Xbox SDK 5849.15 with Visual C++ 7.1 (13.10.3077). Until the fifth update: 5849.1 | compiling, linking, and identifying SDK functions in the executable by their bytes | the original compiler, as shown by the exact matches. The linker's record in the retail header says the same: all 667 C and 265 C++ objects, libraries included, were made by build 3077 |
 
 Neither is distributed here, see [LEGAL.md](LEGAL.md).
 
@@ -43,7 +43,7 @@ These records were read to answer specific questions about our source.
 | Source | State read | Question | Result |
 |---|---|---|---|
 | [ManoloEightBits/timesplitters-fp-ps2-decomp](https://github.com/ManoloEightBits/timesplitters-fp-ps2-decomp), `docs/BINARY.md` | `cf837b0` | the fourth word of an entry in a `P5CK` archive | **used**, see below |
-| ManoloEightBits/timesplitters-fp-ps2-decomp again, five documents, and names and declarations of the network library's classes in `src/fesl` and `src/game/online` | `1a3b39a` | whether the objects that listen to FESL are classes, and what their functions are for | nothing taken. It agrees with what our executable shows: the library calls them with the object in `ecx`. Our names are our own. Its function bodies were not read, and neither was the part of `docs/BINARY.md` about other builds of the engine |
+| ManoloEightBits/timesplitters-fp-ps2-decomp again, five documents, and names and declarations of the network library's classes in `src/fesl` and `src/game/online` | `1a3b39a` | whether the objects that listen to FESL are classes, and what their functions are for | nothing knowingly taken. It agrees with what our executable shows: the library calls them with the object in `ecx`. For the names of the library's classes see [below](#names-of-the-fesl-library). Its function bodies were not read, and neither was the part of `docs/BINARY.md` about other builds of the engine |
 | [OpenRadical/tspak](https://github.com/OpenRadical/tspak) | not recorded | the fourth word of an entry in a `P5CK` archive | **used**, see below |
 | [TheDoffman/timesplitters-future-perfect-pc](https://github.com/TheDoffman/timesplitters-future-perfect-pc), analysis documents | `4758ad1` | a field that describes how strongly a prop is pulled, and two fields of a bot's settings | nothing taken. The first agreed with a name we already had. For the others no name was changed |
 | [RyanJGray/OpenRadical](https://github.com/RyanJGray/OpenRadical), [`types.log`](https://github.com/RyanJGray/OpenRadical/blob/daa8c25/ts2/opm53/generated/types.log) and symbol list: debugging information of the *TimeSplitters 2* demo on an *Official PlayStation Magazine* disc of 2001 | `daa8c25` | what fields and records of levels, props, characters, players, views and model parts are called | **used**, see below. The offsets differ from ours everywhere, so only words were taken, never a layout. Several proposals were refuted by our bytes and dropped. The decompiled code in the same repository was not used |
@@ -74,6 +74,22 @@ An outside statement about the compiler is a question to us, never a rule. This 
 No match rests on these documents. *Halo 2* is used for compiler behaviour only: the project itself says that some of its names once came from unreleased builds, so none of its names, comments or file divisions are used here.
 
 Both projects were read again on 2026-12-25: c2scope up to `2817145`, and pull requests, issues and four documents of halo2-decompiled. The questions were about the cases still open here, above all the order in which values are read back from the stack. No statement was adopted. Both also report that unused declarations can change the order of two reads, which agrees with [three functions here](MATCHING_GUIDE.md#measured-behaviour). The cause is not established.
+
+On 2026-12-26 the published documents and histories of these and further projects with the same or a similar compiler were read: [Voodoo-Vince-Decomp](https://github.com/Gmooof2/Voodoo-Vince-Decomp), whose published hashes show that its compiler and linker files are the same as ours, [thunderclap](https://github.com/matthewfcarlson/thunderclap), [3s-decomp-ogxb](https://github.com/Manya3084/3s-decomp-ogxb), [scarface_decomp](https://github.com/NoahBPeterson/scarface_decomp) and [deltasquad](https://github.com/ianfrombailey/deltasquad). Some of these projects have also worked with material from unreleased builds. Their findings about the compiler were read as questions only, to be tested on our own executable. No code, no names and no files were taken, and by the project's records none of the findings it follows is known to rest on such material. One finding of thunderclap could be reproduced here: the number of unused declarations in front of a function can change its code.
+
+### Names of the FESL library
+
+Three class names of FESL stand in the retail executable: `HubSingle`, `ServiceHubImpl` and `TheaterService`. Others are formed after words that stand there, such as the names of source files and members (`mClubService`). The rest are our own and describe what the code does.
+
+Sixteen names, among them `ServiceHubImpl` and `BlobServiceImpl`, are the same as in the public PS2 project. Its list of names had been read before this work began. The project's records do not show that any was taken from there, and do not rule it out for every one. Names of methods and fields were not compared.
+
+`src/fesl/md5.c`, `sha1.c`, `rc4.c` and `rsa.c` are public algorithms, reconstructed from the executable. By the project's records no published implementation was open while they were written. General knowledge of the algorithms cannot be ruled out.
+
+### Contributions to this repository
+
+| By | What |
+|---|---|
+| [JizzyRivers](https://github.com/JizzyRivers) | the match of `0xFA3B0` ([#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)); the correction of the exchanged voice modes ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)); the linker option `/opt:icf` ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)); a public report that retail was linked with SDK 5849.15 ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
 
 ### What outside work has contributed
 
@@ -106,7 +122,7 @@ The words of the following names come from the debugging information of the *Tim
 
 A few neighbouring names are our own words for something the demo also has, such as `Prop.useDistanceSq` and `useCosine` (its `activationdistsq` and `activationdot`).
 
-That is the complete list so far. No code was copied or translated from any project. No match and no test comes from outside. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
+That is the complete list so far. No code was copied or translated from any project. No match and no test comes from another project. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
 
 ## Related projects
 
@@ -154,7 +170,7 @@ The *TimeSplitters* 1 and 2 projects above belong here too: they show an earlier
 | [OpenRadical](https://github.com/OpenRadical), an organisation separate from the repository of the same name | `tspak` (extracts the archives of all three games), Noesis plugins, `symbol_maps` | the archive layout can be checked. The only symbol map is for *TimeSplitters 2* on the GameCube, and the origin of its names is not stated |
 | [tastymorsel/tsfp_unpak](https://github.com/tastymorsel/tsfp_unpak) | extracts Future Perfect's archives | can be checked |
 | [GoomiiV2/TS-ReSplit](https://github.com/GoomiiV2/TS-ReSplit) | readers for archives, models and levels, mostly of *TimeSplitters 2* | reconstructed by observation |
-| [dead-game-entrepreneurs/rei-nation](https://github.com/dead-game-entrepreneurs/rei-nation) | a server for EA's former online services, with the PS2 version of this game among its titles | may help when work on [FESL](ROADMAP.md#4-decompile-fesl) starts. Describes the network protocol, not our library |
+| [dead-game-entrepreneurs/rei-nation](https://github.com/dead-game-entrepreneurs/rei-nation) | a server for EA's former online services, with the PS2 version of this game among its titles | describes the network protocol of the PS2 version, not our library. Three of its documents were read during the work on [FESL](ROADMAP.md#4-decompile-fesl). By the project's records nothing was taken from it, and it had nothing on System Link |
 
 ## How reliable is a piece of information?
 

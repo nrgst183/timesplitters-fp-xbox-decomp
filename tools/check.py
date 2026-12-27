@@ -13,10 +13,11 @@ DIFF     different (or a reference that could not be verified: "unknown symbols"
 PADDING  the function's own last bytes differ from the original (they look like alignment)
 SHORT    identical as far as it goes, but the original function is longer
 DUPLICATE the address already matched in another file
-ALIAS    a second destructor made by the compiler that the linker folded into the first: named in config/aliases.csv and proved from the original (alias_faults).
+ALIAS    another name whose function the linker folded into one: named in config/aliases.csv and shown in the original and in ours (tools/copies.py).
          Not a match: the address and its bytes count once, under the first name
-SHARED   a further copy of one __inline function of a header, sent out by another file that calls it: named in config/shared.csv and checked each time (settle_shared).
+SHARED   a further copy of a function whose body stands in a header, or that the compiler makes itself, sent out by another file: named in config/shared.csv and checked each time (tools/copies.py).
          Not a match: the address and its bytes count once, for the owner named there
+DISCARDED such a copy of a deleting destructor that differs in the one call of the destructor only (tools/copies.py). Not a match and not counted
 NOADDR   no original address (an inlined helper the compiler also emitted)
 """
 import csv, functools, hashlib, json, os, re, struct, subprocess, sys, time
@@ -24,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slots
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FLAGS = ["/nologo", "/c", "/O2", "/G6", "/arch:SSE", "/Gy", "/GF", "/MT", "/W3", "/D_XBOX", "/DNDEBUG"]
+FLAGS = ["/nologo", "/c", "/O2", "/G6", "/arch:SSE", "/Gy", "/GF", "/ML", "/W3", "/D_XBOX", "/DNDEBUG"]
 j = lambda *a: os.path.join(ROOT, *a)
 CACHE = os.environ.get("DECOMP_CACHE") or j("build")                        # shared by all snapshots: everything in it is named by its content
 relative = lambda p: os.path.relpath(p, ROOT).replace(os.sep, "/")
@@ -56,6 +57,9 @@ def load_syms(paths=None):
             if m and int(m.group(1), 16) != v: CONFLICTS.append(f"{p[1]} says {int(m.group(1), 16):#x} but is given as {v:#x} ({os.path.basename(path)})")
     return s
 
+def near(addr, rel):
+    """the names as this file sees them: a row "FILE:NAME" is for its file only and goes first. The compiler numbers the start functions of every file from $E1"""
+    own = {n[len(rel) + 1:]: a for n, a in addr.items() if n.startswith(rel + ":")}; return {**addr, **own} if own else addr
 def functions(path):
     d = open(path, "rb").read()
     _, ns, _, sp, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d)
@@ -83,6 +87,15 @@ def lookup(addr, name):
     m = AUTO.match(name); return int(m.group(1), 16) if m else None
 
 ALIGN = (0x90, 0xCC)
+def behind(read, end, n):
+    """the n bytes behind a function; at the end of a section only those that are there (0x3D3370 is the last function of .text)"""
+    try: return read(end, n) if n else b""
+    except ValueError: pass
+    while n:
+        n -= 1
+        try: return read(end, n) if n else b""
+        except ValueError: pass
+    return b""
 def strip_padding(code):
     """The compiler ends a section with nop / int 3 up to 16 bytes. Returns (code, padding)."""
     n = len(code)
@@ -117,23 +130,42 @@ def original_sizes(p=j("config", "functions.csv")):
     if len(s) < 10000: sys.exit("INCOMPLETE: config/functions.csv has too few functions")
     return s
 
+def filling(rest, end, at_end):
+    """is what stands behind a function filling? 90 and CC; and 00 at the END OF A SECTION only: from the end of the function to the end of the section without a gap, three bytes at most, the section ending at a multiple of 4"""
+    return all(b in ALIGN for b in rest) or at_end and len(rest) <= 3 and not any(rest) and (end + len(rest)) % 4 == 0
 def compare(name, body, pad, missing, va, read, sizes):
-    orig = read(va, len(body)); same = sum(a == b for a, b in zip(body, orig)); first = next((i for i, (a, b) in enumerate(zip(body, orig)) if a != b), len(body))
+    try: orig = read(va, len(body))
+    except ValueError: return "DIFF", 0, 0                                      # the function's own bytes have to lie in the section, all of them
+    same = sum(a == b for a, b in zip(body, orig)); first = next((i for i, (a, b) in enumerate(zip(body, orig)) if a != b), len(body))
     if body != orig or missing: return "DIFF", same, first
-    end = va + len(body); room = -end % 16; after = read(end, room) if room else b""
-    if len(pad) > room and read(end, len(pad)) != pad: return "PADDING", same, first      # more than alignment needs: these are bytes of the function
-    if pad and pad[:room] != after and any(b not in ALIGN for b in after): return "PADDING", same, first
+    end = va + len(body); room = -end % 16; after = behind(read, end, room) if room else b""; more = behind(read, end, len(pad)); rest = behind(read, end, 16); last = len(rest) < 4 or len(more) < len(pad) or len(after) < room
+    if last and (not filling(rest, end, len(rest) < 4) or any(b not in ALIGN for b in pad)): return "PADDING", same, first      # what is read shorter has to be filling, on both sides
+    if last and any(b not in ALIGN for b in rest) and sizes.get(va) != len(body): return "SHORT", same, first      # its own last byte could be a 00: the size has to be known
+    if len(pad) > room and not last and more != pad[:len(more)]: return "PADDING", same, first      # more than alignment needs: these are bytes of the function
+    if pad and pad[:room] != after and not last and any(b not in ALIGN for b in after): return "PADDING", same, first
     size = sizes.get(va, 0)
-    if size > len(body) and any(b not in ALIGN for b in read(end, size - len(body))): return "SHORT", same, first
-    if not pad and any(b not in ALIGN for b in after) and end not in sizes: return "SHORT", same, first
+    if size > len(body) and any(b not in ALIGN for b in behind(read, end, size - len(body))): return "SHORT", same, first
+    if not pad and not last and any(b not in ALIGN for b in after) and end not in sizes: return "SHORT", same, first
     return "MATCH", same, first
 
+FLAGS_OF_A_FILE = "/GS", "/GX", "/ML", "/Ob1"
+class FlagNotAllowed(ValueError): pass
 def extra_flags(path):
-    m = re.match(r"/\* flags: (.*?) \*/", open(path, encoding="latin1").readline()); return m.group(1).split() if m else []
+    """the flags in the first line of a file. Only those above: any other, a private /I above all, would compile it against something that is not the project"""
+    m = re.match(r"/\* flags: (.*?) \*/", open(path, encoding="latin1").readline()); flags = m.group(1).split() if m else []; odd = [f for f in flags if f not in FLAGS_OF_A_FILE]
+    if odd: raise FlagNotAllowed(f"the first line names {' '.join(odd)}; a file may have only {' '.join(FLAGS_OF_A_FILE)}")
+    return flags
+def flags_refused(path):
+    try: extra_flags(path)
+    except FlagNotAllowed as e: return str(e)
 
 def toolchain():
     xdk = json.load(open(j("config", "local.json")))["xdk"]; b = os.path.join(xdk, "bin")
     return xdk, dict(os.environ, INCLUDE=os.path.join(xdk, "include"), PATH=os.path.join(b, "vc71") + ";" + b + ";" + os.environ["PATH"])
+
+def below_build(p):
+    """does this place lie below build/, which git never keeps? What holds values of the original is written nowhere else"""
+    top = os.path.normcase(os.path.realpath(j("build"))); p = os.path.normcase(os.path.realpath(p)); return p.startswith(top + os.sep)
 
 def sources(only=()):
     out = []
@@ -193,13 +225,21 @@ def compiler_stamp(xdk=None):
 def digest(content): return hashlib.sha256(content).digest()
 def stamp_of(path): return hashlib.sha256((compiler_stamp() + " ".join(FLAGS) + relative(path).lower()).encode() + b"".join(k.encode() + b"\0" + digest(v) for k, v in sorted(closure(path).items())) + open(path, "rb").read()).hexdigest()
 
+asked_mark = lambda p: os.path.join(CACHE, "obj", stamp_of(p)[:32] + ".asked")      # the book was asked about this very text, object or not: a text first compiled by coverage.py or another tool that is free lay in the store and nobody asked
+def not_asked(paths): return [p for p in paths if not flags_refused(p) and (slots.nameless(p) or not os.path.exists(asked_mark(p)))]
+def were_asked(paths):
+    if slots.asks():
+        os.makedirs(os.path.join(CACHE, "obj"), exist_ok=True)
+        for p in paths: open(asked_mark(p), "w").close()
 def count_first(paths):
-    """what of these files will be compiled is counted before a place is asked for (slots.first)"""
-    if not os.environ.get("DECOMP_SLOT"): slots.first([p for p in paths if not os.path.exists(os.path.join(CACHE, "obj", stamp_of(p)[:32] + ".obj"))])
+    """what the book does not know of these files is counted before a place is asked for (slots.first), whether an object of it lies in the store or not"""
+    if not os.environ.get("DECOMP_SLOT"): late = not_asked(paths); slots.first(late); were_asked(late)
 def compile_all(paths, keep=True):
     """[(path, returncode, diagnostics, object path)]. Objects are cached by content under build/obj."""
     xdk, env = toolchain(); os.makedirs(os.path.join(CACHE, "obj"), exist_ok=True)
     def one(path):
+        bad = flags_refused(path)
+        if bad: return path, 2, bad, None                                   # before the cache is asked: a file that was compiled so once is refused as well
         key = stamp_of(path)[:32]
         obj, log = os.path.join(CACHE, "obj", key + ".obj"), os.path.join(CACHE, "obj", key + ".log")
         if os.path.exists(obj) and os.path.exists(log): return path, 0, open(log).read(), obj
@@ -209,7 +249,8 @@ def compile_all(paths, keep=True):
         if r.returncode: return path, r.returncode, text, None
         with open(tmp + ".log", "w") as f: f.write(text)
         put(tmp + ".log", log); put(tmp, obj); return path, 0, text, obj
-    count_first(paths)
+    count_first(paths); late = not_asked(paths) if slots.asks() else []
+    if late: slots.bare(late); were_asked(late)                             # with a place in the hand count_first asks nobody
     with slots.gate("check"), ThreadPoolExecutor(4) as pool: return list(pool.map(one, paths))
 
 ASM = re.compile(r"\b(__asm|_asm|__emit|_emit|__declspec\s*\(\s*naked)\b")
@@ -221,8 +262,15 @@ def header_asm(tops):
                 p = os.path.join(dp, f); r = os.path.relpath(p, ROOT).replace(os.sep, "/")
                 if not f.endswith((".c", ".cpp")) and r != "include/cpu.h" and ASM.search(open(p, encoding="latin1").read()): out.append(("ASM", r, "inline assembly outside include/cpu.h"))
     return out
+def not_counted(p=None):
+    """{address: row} of config/not_counted.csv: functions that count as no match whatever their bytes say, by the maintainer's decision"""
+    p = p or j("config", "not_counted.csv"); out = {}
+    for r in csv.DictReader(l for l in open(p, encoding="utf-8", newline="") if not l.startswith("#")) if os.path.exists(p) else ():
+        if not all((r.get(k) or "").strip() for k in ("address", "name", "reason", "by", "date")): raise ValueError(f"config/not_counted.csv: a row without address, name, reason, by or date: {dict(r)}")
+        out[int(r["address"], 16)] = r
+    return out
 def aliases():
-    p = j("config", "aliases.csv"); return list(csv.DictReader(open(p))) if os.path.exists(p) else []
+    import copies; return copies.rows_of("aliases.csv", copies.ALIAS)
 
 DESTRUCTOR = re.compile(r"\?\?1(\w+)@@[UQ]AE@XZ$")                           # public, thiscall, no arguments
 def alias_faults(e, body, refs, read, addr):
@@ -284,21 +332,8 @@ def alias_faults(e, body, refs, read, addr):
     elif disp != c[1]: out.append("cleanup works on another object")
     return out
 
-def settle_aliases(rows, read, addr):
-    """a proved second destructor is an ALIAS, not a DUPLICATE; the first name of the entry keeps the match, whatever file came first"""
-    listed = {(int(e["address"], 16), e["second"]): e for e in aliases()}; proof = {}
-    for r in [r for r in rows if r["status"] == "DUPLICATE"]:
-        m = next((x for x in rows if x["address"] == r["address"] and x["status"] == "MATCH"), None); e = next((e for x in (r, m) if x for e in [listed.get((r["address"], x["name"]))] if e), None)
-        if not e or {m["name"], r["name"]} not in ({e["first"], e["second"]}, {e["second"]}): continue
-        s = r if r["name"] == e["second"] else m; key = (e["second"], bytes(s["code"]))
-        if key not in proof: proof[key] = alias_faults(e, s["code"], s["refs"], read, addr)
-        if proof[key]: r["why"] = proof[key]
-        elif r["name"] == e["first"]: r["status"], m["status"] = "MATCH", "ALIAS"
-        else: r["status"] = "ALIAS"
-    return rows
-
 def shared():
-    p = j("config", "shared.csv"); return list(csv.DictReader(open(p))) if os.path.exists(p) else []
+    import copies; return copies.rows_of("shared.csv", copies.SHARED)
 
 def selections(path):
     """{section: how the linker treats a second copy}. 1: an error, a function of its own; 2: any one is kept, an __inline function that was sent out"""
@@ -325,76 +360,45 @@ def definitions(name, texts):
 def project_texts():
     return {relative(os.path.join(dp, f)): open(os.path.join(dp, f), encoding="latin1").read() for top in ("include", "src") for dp, _, fs in os.walk(j(top)) for f in fs if f.endswith((".h", ".c", ".cpp"))}
 
-def shared_faults(e, rows, entries, texts, read):
-    """What forbids that several files send out the function of e; an empty list allows it. rows: everything compiled. That the original's caller saw the body cannot be read here: only that the place named calls the function;
-    the reason is in the entry and in the remark at the definition, and a reviewer allows each function"""
-    va, name = int(e["address"], 16), e["name"]; out = []; copies = [r for r in rows if r["address"] == va]
-    if sum(int(x["address"], 16) == va or x["name"] == name for x in entries) != 1: out.append("more than one entry for the address or the name")
-    if any(r["name"] == name and r["address"] != va for r in rows): out.append("the name also stands at another address")
-    if any(r["name"] != name for r in copies): out.append("another name at the address")
-    d = definitions(name, texts)
-    if len(d) != 1: out.append(f"{len(d)} definitions: " + ", ".join(f for f, _ in d))
-    elif d[0][0] != e["header"] or not e["header"].endswith(".h"): out.append(f"defined in {d[0][0]}, not in the header {e['header']}")
-    elif not re.search(r"\b__inline\b", d[0][1]) or re.search(r"\bstatic\b", d[0][1]): out.append("the definition is not __inline, or static")
-    for r in copies:
-        if r["status"] not in ("MATCH", "DUPLICATE"): out.append(f"the copy in {r['file']} is {r['status']}")
-        if r.get("selection") != 2: out.append(f"the copy in {r['file']} has COMDAT selection {r.get('selection')}, not 2")
-    if sum(r["file"] == e["owner"] for r in copies) != 1: out.append(f"not one copy in the owner {e['owner']}")
-    try: at = int(e["caller"], 16); q = read(at, 5); hit = q[0] == 0xE8 and (at + 5 + struct.unpack("<i", q[1:])[0]) & 0xFFFFFFFF == va
-    except ValueError: hit = False
-    if not hit: out.append(f"no call of the function at {e['caller']}")
-    if not e["reason"].strip(): out.append("no reason")
-    return out
-
-def settle_shared(rows, read, texts=None):
-    """copies of an __inline function that the project allows are SHARED, not DUPLICATE; the owner named in the entry keeps the match, whatever file came first"""
-    entries = shared()
-    for e in entries:
-        copies = [r for r in rows if r["address"] == int(e["address"], 16)]
-        if len(copies) < 2: continue            # judged whenever the address has a further copy, also if none of them is good
-        texts = project_texts() if texts is None else texts; why = shared_faults(e, rows, entries, texts, read)
-        for r in copies:
-            if why:
-                if r["status"] != "MATCH": r["why"] = why
-            else: r["status"] = "MATCH" if r["file"] == e["owner"] else "SHARED"
-    return rows
-
 MADE = ("??_H@YGXPAXIHP6EPAX0@Z@Z",)
 def settle_made(rows):
     """a function the compiler makes by itself in every file that needs it, named here one by one: further copies are SHARED, but only when every copy at the address has this name, COMDAT selection 2 and the bytes of the original"""
-    for name in MADE:
+    for name in MADE:                                                       # a deleting destructor needs its row in config/shared.csv; those of src/fesl once passed here
         va = {r["address"] for r in rows if r["name"] == name} - {None}; copies = [r for r in rows if r["address"] in va]
         if len(va) == 1 and all(r["name"] == name and r["selection"] == 2 and r["status"] in ("MATCH", "DUPLICATE") for r in copies):
             for r in copies: r["status"] = "SHARED" if r["status"] == "DUPLICATE" else r["status"]
     return rows
 
-def check_all(paths, want=()):
+def check_all(paths, want=(), raw=None):
+    """raw: a list that takes (the rows before the copies are settled, the objects), for the tests"""
     read, addr, sizes = load_xbe(), load_syms(), original_sizes(); rows = []; seen = {}; objects = []
     problems = [("CONFLICT", "config/symbols", c) for c in CONFLICTS] + header_asm([j("include"), j("src")])
     for path, rc, text, obj in compile_all(paths):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         if rc or "warning" in text: problems.append(("ERROR" if rc else "WARNING", rel, text or f"the compiler ended without a word, exit code {rc}"))
         if rc: continue
-        objects.append((rel, obj)); sel = selections(obj)
+        objects.append((rel, obj)); sel = selections(obj); seen_here = near(addr, rel)
         if ASM.search(open(path, encoding="latin1").read()): problems.append(("ASM", rel, "inline assembly outside include/cpu.h"))
         for name, code, rels, sec, start, content in functions(obj):
             if want and name not in want: continue
-            va = lookup(addr, name); row = dict(file=rel, name=name, address=va, selection=sel.get(sec), size=0, same=0, first=0, missing=[], refs=[], status="NOADDR"); rows.append(row)
+            va = lookup(seen_here, name); row = dict(file=rel, name=name, address=va, selection=sel.get(sec), size=0, same=0, first=0, missing=[], refs=[], status="NOADDR"); rows.append(row)
             if va is None: continue
-            body, pad, missing, refs = link(name, code, rels, sec, start, content, va, addr, read)
+            row["raw"] = hashlib.sha1(bytes(code) + repr([(o, re.sub(r"^\$(\D*)\d+$", r"$\1", x[0]), t) for o, x, t in rels]).encode()).hexdigest()[:16]      # the code as the compiler gave it: a new name in config/symbols does not change it
+            body, pad, missing, refs = link(name, code, rels, sec, start, content, va, seen_here, read)
             st, same, first = compare(name, body, pad, missing, va, read, sizes)
             if st == "MATCH":
                 if va in seen: st = "DUPLICATE"
                 else: seen[va] = rel
             row.update(status=st, size=len(body), same=same, first=first, missing=missing, refs=refs, sha=hashlib.sha256(body).hexdigest(), code=body)
-    settle_aliases(rows, read, addr); settle_shared(rows, read); settle_made(rows)
-    problems += [("DATA", rel, text) for rel, text in data_check(objects, addr, read)[0]]
+    settle_made(rows); raw is None or raw.append(([dict(r) for r in rows], objects)); import copies; problems += copies.settle(rows, objects, read, addr); slots.standing(rows)
+    untold = []; problems += [("DATA", rel, text) for rel, text in data_check(objects, addr, read, untold)[0]]; problems += [("WARNING", rel, text) for rel, text in untold]
     return rows, problems
 
-def data_check(objects, addr, read):
+def data_check(objects, everywhere, read, untold=None):
     """Data that has an original address must hold the original's bytes, also a definition WITHOUT a value: it starts at 0. Code that refers to it by name matches either way.
-    The object does not tell the length of a variable without a value, only the place of the next one: up to 7 bytes behind it may be filling, so it ends at the latest where the next known name begins."""
-    out = []; checked = 0; known = set(addr.values()); own = lambda n: re.sub(r"^\?(\w+)@@3.*", r"\1", n).lstrip("_")       # ?name@@3HA: a variable of C++
+    The object does not tell the length of a variable without a value, only the place of the next one: up to 7 bytes behind it may be filling, so it ends at the latest where the next known name begins.
+    A static is looked up under its file as well ("FILE:NAME"): once it was skipped without a word, and "chnk" stood for the original's "chunk". untold: a list that takes what has a value and no address anywhere."""
+    out = []; checked = 0; known = set(everywhere.values()); own = lambda n: re.sub(r"^\?(\w+)@@3.*", r"\1", n).lstrip("_")       # ?name@@3HA: a variable of C++
     def start(va, n):
         """the first n bytes there; behind the filled part of a section the original is 0"""
         b = b""
@@ -403,7 +407,7 @@ def data_check(objects, addr, read):
             except ValueError: break
         return b + bytes(n - len(b))
     for rel, obj in objects:
-        d = open(obj, "rb").read(); _, ns, _, sp, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d); strs = sp + nsym * 18; syms = {}; i = 0
+        addr = near(everywhere, rel); d = open(obj, "rb").read(); _, ns, _, sp, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d); strs = sp + nsym * 18; syms = {}; i = 0
         secs = [struct.unpack_from("<8s6IHHI", d, 20 + opt + k * 40) for k in range(ns)]
         while i < nsym:
             n, v, sec, typ, cls, aux = struct.unpack_from("<8sIhHBB", d, sp + i * 18)
@@ -421,6 +425,7 @@ def data_check(objects, addr, read):
                 continue
             if sec <= 0 or cls not in (2, 3) or secs[sec - 1][9] & 0x20 or name.startswith((".", "$", "__real@", "??_C@")): continue
             _, _, _, rs, raw, rl, _, nr, _, fl = secs[sec - 1]; va = lookup(addr, own(name))
+            if va is None and raw and not fl & 0x80 and untold is not None and not own(name).startswith(("D3D", "$S")): untold.append((rel, f"{own(name)} has a start value but no address on record: NOT COMPARED with the original"))
             if va is None or not raw or fl & 0x80: continue
             stop = min([x[1] for x in syms.values() if x[2] == sec and x[1] > v] + [rs]); body = bytearray(d[raw + v:raw + stop]); bad = None
             for r in range(nr):
@@ -459,8 +464,11 @@ def main():
     for r in rows:
         ok += r["status"] == "MATCH"
         if r["status"] == "NOADDR": print(f"NOADDR   {r['name']}")
-        elif r["status"] == "MATCH": quiet or print(f"MATCH    {r['address']:#08x} {r['name']} ({r['size']} bytes)")
-        elif r["status"] == "ALIAS": print(f"ALIAS    {r['address']:#08x} {r['name']}: folded with another destructor, counted there")
+        elif r["status"] == "MATCH":
+            if not quiet or r.get("why"): print(f"MATCH    {r['address']:#08x} {r['name']} ({r['size']} bytes)")
+            for w in r.get("why", ()): print(f"  its copies are not settled: {w}")
+        elif r["status"] == "ALIAS": print(f"ALIAS    {r['address']:#08x} {r['name']}: folded with another function, counted there")
+        elif r["status"] == "DISCARDED": print(f"DISCARDED {r['address']:#08x} {r['name']}: a copy with the destructor in line, counted for its owner")
         elif r["status"] == "SHARED": print(f"SHARED   {r['address']:#08x} {r['name']}: copy of an __inline function, counted for its owner")
         else:
             print(f"{r['status']:8} {r['address']:#08x} {r['name']} size {r['size']}, {r['same']} same, first diff +{r['first']:#x} {('unknown symbols ' + ','.join(r['missing'])) if r['missing'] else ''}")

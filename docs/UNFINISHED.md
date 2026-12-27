@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-225 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+224 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -18,7 +18,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x3d18c8 | `ehhandler$?sub_313D0@NetSocket@@QAEHXZ` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
 | 0x3d18e8 | `ehhandler$?v2C@LanListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
 | 0x3d1908 | `ehhandler$?v2C@OnlineListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d192b | `ehhandler$?sub_39760@@YAXPAVOnlineResult@@H@Z` | [src/a/friendlist.cpp](../src/a/friendlist.cpp) | 10 | written (end uncertain) |
+| 0x3d192b | `ehhandler$?sub_39760@@YAXPAVFeslBuffer@@H@Z` | [src/a/friendlist.cpp](../src/a/friendlist.cpp) | 10 | written (end uncertain) |
 | 0x02fde0 | `sub_2FDE0` | [src/a/voice.cpp](../src/a/voice.cpp) | 165 | written |
 | 0x022040 | `sub_22040` | [src/a/state.c](../src/a/state.c) | 205 | written |
 | 0x022560 | `sub_22560` | [src/a/flush.c](../src/a/flush.c) | 379 | written |
@@ -93,12 +93,11 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x08a780 | `sub_8A780` | [src/c/bg.c](../src/c/bg.c) | 5,247 | written |
 | 0x0ccab0 | `sub_CCAB0` | [src/c/view.c](../src/c/view.c) | 8,878 | written |
 
-### `src/d`: 34
+### `src/d`: 33
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x0f89e0 | `sub_F89E0` | [src/d/puff.c](../src/d/puff.c) | 80 | written |
-| 0x0fa3b0 | `sub_FA3B0` | [src/d/hud_overlay.c](../src/d/hud_overlay.c) | 190 | written |
 | 0x12ed10 | `sub_12ED10` | [src/d/hud.c](../src/d/hud.c) | 194 | written |
 | 0x114880 | `sub_114880` | [src/d/tracked.c](../src/d/tracked.c) | 400 | written |
 | 0x12f060 | `sub_12F060` | [src/d/hud.c](../src/d/hud.c) | 461 | written |

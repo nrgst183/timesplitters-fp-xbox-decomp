@@ -1,0 +1,6 @@
+0x54D71C g_md5Digits
+0x772334 g_streamStart
+0x7724DC g_chance
+0x4B6578 g_objectIds
+0x4B67F0 g_authorities
+0x4B6668 g_cipher

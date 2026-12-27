@@ -9,7 +9,7 @@ extern float dword_4C0464;                                  /* size of the pictu
 extern int   dword_4E0D70, dword_4E0D74;                    /* textures a view or the glow is drawn into */
 extern TexInfo *dword_55FB7C[4];                            /* the textures in use */
 extern float dword_563058[8];                               /* scale and offset of the screen, src/a/flush.c */
-extern float *dword_665268[10];                             /* matrices for the next draw */
+extern float *dword_665268[30];                             /* matrices for the next draw: sub_99340 writes from [1] on as many as a skin needs, [21] seen; 30 is the room up to the next name */
 extern int   dword_6B7AB0, dword_6B7AB4, dword_6B7AB8;      /* counts of what was drawn */
 extern int   dword_6B7AF0;                                  /* frames */
 extern void *dword_70AADC;                                  /* the ObjInst of all props, 512 bytes each */

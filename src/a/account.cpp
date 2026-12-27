@@ -208,7 +208,7 @@ void sub_31F40(int a, int b)
 
     dword_689118 = 0;
     accounts->add(&data_68C5A4, a != 0, b != 0);
-    sub_37270("XBLAddAccount", (OnlineResult *)&data_68C5A4, "Error in XBLAddAccount Input Transaction.");
+    sub_37270("XBLAddAccount", &data_68C5A4, "Error in XBLAddAccount Input Transaction.");
     accounts->sender()->send(&data_68C5A4, (OnlineCallback)sub_31F00, 0, 10000);
     dword_68910C = 2;
 }

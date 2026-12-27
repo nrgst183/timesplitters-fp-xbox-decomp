@@ -2,7 +2,82 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
-## Between updates
+## 2026-12-27, sixth update
+
+**In short:** the game's network library is reconstructed, and a build with it has played System Link matches against the untouched retail game.
+
+| | What it means | Game | FESL network library |
+|---|---|---:|---:|
+| **Reconstruction** | source exists | 10,428 of 10,428 | 1,100 of 1,100 |
+| **Byte matching** | the source compiles to the original's bytes and is counted | 10,204 of 10,428 | 1,079 of 1,100 |
+| **Runtime** | seen to work in the running program | offline play, tested with earlier builds | System Link, one match in each direction |
+
+These are three different questions, and none answers another.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,203 (97.84%) | 10,204 (97.85%) | +1 |
+| Matching bytes | 3,075,050 (88.57%) | 3,075,240 (88.57%) | +190 |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 208 | 207 | -1 |
+
+| FESL network library, counted separately | Before | Now |
+|---|---:|---:|
+| Matching functions | 0 of 895 | 1,079 of 1,100 (98.1%) |
+| Matching bytes | 0 of 114,138 | 108,905 of 120,136 (90.7%) |
+| Identical bytes, not counted | - | 2 functions, 778 bytes |
+| Written, not matching | - | 19 functions, 10,453 bytes |
+
+No match was lost. 224 functions of the game are still open.
+
+**The network library**
+
+- All of FESL 1.4, EA's network library, has source in `src/fesl` and `include/fesl`: connections, messages, accounts, friends, clans, statistics, encryption, and everything System Link uses. Of the 491 functions of that part, 484 match.
+- Two functions have identical bytes and are not counted (`0x3C1F80`, `0x3BA270`): finding them took more attempts than the project's rules allow.
+- The list of FESL functions grew from 895 to 1,100. 201 had been missing, and 4 came from the list of SDK functions. This is a correction, not progress.
+- The library is not licensed by this project. [LICENSE.md](LICENSE.md) says so now. No license to the underlying third-party material is granted by this project.
+
+**System Link against the retail game**
+
+- Two copies of xemu on one computer, ours on one side and the retail game on the other. Each found the other, joined, fought and reached the results. In both of these runs the consoles agreed on every count at the end.
+
+  | Host | Kills, our build | Kills, retail |
+  |---|---:|---:|
+  | our build | 20 | 17 |
+  | retail | 8 | 14 |
+
+- The first try with our build as host failed one step and was repeated: as the match ended, the memory of the retail console held 11 kills for its player, ours 10. Both score screens then showed 10. Why is not known, and it gave no sign of a fault in our program.
+- The program was built from the source of this state, with its SDK. Earlier runs with an earlier program gave the same picture.
+- This is an [experimental build](docs/SETUP.md#with-the-reconstructed-network-library). Its audit is **incomplete**: no fault was found, and three places cannot be decided (`0x3AA1D0`, `0x3B1C00`, `0x3B64F0`). That is neither a pass nor a failure. The normal build still uses a stand-in that is always offline.
+- Not tested: more than two consoles, players who leave, a rematch, bad connections, voice, Xbox Live, real hardware. [All limits](docs/BUILD_READINESS.md#system-link).
+
+**Contributions by [JizzyRivers](https://github.com/JizzyRivers)**
+
+- `0xFA3B0`, the television snow (190 bytes, `src/d/hud_overlay.c`, [#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)). It is the first match from outside the project and the only new match of the game's own code in this update.
+- **Voice modes** ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)): the names of voice chat and loopback were exchanged, in the source and in the list of names alike. Everything matched, but a program built from it would have played players' own voices back to them. Nobody has tried a headset with the correction yet.
+- **`/opt:icf`** ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)): the linker now joins equal read-only data as it did for retail. Together with the libraries below and #5, this removed most differences the audit listed in library code.
+- The report that retail was linked with SDK **5849.15** ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)), with the evidence in the executable.
+
+**SDK: action needed if you build programs**
+
+- The project now uses SDK **5849.15**, unmodified. Its libraries have the revisions that retail was linked with. Before, it used 5849.1.
+- `link.py` checks your files against `config/sdk.csv` and links with nothing else. It refuses 5849.1 and other versions. `python tools/sdk.py` tells which files differ. [Which SDK](docs/SETUP.md#which-sdk)
+- No match depends on the change.
+- Comparing functions with `check.py` and `verify.py` is not affected. The compiler is the same.
+
+**Faults corrected**
+
+- On-screen keyboard: in the full keyboard the space key typed a `1`, and some signs could not be reached. Six tables of characters had been written as strings, which end too early. The function matched in every byte, so only reading the data showed it.
+- Eight variables, and the room behind three others, have the size that the original uses. No effect in the game had been seen.
+
+**Tools**
+
+- `linkaudit.py` counts what it cannot decide. A place that is neither right nor explained in `config/linkaudit_known.csv` makes the audit incomplete, with exit code 2. Earlier versions reported 0 faults without saying this. It also finds exchanged functions and constants, and addresses at places that are not aligned. It runs one at a time and waits for free memory.
+- New: `sdk.py` checks your SDK files, `fesl.py` shows the state of the library, `copies.py` settles functions the linker merged, `verdict.py` calls a check passed only when its exit code and its own result agree.
+- `check.py` compares static variables and refuses unknown compiler flags in a source file. All files are compiled with `/ML`, the single-threaded runtime of the original. No function changed by it.
+- Known limit: `fesl.py` run alone ends with exit code 1, see [Verification](docs/VERIFICATION.md).
+
+**Project**
 
 - The project's own work is licensed under MIT, with a limited scope: [LICENSE.md](LICENSE.md). The game and the reconstructed game code are not covered.
 - [CONTRIBUTING.md](CONTRIBUTING.md): small finished fixes need no claim, a pull request may start from an older state, and what happens after a merge is described.

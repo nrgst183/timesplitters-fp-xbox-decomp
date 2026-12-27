@@ -20,7 +20,8 @@
 
 - **The game.** *TimeSplitters: Future Perfect*, its program code, data, texts, characters, audio, artwork and other content.
 - **Reconstructed game material.** The code in `src/` and `include/` is a reconstruction made by studying the compiled game. As far as it reproduces or is derived from protected expression of the original program, the rights belong to the holders of the rights in the game. The authors of this repository do not own those rights and cannot license them. The same holds for such passages in `tests/`, `standins/`, `config/` and the documentation, for example short texts and constants of the game.
-- **Third-party material.** The Xbox SDK and its names and interfaces, EA's FESL library and the description of its interface, and the memory copy routine at `0x245C0`, which has the form of a routine published by AMD (`src/a/copy.c` and `asmCopyBlocks` in `include/cpu.h`, see [docs/REFERENCES.md](docs/REFERENCES.md#what-outside-work-has-contributed)).
+- **EA's FESL library.** The code in `src/fesl/` and `include/fesl/` is a reconstruction of EA's network library, made by studying the compiled game. The rights in that library belong to its owners. What is said above about reconstructed game material holds for it in the same way.
+- **Third-party material.** The Xbox SDK and its names and interfaces, the description of the interface of FESL in `include/fesl.h`, and the memory copy routine at `0x245C0`, which has the form of a routine published by AMD (`src/a/copy.c` and `asmCopyBlocks` in `include/cpu.h`, see [docs/REFERENCES.md](docs/REFERENCES.md#what-outside-work-has-contributed)).
 - **Trademarks** and names of games, companies and products.
 - **Anything a build takes from your own files.** A program made with these tools contains data of the game and code of the Xbox SDK. This license gives no right to distribute it.
 
@@ -28,7 +29,7 @@ If it is unclear whether something is Licensed Material, do not assume that it i
 
 ## 3. No statement about ownership
 
-The authors do not claim to own the original game or any part of it. This license is no statement that using, copying or distributing the reconstructed game material is permitted. Whoever uses it has to judge that for themselves. Much of this repository was written with AI tools, as the [README](README.md#how-this-was-made) says. Whether and how far rights exist in such work can differ from country to country. The license covers whatever rights the authors do have, and claims no others.
+The authors do not claim to own the original game, EA's FESL library or any part of them. This license is no statement that using, copying or distributing the reconstructed game material or the reconstructed library is permitted. Whoever uses it has to judge that for themselves. Much of this repository was written with AI tools, as the [README](README.md#how-this-was-made) says. Whether and how far rights exist in such work can differ from country to country. The license covers whatever rights the authors do have, and claims no others.
 
 ## 4. The MIT License, for the Licensed Material
 

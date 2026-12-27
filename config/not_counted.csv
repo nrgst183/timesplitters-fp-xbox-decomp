@@ -1,0 +1,4 @@
+# Functions that match and are NOT counted. Only the maintainer's decision puts a row in or takes one out; the row gives the reason. Read by tools/check.py (not_counted) for coverage.py, fesl.py, verify.py and techniques.py
+address,name,reason,by,date
+0x3c1f80,sub_3C1F80,the limit of texts for one cause was passed (about 23 for 12); its text and evidence stay and nobody compiles those texts again,the maintainer,2026-12-26
+0x3ba270,sub_3BA270,procedural: the limit of 12 texts for a cause was most likely passed (13 to 14); both auditors accepted its source and its bytes; its text and evidence stay and nobody compiles further texts,the maintainer,2026-12-26

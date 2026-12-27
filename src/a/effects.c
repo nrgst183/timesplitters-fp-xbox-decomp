@@ -13,6 +13,7 @@
 #include "uicalls.h"
 #include "drawcalls.h"
 #include "drawstate.h"
+#include "effect.h"
 
 /* the effects a surface can be drawn with */
 
@@ -29,7 +30,6 @@ typedef struct EffectLight { Vec4 dir, colour, unk20; } EffectLight;    /* 48 by
 
 extern int dword_4B9184, dword_4B9188;
 
-extern D3DBaseTexture dword_6654E8[1];      /* header of a cube texture */
 extern D3DCubeTexture dword_665504[1];      /* only to ask for the size of one */
 extern struct { int format, size; } dword_4BFC10[];
 extern float dword_4D1988, dword_4D198C, dword_4D1990;
@@ -284,7 +284,7 @@ void sub_2AF10(void)
 {
     sub_2A630(dword_6652E0[0], 0);
     NO_TEXTURE(1);
-    D3DDevice_SetTexture(1, dword_6654E8);
+    D3DDevice_SetTexture(1, (D3DBaseTexture *)&dword_6654E8);
     sub_2A630(dword_4B9184, 3);
     MATRIX(0x44, dword_665268[2])
     MATRIX(0x40, dword_665268[1])
@@ -299,7 +299,7 @@ void sub_2AFB0(void)
     float turned[16];
     sub_2A630(dword_6652E0[0], 0);
     NO_TEXTURE(1);
-    D3DDevice_SetTexture(1, dword_6654E8);
+    D3DDevice_SetTexture(1, (D3DBaseTexture *)&dword_6654E8);
     sub_2A630(dword_4B9184, 3);
     MATRIX(0x3C, dword_665268[0])
     TURNED(0x40, dword_665268[1])
@@ -338,7 +338,7 @@ void sub_2B1D0(int pass)
         sub_2A630(dword_6652E0[0], 0);
         sub_2A630(dword_6652E0[1], 1);
         NO_TEXTURE(2);
-        D3DDevice_SetTexture(2, dword_6654E8);
+        D3DDevice_SetTexture(2, (D3DBaseTexture *)&dword_6654E8);
         MATRIX(0x44, dword_665268[2])
         MATRIX(0x40, dword_665268[1])
         stageState(2, 3, 1);
@@ -381,7 +381,7 @@ void sub_2B490(int pass)
         sub_2A630(dword_6652E0[0], 0);
         sub_2A630(dword_6652E0[1], 1);
         NO_TEXTURE(2);
-        D3DDevice_SetTexture(2, dword_6654E8);
+        D3DDevice_SetTexture(2, (D3DBaseTexture *)&dword_6654E8);
         MATRIX(0x3C, dword_665268[0])
         TURNED(0x40, dword_665268[1])
         TURNED(0x44, dword_665268[2])
@@ -455,7 +455,7 @@ void sub_2B790(int pass)
         sub_214C0();
         sub_2A630(dword_6652E0[2], 0);
         NO_TEXTURE(1);
-        D3DDevice_SetTexture(1, dword_6654E8);
+        D3DDevice_SetTexture(1, (D3DBaseTexture *)&dword_6654E8);
         sub_2A630(dword_4B9184, 3);
         PIXEL(unk_4BAC38);
         VERTEX(unk_4BA248);
@@ -491,7 +491,7 @@ void sub_2B900(int pass)
         sub_214C0();
         sub_2A630(dword_6652E0[2], 0);
         NO_TEXTURE(1);
-        D3DDevice_SetTexture(1, dword_6654E8);
+        D3DDevice_SetTexture(1, (D3DBaseTexture *)&dword_6654E8);
         sub_2A630(dword_4B9184, 3);
         PIXEL(unk_4BAC38);
         VERTEX(unk_4BA628);

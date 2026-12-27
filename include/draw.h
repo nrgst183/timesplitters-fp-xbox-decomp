@@ -83,7 +83,7 @@ bool sub_3C420(void);                                       /* it sets eax, all 
 unsigned char sub_3C420(void);
 #endif
 extern Vec4 dword_665308[10];                               /* constants for the shaders, handed over together (40 numbers); 0x665318 and the others behind it are parts of it */
-extern Vec4 dword_665318;                                   /* [1] and [2] once more, used by nobody: without these two lines sub_15E4F0 and sub_328D20 have other code */
+extern Vec4 dword_665318;                                   /* [1] and [2] once more, used by nobody: without these two lines sub_15E4F0 has other code */
 extern Vec4 dword_665328;
 extern float dword_665478;
 void sub_1A2E0(float x0, float y0, float x1, float y1, int colour);

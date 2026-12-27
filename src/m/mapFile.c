@@ -45,13 +45,13 @@ static void     *dword_765AFC, *dword_7630CC;       /* screens to go to afterwar
 static int       dword_7657F8;
 static float     dword_7630D4;
 static char      byte_7630D8;
-static char      unk_7630E0[50][34], byte_763E2C[32];
+static char      unk_7630E0[100][34], byte_763E2C[32];     /* dates in the list. 3,400 bytes are shown, 50 rows are used; that all are rows, 100 of them, is a guess */
 static char      unk_765800[512];
 extern MenuDef off_52EA68[1], off_52EA78[1], off_52EA88[1], off_52EA98[1], off_52EAA8[1], off_52EAB8[1];
 void  sub_32C910(Menu *menu);
 static char      byte_7657A8[80];       /* title of the list */
 static char      byte_765A00[128];      /* text about the free space */
-static char      unk_764A58[50][34];    /* names in the list */
+static char      unk_764A58[100][34];   /* names in the list; its length as that of unk_7630E0, the same guess */
 int   sub_190AA0(void);
 char *sub_82800(int device);
 void  sub_191470(Menu *menu, MenuItem *item, float *box);

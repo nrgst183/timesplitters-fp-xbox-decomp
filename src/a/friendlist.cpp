@@ -40,7 +40,7 @@ extern Friend *g_friends;
 char *sub_3D7B0(int text);
 
 /* asking the server; sub_39760 gets the answers and knows them by the numbers in 0x4C02D0 */
-extern struct { const char *tag; int kind; } dword_4C02D0[23];
+extern struct { const ServiceTag *tag; int kind; } dword_4C02D0[23];
 class FriendListener : public FeslStateListener {       /* table 0x47788C */
 public:
     virtual void v00(int state, int, int *status);
@@ -651,7 +651,7 @@ void sub_38AB0(int player, char *name)
     strcat(byte_68C700, "@messaging.ea.com/");
     strcat(byte_68C700, "XBL");
     dword_68DDF0->cancelInvite(&data_68C5A4, byte_68C700, " ");
-    sub_37270("CancelGameInvite", (OnlineResult *)&data_68C5A4, "Error Input CancelGameInvite");
+    sub_37270("CancelGameInvite", &data_68C5A4, "Error Input CancelGameInvite");
     dword_68DDF0->sender()->send(&data_68C5A4, 0, 0, 10000);
     FriendInfo *m = sub_38520(name, &index);
     if (m)
@@ -1417,7 +1417,7 @@ void sub_3A680(int)
     dword_68DDEC = 0;
     data_68C5A4.sub_3AC070();
     dword_68DDF0->list(&data_68C5A4, 1, 0, 0, 1, 1);
-    sub_37270("GetRoster", (OnlineResult *)&data_68C5A4, "Error getting roster (ft1)");
+    sub_37270("GetRoster", &data_68C5A4, "Error getting roster (ft1)");
     ASK(8);
 }
 
@@ -1429,7 +1429,7 @@ void sub_3A710(char *name)
     dword_68DDBC = 0;
     dword_68DDC4 = 0;
     dword_68DDF4 = 0;
-    dword_68DDF0->v18(&data_68C5A4, name, 0, 0, 1, 20);
+    dword_68DDF0->find(&data_68C5A4, name, 0, 0, 1, 20);
     ASK(21);
 }
 
@@ -1495,7 +1495,7 @@ void sub_3AB20(int kind, char *to, char *subject, char *body, int a)
         break;
     }
     dword_68DDF0->sender()->send(&data_68C53C, sub_39760, dword_4C02D0[22].kind, 10000);
-    sub_37270("Broadcast", (OnlineResult *)&data_68C5A4, "Broadcast message sending.");
+    sub_37270("Broadcast", &data_68C5A4, "Broadcast message sending.");
 }
 
 /* tells the server what we do: on the first bit; address: the NetAddr of our match, or 0 */
@@ -1561,7 +1561,7 @@ int sub_3ACB0(void)
         strcat(name, "XBL/TSFP-CONSOLE-2005");
         dword_68DD20 = 0;
         dword_68DDF0->login(&data_68C5A4, byte_68C5F8, "Messenger", "2.0", "tsfp", name);
-        sub_37270("Authenticate", (OnlineResult *)&data_68C5A4, "Error Authenticate (input transaction)");
+        sub_37270("Authenticate", &data_68C5A4, "Error Authenticate (input transaction)");
         ASK(0);
         dword_68DDA8 = 3;
         return 1;
@@ -1633,7 +1633,7 @@ void sub_3ABB0(int)
     dword_68C684 = 0;
     data_68C5A4.sub_3AC070();
     dword_68DDF0->list(&data_68C5A4, 2, 0, 0, 0, 0);
-    sub_37270("GetRoster_BLOCK", (OnlineResult *)&data_68C5A4, "Error getting ignore roster (ft1)");
+    sub_37270("GetRoster_BLOCK", &data_68C5A4, "Error getting ignore roster (ft1)");
     ASK(9);
 }
 
@@ -1671,7 +1671,7 @@ int sub_3AFD0(void)
                 dword_68DDE4[i].flags &= ~0x300;
                 strncpy(byte_68C700, dword_68DDE4[i].name, sizeof(byte_68C700));
                 dword_68DDF0->cancelInvite(&data_68C5A4, byte_68C700, 0);
-                sub_37270("CancelGameInvite", (OnlineResult *)&data_68C5A4, "Error Input CancelGameInvite");
+                sub_37270("CancelGameInvite", &data_68C5A4, "Error Input CancelGameInvite");
                 dword_68DDF0->sender()->send(&data_68C5A4, 0, 0, 10000);
             }
         }

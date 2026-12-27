@@ -31,6 +31,7 @@
 #include "menucalls.h"
 #include "worldcalls.h"
 #include "floorway.h"
+#include "viewplace.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -2658,8 +2659,6 @@ void sub_23EFE0(void);
 void sub_11CE00(PlayerView *v);
 void sub_2445C0(Prop *p, Vec3 *out);
 extern int dword_6D613C;
-extern Vec3 dword_7B0D00, dword_7B0D0C;
-extern float dword_7B0D18, dword_7B0D1C;
 
 /* the view of the player: where it stands, where it looks, and its matrices. Once from tick for each view */
 /* NONMATCHING: 41 instructions without registers and stack places. 0xCE5D9 to 0xCEB32: all five NORMALIZE load the field (or dir) first, ours the root; 0xCE748, 0xCE768: the
@@ -2739,14 +2738,14 @@ void sub_CCAB0(void)
     case 8:
         dword_7B0CC0->room2 = dword_7B0CC0->room;
         dword_7B0CC0->room = player->unkF54;
-        dword_7B0CC0->unk27C.x = dword_7B0D00.x;
-        dword_7B0CC0->unk27C.y = dword_7B0D00.y;
-        dword_7B0CC0->unk27C.z = dword_7B0D00.z;
-        dword_7B0CC0->unk334.x = dword_7B0D0C.x - dword_7B0D00.x;
-        dword_7B0CC0->unk334.y = dword_7B0D0C.y - dword_7B0D00.y;
-        dword_7B0CC0->unk334.z = dword_7B0D0C.z - dword_7B0D00.z;
-        dword_7B0CC0->mtx204[12] = dword_7B0D18;
-        dword_7B0CC0->mtx204[13] = dword_7B0D1C;
+        dword_7B0CC0->unk27C.x = dword_7B0D00.pos.x;
+        dword_7B0CC0->unk27C.y = dword_7B0D00.pos.y;
+        dword_7B0CC0->unk27C.z = dword_7B0D00.pos.z;
+        dword_7B0CC0->unk334.x = dword_7B0D00.at.x - dword_7B0D00.pos.x;
+        dword_7B0CC0->unk334.y = dword_7B0D00.at.y - dword_7B0D00.pos.y;
+        dword_7B0CC0->unk334.z = dword_7B0D00.at.z - dword_7B0D00.pos.z;
+        dword_7B0CC0->mtx204[12] = dword_7B0D00.unk18;
+        dword_7B0CC0->mtx204[13] = dword_7B0D00.unk1C;
         break;
     default:
         switch (dword_7B0CC0->unk218) {

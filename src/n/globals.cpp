@@ -8,15 +8,8 @@
 
 #include "soundstream.h"
 #include "fesl.h"
+#include "fesl/statentry.h"
 #include "../a/voice.h"
-
-struct StatSlot {               /* cleared with memset before each query at 0x36870 */
-    int   unk0;
-    int   unk4;
-    float value;
-    int   unkC;
-    StatSlot() { unk0 = 0; unk4 = 0; value = 0.0f; unkC = 0; }
-};
 
 extern "C" {
 extern int  dword_4E8CEC;       /* ticks per second (60) */

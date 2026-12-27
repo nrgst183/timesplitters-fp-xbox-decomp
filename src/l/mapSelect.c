@@ -34,7 +34,7 @@ static int dword_762CB0;                    /* ticks towards the next step from 
 
 
 extern int   dword_762AE0[80];              /* item types already in memory */
-extern int   unk_7842C0;
+extern int   unk_7842C0[122];
 
 extern MenuDef off_52DE8C[1];
 extern IdSet dword_52D3F8;
@@ -1807,7 +1807,7 @@ void sub_2FAFA0(void)
     sub_32F680();
     sub_79860(dword_7842A8, 0, -1);
     if (dword_7844A8->state == -1)
-        sub_70C30(&unk_7842C0, 0);
+        sub_70C30(unk_7842C0, 0);
     sub_73C80();
 }
 

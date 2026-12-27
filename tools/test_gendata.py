@@ -56,11 +56,10 @@ def apart(g, d, at, found):
     return bad
 
 def main():
-    out = G.inside(sys.argv[1] if len(sys.argv) > 1 else G.j("build", "link")); os.makedirs(out, exist_ok=True); good = os.path.join(out, "gamedata_test.obj"); bad = os.path.join(out, "gamedata_bad.obj")
+    out = sys.argv[1] if len(sys.argv) > 1 else G.j("build", "link")
+    if not G.C.below_build(out): print("NOT PROCESSED: DIR has to lie below build/: what is written there holds values of the original"); return 2
+    os.makedirs(out, exist_ok=True); good = os.path.join(out, "gamedata_test.obj"); bad = os.path.join(out, "gamedata_bad.obj")
     img = G.Image(); g = G.Game(img); d = G.Data(img, g); d.write(good); whole = open(good, "rb").read(); h = G.coff(good)[0][0]; failed = 0
-    def refused(p):
-        try: G.inside(p); return False
-        except SystemExit: return True
     def say(what, ok): nonlocal failed; failed += not ok; print("ok  " if ok else "FAIL", what)
     say("laid out at the original addresses it equals the original", G.verify(good, d) == [])
     say("every pointer of the table is a relocation, no other", sum(1 for a in d.rel if d.block(a) == ".data") == h[7] and len(d.rel) == sum(x[1].startswith("pointer") for x in d.words))
@@ -82,11 +81,13 @@ def main():
     f = next(f for f in sorted(g.functions) if f % 256 == 0 and f in g.defs); free = [v for v in range(d.lo[".rdata"] + 256, d.hi[".rdata"], 4) if v not in g.known and not any(img.read(v, 4))]
     v, w = [v for v in free if g.before(v) not in g.defs and g.before(v) not in g.lib and v >= g.before(v) + g.size.get(g.before(v), 0)][:2]
     keep = img.d; x = img.section(v); o = x[3] + v - x[1]; img.d = keep[:o] + struct.pack("<I", f) + keep[o + 4:]; t = d.target(v); img.d = keep; say("a table is no empty text", t[0] == f"data_{v:X}" and v not in d.strings)
-    say("a folder outside build/ is refused", not refused(G.j("build", "a")) and all(map(refused, (G.j("a"), G.j("build"), G.j("build", "..", "a"), G.j("buildx", "a"))))); say("an empty text stays one", d.target(w)[0] == f"text_{w:X}"); say("the table 0x477664 leads to 0x37600", 0x477664 in d.rel and d.rel[0x477664][0] == g.defs[0x37600][0])
+    say("an empty text stays one", d.target(w)[0] == f"text_{w:X}"); say("the table 0x477664 leads to 0x37600", 0x477664 in d.rel and d.rel[0x477664][0] == g.defs[0x37600][0])
+    say("a text right behind an object of src is a text, no table without an end", d.rel[0x4D8DD0][0] == "text_476924" and 0x476924 not in g.known)
+    m = G.Game(img, [G.j("src", "fesl", "messengerservice.cpp")]); x = m.defs.get(0x771D74); say("a static that stands under its file in config/symbols is known at its address", bool(x) and x[2] and "brdcTag" in x[0])
     a = next(iter(sorted(d.rel))); gone = d.rel.pop(a); say("pointer left as a number: seen", any(x == a for x, _ in G.unlinked(d))); d.rel[a] = gone
     # an address nobody has a word for, where 0 stands: one that no known start gives away
     a = next(a for a in sorted(g.size) if d.block(a) == ".data" and a in d.seen and d.kind(a, ".data") == "n" and d.value(a) == 0 and a not in d.row and not d.told(a))
     v = next(v for v in range(d.lo[".bss"], d.hi[".bss"], 4) if v not in g.known and v - 4 not in g.known); x = img.section(a); o = x[3] + a - x[1]
     img.d = img.d[:o] + struct.pack("<I", v) + img.d[o + 4:]; e = G.Data(img, G.Game(img)); left = G.unlinked(e); say("address that no known start gives away: seen, and nothing else", [y[0] for y in left] == [a]) or print("     planted at", hex(a), "value", hex(v), "seen", [(hex(x), w) for x, w in left][:4])
-    return bool(failed)
+    import verdict; return verdict.close(failed)
 if __name__ == "__main__": sys.exit(main())

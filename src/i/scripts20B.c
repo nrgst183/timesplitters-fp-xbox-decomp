@@ -42,7 +42,7 @@ static float dword_75C09C;
 static LevelState20 *dword_75C0A0;
 int  sub_265460();
 #define ALIGN16(x) (((x) + 15) & ~15)
-extern int dword_505E90;
+extern CameraDef dword_505E90;     /* at the big gun */
 extern int dword_505F50[5];       /* lengths of the lines of sub_20E860 */
 
 extern int dword_78DB8C;        /* texture of the screen before the camera was shown, -1 none */
@@ -1058,7 +1058,7 @@ void sub_20FB50(Action *action)
         prop = g_players[0].prop;
     if (prop && prop->player && prop->player->state != 0x100) {
         sub_20EE40(&dword_505E90, prop->player);
-        sub_D4B00(prop->player, (CameraDef *)&dword_505E90, sub_20EE40, 2, 27, sub_20D7D0);
+        sub_D4B00(prop->player, &dword_505E90, sub_20EE40, 2, 27, sub_20D7D0);
     }
 }
 

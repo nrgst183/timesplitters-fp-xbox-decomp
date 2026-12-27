@@ -12,7 +12,6 @@ extern "C" {
 extern "C" {
 
 #include "effect.h"
-extern int dword_6654E8[];      /* header of a cube texture */
 
 extern int dword_4B9184, dword_4B9188, dword_4B917C, dword_4B9180;
 extern const Effect *dword_665470;
@@ -27,8 +26,8 @@ void sub_2A280(void)
     dword_665470 = 0;
     dword_4B917C = -1;
     size = sub_2D3E0(64, 1);
-    sub_2D420(64, 1, dword_6654E8, XPhysicalAlloc(size, MAXULONG_PTR, 0, PAGE_READWRITE));
-    sub_2D560(dword_6654E8);
+    sub_2D420(64, 1, &dword_6654E8, XPhysicalAlloc(size, MAXULONG_PTR, 0, PAGE_READWRITE));
+    sub_2D560(&dword_6654E8);
 }
 
 /* the effect to draw with, -1 = none */

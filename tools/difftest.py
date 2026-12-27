@@ -3,6 +3,7 @@
 usage: .venv/Scripts/python.exe -I tools/difftest.py src/x/file.c function [--runs 200] [--seed 1] [--fpcw 7F] [--ints 0:64] [--record]
        .venv/Scripts/python.exe -I tools/difftest.py --case tests/cases/x.json        a captured call
        .venv/Scripts/python.exe -I tools/difftest.py --selftest
+       .venv/Scripts/python.exe -I tools/difftest.py --partials           every written function that does not match
 
 Both run inside the original's memory image, so everything they call is the original's code. Memory the image
 does not hold (zero-initialised data, anything a pointer leads to) is made up as it is touched, the same for both.
@@ -121,6 +122,7 @@ def one_store(code):
     i = next(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm_lite(code, 0), (0, 0, "rep")); return i[1] == len(code) and not i[2].startswith("rep")
 NAN = lambda v: (v & 0x7FFFFFFF) > 0x7F800000
 OWN_CODE = "made-up code changed itself"
+CLOCK = 0x153891, 0x1539A9, 0x153B01, 0x3D1267, 0x3DC0D0                     # every rdtsc of the original
 class Machine:
     ours_first = True                                                        # False only in tools/test_defects.py: for a test of the emulator's defect
     def nans(self, mu, at, size, op):
@@ -147,12 +149,16 @@ class Machine:
             while k + 1 < len(run) and run[k + 1] == run[k] + 4096: k += 1
             regions.append((run[i], run[k] + 4096 - run[i])); mu.mem_map(run[i], run[k] + 4096 - run[i]); mu.mem_write(run[i], b"".join(bytes(image[p]) for p in run[i:k + 1])); i = k + 1
         for a, e in tails: mu.mem_write(a, self.fill(a & ~4095)[a & 4095:][:e - a])
+        self.ticks = random.Random(seed ^ 0xC10C).getrandbits(40); [mu.hook_add(U.UC_HOOK_CODE, self.clock, None, a, a) for a in CLOCK if a & ~4095 in image]
         self.pages = set(run); self.image = frozenset(run); self.top = len(run) + 600; self.ours_first or mu.mem_map(NEW, 0x1000000); mu.mem_map(STACK, 0x100000); mu.mem_map(STOP, 4096)
         for a, b in extra: mu.mem_write(a, b)
         for a, h in self.case.get("memory", []): self.need(int(a, 16), len(h) // 2); mu.mem_write(int(a, 16), bytes.fromhex(h))
         self.first = {a: bytes(mu.mem_read(a, n)) for a, n in regions} | {p: bytes(mu.mem_read(p, 4096)) for p in self.pages.difference(run)}     # what memory holds before the call
         mu.hook_add(U.UC_HOOK_MEM_READ_UNMAPPED | U.UC_HOOK_MEM_WRITE_UNMAPPED, self.missing); mu.hook_add(U.UC_HOOK_MEM_WRITE, self.wrote)
         mu.reg_write(X.UC_X86_REG_FPCW, fpcw)
+    def clock(self, mu, at, size, _):
+        """the processor's clock from the seed, so that both sides read the same: the real one is never the same twice, and 0x18D030 was DIFFERENT for that alone. It goes on by a step at each reading, so a reading more or less shows"""
+        self.ticks += 0x2F0A1C5; mu.reg_write(X.UC_X86_REG_EAX, self.ticks & 0xFFFFFFFF); mu.reg_write(X.UC_X86_REG_EDX, self.ticks >> 32 & 0xFFFFFFFF); mu.reg_write(X.UC_X86_REG_EIP, at + size)
     def watch(self):
         """from now on, every address read"""
         self.reads = set(); self.mu.hook_add(U.UC_HOOK_MEM_READ, lambda mu, access, a, size, value, _: self.reads.update(range(a, a + size)))
@@ -229,8 +235,10 @@ def returns(path, name):
     if size is None: sys.exit(f"{name}: result type {t} is not understood")
     return r, size
 
+DELETING = re.compile(r"\?\?_[GE]\w+@@UAEPAXI@Z")                        # a deleting destructor of a class, virtual and public: this in ecx, the flags on the stack, the object comes back. No other form
 def declaration(path, name):
     u, = A.units([os.path.abspath(path)]); q = [q for n, q, st, body, w, m in u["functions"] if body and (n == name or m.lstrip("_\x01") == name)] or [q for n, q, st, body, w, m in u["functions"] if n == name or m.lstrip("_\x01") == name]
+    if not q and DELETING.fullmatch(name): return "void *(unsigned int) __attribute__((thiscall))", u      # nobody writes it down: the compiler makes it, and its name says all of it
     if not q: sys.exit(f"{name}: no declaration found")
     return q[-1], u
 
@@ -335,7 +343,7 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
     theirs, own = takes(va, size, body); kinds = located(kinds, theirs[0], theirs[1], method); pair = None if case else paired(theirs, own, static)
     if constant and not case: sys.exit("--ints needs a range: with one value every run is the same")
     near = None if case else constants(va); usual = None if near is None else dict.fromkeys(KINDS, 0); other = {}
-    reads = {}; given = {}; outcome = None
+    reads = {}; given = {}; outcome = None; marks = {}
     for i in only or range(runs + (runs // 5 * len(KINDS) if usual else 0)):
         ordinary = "nans" if nans else KINDS[(i - runs) % len(KINDS)] if i >= runs else None                                                 # the first runs keep the inputs they always had
         r = random.Random(seed * 1000003 + i); regs = {k: word(r) for k in KEEP + (X.UC_X86_REG_EAX, X.UC_X86_REG_ECX, X.UC_X86_REG_EDX)}; args = [argument(r, k, ints, ordinary, seed * 7919 + i, near) for k in (kinds + ["any"] * 12)[:max(12, len(kinds))]]
@@ -349,7 +357,7 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
             if "time limit" not in (o["end"], n["end"]): break
         if only: given = dict(regs=regs, args=args); [reads.update((x, m.first[x & ~4095][x & 4095] if x & ~4095 in m.first else None) for x in m.reads) for m in (b, a)]
         if o["end"] or n["end"]:
-            if apart_ends(o["end"], n["end"]): bad.append((i, [f"ours ends with {n['end']}, original with {o['end']}"]))
+            if apart_ends(o["end"], n["end"]): bad.append((i, [f"ours ends with {n['end']}, original with {o['end']}"])); marks[i] = mark(o, n, bad[-1][1])
             else: inconclusive += 1; w = next((e for e in (o["end"], n["end"]) if e in LIMITS), o["end"] or n["end"]); why[w] = why.get(w, 0) + 1
             if sum(why.get(k, 0) for k in LIMITS) >= 8: break               # the verdict can no longer be SAME
             continue
@@ -357,9 +365,34 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
         where, there = channel(*ret, o); put += there; behind = [v for v in args + list(regs.values()) if ARENA <= v < ARENA + 0x400000]; w = o["writes"].keys() | n["writes"].keys()
         for k in [where] * bool(where) + ["memory"] * bool(w) + ["output parameters"] * any(p <= x < p + 4096 for p in behind for x in w): places[k] = places.get(k, 0) + 1
         d = differ(o, n, ret); usual and ordinary in usual and usual.update({ordinary: usual[ordinary] + 1}); e = "" if d else alike(o, n, ret); other.update({e: other.get(e, 0) + 1} if e else {}); ok += not d; seen |= a.seen; mine |= b.seen          # only conclusive runs count as coverage
-        if d: bad.append((i, d))
-    return dict(address=va, ok=ok, bad=bad, inconclusive=inconclusive, why=why, covered=len([x for x in seen if va <= x < va + size]) / size, ours=len([x for x in mine if new <= x < new + len(body)]) / len(body), body=body, compared=places, ordinary=usual, alike=other, reads=reads, given=given, outcome=outcome, put=put if ret[0] != "void" else None, unseen=unseen(ret[0], places, put, static), pair=pair, apart=apart, kinds=kinds, regs=(theirs[0], own[0]))
+        if d: bad.append((i, d)); marks[i] = mark(o, n, d)
+    return dict(marks=marks, address=va, ok=ok, bad=bad, inconclusive=inconclusive, why=why, covered=len([x for x in seen if va <= x < va + size]) / size, ours=len([x for x in mine if new <= x < new + len(body)]) / len(body), body=body, compared=places, ordinary=usual, alike=other, reads=reads, given=given, outcome=outcome, put=put if ret[0] != "void" else None, unseen=unseen(ret[0], places, put, static), pair=pair, apart=apart, kinds=kinds, regs=(theirs[0], own[0]))
 
+def mark(o, n, d):
+    """16 letters for the whole difference of a run: what is said about it, the results, and every byte that differs with both values"""
+    import hashlib
+    whole = [] if o["end"] or n["end"] else [[x[k] for x in (o, n)] for k in ("eax", "edx", "pop", "keep", "st0", "xmm0", "fpu")] + [(a, o["writes"].get(a), n["writes"].get(a)) for a in sorted(o["writes"].keys() | n["writes"].keys()) if o["writes"].get(a) != n["writes"].get(a)]
+    return hashlib.sha256(repr((d, whole)).encode()).hexdigest()[:16]
+def the_difference(r):
+    """the runs that differ and what differs there. The inputs come from the seed, so the same difference gives the same text; another one, or one more, another"""
+    return "; ".join(f"run {i}: {d[0]} #{r['marks'][i]}" for i, d in r["bad"])
+def constants_of(name, code, rels, sec, start, content, va, syms, read):
+    """[(offset, what stands there)] of every place that check.py could not resolve: the bytes of the constant, a text up to its end; else the name"""
+    done = {x[0] for x in C.link(name, code, rels, sec, start, content, va, syms, read)[3]}; out = []
+    for off, (sn, sv, ss, _, _), t in rels:
+        if off in done: continue
+        b = bytes(content(ss)[sv:]) if ss > 0 and t == 6 else b""; end = b.find(b"\0") + 1; out.append((off, struct.unpack_from("<I", code, off)[0], (b[:end] if end > 1 and all(9 <= c < 127 for c in b[:end - 1]) and not sn.startswith("__real") else b).hex() or sn))
+    return out
+def code_marks(rows):
+    """{address: hash of our code} of functions without a match: the bytes AND the constants that check.py leaves open there. The hash of the bytes alone was the same with all 17 constants of 0x1028E0 changed"""
+    import hashlib
+    want = {(r["file"], r["name"]): r for r in rows}; read, syms = C.load_xbe(), C.load_syms(); out = {}
+    for path, rc, text, obj in C.compile_all(sorted({j(*r["file"].split("/")) for r in rows})):
+        rel = os.path.relpath(path, C.ROOT).replace(os.sep, "/")
+        for f in C.functions(obj) if obj else ():
+            r = want.get((rel, f[0]))
+            if r: out[r["address"]] = hashlib.sha256(r["code"] + repr(constants_of(*f, r["address"], syms, read)).encode()).hexdigest()
+    return out
 def apart_ends(x, y):
     """one side ended, the other broke off: a difference, unless one stood at a limit. That made-up code changed itself on one side only is one too, however the other ended"""
     return not LIMITS & {x, y} and ((x is None) != (y is None) or (x == OWN_CODE) != (y == OWN_CODE))
@@ -449,24 +482,30 @@ def selftest():
     for f, m, r in results:
         got = verdict(r, 50)[0]
         print(f"{'ok  ' if got == m[0] else 'FAIL'} {f}: expected {m[0]}, got {got} ({r['ok']} same, {len(r['bad'])} different, {r['inconclusive']} inconclusive)"); fails += got != m[0]
-    return fails
+    import verdict as D_; return D_.close(fails)                              # not `verdict`: that name is the function above, and the self-test broke off for it
 
+def recorded():
+    """{address: row} of config/equivalent.csv"""
+    p = j("config", "equivalent.csv"); return {int(r["address"], 16): r for r in csv.DictReader(open(p))} if os.path.exists(p) else {}
+def asked(address, eq):
+    """(runs, whole numbers) for --partials: 70, but a recorded function as it was recorded. With 70 runs 0x486C0 reached 84% of its code and came out inconclusive beside its own record"""
+    return (200, tuple(map(int, eq[address]["ints"].split(":"))) if eq[address]["ints"] else None) if address in eq else (70, None)
 def one_partial(x):
-    try: return x, compare(j(*x[0].split("/")), x[1], 70), None
+    n, ints = asked(x[2], recorded())
+    try: return x, compare(j(*x[0].split("/")), x[1], n, ints=ints), None
     except SystemExit as e: return x, None, str(e)
     except Exception as e: return x, None, repr(e)
 
 def partials():
     """Every written function that does not match, in parallel. Results also go to build/partials.json."""
     from concurrent.futures import ProcessPoolExecutor
-    rows, _ = C.check_all(C.sources()); todo = [(r["file"], r["name"], r["address"]) for r in rows if r["status"] == "DIFF"]; n = {}; out = []; done = 0
-    if not todo: print("INCOMPLETE: nothing to test"); return 2
+    rows, _ = C.check_all(C.sources()); todo = [(r["file"], r["name"], r["address"]) for r in rows if r["status"] == "DIFF" and not r["name"].startswith("ehhandler$")]; n = {}; out = []
     with ProcessPoolExecutor(6) as pool:
         for x, r, err in pool.map(one_partial, todo):
-            done += 1; k, reason = ("incomplete", err) if err else (lambda v: (v[0].lower(), v[1]))(verdict(r)); n[k] = n.get(k, 0) + 1
+            k, reason = ("incomplete", err) if err else (lambda v: (v[0].lower(), v[1]))(verdict(r)); n[k] = n.get(k, 0) + 1
             out.append(dict(file=x[0], name=x[1], address=x[2], result=k, detail=reason or (r["bad"][0][1] if r["bad"] else None), ok=r and r["ok"], inconclusive=r and r["inconclusive"], covered=r and r["covered"]))
             if k == "different" or err: print(f"{k.upper()} {x[2]:#x} {x[1]} ({x[0]}): {err or '; '.join(r['bad'][0][1])[:150]}")
-    json.dump(out, open(j("build", "partials.json"), "w"), indent=1); left = len(todo) - done; print(n, f"{done} of {len(todo)} tested"); return 1 if n.get("different") or left else 2 if n.get("incomplete") else 0
+    json.dump(out, open(j("build", "partials.json"), "w"), indent=1); print(n, f"{len(out)} of {len(todo)} tested"); return 1 if n.get("different") else 2 if n.get("incomplete") or len(out) != len(todo) else 0
 
 def main():
     a = sys.argv[1:]; opt = lambda n, d, c=int: c(a[a.index(n) + 1]) if n in a else d

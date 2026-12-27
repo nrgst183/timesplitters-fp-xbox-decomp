@@ -11,33 +11,48 @@ This repository contains source code, tools and documentation. It contains no ga
 ## Progress
 
 <!-- progress:start (written by tools/progress.py) -->
-Accepted state of 2026-12-25. Percentages are rounded to one decimal place.
+Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 97.8% | 10,203 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 88.6% | 3,075,050 of 3,471,996 |
+| Game functions | `█████████████████████████████░` | 97.9% | 10,204 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 88.6% | 3,075,240 of 3,471,996 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,203 | 97.8% | 3,075,050 | 88.6% |
+| **Matching**: identical bytes, every address verified | 10,204 | 97.9% | 3,075,240 | 88.6% |
 | **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 208 | 2.0% | 382,061 | 11.0% |
+| **Written, not verified**: source exists, behaviour not established | 207 | 2.0% | 381,871 | 11.0% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,471,996 | 100% |
 
 | FESL network library, counted separately | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching** | 0 of 895 | 0% | 0 of 114,138 | 0% |
+| **Matching** | 1,079 | 98.1% | 108,905 | 90.7% |
+| **Identical bytes, not counted** | 2 | 0.2% | 778 | 0.6% |
+| **Written, not matching** | 19 | 1.7% | 10,453 | 8.7% |
+| Total | 1,100 | 100% | 120,136 | 100% |
 <!-- progress:end -->
 
-These four states are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
+### Three different questions
 
-The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is part of the project too, but comes last: the game's own code has priority, and work on FESL starts when that is finished. It is always counted separately.
+| Question | Game | FESL network library | Where |
+|---|---|---|---|
+| **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,204 of 10,428 | 1,079 of 1,100 | the tables above |
+| **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
-The executable also contains 1,169 identified functions of the Xbox SDK and C runtime (219,663 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
+None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
 
-**Every known function of the game has source.** That does not mean finished: 225 functions do not match, and for 208 of them it is not established that they behave like the original.
+Of the 21 FESL functions that are not counted as matches, 19 compile to different bytes. The other two have identical bytes, but are left out on purpose, because finding them took more attempts than the project's rules allow. [`config/not_counted.csv`](config/not_counted.csv) names them.
+
+The states in the tables are never added together. Only the first one means that a function is finished. [How progress is counted](docs/VERIFICATION.md#how-progress-is-counted) has the exact rules.
+
+The main figures cover the game's own code, including the online code that calls FESL. FESL 1.4 itself, EA's network library, is counted separately and never added to them. System Link needs it, and so would online play.
+
+The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
+
+**Every known function of the game has source.** That does not mean finished: 224 functions do not match, and for 207 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
@@ -51,9 +66,11 @@ Yes, in an emulator and offline. This is a separate question from the matching f
 | a full 10-minute match with two players on one screen and six bots, with results | bosses, vehicles, all films |
 | all 13 story levels loaded and played briefly, 11 of them continued from a checkpoint | sound compared with the original by ear |
 | profiles and custom maps exchanged with the retail game, both ways | real Xbox hardware |
-| the map maker | System Link and online play, which need the FESL library |
+| the map maker | online play, whose servers no longer exist |
+| **System Link against the retail game**, in both directions: a match from discovery to the same results on both consoles. This needs a separate, experimental build with the reconstructed network library | System Link with more than two consoles, with a player who leaves, with losses on the line, or on real hardware |
+| | voice chat, with any build |
 
-Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. The last build has the same code and data as this repository produces.
+Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program built from the source of this state. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
 
 Tests like these find faults. They do not prove that the program behaves like the original everywhere, and a few differences [are known](docs/KNOWN_DEVIATIONS.md).
 
@@ -69,13 +86,16 @@ A function matches when the compiler's output for our source equals the original
 | Title ID | `0x45410066` (North American region flag, version 1) |
 | Executable | `default.xbe`, 6,270,976 bytes, built 28 February 2005 |
 | SHA-256 | `3cfd001a84fc3e08175d6c4b2e42ebf49577a089b5d0bd87ac724f61a41816bc` |
-| Compiler | Visual C++ 7.1 (13.10.3077) from Xbox SDK 5849 |
+| Compiler | Visual C++ 7.1 (13.10.3077) from the Xbox SDK |
+| SDK | 5849.15, see [Setting up](docs/SETUP.md#which-sdk) |
 
 Other regions and versions have not been examined.
 
 ## How this was made
 
 Most of this work was done by AI agents, directed by the maintainer. They wrote the reconstructed source, including its names and comments, as well as the tools and the documentation. The review that each accepted state goes through was also done by an AI agent, separate from the ones that wrote the code. It was not a line-by-line review by a person. The tests of the running game were mostly automated as well.
+
+Contributions by other people keep their authors in the history, and the [changelog](CHANGELOG.md) names them. So far they are by [JizzyRivers](https://github.com/JizzyRivers).
 
 The matches do not depend on trusting any of that: they are byte comparisons with the original executable, and anyone with the game and the compiler can repeat them. Names, comments and functions that do not match have no such proof, so read them critically and [report mistakes](CONTRIBUTING.md#reporting-a-mistake). Contributors are free to work with or without AI tools.
 
@@ -100,7 +120,8 @@ See the [roadmap](docs/ROADMAP.md).
 ## What does not
 
 - The unfinished functions are mostly the larger ones, which is why the share of bytes is lower than the share of functions. [docs/UNFINISHED.md](docs/UNFINISHED.md) lists every one.
-- There is no online play and no System Link. A small stand-in that always answers "offline" takes the place of the FESL library. It is not a reconstruction and is not part of any figure.
+- There is no online play. The normal build does not use the reconstructed FESL library yet: a small stand-in that always answers "offline" takes its place there. It is not a reconstruction and is not part of any figure. The library is linked only by an [experimental build](docs/SETUP.md#with-the-reconstructed-network-library), whose audit is incomplete.
+- Voice chat has never been tried. Until this state its two modes were exchanged, see the [changelog](CHANGELOG.md).
 - Most of the game's global data is declared but not defined in the source. The build takes it from your own executable.
 - Many structure fields are unknown and are named after their offset (`unk4C`). Many functions are still called `sub_` and their address.
 - A few functions are [known to behave slightly differently](docs/KNOWN_DEVIATIONS.md) from the original.
@@ -109,7 +130,7 @@ The remaining functions are hard for one main reason: this compiler's choice of 
 
 ## Getting started
 
-You need Windows, Python 3.12, your own `default.xbe` and your own copy of Xbox SDK 5849. [docs/SETUP.md](docs/SETUP.md) has the details. Then:
+You need Windows, Python 3.12, your own `default.xbe` and your own copy of Xbox SDK 5849.15. [docs/SETUP.md](docs/SETUP.md) has the details, also on other versions. Then:
 
 ```
 python tools/check.py src/a/playsound.c   compare one file with the original
@@ -141,7 +162,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 
 ## Sources and related projects
 
-The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed names, no code and no matches: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. Each was checked against our own executable, and some remain marked as guesses. Two projects that study the compiler, [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
+The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed names, no code and no matches: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. Each was checked against our own executable, and some remain marked as guesses. Projects that study the compiler or use the same one, among them [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
 
 These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not by itself mean that they contributed.
 
@@ -160,4 +181,4 @@ These are independent projects, most of them about the same series. They were ca
 
 This is an independent, unofficial research and preservation project. It is not affiliated with, endorsed by or supported by the rights holders of the game, by Microsoft or by anyone else connected with the original. All trademarks belong to their owners.
 
-The project's own work, which means its tools, tests, documentation and original contributions, is available under the MIT License, as far as its authors have rights to license. **The license does not cover the game or the reconstructed game code**, and nobody here can give permission for those. [LICENSE.md](LICENSE.md) has the exact scope, and [docs/LEGAL.md](docs/LEGAL.md) explains it.
+The project's own work, which means its tools, tests, documentation and original contributions, is available under the MIT License, as far as its authors have rights to license. **The license does not cover the game, the reconstructed game code or the reconstructed FESL library.** No license to the underlying third-party material is granted by this project. [LICENSE.md](LICENSE.md) has the exact scope, and [docs/LEGAL.md](docs/LEGAL.md) explains it.

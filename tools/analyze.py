@@ -38,7 +38,7 @@ def clang():
 def flags(path, xdk):
     f = ["-target", "i686-pc-windows-msvc", "-fms-compatibility-version=13.10", "-fms-extensions", "-fno-spell-checking", "-nostdinc", "-isystem", xdk + "/include", "-I" + j("include"),
          "-D_XBOX", "-DNDEBUG", "-D_X86_", "-D_M_IX86=600", "-fsyntax-only", "-ferror-limit=0", "-fasm-blocks"]
-    if "/ML" not in C.extra_flags(path): f.append("-D_MT")
+    if "/ML" not in C.FLAGS + C.extra_flags(path): f.append("-D_MT")      # as the compiler defines it
     return f + (["-x", "c++", "-std=c++98"] if path.endswith(".cpp") else ["-std=gnu89", "-Wno-error=implicit-function-declaration", "-Wno-error=int-conversion", "-Wno-error=incompatible-pointer-types", "-Wno-error=implicit-int"])
 
 def rel(p):
@@ -304,7 +304,7 @@ def abi_check(us):
         for _ in (0,):
             text = f'#include "{src}"\n' + re.sub(r"sizeof\((\w+)\)", lambda m: f"sizeof({kw(m.group(1))}{m.group(1)})", re.sub(r"\(\((\w+) \*\)0\)", lambda m: f"(({kw(m.group(1))}{m.group(1)} *)0)", body))
             tmp = j("build", "abi", hashlib.md5(u["file"].encode()).hexdigest() + os.path.splitext(src)[1]); open(tmp, "w").write(text)
-            r = subprocess.run([os.path.join(xdk, "bin", "vc71", "CL.Exe"), "/nologo", "/Zs", "/W0", *C.extra_flags(src), "/MT", "/D_XBOX", "/I" + j("include"), tmp], env=env, capture_output=True, text=True); lines = text.splitlines(); bad = []; other = []
+            r = subprocess.run([os.path.join(xdk, "bin", "vc71", "CL.Exe"), "/nologo", "/Zs", "/W0", *C.extra_flags(src), "/ML", "/D_XBOX", "/I" + j("include"), tmp], env=env, capture_output=True, text=True); lines = text.splitlines(); bad = []; other = []
             stop = re.search(r"fatal error (C\d+: .*)", r.stdout)
             if stop or r.returncode and not re.search(r"\(\d+\) : error C", r.stdout): return [lost(stop.group(1) if stop else f"the compiler ended with code {r.returncode}")]
             for m in re.finditer(r"\((\d+)\) : error (C\d+): (.*)", r.stdout):

@@ -1,0 +1,19 @@
+border,after,classes,addresses,note
+address,,FeslAddressBase,3a9d20 3a9d40,base of an address and of a buffer
+socket,,FeslSocket,3a9e70 3b06e0,the game's NetSocket stands on it
+clock,,FeslClock,3abd20 3b9830 3b9840,the one clock object; made by the start function 0x3D21B0
+account,,OnlineObject,3ab9f0 3abb80 3aba20 3aba30,an account of the console: 256 bytes; +4 its options and +8 its name in both
+buffer,,FeslBuffer,3abdd0 3abe10 3ac070,a question
+blob,,BlobInfo BlobQuery,3aca80 3acab0 3acac0 3acad0 3acae0 3acaf0 3acb50 3abe70 3b64b0 3acb00 3acb30 3acb40,arguments of a question about maps: stores only
+empty,,,3c4720,does nothing
+memory,,,3abc80 3abd10,the allocator at 0x771C60; everything the library makes goes through it
+answer,memory,OnlineMessage OnlineResult BlobEntry BlobData BlobList StatReader RankReader ErrorReader ClanList MemberList FeslDate,3abe60 3be4d0 3abeb0 3abee0 3abf70 3ac030 3acba0 3ac4b0 3ac5b0 3ac600 3ac6d0 3ac700 3ad890 3ad9c0 3adb20 3af260 3afcc0 3afdf0 3ba7f0,"readers of an answer. The error is the word at 0x24; the stand-in's sender sets it there too, so that the real readers do not take its question for a success"
+hub,address socket clock buffer memory answer,FeslCore FeslId NetEngine FeslListener FeslLog FeslSender,3aa340 3ab8f0 3ab990 3ab9a0 3aade0 3aab10 3aac20 3aac70 3ab480 3ab510 3aa740 3aba50 3aba60 3aba70 3aba90 3abb50 3abb60 3abaa0 3abb30 3b64f0,"the library itself and its matches: one state (0x771C58, 0x771C54), so all at once. System Link is this border"
+accounts,hub,FeslAccounts FeslService,3aa640 3ae440 3ae450,keeps its object in the hub; closing (0x3AAB10) tells its listener
+blobs,hub,FeslBlobs,3aa5b0,keeps its object in the hub
+pages,hub,FeslPages,3aa5f0,keeps its object in the hub
+feedback,hub,FeslFeedback,3aa680,keeps its object in the hub
+stats,hub,FeslStats,3aa6c0,keeps its object in the hub
+clans,hub,FeslClans,3aa700,keeps its object in the hub
+friends,hub,FeslFriends,3ab2b0,keeps its object in the hub
+sender,accounts blobs pages feedback stats clans friends,OfflineSender,,the stand-in's own sender: it serves as long as one service is a stand-in

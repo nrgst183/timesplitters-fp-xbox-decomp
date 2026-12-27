@@ -131,7 +131,7 @@ void NetSocket::receive(FeslAddress *from, unsigned char *p, int length)
 
 extern "C" {
 
-/* a player has left. EngineId as the type of the parameter of v78 is a guess */
+/* a player has left. EngineId as the type of the parameter of left is a guess */
 void sub_30990(int player)
 {
     if (player == dword_774040.client)
@@ -142,14 +142,14 @@ void sub_30990(int player)
                 EngineId id;
 
                 id.value = dword_68A368[player];
-                dword_68A8C0->v78(id);
+                dword_68A8C0->left(id);
             }
         } else if (dword_687E9C) {
             if (dword_687E9C->settings()) {
                 EngineId id;
 
                 id.value = dword_68A368[player];
-                dword_687E9C->v78(id);
+                dword_687E9C->left(id);
             }
         }
     }
@@ -160,8 +160,8 @@ int sub_30A10(void) { return dword_687EC0; }
 void sub_30A20(void)
 {
     dword_687EE8 = 0;
-    dword_687E9C->v1C(byte_4766D8, byte_4766D8);
-    dword_687E9C->v48(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    dword_687E9C->login(byte_4766D8, byte_4766D8);
+    dword_687E9C->askLobbies(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 int sub_30A70(void) { return dword_687ECC; }
@@ -174,7 +174,7 @@ void sub_30A80(void)
 
     for (i = 0; i < n; i++) {
         NetLobby *lobby = dword_687E9C->lobby(i);
-        if (!lobby->v0C()) {
+        if (!lobby->online()) {
             dword_687EE0 = lobby;
             sub_3AA340()->print(0, "!!! Using lobby %s\n", lobby->name());
             break;
@@ -182,7 +182,7 @@ void sub_30A80(void)
     }
     dword_687EC8 = 0;
     if (dword_687EE0)
-        dword_687EE0->v2C(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
+        dword_687EE0->search(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
 }
 
 void sub_30B20(NetSettings *match)
@@ -205,11 +205,11 @@ void sub_30BD0(void)
 {
     if (dword_687EE0 && dword_688F30 < 0) {
         dword_688F30 = dword_4E8CEC * 4;
-        dword_687EE0->v2C(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
+        dword_687EE0->search(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
     }
 }
 
-#define SEARCH() (dword_687EE0->v2C(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0), dword_688F30 = dword_4E8CEC * 4)
+#define SEARCH() (dword_687EE0->search(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0), dword_688F30 = dword_4E8CEC * 4)
 
 /* the matches in the room; how many */
 int sub_30C20(NetSettings *found)
@@ -539,21 +539,21 @@ void LanListener::v2C(NetJoin *match, int error)      /* 0x031560 */
         dword_687EDC = 0;
         return;
     }
-    if (match->v0C() == 5) {
+    if (match->state() == 5) {
         dword_687ED4 = 1;
-        dword_687EDC = dword_687EE0->matchById(match->id().value);
+        dword_687EDC = dword_687EE0->matchById(match->matchId().value);
         NetSettingsList *list = dword_687E9C->settings();
         if (list == 0) {
             FeslAddress *host;
-            sub_2E810(match->v2C());
+            sub_2E810(match->found());
             host = match->address();
             FeslAddress a;
-            if (host && !host->unk0C) {
+            if (host && !host->type) {
                 a.ip = host->ip;
                 a.port = host->port;
                 unsigned long ip = a.ip;
-                int id = match->v18().value;
-                sub_2F2F0(ip, id, match->v1C());
+                int id = match->playerId().value;
+                sub_2F2F0(ip, id, match->ticket());
             }
         }
     }
@@ -579,12 +579,12 @@ void LanListener::v34(int)      /* 0x031690 */
     dword_687ED0 = 1;
 }
 
-void LanListener::v3C(int id) { dword_687E9C->v70(id, 1, 0); }      /* 0x031760 */
+void LanListener::v3C(int id) { dword_687E9C->answer(id, 1, 0); }      /* 0x031760 */
 
 void LanListener::v40(int, int) { }      /* 0x031780 */
 
 extern FeslCore *dword_687E74;
-extern int dword_4BFC70[4];
+extern const char *dword_4BFC70[4];
 extern LanListener dword_4BFC80;
 void sub_2E8E0(void);
 
@@ -602,12 +602,12 @@ void sub_31790(void)
     dword_687E74 = sub_3AB990();
     dword_687E9C = dword_687E74->sub_3AA740();
     sub_3AA340()->listen(0, sub_389B0);
-    dword_687E9C->v0C(dword_4BFC70, 4);
-    dword_687E9C->v04(&dword_4BFC80);
+    dword_687E9C->setMatchNames(dword_4BFC70, 4);
+    dword_687E9C->setListener(&dword_4BFC80);
     dword_687F00.open(3000, 1);
-    dword_687E9C->v08(dword_687F00.port);
+    dword_687E9C->setPort(dword_687F00.port);
     dword_687F00.listener = dword_687E74->sub_3AAC70();
-    dword_687E9C->v18(0, 1, &dword_687F00);
+    dword_687E9C->start(0, 1, &dword_687F00);
     sub_2E8E0();
     dword_687EBC = 1;
 }
@@ -711,7 +711,7 @@ static NetLobby *dword_68A904;                  /* the room */
 static NetMatch *dword_68A900;                  /* the match */
 extern char byte_68C5F8[64];
 extern int dword_4E8CEC;
-extern int dword_4BFC88[], dword_4BFCE4[], dword_4BFCF0[];      /* what the engine is told: tables of names (guess) */
+extern const char *dword_4BFC88[], *dword_4BFCE4[], *dword_4BFCF0[];    /* the names of a match, of its status, of a player */
 extern OnlineListener dword_4BFCFC;
 static unsigned short word_68A920;              /* ticks waited */
 static int dword_6891E4, dword_6891E8, dword_6891EC;
@@ -762,9 +762,9 @@ void sub_33E10(int id, char *text, int player)
     if (text && list) {
         dword_68A368[player] = id;
         if (dword_68A8C0)
-            dword_68A8C0->v74(id, text);
+            dword_68A8C0->arrived(id, text);
         else
-            dword_687E9C->v74(id, text);
+            dword_687E9C->arrived(id, text);
     }
 }
 
@@ -842,11 +842,11 @@ void sub_344E0(void)
         list->setStatus("netstate", line);
     }
     for (i = 0; i < 16; i++) {
-        NetMember *member = list->player(i);
+        NetHostedPlayer *member = list->player(i);
         int id;
         if (!member)
             continue;
-        id = member->v08().value;
+        id = member->id().value;
         if (id <= 0)
             continue;
         for (c = 0; c < MAX_CLIENTS; c++) {
@@ -904,13 +904,13 @@ void sub_34920(void)
 {
     dword_68A3B4 = 1;
     dword_68A8C0 = dword_68C530->sub_3AA740();
-    dword_68A8C0->v08(dword_687F00.port);
-    dword_68A8C0->v04(&dword_4BFCFC);
+    dword_68A8C0->setPort(dword_687F00.port);
+    dword_68A8C0->setListener(&dword_4BFCFC);
     dword_68A924 = 23;
-    dword_68A8C0->v0C(dword_4BFC88, 23);
-    dword_68A8C0->v14(dword_4BFCF0, 3);
-    dword_68A8C0->v10(dword_4BFCE4, 3);
-    dword_68A8C0->v18(1, 0, &dword_687F00);
+    dword_68A8C0->setMatchNames(dword_4BFC88, 23);
+    dword_68A8C0->setPlayerNames(dword_4BFCF0, 3);
+    dword_68A8C0->setStatusNames(dword_4BFCE4, 3);
+    dword_68A8C0->start(1, 0, &dword_687F00);
     dword_68A92C = 0;
     dword_68A8EC = 0;
     dword_68A91C = 0;
@@ -969,7 +969,7 @@ void sub_34B40(void)
         target = syncRand() % n;
         do {
             lobby = dword_68A8C0->lobby(i);
-            if (lobby->v0C())
+            if (lobby->online())
                 open++;
             if (open > target) {
                 dword_68A904 = lobby;
@@ -1029,7 +1029,7 @@ void sub_34D10(void)
             return;
         dword_68A8D0 = 0;
         if (sub_352890()) {
-            dword_68A8C0->v6C();
+            dword_68A8C0->close();
             return;
         }
     }
@@ -1125,18 +1125,18 @@ int sub_34F10(void)
         break;
     case 1: {
         NetLobby *lobby = dword_68A8C0->lobby(dword_68A3B0);
-        if (lobby && lobby->v0C()) {
+        if (lobby && lobby->online()) {
             dword_68A930 = 1;
             dword_68A904 = lobby;
             dword_68A5FC = lobby->id().value;
             if (dword_68A588) {
-                dword_68A904->v2C(0, 0, 0, 0, dword_68A4C0, dword_68A924, 0, 0, 0, 0, 0, 0, 10, dword_68A934);
+                dword_68A904->search(0, 0, 0, 0, dword_68A4C0, dword_68A924, 0, 0, 0, 0, 0, 0, 10, dword_68A934);
             } else {
                 memset(dword_68A4C0, 0, sizeof(dword_68A4C0));
                 dword_68A924 = 1;
                 dword_68A4C0[0].name = "privatematch";
                 dword_68A4C0[0].value = "0";
-                dword_68A904->v2C(0, 0, 0, 0, dword_68A4C0, dword_68A924, 0, 0, 0, 0, 0, 0, 10, dword_68A934);
+                dword_68A904->search(0, 0, 0, 0, dword_68A4C0, dword_68A924, 0, 0, 0, 0, 0, 0, 10, dword_68A934);
             }
             dword_6891F0 = 2;
         } else {
@@ -1220,7 +1220,7 @@ void sub_35420(int i)
         memset(&dword_689910, 0, sizeof(dword_689910));
         if (match) {
             sub_35120(&dword_689910.settings, match);
-            match->askSettings();
+            match->clearPlayers();
             match->askPlayers();
             dword_68A8DC = 1;
             dword_68A8E8 = 0;
@@ -1394,7 +1394,7 @@ void sub_35980(void)
 
 void OnlineListener::v00(int)      /* 0x0359A0 */
 {
-    if (dword_68A8C0 && dword_68A8C0->v20())
+    if (dword_68A8C0 && dword_68A8C0->online())
         dword_68A3B8 = 2;
     else
         dword_68A3B8 = -1;
@@ -1402,7 +1402,7 @@ void OnlineListener::v00(int)      /* 0x0359A0 */
 
 void OnlineListener::v08(int)      /* 0x0359D0 */
 {
-    if (dword_68A8C0 && dword_68A8C0->v24())
+    if (dword_68A8C0 && dword_68A8C0->signedIn())
         dword_68A8EC = 1;
 }
 
@@ -1468,7 +1468,7 @@ static __inline void clearPlayer(int i)
 /* a member of a match in the list: his name, score and rank, up to four of them for the players on one machine */
 void OnlineListener::v28(int room, int id, int who)      /* 0x035B40 */
 {
-    NetMember *member = dword_68A8C0->lobbyById(room)->matchById(id)->memberById(who);
+    NetMatchPlayer *member = dword_68A8C0->lobbyById(room)->matchById(id)->memberById(who);
 
     if (member) {
         char words[4][25];
@@ -1568,15 +1568,15 @@ void OnlineListener::v3C(int id)      /* 0x035F60 */
             OnlineId who;               /* only the number is set */
             *(__int64 *)who.unk00 = list->playerById(id)->user();
             if (sub_39550(0, (Xuid *)who.unk00)) {
-                dword_68A8C0->v70(id, 1, 0);
+                dword_68A8C0->answer(id, 1, 0);
                 return;
             }
-            dword_68A8C0->v70(id, 0, -1001);
+            dword_68A8C0->answer(id, 0, -1001);
         } else {
-            dword_68A8C0->v70(id, 0, -1001);
+            dword_68A8C0->answer(id, 0, -1001);
         }
     }
-    dword_68A8C0->v70(id, 1, 0);
+    dword_68A8C0->answer(id, 1, 0);
 }
 
 }
@@ -1587,38 +1587,38 @@ void OnlineListener::v3C(int id)      /* 0x035F60 */
    in the same way; on valid records 400 of 400 the same, all instructions, 37 of 37 planted mistakes seen */
 void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
 {
-    if (error == 0 && match->v0C()) {
-        if (match->v0C() == 5) {
+    if (error == 0 && match->state()) {
+        if (match->state() == 5) {
             NetSettingsList *list = dword_68A8C0->settings();
             sub_352850(1);
             if (!list) {
-                sub_2E810(match->v2C());
+                sub_2E810(match->found());
                 FeslAddress *host = match->address();
                 FeslAddress a;
                 if (host) {
-                    int id = match->v18().value;
+                    int id = match->playerId().value;
                     unsigned long ip = host->ip;
-                    sub_2F2F0(ip, id, match->v1C());
+                    sub_2F2F0(ip, id, match->ticket());
                 }
                 return;
             }
             dword_68A8CC = 1;
             sub_35E6A0(16, 0, -1);
-            dword_68A94C = match->id().value;
+            dword_68A94C = match->matchId().value;
             dword_68A950 = list->lobby().value;
-            dword_68A8C0->v74(match->v18().value, match->v1C());
+            dword_68A8C0->arrived(match->playerId().value, match->ticket());
         }
         return;
     }
-    int id = match->id().value;
+    int id = match->matchId().value;
     if (id != sub_358D0()->b)
         return;
-    id = match->v08().value;
+    id = match->lobbyId().value;
     if (id == sub_358D0()->a) {
         dword_68A900 = 0;
         dword_68A904 = 0;
         if (error == 'jden') {
-            switch (match->v24()) {
+            switch (match->reason()) {
             case -203:
             case -202:
             case -201:
@@ -1655,13 +1655,13 @@ int sub_36240(void)
     if (dword_68A3B8 == 2) {
         if (!dword_68A92C) {
             dword_68A92C = 1;
-            dword_68A8C0->v1C(byte_4766D8, byte_68C5F8);
+            dword_68A8C0->login(byte_4766D8, byte_68C5F8);
         }
     } else if (dword_68A3B8 == -1) {
         return -1;
     }
     if (dword_68A8EC && !dword_68A91C) {
-        dword_68A8C0->v48(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        dword_68A8C0->askLobbies(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         dword_68A91C = 1;
     }
     dword_687F00.sub_313D0();
@@ -1719,7 +1719,7 @@ int sub_363A0(void)
             dword_76B1A4 = 0;
             return -1;
         }
-        dword_68A904->v2C(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
+        dword_68A904->search(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0);
         dword_68A8D8 = 0;
         dword_68A3AC = 2;
         return 1;
@@ -1798,8 +1798,8 @@ void sub_36FC0(void)
 {
     dword_68C120 = (int)memDebugAlloc(0x4B000);
     memset((void *)dword_68C120, 0, 0x4B000);
-    data_68C53C.data[3] = dword_68C120;
-    data_68C53C.data[4] = 0x4B000;
+    data_68C53C.text = (char *)dword_68C120;
+    data_68C53C.size = 0x4B000;
 }
 
 char *sub_37000(void)
@@ -1880,7 +1880,7 @@ void sub_371D0(void)
     if (sub_373B0()) {
         FeslBlobs *blobs = dword_68C530->sub_3AA5B0();
         if (blobs)
-            blobs->v00(1);
+            delete blobs;
         dword_68C530->sub_3AAB10();
         while (!dword_68C534) {
             sub_370E0();

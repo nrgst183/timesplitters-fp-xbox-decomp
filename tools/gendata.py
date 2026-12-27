@@ -18,7 +18,7 @@ undecided   neither: there must be none, or the tool ends with an error
 """
 import bisect, collections, csv, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import check as C, analyze as A
+import check as C, coverage, analyze as A
 j = C.j
 
 class Image:
@@ -88,25 +88,26 @@ def text_at(img, a, limit=4096):
 
 class Game:
     """all that is known without a value: who defines which address, which types stand where"""
-    def __init__(s, img):
+    def __init__(s, img, fesl=()):
         s.img = img; s.addr = C.load_syms(); s.defs = {}; s.want = collections.defaultdict(set); s.lib = {}; s.users = collections.defaultdict(set); s.literal = {}; s.libnames = set()
-        paths = C.sources(); objs = [(p, os.path.join(C.CACHE, "obj", C.stamp_of(p)[:32] + ".obj")) for p in paths]; miss = [C.relative(p) for p, o in objs if not os.path.exists(o)]
+        # of FESL only the files a mixed build takes (fesl: their paths); the stand-in answers for the rest
+        paths = [p for p in C.sources() if not C.relative(p).replace("\\", "/").startswith("src/fesl/")] + list(fesl); objs = [(p, os.path.join(C.CACHE, "obj", C.stamp_of(p)[:32] + ".obj")) for p in paths]; miss = [C.relative(p) for p, o in objs if not os.path.exists(o)]
         if miss: sys.exit(f"INCOMPLETE: {len(miss)} sources have no object ({miss[0]}); run tools/check.py --all first")
         s.objects = [o for _, o in objs]; defined = set()
         for p, o in objs:
-            secs, sy = coff(o); starts = collections.defaultdict(list)
+            secs, sy = coff(o); starts = collections.defaultdict(list); own = C.near(s.addr, C.relative(p).replace("\\", "/"))      # a static may stand under its file, "FILE:NAME" (as in check.py,)
             for n, v, sc, t, c in sy.values():
                 if sc > 0: starts[sc].append(v)
             for n, v, sc, t, c in sy.values():
                 if c not in (2, 3) or n.startswith(".") or n.startswith("$"): continue
                 if n.startswith(("??_C@", "__real@", "__xmm@")): continue
-                a = C.lookup(s.addr, n.lstrip("_"))
+                a = C.lookup(own, n.lstrip("_"))
                 if sc == 0 and not v: s.want[n].add(C.relative(p)); continue
                 size = v if sc == 0 else min([x for x in starts[sc] if x > v] + [secs[sc - 1][3]]) - v
                 if c == 2: defined.add(n)
                 if a is not None and (a not in s.defs or c == 2): s.defs[a] = (n, size, c == 3, C.relative(p))
         xdk = C.toolchain()[0]; s.libnames = set().union(*(exported(os.path.join(xdk, "lib", l + ".lib")) for l in LIBS)); s.want = {n: f for n, f in s.want.items() if n not in defined}
-        for l in open(j("build", "lib_symbols.txt")):                                 # tools/libcheck.py: functions of the libraries, by their bytes
+        for l in open(coverage.library()):                                 # tools/libcheck.py: functions of the libraries, by their bytes
             q = l.split()
             if "CONFLICT" not in l and not q[1].startswith(("??_C@", "__real@")) and int(q[0], 16) not in s.lib: s.lib[int(q[0], 16)] = q[1]
         s.functions = {int(r["address"], 16) for r in csv.DictReader(open(j("config", "functions.csv")))} | set(s.lib)
@@ -140,7 +141,7 @@ class Game:
                 if a is not None and a not in s.names and a not in s.defs: s.names[a].append("_" + name)
         for x, (n, size, static, f) in list(s.defs.items()):                         # the distance to the next symbol of a section is more than the size of the last one
             if s.size.get(x, size) < size: s.defs[x] = (n, s.size[x], static, f)
-        s.starts = sorted(s.known); matched = {int(r["address"], 16) for r in csv.DictReader(open(j("config", "matched.csv")))}; ends = set(s.known)
+        s.starts = sorted(s.known); matched = {int(r["address"], 16) for f in ("matched.csv", "matched_fesl.csv") for r in csv.DictReader(open(j("config", f)))}; ends = set(s.known)
         for o in s.objects:                                                          # where the literals of our own code lie: seen in the functions that match
             for name, code, rels, *_ in C.functions(o):
                 va = C.lookup(s.addr, name)
@@ -316,7 +317,7 @@ class Data:
             if v in g.functions: s.outside[v] = 1; return f"_sub_{v:X}", 0, "function without a source"
             return None
         p = g.before(v)
-        if p is not None and p in g.defs and v >= p + g.defs[p][1]:                  # behind an object of src: a place of its own
+        if p is not None and p in g.defs and v >= p + g.defs[p][1] and s.start(v) != "string":      # behind an object of src: a place of its own; a text ends by itself (below)
             g.known.add(v); bisect.insort(g.starts, v); s.add(v); return f"data_{v:X}", 0, "object"
         if p in g.lib: return g.lib[p], v - p, "library object"
         if p is not None and p in g.defs and (v < p + g.defs[p][1]): return g.defs[p][0], v - p, "static object of src" if g.defs[p][2] else "object of src"
@@ -404,15 +405,10 @@ def unlinked(d):
             if a not in d.rel and all(d.has[b][i:i + 4]) and d.value(a) and d.img.section(d.value(a)) and told.get(a) != "number": out.append((a, told.get(a, "in no list")))
     return out
 
-def inside(path):
-    """the path, or the end of the program when it does not lie inside build/ (links are followed): what is written there holds contents of the user's executable"""
-    real = lambda p: os.path.normcase(os.path.realpath(p))
-    if not real(path).startswith(real(j("build")) + os.sep): sys.exit(f"refused, not inside build/: {path}")
-    return path
-
 def main():
-    out = inside(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else j("build", "link")); os.makedirs(out, exist_ok=True)
-    img = Image(); g = Game(img); d = Data(img, g); path = os.path.join(out, "gamedata.obj"); d.write(path)
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else j("build", "link")
+    if not C.below_build(out): print("NOT PROCESSED: --out has to lie below build/: what is written there holds values of the original"); return 2      # 330
+    os.makedirs(out, exist_ok=True); img = Image(); g = Game(img); d = Data(img, g); path = os.path.join(out, "gamedata.obj"); d.write(path)
     with open(os.path.join(out, "words.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["address", "object", "type", "decision", "why", "to"])
         for a, x, y, z in sorted(d.words):

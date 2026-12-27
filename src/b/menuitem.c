@@ -1176,7 +1176,8 @@ void sub_800A0(Menu *menu, MenuItem *item)
 }
 
 /* === the keys, 0x7C1B0 to 0x7E420 === */
-extern char unk_4D90E4[], unk_4D91B4[], unk_4D941C[], unk_4D94B4[];
+/* the characters of each keyboard, one for each of its keys: 41 or 29. Keys without one have a 0, so these are no strings: the space, the last, stands behind some */
+extern char unk_4D8E74[], unk_4D8F44[], unk_4D9014[], unk_4D90E4[], unk_4D91B4[], unk_4D9254[], unk_4D92EC[], unk_4D9384[], unk_4D941C[], unk_4D94B4[];
 
 /* the keys for the flags at 0x228 of the menu, and all their characters in one text */
 static char **sub_7C1B0(int flags, char **chars)
@@ -1185,16 +1186,16 @@ static char **sub_7C1B0(int flags, char **chars)
     if (flags & 0x80) {
         keys = off_4D91E0;
         if (chars)
-            *chars = "abcdefghijklmnopqrstuvwxyz,. ";
+            *chars = unk_4D9254;
         if (oneShift(flags)) {
             keys = off_4D9278;
             if (chars)
-                *chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ,. ";
+                *chars = unk_4D92EC;
         }
         if (flags & 8) {
             keys = off_4D9310;
             if (chars)
-                *chars = "1234567890!$%&*@?()[]-+_:;,. ";
+                *chars = unk_4D9384;
         } else if (flags & 0x1000) {
             keys = off_4D93A8;
             if (chars)
@@ -1208,16 +1209,16 @@ static char **sub_7C1B0(int flags, char **chars)
     } else {
         keys = off_4D8DD0;
         if (chars)
-            *chars = "1234567890abcdefghijklmnopqrstuvwxyz,.";
+            *chars = unk_4D8E74;
         if (oneShift(flags)) {
             keys = off_4D8EA0;
             if (chars)
-                *chars = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ,.";
+                *chars = unk_4D8F44;
         }
         if (flags & 8) {
             keys = off_4D8F70;
             if (chars)
-                *chars = "1234567890";
+                *chars = unk_4D9014;
         } else if (flags & 0x1000) {
             keys = unk_4D9040;
             if (chars)

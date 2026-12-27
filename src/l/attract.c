@@ -24,6 +24,7 @@
 #include "menucalls.h"
 #include "gamecalls.h"
 #include "frontvars.h"
+#include "viewplace.h"
 
 
 extern char byte_75FCF8[], byte_78A700[];
@@ -44,8 +45,6 @@ void sub_2DB480(char *path);
 void sub_2DB4F0(void);
 void sub_32B090(Menu *menu, void *done, void *cancel, int a);
 void sub_2DA0E0(int texture);
-extern Vec3  dword_7B0D00, dword_7B0D0C;                /* place and direction of the view, src/c/view.c */
-extern float dword_7B0D18, dword_7B0D1C;
 extern int   dword_5246E0;
 
 /* title sequence, loading picture and other small screens */
@@ -667,14 +666,14 @@ void sub_2D2930(void)
         sub_70F90(left, 0.0f, left + width, (float)dword_4E8CF4);
     }
     dword_7BA9E0 = 0;
-    dword_7B0D00.x = 0.0f;
-    dword_7B0D00.y = 0.0f;
-    dword_7B0D00.z = 0.0f;
-    dword_7B0D0C.x = 0.0f;
-    dword_7B0D0C.y = 0.0f;
-    dword_7B0D0C.z = 1.0f;
-    dword_7B0D18 = 0.0f;
-    dword_7B0D1C = 0.0f;
+    dword_7B0D00.pos.x = 0.0f;
+    dword_7B0D00.pos.y = 0.0f;
+    dword_7B0D00.pos.z = 0.0f;
+    dword_7B0D00.at.x = 0.0f;
+    dword_7B0D00.at.y = 0.0f;
+    dword_7B0D00.at.z = 1.0f;
+    dword_7B0D00.unk18 = 0.0f;
+    dword_7B0D00.unk1C = 0.0f;
     frontVars.waveTime += dt;
     frontVars.unkD8 += dt * 0.03f;
     if (frontVars.unkD8 > 1.0f)

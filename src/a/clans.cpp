@@ -1,15 +1,6 @@
 /* 0x03B150-0x03C221: clans: making one, its members and their state */
 #include <string.h>
-#include "fesl.h"
-
-/* the fields that were wrong */
-class ErrorReader {
-public:
-    ErrorReader(OnlineMessage *m) { index = 0; message = m; }
-    bool next(char *name, int *code, int size);
-    OnlineMessage *message;
-    int index;
-};
+#include "fesl/accountservice.h"
 
 /* a clan */
 class ClanMessage {
@@ -26,41 +17,7 @@ public:
     char description[256];      /* 0x68 Description: our long one */
 };
 
-/* an entry of a list of clans; filled in by the library */
-struct ClanEntry {
-    int  unk00[2];
-    __int64 id;                 /* 0x08 */
-    char name[64];              /* 0x10 */
-    char description[256];      /* 0x50 */
-    int  unk150[4];
-};
-
-/* reads the clans out of an answer */
-class ClanList {
-public:
-    ClanList(OnlineMessage *m) { message = m; more = m->sub_3ABF70("nextChunkFlag", false); index = 0; }
-    bool next(ClanEntry *out);
-    OnlineMessage *message;     /* 0x00 */
-    int  index;                 /* 0x04 */
-    bool more;                  /* 0x08 */
-};
-
-/* a member of a clan; filled in by the library */
-struct MemberEntry {
-    int  unk00;
-    char name[68];              /* 0x04 the length is a guess */
-    __int64 id;                 /* 0x48 */
-    int  state;                 /* 0x50 1 to 5 */
-    int  unk54[3];
-};
-
-class MemberList {
-public:
-    MemberList(OnlineMessage *m) { message = m; index = 0; }
-    bool next(MemberEntry *out);
-    OnlineMessage *message;     /* 0x00 */
-    int  index;                 /* 0x04 */
-};
+#include "fesl/clanentry.h"
 
 extern "C" {
 #include "net.h"
@@ -85,7 +42,8 @@ extern int dword_6971F8, dword_6971FC;
 static int dword_697200;
 static int dword_69720C, dword_697210, dword_697214, dword_697218;      /* clans of a player: how many are wanted, how many there are */
 static Clan unk_68E240[32];
-extern int dword_6971B0, dword_68DE00, dword_68DE04, dword_6971B8, dword_6971BC;
+extern int dword_6971B0, dword_68DE00, dword_68DE04;
+extern Xuid dword_6971B8;
 extern char unk_696940[0x438], unk_68DE08[0x438];
 void sub_3B380(void);
 void sub_3B790(OnlineResult *r, int);
@@ -123,8 +81,8 @@ static int sub_3B250(int *error, int count, LobbyMember *out)
         if (sub_2D8D0(&dword_696D78.lobby, sub_35E240(0), 0)) {
             dword_68DE00 = dword_696D78.lobby.id.lo;
             dword_68DE04 = dword_696D78.lobby.id.hi;
-            dword_6971B8 = dword_696D78.lobby.id.lo;
-            dword_6971BC = dword_696D78.lobby.id.hi;
+            dword_6971B8.lo = dword_696D78.lobby.id.lo;
+            dword_6971B8.hi = dword_696D78.lobby.id.hi;
             memcpy(unk_696940, &dword_696D78, 0x438);
             memcpy(unk_68DE08, &dword_696D78, 0x438);
         }
@@ -137,7 +95,7 @@ static void sub_3BC40(Xuid *clan)
 {
     dword_697204 = 0;
     dword_697208 = 0;
-    dword_68C530->sub_3AA700()->v30(&data_68C5A4, *(__int64 *)clan, 0);
+    dword_68C530->sub_3AA700()->members(&data_68C5A4, *(__int64 *)clan, 0);
     dword_68C530->sub_3AA700()->sender()->send(&data_68C5A4, sub_3B790, 0, 10000);
 }
 
@@ -201,8 +159,8 @@ static __forceinline void clearClan(void)
     memset(unk_68DE08, 0, sizeof(unk_68DE08));
     dword_68DE00 = 0;
     dword_68DE04 = 0;
-    dword_6971B8 = 0;
-    dword_6971BC = 0;
+    dword_6971B8.lo = 0;
+    dword_6971B8.hi = 0;
 }
 
 void sub_3B380(void) { clearClan(); }
@@ -425,7 +383,7 @@ void sub_3BBD0(Xuid *clan)
     dword_697200 = 0;
     dword_6971F8 = 0;
     dword_6971FC = 0;
-    dword_68C530->sub_3AA700()->v2C(&data_68C5A4, *(__int64 *)clan);
+    dword_68C530->sub_3AA700()->clan(&data_68C5A4, *(__int64 *)clan);
     dword_68C530->sub_3AA700()->sender()->send(&data_68C5A4, sub_3B690, 0, 10000);
 }
 
@@ -472,8 +430,8 @@ void sub_3BE70(Xuid *clan)
     dword_6971EC = 0;
     dword_68C530->sub_3AA700()->add(&data_68C5A4, *(__int64 *)clan, user, 0, 0);
     dword_68C530->sub_3AA700()->sender()->send(&data_68C5A4, (OnlineCallback)sub_3B5C0, 0, 10000);
-    dword_6971B8 = clan->lo;
-    dword_6971BC = clan->hi;
+    dword_6971B8.lo = clan->lo;
+    dword_6971B8.hi = clan->hi;
     dword_6971C0 = 0;
 }
 
@@ -487,8 +445,8 @@ int sub_3BF40(int *error, Lobby *out)
         if (state == 2 && sub_2D8D0(&dword_696D78.lobby, sub_35E240(0), 0)) {
             dword_68DE00 = out->id.lo;
             dword_68DE04 = out->id.hi;
-            dword_6971B8 = out->id.lo;
-            dword_6971BC = out->id.hi;
+            dword_6971B8.lo = out->id.lo;
+            dword_6971B8.hi = out->id.hi;
             memcpy(unk_696940, &dword_696D78, 0x438);
             memcpy(unk_68DE08, &dword_696D78, 0x438);
         }
@@ -544,12 +502,12 @@ int sub_3C070(void)
         dword_6971B0 = 2;
         break;
     case 2:
-        if (sub_3BCA0(&error, (Xuid *)&dword_6971B8) == 2 && error == 0)
+        if (sub_3BCA0(&error, &dword_6971B8) == 2 && error == 0)
             dword_6971B0 = 3;
         break;
     case 3:
-        if (dword_6971B8 || dword_6971BC) {
-            sub_3BBD0((Xuid *)&dword_6971B8);
+        if (dword_6971B8.lo || dword_6971B8.hi) {
+            sub_3BBD0(&dword_6971B8);
             dword_6971B0 = 4;
         } else {
             dword_6971B0 = 5;
@@ -584,7 +542,7 @@ int sub_3C150(int *error)
         }
         break;
     case 1:
-        sub_3BBD0((Xuid *)&dword_6971B8);
+        sub_3BBD0(&dword_6971B8);
         dword_6971C0 = 2;
         break;
     case 2:
