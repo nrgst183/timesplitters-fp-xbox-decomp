@@ -67,7 +67,7 @@ def main():
     names = os.path.join(out, "names.obj"); obj(names, b"", [(t, 0, 0, 2, None) for t in sorted(set(pair.values()))] + [(n, 0, 0, 105, t) for n, t in sorted(pair.items())]); extra.append(names)
     print(f"bridged by address: {len(pair)}; without an owner: FESL {len([n for n in left if n in fesl])}, others {[n for n in left if n not in fesl]}")
     xdk, env = C.toolchain(); exe = os.path.join(out, "game.exe"); rsp = os.path.join(out, "link.rsp")
-    with open(rsp, "w") as f: f.write("\n".join(["/nologo", "/subsystem:xbox", "/fixed:no", "/incremental:no", "/opt:ref", "/nodefaultlib:libcmt", "/stack:0x10000", "/heap:0x100000,0x1000", f'/libpath:"{os.path.join(xdk, "lib")}"', f'/out:"{exe}"', f'/map:"{os.path.join(out, "game.map")}"']
+    with open(rsp, "w") as f: f.write("\n".join(["/nologo", "/subsystem:xbox", "/fixed:no", "/incremental:no", "/opt:ref", "/opt:icf", "/nodefaultlib:libcmt", "/stack:0x10000", "/heap:0x100000,0x1000", f'/libpath:"{os.path.join(xdk, "lib")}"', f'/out:"{exe}"', f'/map:"{os.path.join(out, "game.map")}"']
         + (["/force:unresolved"] if "--force" in a else []) + [f'"{o}"' for o in g.objects + [data] + extra] + [l + ".lib" for l in G.LIBS]))
     C.slots.take("check"); r = subprocess.run([os.path.join(xdk, "bin", "vc71", "Link.Exe"), "@" + rsp], capture_output=True, text=True, errors="replace", env=env, cwd=out); text = r.stdout + r.stderr; open(os.path.join(out, "link.log"), "w").write(text)
     kinds = collections.Counter(re.findall(r"(?:error|warning) (LNK\d+)", text)); print("Link.Exe ended with", r.returncode, dict(kinds)); seen = {}
