@@ -15,8 +15,8 @@ HRESULT VoiceManager::init(XHV_RUNTIME_PARAMS *params, ITitleXHV *callback)
     HRESULT hr = XHVEngineCreate(params, &engine);
     if (FAILED(hr))
         return hr;
-    engine->EnableProcessingMode(XHV_VOICECHAT_MODE);
     engine->EnableProcessingMode(XHV_LOOPBACK_MODE);
+    engine->EnableProcessingMode(XHV_VOICECHAT_MODE);
     engine->SetCallbackInterface(callback);
     numPorts = params->dwMaxLocalTalkers;
     maxTalkers = params->dwMaxRemoteTalkers;

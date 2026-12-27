@@ -405,8 +405,8 @@
 0x385C60 XHVEngine_SetMaxPlaybackStreamsCount@8
 0x385E9C XHVEngine_Release@4
 0x4A1F10 xhv_inactive_mode
-0x4A1F8C xhv_loopback_mode
-0x4A2008 xhv_voicechat_mode
+0x4A1F8C xhv_voicechat_mode
+0x4A2008 xhv_loopback_mode
 0x37AD0 ??0UserMessage@@QAE@PAVOnlineMessage@@@Z
 0x37B30 ??0SizeMessage@@QAE@PAVOnlineMessage@@@Z
 0x37B50 ??0FoundMessage@@QAE@PAVOnlineMessage@@@Z

@@ -52,7 +52,7 @@ void sub_2F920(void)
     dword_687DF8 = 0;
 }
 
-/* everybody hears himself, to try the headset */
+/* the headsets of all players here go into voice chat */
 void sub_2F940(void)
 {
     int i;
@@ -63,7 +63,7 @@ void sub_2F940(void)
     for (i = 0; i < sub_1CDAE0(); i++) {
         int pad = padGetMapping(i);
 
-        dword_687E2C.engine->SetProcessingMode(pad, XHV_LOOPBACK_MODE);
+        dword_687E2C.engine->SetProcessingMode(pad, XHV_VOICECHAT_MODE);
     }
 }
 
