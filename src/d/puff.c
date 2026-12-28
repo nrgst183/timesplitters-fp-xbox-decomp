@@ -526,15 +526,21 @@ int sub_F88C0(void)
     return 2;
 }
 
-/* NONMATCHING: two registers differ */
+/* the local player's character burns (flag 4): two rounds that only take a random number, probably what is left of flames in front of the view (guess).
+   Each round also reads something of the character that nobody uses, and the compiler leaves that out: without a second use of `chr` two registers differ.
+   Which field it was cannot be seen; the position is a guess */
 void sub_F89E0(void)
 {
     int a = sub_19D70(2);
     int b = sub_19650(11);
-    if (dword_7B0C7C->prop->chr->fx.flags & 4) {
+    Chr *chr = dword_7B0C7C->prop->chr;
+
+    if (chr->fx.flags & 4) {
         int i;
-        for (i = 0; i < 2; i++)
-            sub_153BD0();
+
+        for (i = 0; i < 2; i++) {
+            float x = chr->prop->pos.x + sub_153BD0();
+        }
     }
     sub_19D70(a);
     sub_19650(b);
