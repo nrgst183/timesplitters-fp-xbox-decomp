@@ -261,7 +261,7 @@ def takes(va, size, body):
 
 def others(path, name, statics):
     """private functions of the file that the tested one calls, directly or not, and that take their arguments in other registers than the original's"""
-    (_, rc, text, obj), = C.compile_all([os.path.abspath(path)]); addr, read, sizes = C.load_syms(), C.load_xbe(), C.original_sizes(); fs = {f[0]: f for f in C.functions(obj)} if obj else {}; out = []; todo = [name]; done = {name}
+    (_, rc, text, obj), = C.compile_all([os.path.abspath(path)]); addr, read, sizes = C.load_syms(), C.load_xbe(), original().sizes; fs = {f[0]: f for f in C.functions(obj)} if obj else {}; out = []; todo = [name]; done = {name}
     while todo:
         for _, (sn, *_), _ in fs[todo.pop()][2]:
             n = sn.lstrip("_"); a = C.lookup(addr, n)
@@ -338,7 +338,7 @@ def compare(*a, **k):
 def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=None, size=None, ints=None, only=None, nans=False):
     """only: these runs and no others, and note what they read (keep()). nans: every run with many different NaNs among its numbers"""
     q, u = declaration(path, name); statics = {f[0] for f in u["functions"] if f[2] == "static"}; apart = [] if case else others(path, name, statics)
-    va, new, mem, body = build(path, name, apart); secs = sections(); ret = returns(path, name); kinds = params(path, name); size = size or C.original_sizes().get(va) or len(body); constant = ints and ints[0] >= ints[1]; ok = inconclusive = 0; bad = []; seen = set(); mine = set(); why = {}; places = {}; put = 0
+    va, new, mem, body = build(path, name, apart); secs = sections(); ret = returns(path, name); kinds = params(path, name); size = size or original().sizes.get(va) or len(body); constant = ints and ints[0] >= ints[1]; ok = inconclusive = 0; bad = []; seen = set(); mine = set(); why = {}; places = {}; put = 0
     static = name in statics; method = "thiscall" in q or "::" in name or name.startswith("?")
     theirs, own = takes(va, size, body); kinds = located(kinds, theirs[0], theirs[1], method); pair = None if case else paired(theirs, own, static)
     if constant and not case: sys.exit("--ints needs a range: with one value every run is the same")

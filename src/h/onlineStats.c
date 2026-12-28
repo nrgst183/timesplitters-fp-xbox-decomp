@@ -566,17 +566,15 @@ void sub_35F2A0(int a, int player)
 }
 
 /* put the best results and times of the first profile that changed among the values to upload; 1 when there were any
-   NONMATCHING: one store is two instructions earlier */
+   NONMATCHING: base and index of one load are exchanged (0x35FAA8) */
 int sub_35FA30(void)
 {
     int changed = 0;
-    char *which;                    /* by statistic, from 93 on */
-    int i, j, stat;
+    int i, j, stat, k;
 
     dword_76BDA8 = 1;
     sub_35EAF0();
-    which = byte_545D00 - 93;
-    for (i = 21; i < 48; i++) {
+    for (i = 21, k = 0; i < 48; i++, k++) {
         Score *score = sub_69930(0, i);
 
         if (score->flags & 1) {
@@ -584,7 +582,7 @@ int sub_35FA30(void)
             int value;
 
 
-            if (!which[stat2])
+            if (!byte_545D00[k])
                 value = score->unk04;
             else
                 value = score->unk08;

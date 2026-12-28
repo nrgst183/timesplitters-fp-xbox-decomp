@@ -830,15 +830,14 @@ static float sub_9B8A0(PathLink *l)
     return nodeDistance(&g_pathNodes[l->nodeB], &g_pathNodes[l->nodeA]) * l->unk0C;
 }
 
-/* NONMATCHING: a scratch register and with it which of the three calls of sub_9B730 are merged. Differential test: INCOMPLETE, no difference found.
-   Opens the links of a node inside its area; the link that reaches the node wanted, or -1 */
+/* Opens the links of a node inside its area; the link that reaches the node wanted, or -1 */
 static int sub_9B900(short parent, int from, float cost)
 {
     PathData *d = dword_7B6770[g_pathNodes[from].index];
     int *list = &d->list[d->numA + d->countB], n = d->unk08;
     int i;
     for (i = 0; i < n; i++) {
-        int link = list[i], node, open;
+        int link = list[i], node, open, done;
         PathLink *l = &g_pathLinks[link];
         float reached, total;
         if (!(l->flags & 0x10000) || (l->flags & dword_4D9788))
@@ -853,17 +852,19 @@ static int sub_9B900(short parent, int from, float cost)
         reached = sub_9B8A0(l) + cost;
         total = nodeDistance(&g_pathNodes[dword_715F24], &g_pathNodes[node]) + reached;
         open = sub_9B800(&dword_715ED8, link);
-        if (open < 0) {
-            int done = sub_9B800(&dword_712050, link);
-            if (done >= 0) {
-                if (word_712058[done].total > total && word_712058[done].node == node) {
-                    sub_9B830(&dword_712050, done);
-                    sub_9B730(parent, node, link, reached, total);
-                }
-            } else
+        if (open < 0)
+            done = sub_9B800(&dword_712050, link);
+        if (open >= 0) {
+            if (word_712058[open].total > total) {
+                sub_9B830(&dword_715ED8, open);
                 sub_9B730(parent, node, link, reached, total);
-        } else if (word_712058[open].total > total) {
-            sub_9B830(&dword_715ED8, open);
+            }
+        } else if (done >= 0) {
+            if (word_712058[done].total > total && word_712058[done].node == node) {
+                sub_9B830(&dword_712050, done);
+                sub_9B730(parent, node, link, reached, total);
+            }
+        } else {
             sub_9B730(parent, node, link, reached, total);
         }
     }

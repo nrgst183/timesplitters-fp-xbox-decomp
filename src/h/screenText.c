@@ -1068,15 +1068,18 @@ void sub_344500(void)
     dword_765FC4 = 0;
 }
 
-/* NONMATCHING: two instructions swapped. Differential test SAME (seeds 1, 77, 5303) */
 void sub_3445E0(TextOverlay *overlay, float duration)
 {
+    int i, j;
+
     if (overlay && overlay->state != 2) {
         if (overlay->state != 1) {
             overlay->time = 0.0f;
             overlay->unk09C = 1.0f;
             overlay->unk098 = 0.0f;
-            memset(overlay->visible, 0, sizeof(overlay->visible));
+            for (i = 0; i < 6; i++)
+                for (j = 0; j < 20; j++)
+                    overlay->visible[i][j] = 0;
             overlay->unk1DC = 0;
         }
         overlay->state = 1;

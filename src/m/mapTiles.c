@@ -243,8 +243,7 @@ int mapCountItems(int type)
     return n;
 }
 
-/* NONMATCHING: one mov too many, the count of any other item goes through esi. Differential test INCOMPLETE (seeds 1, 77, 5303), no run different.
-   Items 70 and 71 are entries of the lists; 53 and 54 count together */
+/* items 70 and 71 are entries of the lists; 53 and 54 count together */
 int mapCountItemsOf(int type)
 {
     int n;
@@ -259,18 +258,17 @@ int mapCountItemsOf(int type)
             n = dword_7844A8->list[0].count[1];
             break;
         }
-        return n;
-    }
-    if (type != 9) {
+    } else if (type != 9) {
         if (type > 52 && type <= 54) {
             n = mapCountItems(54);
             n += mapCountItems(53);
         } else {
             n = mapCountItems(type);
         }
-        return n;
+    } else {
+        n = sub_31BDB0();
     }
-    return sub_31BDB0();
+    return n;
 }
 
 int mapCountObject(EditorGroup *obj, int variant)

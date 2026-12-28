@@ -264,6 +264,8 @@ class Use:
 class Retail(Image):
     def __init__(s, path, starts):
         super().__init__(path); s.size = starts = dict(starts); given = set(starts); text = next(x for x in s.sections if x[0] == ".text"); s.gaps = 0
+        ro = next(x for x in s.sections if x[0] == ".rdata"); listed = sorted(starts); own = exceptions(s.read(text[1], text[4]), text[1], s.read(ro[1], ro[4]), ro[1])
+        own = {x: n for x, n in own.items() if x not in starts and not (listed and (k := bisect.bisect_right(listed, x) - 1) >= 0 and x < listed[k] + starts[listed[k]])}; starts.update(own); given |= set(own); s.stated = len(own)
         for a, b in zip(sorted(starts), sorted(starts)[1:] + [text[1] + text[4]]):   # code that the listing does not name: from the first byte that is no padding
             e = a + starts[a]
             if not text[1] <= a < text[1] + text[4]: continue
@@ -820,7 +822,7 @@ class Audit:
                 a, b = lo + x.start(), lo + x.end()
                 if a < end:
                     z = r.read(a, min(b, end) - a); n = sum(1 for i in range(0, len(z) - 3, 4) if any(z[i:i + 4])); fs = set().union(*(orphan[y] for y in named[bisect.bisect_left(named, a):bisect.bisect_left(named, min(b, end))]))
-                    w = "explained: only named by retail functions that are not in ours (FESL, unused libraries)" if fs and not fs & paired else "undecided: without a partner, named by functions that ours has" if fs else "undecided: without a partner, named by no code"
+                    w = "explained: only named by retail functions that are not in ours (FESL, unused libraries)" if fs and not fs & paired else "undecided: without a partner, named by functions that ours has" if fs else "explained: the linker's record for the debugger, named by nothing" if debug_record(z) else "undecided: without a partner, named by no code"
                     c[sec, w + ", not 0"] += n; c[sec, w + ", 0"] += len(z) // 4 - n
                     if w.startswith("undecided: "): s.gaps[a, "data: " + w[11:]] = a + len(z) if any(z[len(z) & ~3:]) else a + (len(z) & ~3); s.unsure[a, "data: " + w[11:], ""] += len(z) // 4 + any(z[len(z) & ~3:])      # fewer than 4 bytes behind the last word: they count if one is not 0
                     if n: s.bare.append((a, len(z), n, w))
@@ -982,6 +984,34 @@ def turns(turned, listed):
 def save(p, got):
     with open(p, "w", newline="", encoding="utf-8") as f: w = csv.writer(f); w.writerow(["address", "kind", "ours", "count", "reason"]); w.writerows((f"{t:#x}", k, o, n, "") for (t, k, o), n in sorted(got.items()))
 
+def lengths(size, listed, rows, read=None):
+    """{address: length} of the matching functions that this tool finds no start for (they stand behind the table of jumps of another one): check.py has compared these bytes. A start inside a listed function is not taken, nor a length behind which anything but filling stands before the next known start (read: the bytes of retail)"""
+    at = sorted(listed); inside = lambda t: (k := bisect.bisect_right(at, t) - 1) >= 0 and t < at[k] + listed[at[k]]
+    got = {t: int(x["size"]) for x in rows for t in [int(x["address"], 16)] if t not in size and not inside(t)}; known = sorted({*size, *got})
+    def whole(t):
+        k = bisect.bisect_right(known, t); end = t + got[t]; to = known[k] if k < len(known) else end
+        return end <= to and not set(read(end, to - end)) - {0x90, 0xCC, 0}
+    return {t: n for t, n in got.items() if read is None or whole(t)}
+def exceptions(code, lo, rdata, at):
+    """{address: length} of the pieces of code the compiler makes for exceptions, as the program states them itself: a record (0x19930520, number, address of the list) names the pieces that clean up, a handler "mov eax, record; jmp" names its record. They
+    begin on no multiple of 16, so the search for gaps took several for one function, and four handlers that match (0x3D18C8 on) were compared by nobody"""
+    word = lambda a: struct.unpack_from("<I", rdata, a - at)[0] if at <= a <= at + len(rdata) - 4 else 0; out = {}
+    records = {at + m.start() for m in re.finditer(re.escape(struct.pack("<I", 0x19930520)), rdata) if (at + m.start()) % 4 == 0}
+    for m in re.finditer(rb"\xb8(....)\xe9", code[:-4], re.S):
+        if struct.unpack("<I", m[1])[0] in records: out[lo + m.start()] = 10
+    for f in records:
+        for k in range(min(word(f + 4), 4096)):
+            x = word(word(f + 8) + 8 * k + 4)
+            if lo <= x < lo + len(code) and x not in out:
+                n = 0; far = x                                                       # a piece under a condition jumps over its "jmp" to a "ret" (0x3D1C4E)
+                for i in MD.disasm(code[x - lo:x - lo + 256], x):
+                    n += i.size
+                    if i.mnemonic in ("jmp", "ret") and x + n > far: out[x] = n; break
+                    if i.mnemonic[0] == "j" and i.mnemonic != "jmp" and i.op_str.startswith("0x"): far = max(far, int(i.op_str, 16))
+    return out
+def debug_record(z):
+    """length of the record a linker leaves for the debugger ("RSDS", 20 bytes, the path of its file), by its form alone; 0: it is none"""
+    e = z.find(b"\0", 24); return e + 1 if z[:4] == b"RSDS" and e > 24 and z[24:e].lower().endswith(b".pdb") and not any(z[e:]) else 0
 def main():
     a = sys.argv; opt = lambda n, d: a[a.index(n) + 1] if n in a else d
     if len(a) < 2: print(__doc__); return 2
@@ -1003,7 +1033,10 @@ def main():
         if "CONFLICT" not in l: lib[q[1].lstrip("_")].add(int(q[0], 16))
     for n, t in lib.items():
         if len(t) == 1 and not n.startswith("$"): claim.setdefault(n, min(t))
-    r = Retail(opt("--retail", j("orig", "default.xbe")), starts); o = Ours(a[1], claim); s = Audit(r, o)
+    r = Retail(opt("--retail", j("orig", "default.xbe")), starts); more = lengths(r.size, starts, csv.DictReader(open(j("config", "matched.csv"))), r.read)
+    if more: r = Retail(opt("--retail", j("orig", "default.xbe")), {**starts, **more})
+    print(f"borders retail's exception records state: {r.stated}; matching functions without a start here, taken with their length from config/matched.csv: {len(more)} {[hex(x) for x in more]}")
+    o = Ours(a[1], claim); s = Audit(r, o)
     s.match = {int(x["address"], 16) for f in ("matched.csv", "matched_fesl.csv") for x in csv.DictReader(open(j("config", f)))}; who = os.path.join(a[1], "fesl.csv"); ours_ = {int(x["address"], 16) for x in csv.DictReader(open(who)) if x["answered by"] == "src/fesl"} if os.path.exists(who) else set()      # written by link.py --fesl-mixed
     s.third = {int(x["address"], 16) for x in csv.DictReader(open(j("config", "functions.csv"))) if x["kind"] == "fesl"}; s.written = {int(x["address"], 16) for x in csv.DictReader(open(j("config", "functions.csv"))) if x["kind"] in ("game", "fesl")}
     s.fesl = {int(x["address"], 16) for x in csv.DictReader(open(j("config", "functions.csv"))) if x["kind"] == "fesl"} - ours_; s.run()      # what WE claim to be done, only to name an open function as one

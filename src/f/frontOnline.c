@@ -860,8 +860,9 @@ void sub_19A070(Menu *menu)
 }
 
 /* to the choice of a game type, if the map allows any
-   NONMATCHING: 19 instructions: the original loads stage and kind of the game in front of the loop and again after each call; ours at each use. Differential test:
-   INCOMPLETE with seeds 1, 77 and 5303 (0, 0 and 31% of the code run, none different) */
+   FORM UNCERTAIN: the question on the kind of game and stage 100 has two equal arms. Shown: both variables are loaded again at the end of the loop (0x19A21B, 0x19A231), where only the next pass reads them. sub_2C9F00 walks the same list
+   and asks the same at the same place, with different arms; that this is its copy, cut down, is a guess. Without the question our compiler loads both at each use; with the kinds alone it loads stage at each use (control).
+   So both were asked about here; what exactly was asked (100, or kind 9 as in sub_2C9F00) is not known */
 void sub_19A130(Menu *menu)
 {
     int allowed = 0;
@@ -884,8 +885,13 @@ void sub_19A130(Menu *menu)
             if (setup && !(setup->unk00 & dword_4D1F78[i].flags))
                 continue;
         }
-        if (i < 20)
-            allowed++;
+        if ((frontVars.kind == 11 || frontVars.kind == 13 || frontVars.kind == 12) && frontVars.setup.stage == 100) {
+            if (i >= 20)
+                continue;
+        } else if (i >= 20) {
+            continue;
+        }
+        allowed++;
     }
     if (allowed > 0)
         sub_79B70(dword_7613E4, off_523890);

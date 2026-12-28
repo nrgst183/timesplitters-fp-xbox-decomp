@@ -28,6 +28,7 @@ FESL 1.4 is EA's network library: 1,100 functions, 120,136 bytes, from 0x3A9CB0 
 
 - Match the 19 functions that differ.
 - Use the library in the normal build in place of the stand-in. That needs an audit without open places.
+- Find out why our build [once fell out of a System Link match](BUILD_READINESS.md#system-link).
 - Test more of System Link: more consoles, players who leave, lossy connections, real hardware.
 - Name more of its types and fields. Most names are our own.
 

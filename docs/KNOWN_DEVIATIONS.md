@@ -11,7 +11,6 @@ Functions that do not match and are known to calculate something slightly differ
 | `0x4C560`, `src/b/geometry.c`: a turned box against a face | the order of two sums | 41 of 1,000, nearly all in the last bit | yes: in 1 of 1,000 a point of contact was 8 cm away |
 | `0x4E2F0`, `src/b/geometry.c`: a turned box against glass | the order of two sums | 80 of 1,000, nearly all in the last bit | yes: seen in 1 of 1,400 |
 | `0x33B940`, `src/h/mapScript.c`: the nearest node | the order of a sum of squares | 37 of 1,000, constructed so that two nodes are equally far | yes: which of two equally distant nodes is chosen |
-| `0x295530`, `src/k/boss81.cpp`: a shield that moves like water | the order of a sum in three of ten loop copies | 40 of 40, by about 1e-7 | no |
 
 ## Only with invalid numbers
 
@@ -21,6 +20,6 @@ If two operands are both NaN, the processor keeps the first one, so exchanged op
 
 ## In the FESL library
 
-Five functions of `src/fesl` that do not match gave other results than the original in tests with made-up input: `0x3B07D0`, `0x3B1BF0`, `0x3B7EA0`, `0x3BF000`, `0x3C4A40`. The first and the last of them ran in the [System Link tests](BUILD_READINESS.md#system-link) without a visible effect. Of the other 14, one gave the same results, and for 13 the tests decided nothing.
+Five functions of `src/fesl` that do not match gave other results than the original in tests with made-up input: `0x3B07D0`, `0x3B1BF0`, `0x3B7EA0`, `0x3BF000`, `0x3C4A40`. The first and the last of them ran in the [System Link tests](BUILD_READINESS.md#system-link). In the matches that passed they had no visible effect. Of the other 14, one gave the same results, and for 13 the tests decided nothing.
 
 This list holds what is known. The other functions that are written but not verified may differ in ways nobody has noticed. If you find a case, please [report it](../CONTRIBUTING.md#reporting-a-mistake).

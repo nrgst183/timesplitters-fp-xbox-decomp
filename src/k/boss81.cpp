@@ -788,15 +788,12 @@ void sub_295220(void)
 }
 
 /* the shield swings like the surface of water, and is coloured by its height.
-   The pair (quarter + last) groups all ten copies of the middle loop alike; the original groups otherwise at copies 0, 5 and 9. It stays for now: every text without it that is known turns copies that are right here (most of them 2 and 6).
-   NONMATCHING: in the middle loop some of the 28 additions of last[i][j] stand one instruction earlier, and three of the ten copies the compiler makes of its one line add in another order:
-   places 0, 5 and 9 (0x29570E, 0x295844, 0x295940) are (mean + grid) + last in the original, (mean + last) + grid here. All of 40 made-up valid records differ, by 1.2e-7 at most in a height and 4.2e-7 in the value handed to
-   the colours; the wave is damped, and nothing is decided by it. Known deviation (docs/KNOWN_DEVIATIONS.md)
-   Differential test: INCOMPLETE (seeds 1, 77 and 5303), no run conclusive (instruction limit) */
+   That grid is set before last, and that the new height and the change have names, was derived and not read (sub_295220 sets the two in the same order): with them the ten copies the compiler
+   makes of the middle loop add in the original's orders (other texts that do the same are not excluded) */
 void sub_295530(void)
 {
-    float (*last)[32] = dword_78B1E8->unk443C;
     Vec3 (*grid)[32] = dword_78B1E8->grid;
+    float (*last)[32] = dword_78B1E8->unk443C;
     unsigned int (*colours)[32] = (unsigned int (*)[32])dword_78B1E8->colours;
     int alpha = (int)(dword_78B1E8->charge * 32.0f);
     int i, j;
@@ -811,8 +808,11 @@ void sub_295530(void)
     }
     for (i = 1; i < 31; i++) {
         for (j = 1; j < 31; j++) {
-            grid[i][j].x = ((last[i - 1][j] + last[i + 1][j] + last[i][j - 1] + last[i][j + 1]) * 0.25f + last[i][j]) + grid[i][j].x;
-            grid[i][j].x -= (grid[i][j].x - last[i][j]) * 0.025f;
+            float x = (last[i - 1][j] + last[i + 1][j] + last[i][j - 1] + last[i][j + 1]) * 0.25f + last[i][j] + grid[i][j].x;
+            float change;
+            grid[i][j].x = x;
+            change = (x - last[i][j]) * 0.025f;
+            grid[i][j].x = x - change;
         }
     }
     for (i = 0; i < 32; i++) {
@@ -1453,7 +1453,7 @@ static __forceinline void setState(Chr *chr, int state)
     chr->nextState = state;
 }
 
-/* the middle of the second box of a part of the model, in the world, as in arena28E.c */
+/* the middle of the second box of a part of the model, in the world, as in bosses.c */
 #define PART_MIDDLE(out, part, number) { \
     Vec3 *box; \
     part = (RoomMesh *)prop->obj->model + (number - prop->obj->model->numParts); \

@@ -105,6 +105,7 @@
 | 0x236070 | loads a parameter in case 1 and never uses it |
 | 0x216190 | ignores its third parameter |
 | 0x167540 | removes a rejected contact only at the head of the list |
+| 0x167540, at 0x1675C7 | behind the head the link of the rejected contact is loaded and stored back into itself (the same address), so nothing is taken out; that the link of the contact before was meant is a guess |
 | 0x16F4B0 | adds the last number of a range of sounds instead of the first: asks for 3298 or 3299, never for 3297 |
 | 0x16E880 | divides the old density by the new one, so a body that is given a denser material becomes lighter |
 | 0x97C00 | asks for pages for one matrix for each part but uses three times that: from 22 parts on it can write past its page |

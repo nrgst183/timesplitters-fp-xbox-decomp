@@ -92,7 +92,7 @@ Every function can match and the program can still be wrong. A function that cle
 | **Tables of functions**, also those of C++ classes | an empty or exchanged entry (account table) |
 | **Start**: the functions that run before and after the game, in their order, and the header: stack, libraries, certificate | keys that make saves unreadable (retail's profiles) |
 
-**How far it is independent.** It does not use the declared types, `gendata.py`, `link.py` or their lists. It reads the two programs, the linker's map and relocations, the symbols of the object files, and our names. A name is treated as a claim, which every reference tests. The starts and sizes of the original's functions come from `config/functions.csv`, which was corrected in the course of this project.
+**How far it is independent.** It does not use the declared types, `gendata.py`, `link.py` or their lists. It reads the two programs, the linker's map and relocations, the symbols of the object files, and our names. A name is treated as a claim, which every reference tests. The starts and sizes of the original's functions come from `config/functions.csv`, which was corrected in the course of this project, and from the original's own records for exceptions. Where a matching function has no start there, its length comes from `config/matched.csv`.
 
 **What makes it fail, and what is only a warning**
 
@@ -109,7 +109,7 @@ The two builds of this state: the normal one passes. The one with the reconstruc
 
 **How it was tested**
 
-- `test_linkaudit.py` makes two small programs and plants mistakes of many kinds. Each has to be named, and the correct program has to pass. It has 132 cases.
+- `test_linkaudit.py` makes two small programs and plants mistakes of many kinds. Each has to be named, and the correct program has to pass. It has 136 cases.
 - It was run on two older builds with known faults. It named every one: the record of story level 4, the number in the map maker, the empty account table, and the three keys that made retail's saves unreadable. No address of these faults is written in the tool. An early version missed the record of level 4, so its rules for lengths were extended in general; the older builds therefore show that the rules work, but were not a blind test of that case.
 - Blind test of the version of the fifth update: of 40 mistakes planted at random places, 33 were reported as faults, 3 only in the weaker lists, and **4 were not seen at all**. Three of these four were variables in zero-initialised memory that had been moved together with all references to them.
 

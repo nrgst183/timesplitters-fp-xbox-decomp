@@ -153,12 +153,13 @@ extern char  unk_564560[3072];          /* a copy that is cut into words */
 extern char *dword_56391C[];
 extern char  byte_565160;               /* 0: no arguments */
 
-/* the words of the command line */
-/* NONMATCHING: two jumps to ends with the same code are exchanged; differential test: INCOMPLETE with seeds 1, 77 and 5303 (89, 85 and 89% executed, nothing different) */
+/* the words of the command line
+   FORM UNCERTAIN: that the loop ends by a value (more) at the empty word, and by break where no blank follows, is a guess. Shown: the three ways out go to three copies of the ending (0x220A2 to 0x220E7, 0x220B0 to 0x220D4, 0x220CA to 0x220FA).
+   In the texts tried our compiler gives them out so only with the value at the empty word alone, behind the work. Not the same code: no value, the value at the other way out or at both, the value set in the first arm (done) */
 void sub_22040(int *count, char ***words)
 {
     char *p = &byte_565160;
-    int n;
+    int n, more = 1;
 
     if (!dword_564558) {
         XGetLaunchInfo((DWORD *)&dword_563954, (LAUNCH_DATA *)unk_563958);
@@ -168,20 +169,22 @@ void sub_22040(int *count, char ***words)
     if (dword_563954 == 3)
         p = unk_564560;
     n = 1;
-    for (;;) {
+    while (more) {
         char *word = p;
         char *end;
 
         while (*word <= ' ' && *word)
             word++;
-        if (!*word)
-            break;
-        dword_56391C[n++] = word;
-        end = strstr(word, " ");
-        if (!end)
-            break;
-        *end = 0;
-        p = end + 1;
+        if (*word) {
+            dword_56391C[n++] = word;
+            end = strstr(word, " ");
+            if (!end)
+                break;
+            *end = 0;
+            p = end + 1;
+        } else {
+            more = 0;
+        }
     }
     *count = n;
     *words = dword_56391C;

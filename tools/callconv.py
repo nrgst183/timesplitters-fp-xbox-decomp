@@ -7,6 +7,8 @@ From the function: stack arguments it reads (float or int), registers it reads b
 From its direct callers: arguments pushed just before the call, stack cleaned after it, whether eax or st(0) is used afterwards.
 Pushes are counted inside one basic block, so a caller that branches while pushing gives too low a count: evidence, not proof.
 [ebp+N] is an argument only while ebp holds the frame on every path that gets there; stack that a direct callee cleans itself (ret N) is given back.
+Whose code it is comes from sizes(): every known function. A place that holds the bytes of a call but lies in no known function is no caller and no "no caller" either: it is named as NOT READABLE.
+Found are call and jmp with a distance of 32 bits. A function reached only by its address (a table, a pushed address) has no direct caller: "0 direct callers" says no more than that.
 Not known: what an indirect call cleans (methods through a table), so arguments read through esp behind one can be missed or numbered wrongly.
 Codes of --tree: RESULT  declared void everywhere, or in the definition, but a caller uses the result
                  FLOATARG  declared int, read with a float instruction only (or the reverse)
@@ -23,10 +25,14 @@ FLOATS = ("movss", "fld", "fadd", "fsub", "fmul", "fdiv", "fcom", "addss", "subs
 INTS = {"fild", "fiadd", "fimul", "fidiv", "fisub", "cvtsi2ss", "fist", "fistp"}
 isfloat = lambda m: m.startswith(FLOATS) and m not in INTS
 
+def sizes(read, exported=None):
+    """{address: size of its code} of every known function: config/functions.csv has them all"""
+    return dict(C.original_sizes() if exported is None else exported)
+
 class Original:
     def __init__(self):
-        self.read = C.load_xbe(); self.sizes = C.original_sizes(); self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); self.md.detail = True; self.calls = collections.defaultdict(list); self.starts = sorted(self.sizes); self.ins = {}; self.known = {}
-        self.text = self.read(TEXT[0], 0x3D3300 - TEXT[0])
+        self.read = C.load_xbe(); self.sizes = sizes(self.read); self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); self.md.detail = True; self.calls = collections.defaultdict(list); self.starts = sorted(self.sizes); self.ins = {}; self.known = {}
+        self.text = self.read(TEXT[0], TEXT[1] - TEXT[0])
         for p in range(len(self.text) - 5):
             if self.text[p] in (0xE8, 0xE9):
                 t = (TEXT[0] + p + 5 + struct.unpack_from("<i", self.text, p + 1)[0]) & 0xFFFFFFFF
@@ -82,8 +88,18 @@ class Original:
                     if disp - f - 4 >= 0: args[(disp - f - 4) // 4].add(kind)
         return dict(args), regs, pop
 
+    def unread(self, a):
+        """places that hold the bytes of a call of a or a jump to it and lie in no known function, or behind the point where its code could be read: each may be a caller that callers() does not show, or chance"""
+        out = []
+        for p in self.calls.get(a, ()):
+            f = self.owner(p)
+            if f is None: out.append(p); continue
+            ins = self.body(f)
+            if not ins or ins[-1].address + ins[-1].size < min(p + 5, f + self.sizes[f]) and p >= ins[-1].address + ins[-1].size: out.append(p)
+        return out
+
     def callers(self, a):
-        """[(address, pushes in the block, bytes cleaned right after, use of the result)]"""
+        """[(address, pushes in the block, bytes cleaned right after, use of the result)]. What could not be looked at is not in it: unread()"""
         out = []
         for p in self.calls.get(a, ()):
             f = self.owner(p)
@@ -182,17 +198,19 @@ def inputs(ins, start, cleans=lambda t: 0):
 class Cached:
     """the same answers for whole-tree runs, kept in build/callconv.<stamp>.json for as long as everything they depend on stays the same"""
     @staticmethod
-    def key(*files): return hashlib.sha256(capstone.__version__.encode() + b"".join(hashlib.sha256(open(p, "rb").read()).digest() for p in files)).hexdigest()[:16]
+    def key(*files, more=b""): return hashlib.sha256(capstone.__version__.encode() + more + b"".join(hashlib.sha256(open(p, "rb").read()).digest() for p in files)).hexdigest()[:16]
     def __init__(self):
-        self.stamp = self.key(C.j("orig", "default.xbe"), os.path.abspath(__file__), C.j("config", "functions.csv")); self.path = os.path.join(C.CACHE, f"callconv.{self.stamp}.json"); self.sizes = C.original_sizes(); self.o = None; self.new = False
+        Z = self.sizes = sizes(C.load_xbe())      # the answer itself is in the key
+        self.stamp = self.key(C.j("orig", "default.xbe"), os.path.abspath(__file__), C.j("config", "functions.csv"), codemap.__file__, more=json.dumps(sorted(Z.items())).encode()); self.path = os.path.join(C.CACHE, f"callconv.{self.stamp}.json"); self.o = None; self.new = False
         self.d = json.load(open(self.path)) if os.path.exists(self.path) else {}
     def get(self, a):
         k = str(a)
         if k not in self.d:
-            self.o = self.o or Original(); args, regs, pop = self.o.reads(a); self.new = True; self.d[k] = [{str(x): sorted(y) for x, y in args.items()}, sorted(regs), pop, self.o.callers(a)]
+            self.o = self.o or Original(); args, regs, pop = self.o.reads(a); self.new = True; self.d[k] = [{str(x): sorted(y) for x, y in args.items()}, sorted(regs), pop, self.o.callers(a), self.o.unread(a)]
         return self.d[k]
-    def reads(self, a): args, regs, pop, _ = self.get(a); return {int(x): set(y) for x, y in args.items()}, set(regs), pop
+    def reads(self, a): args, regs, pop = self.get(a)[:3]; return {int(x): set(y) for x, y in args.items()}, set(regs), pop
     def callers(self, a): return [tuple(x) for x in self.get(a)[3]]
+    def unread(self, a): return list(self.get(a)[4])
     def save(self):
         if self.new: t = f"{self.path}.{os.getpid()}"; json.dump(self.d, open(t, "w")); C.put(t, self.path)
 
@@ -201,16 +219,16 @@ def findings(fn):
     o = Cached(); r, n = tree(o, fn); o.save(); return [dict(code=c, severity=s, where=w, text=t) for c, s, w, t in r]
 
 def describe(o, a):
-    args, regs, pop = o.reads(a); cs = o.callers(a); print(f"{a:#x}: reads stack arguments { {k + 1: '/'.join(sorted(v)) for k, v in sorted(args.items())} }, registers {sorted(regs) or 'none'}, pops {pop}; {len(cs)} direct callers")
+    args, regs, pop = o.reads(a); cs = o.callers(a); un = o.unread(a); a in o.sizes or print(f"{a:#x}: NOT A KNOWN FUNCTION: no size, its first 512 bytes are read"); print(f"{a:#x}: reads stack arguments { {k + 1: '/'.join(sorted(v)) for k, v in sorted(args.items())} }, registers {sorted(regs) or 'none'}, pops {pop}; {len(cs)} direct callers" + (f"; NOT READABLE: {len(un)} more places that look like a call, in no known function: " + ", ".join(map(hex, un[:8])) if un else ""))
     n = collections.Counter((p, c, u) for _, p, c, u in cs)
     for (p, c, u), x in n.most_common(12): print(f"  x{x}: {p} pushes before, {c} bytes cleaned after, result {u}: " + ", ".join(f"{y[0]:#x}" for y in cs if y[1:] == (p, c, u))[:120])
 
 def tree(o, fn):
     """findings about declarations, from {address: [(name, signature, layouts, has body, where, typedefs)]} as analyze.tree_checks returns it"""
     import analyze as A
-    out = []; done = 0
+    out = []; done = 0; o.left = []
     for a, v in sorted(fn.items()):
-        if a not in o.sizes or a in A.FOLDED: continue
+        if a not in o.sizes or a in A.FOLDED: o.left.append((a, "one address for several functions" if a in A.FOLDED else "no size")); continue
         done += 1; body = [x for x in v if x[3]] or v; name, (cv, ret, ps, var), lay, isdef, where, td = body[0]; used = [c for c in o.callers(a) if c[3] in ("eax", "float")]
         kind = A.abi(ret, lay, td)
         if kind == "void" and any(c[3] == "eax" for c in used) and sum(c[3] == "eax" for c in used) * 2 >= sum(c[3] in ("eax", "none") for c in o.callers(a)):
@@ -233,6 +251,6 @@ if __name__ == "__main__":
     o = Cached() if sys.argv[1:] == ["--tree"] else Original()
     if sys.argv[1:] == ["--tree"]:
         import analyze as A
-        _, x = A.tree_checks(A.units(C.sources()), C.load_syms()); r, n = tree(o, x["functions"]); o.save(); [print(*f) for f in r]; print(f"{len(r)} findings, {n} functions compared")
+        _, x = A.tree_checks(A.units(C.sources()), C.load_syms()); r, n = tree(o, x["functions"]); o.save(); [print(*f) for f in r]; print(f"{len(r)} findings, {n} functions compared"); [print(f"NOT COMPARED, {w}: {len(l)}: " + " ".join(map(hex, l[:20]))) for w in sorted({w for _, w in o.left}) for l in [[a for a, x in o.left if x == w]]]
     elif len(sys.argv) > 1: [describe(o, int(a, 16)) for a in sys.argv[1:]]
     else: print(__doc__); sys.exit(2)

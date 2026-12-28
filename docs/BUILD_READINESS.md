@@ -1,6 +1,6 @@
 # Build readiness
 
-How far the project is from a program that behaves like the original. State of 2026-12-27, eighth update.
+How far the project is from a program that behaves like the original. State of 2026-12-28, ninth update.
 
 **It builds, and it runs in an emulator.** The source links into a program that starts in [xemu](https://xemu.app/), and its menus, arcade matches, map maker and story levels load and can be played offline. An experimental build with the reconstructed network library has played [System Link](#system-link) matches against the retail game. It is a reconstruction undergoing compatibility testing, not a finished game: no story level has been played to its end, and there are [known gaps](#not-shown). [SETUP.md](SETUP.md#building-a-program) has the commands.
 
@@ -11,8 +11,8 @@ This page is separate from the matching figures on purpose. The two answer diffe
 | Question | What answers it |
 |---|---|
 | Is there source? | reconstruction: all 10,428 functions of the game and all 1,100 of the FESL network library |
-| Is our code the original's code? | matching: 10,218 of 10,428 functions, 89.2% of the bytes. FESL, counted separately: 1,079 of 1,100, 90.7% |
-| Does code that does not match behave the same? | tests: 15 functions of the game passed. For 195 others it is not established, and neither is it for the 19 of FESL |
+| Is our code the original's code? | matching: 10,232 of 10,428 functions, 89.3% of the bytes. FESL, counted separately: 1,079 of 1,100, 90.7% |
+| Does code that does not match behave the same? | tests: 12 functions of the game passed. For 184 others it is not established, and neither is it for the 19 of FESL |
 | Can it be linked, and does the linked program refer to the right things? | [the build](#the-build) and [the audit of the linked program](#the-audit-of-the-linked-program) |
 | Does it run? | [runs in an emulator](#runs-in-xemu), beside the original |
 
@@ -40,16 +40,16 @@ The linked program is not identical to the retail executable and is not meant to
 
 ### Which program was run
 
-The offline tests were spread over three successive builds, A, B and C. **All of them are older than this state of the source.** C was the state of the fifth update. The System Link tests used a program of their own, S, from the sixth update.
+The offline tests were spread over three successive builds, A, B and C. **All of them are older than this state of the source.** C was the state of the fifth update. The System Link tests used a program of their own, S, built from this state.
 
 | Build | What was wrong with it |
 |---|---|
 | A | story level 4 stopped while loading; the map maker had too little memory; the account table was empty; retail's saves counted as damaged |
 | B | the same without the fault of level 4 |
 | C | these four faults corrected. The state of the fifth update |
-| S | System Link only: the source of the sixth update with the whole of `src/fesl` and no stand-in. Program made on 2026-12-27, SHA-256 beginning `bbcac5b07eb9ff17` |
+| S | System Link only: this state of the source with the whole of `src/fesl` and no stand-in. Program made on 2026-12-27, SHA-256 beginning `24b75c8fee58e71a` |
 
-- **S and this repository.** S was built in an empty folder from the source of the sixth update with the unmodified SDK 5849.15. The same program was also built from this repository at that update: everything behind the file's header is the same, byte for byte. **The System Link tests were not repeated with the seventh and the eighth update.** Both changed functions of the game, but no network code, no library and nothing about the linking.
+- **S and this repository.** S was built from the accepted source with the unmodified SDK 5849.15. The same program was also built from this repository: everything behind the file's header is the same, byte for byte. The System Link tests were repeated for this update because it changes network code (`0x356620`).
 - **The normal offline build of this state has not itself been played by the project.** It passed the static checks and the audit. Since C it changed in the points listed in the [changelog](../CHANGELOG.md): among them the SDK, a linker option, the voice modes, the keyboard's tables and sizes of variables.
 - A contributor started a program of their own making, from the fifth update with the changes of [#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5) and [#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6). By [their report](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6) the menus, a saved profile, the beginning of a story level and an arcade match worked, without a crash. The project has not repeated that run.
 
@@ -88,18 +88,31 @@ The offline tests were spread over three successive builds, A, B and C. **All of
 |---|---|---|
 | match found, joined and started, the same places and health on both consoles | yes | yes |
 | both players moved, were hurt, and killed each other, seen by both consoles | yes | yes |
-| kills | our build 20, retail 17 | our build 8, retail 14 |
-| both consoles agree on the counts, in memory and on the score screens | yes, in the second try | yes |
+| kills | our build 8, retail 9 | our build 12, retail 4 |
+| both consoles agree on the counts, in memory and on the score screens | yes | yes |
 | functions of FESL that do not match and ran in our build | 7 of 19 | 6 of 19 |
 
-**One try failed and was repeated.** With our build as host, the last reading at the end of the first match gave 11 kills for the retail player in the memory of the retail console, and 10 in ours. The score screens of both consoles, seconds later, were the same and showed 10. So the final result agreed with our side. Why the other count was 11 is not known; a kill at the very end that was not kept is a guess. Nothing pointed to a fault in our program. The script has since read the counts for two seconds longer. That does not explain the difference, and the second try does not prove it gone: a difference shorter than that would now be missed.
+**Neither direction passed at the first try.** All attempts with this program:
 
-Before these runs, the same steps were seen with the retail game on both sides, as the reference, and with earlier programs of ours, once in each direction.
+| Host | What happened | Counted as |
+|---|---|---|
+| retail | **our build fell out of the match** about four minutes into it, and retail played on alone | failed |
+| our build | the match ran to its end and both consoles agreed, but one player never scored a kill: the scripted players ran out of ammunition and stood in front of a wall | failed |
+| retail | the test script lost its reading of one console | no result |
+| retail | the test script stopped before a match began | no result |
+| our build, retail | the two matches of the table above | passed |
+
+**Why our build fell out is not known, and the question is open.** The host treated it like a console that has left or has not been heard for 30 seconds. Which side fell silent, and why, was not recorded. The library, the emulator and its network, and the game itself are not told apart. It was not seen again in the passed match, where neither side went unheard for more than 0.1 seconds at any reading. One good match does not show that it is gone.
+
+The program of the sixth update had passed in both directions as well. With it, one try with our build as host failed: for a moment at the end the two consoles held different counts, 10 and 11, and the score screens agreed again. The cause is not known.
+
+The same steps were seen with the retail game on both sides, as the reference.
 
 **Not shown**
 
 - more than two consoles, so nothing about 16 players, and two players on one console over System Link
 - a player or host who leaves, a rematch, other rules or levels chosen by the host
+- that a match is never dropped, see above
 - a connection with losses or delay, and other network addresses: both consoles had 0.0.0.0, in retail too
 - voice, sound by ear, real hardware
 - Xbox Live and everything that needs EA's former servers. The sign-in code was watched and not entered
@@ -121,7 +134,7 @@ The program and the retail executable also ran side by side on an emulated proce
 
 Comparing functions one by one cannot see a mistake that appears only when everything is put together. `tools/linkaudit.py` therefore compares the finished program with the retail executable, place by place. [VERIFICATION.md](VERIFICATION.md#auditing-the-linked-program) explains what it checks, what makes it fail, and what it cannot see. In short:
 
-- **The normal offline build passes:** 0 faults and 0 incomplete checks. 11,899 references at 738 places cannot be decided. All of them are on the list, each with its reason.
+- **The normal offline build passes:** 0 faults and 0 incomplete checks. 11,877 references at 727 places cannot be decided. All of them are on the list, each with its reason.
 - **The build with the reconstructed FESL is `INCOMPLETE`, which is not a failure and not a pass.** 0 faults, but three places are undecided and on no list: `0x3AA1D0`, `0x3B1C00` and `0x3B64F0`. Each is a function that matches when it is compared by itself. Only functions that do not match call it, and in our program the compiler or linker placed it differently, so this tool cannot compare it there. The places stay open on purpose.
 - One start function of the C library that only code compiled with `/GS` needs, `___security_init_cookie`, is not in the normal build. By reading, this has no effect.
 - On the older builds it names the faults that running them had shown, without being told where they are: level 4, the map maker, the account table and the save keys.
@@ -140,7 +153,7 @@ Comparing functions one by one cannot see a mistake that appears only when every
 | voice chat | never tried, with any build |
 | online play, Xbox Live | not tested. EA's servers no longer exist |
 | signing in and out | offline the menus answer. What the game does when an account signs in or out has never run |
-| behaviour of 195 functions of the game that do not match | not established. Four are [known to differ slightly](KNOWN_DEVIATIONS.md) |
+| behaviour of 184 functions of the game that do not match | not established. Three are [known to differ slightly](KNOWN_DEVIATIONS.md) |
 | the end of many variables that start as zero | see [above](#the-audit-of-the-linked-program) |
 
 ## Code

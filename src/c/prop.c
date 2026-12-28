@@ -671,18 +671,18 @@ static __inline int limitColour(int x)
     return MAX(0, MIN(127, x));
 }
 
-/* NONMATCHING: two instructions, all code is right: behind the inner loop the address of the part and i come back from the stack in the other order (a59c7, a59cb). mesh is set in the loop because the original keeps
-   base and offset apart at both uses (a5860, a58a2); in is read in front of the store of out (a58a2, a58a6).
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (20, 18 and 37 runs the same, none different, 97 to 99% executed). On made-up valid records 1,000 runs the same (all of the code), 15 of 15 planted mistakes seen.
-   The colours of the vertices of a part: something is added to each, or they are replaced where a value is given */
+/* The colours of the vertices of a part: something is added to each, or they are replaced where a value is given
+   FORM UNCERTAIN: mesh holds the end of the table of parts first and a part's entry in the loop; that it held the end is a guess. Shown: behind the inner loop the part's address comes back from the stack in front of i (0xA59C7, 0xA59CB).
+   In the texts tried our compiler does that only when mesh is set in front of i. Not the same code: another start value, an unread int, mesh declared there without a value. The same bytes: mesh = 0 or mesh = &parts[part] there, which nobody reads.
+   mesh is set in the loop because the original keeps base and offset apart at both uses (a5860, a58a2); in is read in front of the store of out (a58a2, a58a6) */
 void sub_A5820(Prop *p, int part, char red, char green, char blue, char alpha, unsigned char setRed, unsigned char setGreen, unsigned char setBlue, unsigned char setAlpha)
 {
-    RoomMesh *parts = (RoomMesh *)p->obj->model - p->obj->model->numParts;
+    RoomMesh *mesh = (RoomMesh *)p->obj->model;
+    RoomMesh *parts = mesh - p->obj->model->numParts;
     int i, k, size;
 
     for (i = 0; i < 3; i++) {
-        RoomMesh *mesh = &parts[part];
-
+        mesh = &parts[part];
         if (mesh->unk00[i][4]) {
             unsigned int *colours, *out, *in;
 

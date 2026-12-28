@@ -1,7 +1,6 @@
 address,kind,ours,count,end,reason
 ,.bss: bytes without a partner,,,,"bytes without a start value that no operand of retail's code and no word of its data leads into, and that ours has no place for: up to 12 bytes, the room up to the next multiple of 4, 8 or 16 or unused variables. Longer ones have a reason of their own that names the object in front"
 ,"a place retail's code reads, ours has it nowhere",,,,who reads it stands behind each place
-,"called a match, in the program, no length in the list of functions: code not compared here",,,,"reached through tables only and missing in the exported list of lengths, so this audit has no end for it; its bytes are compared by check.py"
 ,"called a match, not in the final program",,,,left out by the linker: no call and no table leads to it (0x35980 is written into its only caller 0x36010); its bytes are compared by check.py
 ,code: an open function names another place,,,,
 ,code: line without a partner,,,,lines of a function whose code differs: a line without a counterpart has nothing to be compared with here; behaviour is asked by difftest.py
@@ -249,11 +248,6 @@ address,kind,ours,count,end,reason
 0x7eb728,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
 0x7eb730,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
 0x7eb734,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384fd9, 0x385305)"
-0x177c20,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
-0x1b1ce0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
-0x1c51e0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
-0x1c6aa0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
-0x3257a0,"called a match, in the program, no length in the list of functions: code not compared here",,1,,
 0x35980,"called a match, not in the final program",,1,,
 0x1f74b0,"called a match, not in the final program",,1,,
 0x36e7b0,"called a match, not in the final program",,1,,
@@ -313,7 +307,6 @@ address,kind,ours,count,end,reason
 0x8c300,code: line without a partner,,1,,
 0x8d040,code: line without a partner,,4,,
 0x8dd10,code: line without a partner,,3,,
-0x9b900,code: line without a partner,,2,,
 0xa0130,code: line without a partner,,2,,
 0xa0559,code: line without a partner,,8,,
 0xa3ae0,code: line without a partner,,1,,
@@ -367,7 +360,6 @@ address,kind,ours,count,end,reason
 0x18ea90,code: line without a partner,,8,,
 0x18ff70,code: line without a partner,,5,,
 0x192770,code: line without a partner,,18,,
-0x19a130,code: line without a partner,,9,,
 0x1b2ff0,code: line without a partner,,30,,
 0x1b5300,code: line without a partner,,9,,
 0x1bd020,code: line without a partner,,3,,
@@ -397,10 +389,8 @@ address,kind,ours,count,end,reason
 0x25fb70,code: line without a partner,,1,,
 0x269240,code: line without a partner,,2,,
 0x272800,code: line without a partner,,20,,
-0x2743a0,code: line without a partner,,1,,
 0x27ea10,code: line without a partner,,3,,
 0x28ca40,code: line without a partner,,6,,
-0x28da10,code: line without a partner,,1,,
 0x28e650,code: line without a partner,,1,,
 0x28e9e0,code: line without a partner,,1,,
 0x29ff40,code: line without a partner,,1,,
@@ -430,9 +420,7 @@ address,kind,ours,count,end,reason
 0x33f7d0,code: line without a partner,,2,,
 0x341280,code: line without a partner,,1,,
 0x343550,code: line without a partner,,3,,
-0x3445e0,code: line without a partner,,1,,
 0x34f5b0,code: line without a partner,,1,,
-0x356620,code: line without a partner,,3,,
 0x363d90,code: line without a partner,,5,,
 0x3644c0,code: line without a partner,,1,,
 0x369940,code: line without a partner,,31,,

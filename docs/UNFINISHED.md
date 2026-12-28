@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-210 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+196 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -11,16 +11,11 @@ Before you start on one, look for an open issue or pull request that names its a
 
 ## Written, not matching
 
-### `src/a`: 14
+### `src/a`: 9
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
-| 0x3d18c8 | `ehhandler$?sub_313D0@NetSocket@@QAEHXZ` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d18e8 | `ehhandler$?v2C@LanListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d1908 | `ehhandler$?v2C@OnlineListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 10 | written (end uncertain) |
-| 0x3d192b | `ehhandler$?sub_39760@@YAXPAVFeslBuffer@@H@Z` | [src/a/friendlist.cpp](../src/a/friendlist.cpp) | 10 | written (end uncertain) |
 | 0x02fde0 | `sub_2FDE0` | [src/a/voice.cpp](../src/a/voice.cpp) | 165 | written |
-| 0x022040 | `sub_22040` | [src/a/state.c](../src/a/state.c) | 205 | written |
 | 0x022560 | `sub_22560` | [src/a/flush.c](../src/a/flush.c) | 379 | written |
 | 0x036010 | `?v2C@OnlineListener@@UAEXPAVNetJoin@@H@Z` | [src/a/netsocket.cpp](../src/a/netsocket.cpp) | 558 | written |
 | 0x028d50 | `fileRead` | [src/a/file.c](../src/a/file.c) | 727 | written |
@@ -56,7 +51,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x050630 | `sub_50630` | [src/b/capsule.c](../src/b/capsule.c) | 7,867 | written |
 | 0x05cef0 | `sub_5CEF0` | [src/b/anim.c](../src/b/anim.c) | 8,403 | written |
 
-### `src/c`: 29
+### `src/c`: 27
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -66,8 +61,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x0a92f0 | `sub_A92F0` | [src/c/breakable.c](../src/c/breakable.c) | 252 | written |
 | 0x0c45f0 | `sub_C45F0` | [src/c/chrmove.c](../src/c/chrmove.c) | 266 | written |
 | 0x0a46a0 | `sub_A46A0` | [src/c/propsys.c](../src/c/propsys.c) | 389 | written |
-| 0x0a5820 | `sub_A5820` | [src/c/prop.c](../src/c/prop.c) | 464 | written |
-| 0x09b900 | `sub_9B900` | [src/c/pathnode.c](../src/c/pathnode.c) | 468 | written |
 | 0x0c38f0 | `sub_C38F0` | [src/c/chrmove.c](../src/c/chrmove.c) | 534 | written |
 | 0x08dd10 | `sub_8DD10` | [src/c/objinst.c](../src/c/objinst.c) | 578 | written |
 | 0x08d040 | `sub_8D040` | [src/c/proplight.c](../src/c/proplight.c) | 630 | written |
@@ -147,11 +140,10 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x17aee0 | `sub_17AEE0` | [src/e/vehicle.c](../src/e/vehicle.c) | 3,114 | written |
 | 0x181d40 | `sub_181D40` | [src/e/vehicleMake.c](../src/e/vehicleMake.c) | 3,209 | written |
 
-### `src/f`: 12
+### `src/f`: 11
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
-| 0x19a130 | `sub_19A130` | [src/f/frontOnline.c](../src/f/frontOnline.c) | 329 | written |
 | 0x1b7ed0 | `sub_1B7ED0` | [src/f/gun.c](../src/f/gun.c) | 656 | written |
 | 0x1b5300 | `sub_1B5300` | [src/f/launch.c](../src/f/launch.c) | 805 | written |
 | 0x1bd020 | `sub_1BD020` | [src/f/gun.c](../src/f/gun.c) | 877 | written |
@@ -179,12 +171,11 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x1fd950 | `sub_1FD950` | [src/g/scripts1F8.c](../src/g/scripts1F8.c) | 2,987 | written |
 | 0x1eebd0 | `sub_1EEBD0` | [src/g/scripts1EA.c](../src/g/scripts1EA.c) | 3,169 | written |
 
-### `src/h`: 27
+### `src/h`: 25
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x379730 | `sub_379730` | [src/h/flyer.c](../src/h/flyer.c) | 125 | written |
-| 0x3445e0 | `sub_3445E0` | [src/h/screenText.c](../src/h/screenText.c) | 127 | tested |
 | 0x33f7d0 | `sub_33F7D0` | [src/h/mapScript.c](../src/h/mapScript.c) | 157 | written |
 | 0x33af40 | `sub_33AF40` | [src/h/mapScript.c](../src/h/mapScript.c) | 183 | written |
 | 0x332490 | `sub_332490` | [src/h/tileCells.c](../src/h/tileCells.c) | 197 | written |
@@ -195,7 +186,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x333590 | `sub_333590` | [src/h/tileCells.c](../src/h/tileCells.c) | 353 | written |
 | 0x35fa30 | `sub_35FA30` | [src/h/onlineStats.c](../src/h/onlineStats.c) | 354 | written |
 | 0x33e110 | `sub_33E110` | [src/h/mapScript.c](../src/h/mapScript.c) | 405 | written |
-| 0x356620 | `sub_356620` | [src/h/netClients.c](../src/h/netClients.c) | 415 | tested |
 | 0x333780 | `sub_333780` | [src/h/tileCells.c](../src/h/tileCells.c) | 717 | written |
 | 0x33b940 | `sub_33B940` | [src/h/mapScript.c](../src/h/mapScript.c) | 771 | written |
 | 0x3644c0 | `sub_3644C0` | [src/h/lightBoard.c](../src/h/lightBoard.c) | 824 | written |
@@ -230,11 +220,10 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x217050 | `sub_217050` | [src/i/props21.c](../src/i/props21.c) | 5,599 | written |
 | 0x21e6d0 | `sub_21E6D0` | [src/i/props21.c](../src/i/props21.c) | 7,198 | written |
 
-### `src/j`: 11
+### `src/j`: 10
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
-| 0x2743a0 | `sub_2743A0` | [src/j/players2.c](../src/j/players2.c) | 33 | tested |
 | 0x23fb90 | `sub_23FB90` | [src/j/mapSetup.c](../src/j/mapSetup.c) | 382 | written |
 | 0x251450 | `sub_251450` | [src/j/boss.c](../src/j/boss.c) | 931 | written |
 | 0x242780 | `sub_242780` | [src/j/kind1b2.c](../src/j/kind1b2.c) | 1,049 | written |
@@ -246,19 +235,17 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x24aba0 | `sub_24ABA0` | [src/j/turret2.c](../src/j/turret2.c) | 6,507 | written |
 | 0x2784d0 | `sub_2784D0` | [src/j/hostage2.c](../src/j/hostage2.c) | 13,007 | written |
 
-### `src/k`: 12
+### `src/k`: 10
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
-| 0x28e650 | `sub_28E650` | [src/k/arena28E.c](../src/k/arena28E.c) | 156 | tested |
+| 0x28e650 | `sub_28E650` | [src/k/bosses.c](../src/k/bosses.c) | 156 | tested |
 | 0x2bae00 | `sub_2BAE00` | [src/k/rings2BA.cpp](../src/k/rings2BA.cpp) | 532 | tested |
-| 0x28da10 | `sub_28DA10` | [src/k/arena28E.c](../src/k/arena28E.c) | 821 | written |
 | 0x2b4870 | `sub_2B4870` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 976 | written |
 | 0x2b9990 | `sub_2B9990` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 1,077 | written |
-| 0x295530 | `sub_295530` | [src/k/boss81.cpp](../src/k/boss81.cpp) | 1,275 | written |
 | 0x29ff40 | `sub_29FF40` | [src/k/chrscript29.c](../src/k/chrscript29.c) | 1,443 | written |
-| 0x28ca40 | `sub_28CA40` | [src/k/boss1.c](../src/k/boss1.c) | 1,632 | written |
-| 0x28e9e0 | `sub_28E9E0` | [src/k/arena28E.c](../src/k/arena28E.c) | 2,656 | written |
+| 0x28ca40 | `sub_28CA40` | [src/k/bosses.c](../src/k/bosses.c) | 1,632 | written |
+| 0x28e9e0 | `sub_28E9E0` | [src/k/bosses.c](../src/k/bosses.c) | 2,656 | written |
 | 0x2aa6a0 | `sub_2AA6A0` | [src/k/pillars.c](../src/k/pillars.c) | 2,803 | written |
 | 0x2ae400 | `sub_2AE400` | [src/k/pillars.c](../src/k/pillars.c) | 2,979 | written |
 | 0x2b2750 | `sub_2B2750` | [src/k/chrscript2B.c](../src/k/chrscript2B.c) | 5,825 | written |
@@ -276,11 +263,10 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x301a90 | `sub_301A90` | [src/l/mapFind.c](../src/l/mapFind.c) | 3,914 | written |
 | 0x2e0a20 | `sub_2E0A20` | [src/l/padPicture.c](../src/l/padPicture.c) | 7,794 | written |
 
-### `src/m`: 5
+### `src/m`: 4
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
-| 0x308340 | `mapCountItemsOf` | [src/m/mapTiles.c](../src/m/mapTiles.c) | 114 | written |
 | 0x316b50 | `sub_316B50` | [src/m/itemMenus.c](../src/m/itemMenus.c) | 444 | written |
 | 0x32e8e0 | `sub_32E8E0` | [src/m/preview.c](../src/m/preview.c) | 531 | written |
 | 0x308730 | `tileShapeRotate` | [src/m/tileShapes.c](../src/m/tileShapes.c) | 644 | written |

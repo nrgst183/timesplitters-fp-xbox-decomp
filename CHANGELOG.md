@@ -2,6 +2,45 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-28, ninth update
+
+**In short:** 14 more functions of the game match, and one known deviation is gone. System Link was tested again. It passed in both directions, but our build fell out of one match, and the cause is not known.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,218 (97.99%) | 10,232 (98.12%) | +14 |
+| Matching bytes | 3,097,157 (89.20%) | 3,101,448 (89.33%) | +4,291 |
+| Tested, not matching | 15 | 12 | -3 |
+| Written, not verified | 195 | 184 | -11 |
+
+No match was lost. 196 functions of the game are still open. FESL is unchanged: 1,079 of 1,100. The known bytes of the game grew by 40, to 3,472,036, because the ends of four functions were uncertain before.
+
+**New matches**
+
+| Function | Bytes | File | Remark |
+|---|---:|---|---|
+| `0x295530` | 1,275 | `src/k/boss81.cpp` | was a [known deviation](docs/KNOWN_DEVIATIONS.md) |
+| `0x28DA10` | 821 | `src/k/bosses.c` | its text is unchanged: three files became one, see below |
+| `0x9B900` | 468 | `src/c/pathnode.c` | |
+| `0x0A5820` | 464 | `src/c/prop.c` | form uncertain |
+| `0x356620` | 415 | `src/h/netClients.c` | |
+| `0x19A130` | 329 | `src/f/frontOnline.c` | form uncertain |
+| `0x022040` | 205 | `src/a/state.c` | form uncertain |
+| `0x3445E0` | 127 | `src/h/screenText.c` | |
+| `0x308340` | 114 | `src/m/mapTiles.c` | |
+| `0x2743A0` | 33 | `src/j/players2.c` | |
+| `0x3D18C8`, `0x3D18E8`, `0x3D1908`, `0x3D192B` | 10 each | `src/a/netsocket.cpp`, `src/a/friendlist.cpp` | made by the compiler, for exceptions |
+
+**Form uncertain:** the bytes of these three are equal, but how the original was written is not known. The comments say what is shown and what is a guess.
+
+**One file for the bosses:** `boss1.c`, `arena28E.c` and `boss14.c` are now `src/k/bosses.c`. A register that one function hands to another shows that this code was compiled together. It does not show where the original's own files began and ended. `0x28DA10` was named in the last update as refused for its form. It now matches with its accepted text, not with the refused one.
+
+**System Link, tested again** because network code changed (`0x356620`): one complete match in each direction against the retail game, with the same results on both consoles. Each direction needed more than one try. **In one failed try our build fell out of a match that the retail game hosted. The cause is not known.** [All attempts and limits](docs/BUILD_READINESS.md#system-link).
+
+**Tools:** `check.py` now compares functions that the compiler makes for exceptions, together with the tables they lead to. `linkaudit.py` now compares such functions in the finished program as well. It also takes the recorded length of seven matching functions for which it had none. Five of them had not been compared in the finished program and stood on its list of open places: `0x177C20`, `0x1B1CE0`, `0x1C51E0`, `0x1C6AA0` and `0x3257A0`. The other two had been: `0x3AFD0` in part (252 of 318 bytes), `0x2257D0` completely. The bytes of all seven had already been compared one by one by `check.py`. `callconv.py` names places that look like a call but that it cannot read.
+
+**Audits:** the normal build passes. The one with the reconstructed network library is still incomplete, which is not a pass: 0 faults and the same three open places.
+
 ## 2026-12-27, eighth update
 
 **In short:** seven more functions of the game match, among them one of 7,567 bytes.

@@ -28,10 +28,15 @@ int sub_274380(int player)
     return !(dword_7A2BE0[player].prop->flags & 0x80);
 }
 
-/* NONMATCHING: the original flips the bit with xor before shifting it */
+/* the same as sub_274380, for the team of a character. The original takes only the low byte of the flags here (0x2743B4), the sister the whole word;
+   whether by a local, a cast or a helper is not known (found by a search) */
 int sub_2743A0(Prop *p)
 {
-    return !(dword_7A2BE0[p->chr->team].prop->flags & 0x80);
+    unsigned char flags = dword_7A2BE0[p->chr->team].prop->flags;
+
+    if (flags & 0x80)
+        return 0;
+    return 1;
 }
 
 int sub_2743D0(int player)

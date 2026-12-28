@@ -1509,7 +1509,7 @@ int sub_3200A0(EditorAction *action)
 }
 
 /* menu lines for the actions that pass a test and whose kind has one of the flags */
-/* its caller (unknown) is not written yet, so the compiler leaves it out; with a test caller it equals the original */
+/* called by sub_328850 only */
 static void sub_3200D0(void *callback, int (*test)(EditorAction *), int flags)
 {
     int i;
@@ -2740,7 +2740,7 @@ int sub_3227F0(void)
     return n != 0;
 }
 
-/* its caller (unknown) is not written yet, so the compiler leaves it out; with a test caller it equals the original */
+/* called by sub_326460 only */
 static int sub_322840(int category)
 {
     int i, n = 0;

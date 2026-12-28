@@ -1101,7 +1101,8 @@ static __inline int dropped(Contact *c)
 
 /* tidy the list of contacts: characters are only pushed from the side they stand on, wheels do not touch pickups, and contacts closer than
    5 cm become one. A dropped contact is only taken out at the head of the list (as in the original)
-   NONMATCHING: 13 of 145 instructions: in behind() the original works out all three differences first, and other float registers follow from it. Same constants, stores and orders of sums */
+   NONMATCHING: 13 of 145 instructions: in behind() the original works out all three differences first, and other float registers follow from it. Same constants, stores and orders of sums.
+   A text with 6 lines off is known: it is right but for a small amount, and adds the squares of the unit length in another order, so the last bits differ from the original. It stays out of here */
 Contact *sub_167540(Contact *list)
 {
     Contact *prev = 0;

@@ -289,10 +289,11 @@ static __inline void clearClient(NetClient *client, int i)
     client->unk02C = 0;
     client->unk304 = 0;
     client->unk308 = -1;
+    client->index = i;
+    dword_774180[client->index].state = 0;
 }
 
-/* no session, no players and no other machines
-   NONMATCHING: the stores of the unrolled second loop are in another order; differential test SAME */
+/* no session, no players and no other machines */
 void sub_356620(void)
 {
     int i;
@@ -310,10 +311,8 @@ void sub_356620(void)
         player->padTime = 0;
         player->unk110 = 0;
     }
-    for (i = 0; i < MAX_CLIENTS; i++) {
+    for (i = 0; i < MAX_CLIENTS; i++)
         clearClient(&dword_774180[i], i);
-        { NetClient *c = &dword_774180[i]; c->index = i; c->state = 0; }
-    }
     dword_76B148 = 0;
     sub_356D90();
 }

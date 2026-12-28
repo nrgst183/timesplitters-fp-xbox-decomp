@@ -6,7 +6,7 @@ usage: python tools/check.py [-v] [-q] [--json FILE] [path/to/file.c ...] [funct
 Every relocation is resolved to an original address and patched in, so a MATCH means every byte equals
 the original, call targets and data addresses included. Names come from config/symbols.txt and
 config/symbols/*.txt; names like sub_62510 or dword_6D7880 carry their own address. A literal (string,
-float) has no name: it is looked up where the original points and its content must be the same there.
+float) has no name: it is looked up where the original points and its content must be the same there, with what it refers to itself.
 
 MATCH    identical
 DIFF     different (or a reference that could not be verified: "unknown symbols")
@@ -70,6 +70,9 @@ def functions(path):
         if n[:4] == b"\0" * 4:
             o = strs + struct.unpack("<I", n[4:])[0]; n = d[o:d.index(b"\0", o)]
         syms[i] = (n.rstrip(b"\0").decode(), v, sec, typ, cls); i += 1 + aux
+    def content(n): return d[secs[n - 1][4]:secs[n - 1][4] + secs[n - 1][3]] if secs[n - 1][4] else b""
+    content.relocations = lambda n: [(a, syms[k], t) for a, k, t in (struct.unpack_from("<IIH", d, secs[n - 1][5] + r * 10) for r in range(secs[n - 1][7]))]
+    content.functions = {x[2] for x in syms.values() if x[2] > 0 and x[3] == 0x20}
     for name, v, sec, typ, _ in list(syms.values()):
         if sec > 0 and typ == 0x20:
             _, _, _, rs, raw, rel, _, nr, _, _ = secs[sec - 1]
@@ -78,7 +81,7 @@ def functions(path):
             for r in range(nr):
                 a, si, t = struct.unpack_from("<IIH", d, rel + r * 10)
                 if v <= a < stop: rels.append((a - v, syms[si], t))
-            yield name.lstrip("_"), code, rels, sec, v, lambda n: d[secs[n - 1][4]:secs[n - 1][4] + secs[n - 1][3]] if secs[n - 1][4] else b""
+            yield name.lstrip("_"), code, rels, sec, v, content
 
 AUTO = re.compile(r"^(?:sub|dword|word|byte|flt|dbl|off|unk|data)_([0-9A-Fa-f]{5,6})$")
 def lookup(addr, name):
@@ -102,6 +105,25 @@ def strip_padding(code):
     while n > 1 and code[n - 1] in ALIGN: n -= 1
     return code[:n], bytes(code[n:])
 
+def whole(n, base, sec, at, content, addr, read):
+    """Does our section n stand at base in the original, every byte, where it holds relocations of its own (FuncInfo -> table of clean-ups -> their code, which lies in the section `sec` of the function itself, at `at`)?
+    Each is resolved as in link(): by place in a section that has one, by name, else where the original points. What it leads to by place or by content is compared whole as well, each section once, so a circle ends.
+    A function of another section needs a name with an address: ours may be only the beginning of the original's, and nobody would say so."""
+    place = {sec: at, n: base}; todo = [n]
+    for n in todo:
+        code = bytearray(content(n)); base = place[n]
+        for off, (name, val, s, _, _), t in content.relocations(n):
+            if t not in (6, 0x14) or off + 4 > len(code): return False
+            pc = base + off + 4 if t == 0x14 else 0; old = struct.unpack_from("<I", code, off)[0]; tgt = None if s in place else lookup(addr, name.lstrip("_"))
+            if tgt is None:
+                if s <= 0 or s not in place and (t != 6 or s in content.functions): return False      # no name: never guess
+                if s not in place: place[s] = (struct.unpack("<I", read(base + off, 4))[0] - old - val) & 0xFFFFFFFF
+                if s not in todo: todo.append(s)
+                tgt = place[s] + val
+            struct.pack_into("<I", code, off, (old + tgt - pc) & 0xFFFFFFFF)
+        if not code or read(base, len(code)) != bytes(code): return False
+    return True
+
 def link(name, code, rels, sec, start, content, va, addr, read):
     """Patch every relocation to its original address. Returns (code, padding, unresolved, references)."""
     code = bytearray(code); missing = []; refs = []; last = 0
@@ -109,10 +131,10 @@ def link(name, code, rels, sec, start, content, va, addr, read):
         s = sname.lstrip("_"); old = struct.unpack_from("<I", code, off)[0]; tgt = lookup(addr, s); kind = "name"
         if ssec == sec: tgt = va + sval - start; kind = "local"                 # label or jump table in this function
         elif tgt is None and ssec > 0 and t == 6:                               # literal: verified by content
-            kind = "literal"
+            kind = "literal"; inner = getattr(content, "relocations", lambda n: ())(ssec)
             try:
                 tgt = (struct.unpack("<I", read(va + off, 4))[0] - old) & 0xFFFFFFFF; body = content(ssec)[sval:]
-                if not body or read(tgt, len(body)) != bytes(body): tgt = None
+                if not body or ssec in getattr(content, "functions", ()) or not (whole(ssec, tgt - sval, sec, va - start, content, addr, read) if inner else read(tgt, len(body)) == bytes(body)): tgt = None      # a function without a name: see whole()
             except ValueError: tgt = None
         if t not in (6, 0x14): tgt = None                                       # no other kind is expected: never guess
         last = max(last, off + 4)
@@ -133,6 +155,15 @@ def original_sizes(p=j("config", "functions.csv")):
 def filling(rest, end, at_end):
     """is what stands behind a function filling? 90 and CC; and 00 at the END OF A SECTION only: from the end of the function to the end of the section without a gap, three bytes at most, the section ending at a multiple of 4"""
     return all(b in ALIGN for b in rest) or at_end and len(rest) <= 3 and not any(rest) and (end + len(rest)) % 4 == 0
+CXX_FRAME_HANDLER = 0x3C90D7                                                # __CxxFrameHandler
+def cleanup(read, at):
+    """does the original itself name `at` as the start of a clean-up? They stand in front of their handler (mov eax, FuncInfo; jmp __CxxFrameHandler): the first handler behind `at` has to have it in its table, which has as many rows as FuncInfo says"""
+    code = behind(read, at, 1024)
+    for m in re.finditer(rb"(?s)(?=\xb8(....)\xe9(....))", code):
+        if (at + m.start() + 10 + struct.unpack("<i", m[2])[0]) & 0xFFFFFFFF != CXX_FRAME_HANDLER: continue
+        try: magic, n, table = struct.unpack("<3I", read(struct.unpack("<I", m[1])[0], 12)); return magic == 0x19930520 and n < 1000 and at in [a for _, a in struct.iter_unpack("<iI", read(table, 8 * n))]
+        except ValueError: return False
+    return False
 def compare(name, body, pad, missing, va, read, sizes):
     try: orig = read(va, len(body))
     except ValueError: return "DIFF", 0, 0                                      # the function's own bytes have to lie in the section, all of them
@@ -145,7 +176,7 @@ def compare(name, body, pad, missing, va, read, sizes):
     if pad and pad[:room] != after and not last and any(b not in ALIGN for b in after): return "PADDING", same, first
     size = sizes.get(va, 0)
     if size > len(body) and any(b not in ALIGN for b in behind(read, end, size - len(body))): return "SHORT", same, first
-    if not pad and not last and any(b not in ALIGN for b in after) and end not in sizes: return "SHORT", same, first
+    if not pad and not last and any(b not in ALIGN for b in after) and end not in sizes and not cleanup(read, end): return "SHORT", same, first
     return "MATCH", same, first
 
 FLAGS_OF_A_FILE = "/GS", "/GX", "/ML", "/Ob1"
