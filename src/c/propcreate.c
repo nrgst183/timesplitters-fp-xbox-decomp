@@ -776,18 +776,22 @@ static int sub_A3140(Prop *prop, Vec3 *from, Vec3 *way, int endless, Vec3 *pos, 
 
 /* the nearest outline that a ray hits in a room, of the room itself and of its props; returns the prop, and the piece in hit. flags: kinds that
    do not count */
-/* NONMATCHING: 2 of 221 instructions: the address of the number of props is kept in another stack word. Differential test: INCOMPLETE with seeds 1, 77 and 5303
-   (16, 9 and 24 runs the same, none different, 38 to 51% executed) */
+/* FORM UNCERTAIN: the end of the ray is worked out at the head and read by nobody. Shown: a value lies in the word of pos (0xA36E7, 0xA3803), and our compiler gives that word away only
+   in texts that use pos on every way before; made from way alone it does not. That the use was the end of the ray is a guess from 0xA7A00, which has the same head and reads it;
+   the root of that head is worked out here too and read by nobody (0xA358F). Set behind the root it gives the same bytes */
 Prop *sub_A3500(int room, Vec3 *pos, Vec3 *way, int endless, Vec3 *hitPos, Vec3 *hitNormal, Piece **hit, int flags)
 {
     Vec3 bestPos = { 0.0f, 0.0f, 0.0f }, bestNormal = { 0.0f, 0.0f, 0.0f };
     float best = FAR;
     Prop *found = 0;
     Piece *foundPiece = 0, *piece;
-    Vec3 at, normal, unit;
+    Vec3 at, normal, to, unit;
     float square;
     int i;
 
+    to.x = way->x + pos->x;
+    to.y = way->y + pos->y;
+    to.z = way->z + pos->z;
     unit.x = way->x;
     unit.y = way->y;
     unit.z = way->z;

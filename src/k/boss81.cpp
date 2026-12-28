@@ -788,6 +788,7 @@ void sub_295220(void)
 }
 
 /* the shield swings like the surface of water, and is coloured by its height.
+   The pair (quarter + last) groups all ten copies of the middle loop alike; the original groups otherwise at copies 0, 5 and 9. It stays for now: the texts without it that are known turn copies 2 and 6, which are right here.
    NONMATCHING: in the middle loop some of the 28 additions of last[i][j] stand one instruction earlier, and three of the ten copies the compiler makes of its one line add in another order:
    places 0, 5 and 9 (0x29570E, 0x295844, 0x295940) are (mean + grid) + last in the original, (mean + last) + grid here. All of 40 made-up valid records differ, by 1.2e-7 at most in a height and 4.2e-7 in the value handed to
    the colours; the wave is damped, and nothing is decided by it. Known deviation (docs/KNOWN_DEVIATIONS.md)

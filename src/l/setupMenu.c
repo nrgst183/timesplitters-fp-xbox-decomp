@@ -5657,13 +5657,14 @@ void sub_2D4D00(Menu *menu)
 }
 
 /* what one of the game types of the profile asks for, with a button that starts it
-   NONMATCHING: 8 of 166 instructions, two bytes longer: the sum gap + height at 0x2D606B adds as if height were set in front of gap; the registers there follow.
-   Differential test, seeds 1, 77 and 5303: INCOMPLETE (nothing reached); 300 made-up valid records the same, 100% executed */
+   FORM UNCERTAIN: height has a value before gap is set, and nothing reads it. Shown: in gap + height gap is loaded first and height added to it (0x2D606B, 0x2D6080);
+   our compiler puts the one of the two first that is first set later. That it was a start value of 0 is a guess; height as the counter of a loop that clears box gives the same bytes.
+   A start value for lines, or one or two unread ints in front of gap, do not */
 void sub_2D5F40(Menu *menu)
 {
     ModeDef *def = gameModeGetDef(frontVars.challenge);
     float box[4];
-    int gap, height, lines, flags;
+    int gap, height = 0, lines, flags;
 
     box[0] = 0.0f;
     box[1] = 0.0f;

@@ -2,6 +2,42 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-27, seventh update
+
+**In short:** seven more functions of the game match. Three of them go back to [JizzyRivers](https://github.com/JizzyRivers).
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,204 (97.85%) | 10,211 (97.92%) | +7 |
+| Matching bytes | 3,075,240 (88.57%) | 3,084,588 (88.84%) | +9,348 |
+| Tested, not matching | 17 | 17 | 0 |
+| Written, not verified | 207 | 200 | -7 |
+
+No match was lost. 217 functions of the game are still open. FESL is unchanged: 1,079 of 1,100.
+
+**New matches**
+
+| Function | Bytes | File | From |
+|---|---:|---|---|
+| `0x240C50` | 6,363 | `src/j/mapSetup.c` | the project |
+| `0x9DEB0` | 931 | `src/c/pathnode.c` | text found by JizzyRivers ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
+| `0xA3500` | 902 | `src/c/propcreate.c` | the project |
+| `0x2D5F40` | 579 | `src/l/setupMenu.c` | the project |
+| `0x32EF60` | 369 | `src/m/preview.c` | the project |
+| `0x31E490` | 124 | `src/m/mission.c` | JizzyRivers ([#3](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/3)) |
+| `0xF89E0` | 80 | `src/d/puff.c` | JizzyRivers ([#4](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/4)) |
+
+**How certain are they?** The bytes are equal. How the original was written at these places is **not** known: each match needs something that the compiler dropped, such as a value nobody reads. The comments are marked `FORM UNCERTAIN` and say what the original shows, what is a guess and what else gives the same bytes.
+
+**Source rule changed**
+
+- All seven texts, or texts like them, had been refused or held back before. The rules did not allow for unused code that the original may well have contained. [Source standards](docs/STANDARDS.md#forms-that-leave-no-instruction) now says when such a form is accepted, and what is still refused.
+- `0x9DEB0` does not meet the new rule in every point. The maintainer accepted it as a single exception, against the advice of the review.
+
+**Not repeated for this update:** the System Link tests. They belong to the sixth update. No network code, library or linking changed. The normal build passes its audit, and the one with the reconstructed network library is still incomplete, with 0 faults and the same three open places.
+
+**README:** the progress of the FESL library has its own bars.
+
 ## 2026-12-27, sixth update
 
 **In short:** the game's network library is reconstructed, and a build with it has played System Link matches against the untouched retail game.

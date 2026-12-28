@@ -836,9 +836,9 @@ static void sub_32EDA0(void)
     }
 }
 
-/* NONMATCHING: two heads of loops are aligned another way, the first before the last part (5 lines). Differential test, seeds 1, 77, 5303: INCOMPLETE (instruction limit, 93% reached; 113, 153 and 131 conclusive runs, none different).
-   A loop over a value that is always 0 stood in front of 0x32F000 (jump over the filling at 0x32EFF5, nothing jumps back); which one is not known.
-   The turning, whose speeds are 0 here */
+/* the turning, whose speeds are 0 here.
+   FORM UNCERTAIN: a loop on a value that is 0 here stood in front of the step of the angle. Shown is its head: the jump over the filling at 0x32EFF5 to 0x32F000, and nothing jumps back.
+   Which loop it was is a guess: `turn` kept in a full circle, as the angle is below. Ten different loops that the compiler finds empty late left the same head in small functions; do .. while (0) and a loop of one round left none */
 static void sub_32EF60(void)
 {
     float turn = 0.0f, tilt = 0.0f;
@@ -857,6 +857,10 @@ static void sub_32EF60(void)
             dword_778D34->flags &= ~0x400;
         }
     }
+    while (turn > 360.0f)
+        turn -= 360.0f;
+    while (turn < 0.0f)
+        turn += 360.0f;
     dword_778D34->angle += (dword_4E7948 * 0.5f) * turn;
     dword_778D34->pitch += (dword_4E7948 * 0.5f) * tilt;
     while (dword_778D34->angle > 360.0f)

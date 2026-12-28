@@ -18,13 +18,32 @@ The aim is source that people can read, and exact matches wherever that is reaso
 |---|---|---|
 | parentheses that group a calculation as a person would | redundant parentheses that group nothing, `((float)x) + y` | calculations without meaning, `x * 0 + y`, `c ? 0.0f : 0.0f` |
 | a local variable whose name says what it holds | an expression in an order nobody would choose | a copy of a parameter or variable that serves only the compiler |
-| the order of statements, `if`/`else` against an early `return`, how a loop counts | a form found by an automatic search: say so, and show what it looks like without it | assignments that nothing reads, unless the original really makes them |
+| the order of statements, `if`/`else` against an early `return`, how a loop counts | a form found by an automatic search: say so, and show what it looks like without it | assignments that nothing reads, unless there is evidence that the original made them: [below](#forms-that-leave-no-instruction) |
 | inline functions and macros with a clear purpose, `static`, the type of a variable | `goto`, `__forceinline`, extra compiler flags for a file | conditions that are always true, loops that run once, padding |
 | a value written out at each use instead of a local | an array one larger than what is used, an unused parameter: only with evidence from the original | names or comments that hide what a form is for |
 
 When only a form from the last column matches, keep the readable version as `NONMATCHING` and describe the matching form in the comment or the pull request. It is a clue: often a macro, an inline function or a missing local explains it. It does not count as a match, and it does not prove the readable version either.
 
 If the same statement ends both arms of a branch, write it twice only if the original has it at two addresses or if each arm reads as a whole that way.
+
+## Forms that leave no instruction
+
+Commercial source contains unused variables, calculations without a use and remnants of features that were removed. The compiler drops them, but they can still decide a register or the order of two instructions. Such a form may be a value that nobody reads, a start value, a second name for something, or a test or loop that was dropped. It is accepted when **all** of these hold:
+
+1. **It is specific.** The match depends on this value or operation, not on how many variables, parentheses or statements there are. Show it with a few controls: the same kind of thing with another value, and names that are used, must not match as well.
+2. **It leaves a trace in the original,** at an address you can name: a register, a place on the stack, an order, a load that nobody uses, the head of a loop. "It matches" is not the trace.
+3. **It is plausible.** You can say in one sentence why a programmer would have written it, best with a similar place in the game, and without mentioning the compiler.
+4. **No plainer form is known that matches.**
+5. **It contradicts nothing and is safe:** no side effects, no read out of bounds, of memory that was not set, or through a pointer that may be null there.
+6. **It is marked.** The comment starts with `FORM UNCERTAIN` and says what the original shows, what is a guess, and which other forms give the same bytes.
+
+When several plausible expressions cannot be told apart, evidence for the operation is enough. Write the plainest one and name the others.
+
+- A plain copy, of the same type and with the same value, also needs a role that its first name does not have.
+- Still refused, even if it matches: whatever only moves a count, arithmetic without meaning, tuned parentheses, conditions that are always true, one thing written in two ways, a branch that holds only the copy of a statement, and equal branches whose contents are not shown.
+- Such a match counts. It stays open for a better text: a plainer form that matches replaces it, and whoever found the first one keeps the credit.
+
+One function is an exception: `0x9DEB0` does not meet point 3. The maintainer accepted it against the advice of the review. It is no precedent.
 
 ## Style
 

@@ -619,7 +619,9 @@ int sub_31E450(void)
     return 1;
 }
 
-/* which of the items 5 and 6 are on the map for an objective */
+/* which of the items 5 and 6 are on the map for an objective.
+   FORM UNCERTAIN: the second result has to be cleared through a pointer of its own; with found[1] = 0 the address of the action stands behind both zeros (0x31E4AD).
+   That both have a name is a guess: `second` alone and a pointer that walks (*p++ = 0; *p = 0;) give the same bytes */
 static void sub_31E490(EditorObjective *objective, int *found)
 {
     EditorAction *action = &dword_7844A8->actions[objective->action];

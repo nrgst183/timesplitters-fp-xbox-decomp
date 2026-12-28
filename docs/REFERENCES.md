@@ -89,7 +89,7 @@ Sixteen names, among them `ServiceHubImpl` and `BlobServiceImpl`, are the same a
 
 | By | What |
 |---|---|
-| [JizzyRivers](https://github.com/JizzyRivers) | the match of `0xFA3B0` ([#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)); the correction of the exchanged voice modes ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)); the linker option `/opt:icf` ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)); a public report that retail was linked with SDK 5849.15 ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
+| [JizzyRivers](https://github.com/JizzyRivers) | the matches of `0xFA3B0` ([#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)), `0x31E490` ([#3](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/3)) and `0xF89E0` ([#4](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/4)); the text that made `0x9DEB0` match ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)); the correction of the exchanged voice modes ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)); the linker option `/opt:icf` ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)); a public report that retail was linked with SDK 5849.15 ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
 
 ### What outside work has contributed
 

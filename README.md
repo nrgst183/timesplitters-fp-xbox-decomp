@@ -15,14 +15,14 @@ Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 97.9% | 10,204 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 88.6% | 3,075,240 of 3,471,996 |
+| Game functions | `█████████████████████████████░` | 97.9% | 10,211 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 88.8% | 3,084,588 of 3,471,996 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,204 | 97.9% | 3,075,240 | 88.6% |
+| **Matching**: identical bytes, every address verified | 10,211 | 97.9% | 3,084,588 | 88.8% |
 | **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 207 | 2.0% | 381,871 | 11.0% |
+| **Written, not verified**: source exists, behaviour not established | 200 | 1.9% | 372,523 | 10.7% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,471,996 | 100% |
 
@@ -44,7 +44,7 @@ Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 | Question | Game | FESL network library | Where |
 |---|---|---|---|
 | **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
-| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,204 of 10,428 | 1,079 of 1,100 | the tables above |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,211 of 10,428 | 1,079 of 1,100 | the tables above |
 | **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
 None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
@@ -57,7 +57,7 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has source.** That does not mean finished: 224 functions do not match, and for 207 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 217 functions do not match, and for 200 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
@@ -75,13 +75,13 @@ Yes, in an emulator and offline. This is a separate question from the matching f
 | **System Link against the retail game**, in both directions: a match from discovery to the same results on both consoles. This needs a separate, experimental build with the reconstructed network library | System Link with more than two consoles, with a player who leaves, with losses on the line, or on real hardware |
 | | voice chat, with any build |
 
-Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program built from the source of this state. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
+Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program of the sixth update. Seven functions of the game have changed since. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
 
 Tests like these find faults. They do not prove that the program behaves like the original everywhere, and a few differences [are known](docs/KNOWN_DEVIATIONS.md).
 
 ## What "matching" means
 
-A function matches when the compiler's output for our source equals the original function byte for byte, after every call target and data address has been resolved and checked against the original. A match is strong evidence that the source is equivalent to what the developers compiled. It says nothing about names or comments: the retail executable has no symbols, so nearly all names here are ours, and some are guesses.
+A function matches when the compiler's output for our source equals the original function byte for byte, after every call target and data address has been resolved and checked against the original. A match is strong evidence that the source is equivalent to what the developers compiled. It says nothing about names or comments: the retail executable has no symbols, so nearly all names here are ours, and some are guesses. Where several ways of writing something give the same bytes, the comment says `FORM UNCERTAIN` and [names what is a guess](docs/STANDARDS.md#forms-that-leave-no-instruction).
 
 ## Target
 
@@ -126,7 +126,7 @@ See the [roadmap](docs/ROADMAP.md).
 
 - The unfinished functions are mostly the larger ones, which is why the share of bytes is lower than the share of functions. [docs/UNFINISHED.md](docs/UNFINISHED.md) lists every one.
 - There is no online play. The normal build does not use the reconstructed FESL library yet: a small stand-in that always answers "offline" takes its place there. It is not a reconstruction and is not part of any figure. The library is linked only by an [experimental build](docs/SETUP.md#with-the-reconstructed-network-library), whose audit is incomplete.
-- Voice chat has never been tried. Until this state its two modes were exchanged, see the [changelog](CHANGELOG.md).
+- Voice chat has never been tried. Until the sixth update its two modes were exchanged, see the [changelog](CHANGELOG.md).
 - Most of the game's global data is declared but not defined in the source. The build takes it from your own executable.
 - Many structure fields are unknown and are named after their offset (`unk4C`). Many functions are still called `sub_` and their address.
 - A few functions are [known to behave slightly differently](docs/KNOWN_DEVIATIONS.md) from the original.

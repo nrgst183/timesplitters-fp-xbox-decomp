@@ -614,9 +614,11 @@ static __inline float intBits(int value)
     return *(float *)&value;
 }
 
-/* NONMATCHING: 1 instruction, where the steps of an object are made: the copy of the first node (0x241F2F) is stored six instructions later; two fillers.
-   A pointer of its own for setup->updates, like the other arrays, is a guess: without it base and index are exchanged in four addresses behind it (0x241EB5, 0x241EBF, 0x241FE6, 0x241FF2).
-   1,000 own runs on made-up valid records are the same, 1,609 of 1,621 instructions executed */
+/* FORM UNCERTAIN: back, a node of its own for the way back over the targets, is a guess; no instruction of the original shows a second variable.
+   Shown: the first node is stored in front of the branch (0x241F2F), and there and in all three loops the node lies in edi and the next one in esi. With from for both ways
+   the two are not right together; with a node of its own in the first arm instead the code differs as well.
+   Not shown: whether it was for the way back alone; one for both loops of this arm gave the same bytes.
+   A pointer of its own for setup->updates, like the other arrays, is a guess: without it base and index are exchanged in four addresses behind it (0x241EB5, 0x241EBF, 0x241FE6, 0x241FF2) */
 void sub_240C50(LevelSetup *setup)
 {
     TileBase bases[500];
@@ -1181,17 +1183,16 @@ void sub_240C50(LevelSetup *setup)
                 n++;
                 sub_9CCA0(target->node)->heading = (8 - object->direction) * 45.0f;
             } else {
-                int from, next, k;
+                int from, first, next, k;
 
                 target = object->target;
                 from = sub_23F300(target->node);
                 list->steps[0].kind = 0;
                 list->steps[0].node = from;
                 list->steps[0].arg = -1;
+                first = from;
                 n = 1;
                 if (object->unk2E == 0) {
-                    int first = from;
-
                     for (k = 0; k < object->numTargets - 1; k++) {
                         next = sub_23F300(object->target[k + 1].node);
                         sub_23F970(&object->target[k + 1], from, &n, list->steps, next);
@@ -1199,15 +1200,18 @@ void sub_240C50(LevelSetup *setup)
                     }
                     sub_23F970(target, from, &n, list->steps, first);
                 } else {
+                    int back;
+
                     for (k = 0; k < object->numTargets - 1; k++) {
                         next = sub_23F300(object->target[k + 1].node);
                         sub_23F970(&object->target[k + 1], from, &n, list->steps, next);
                         from = next;
                     }
+                    back = from;
                     for (k = object->numTargets - 1; k > 0; k--) {
                         next = sub_23F300(object->target[k - 1].node);
-                        sub_23F970(&object->target[k - 1], from, &n, list->steps, next);
-                        from = next;
+                        sub_23F970(&object->target[k - 1], back, &n, list->steps, next);
+                        back = next;
                     }
                 }
                 list->steps[n].kind = 12;

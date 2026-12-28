@@ -1607,9 +1607,11 @@ void sub_9DD60(void)
     }
 }
 
-/* NONMATCHING: 3 instructions: in the second of the three sums for area->list the counts are loaded in another order. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (0% reached);
-   300 own runs on made-up valid records are the same, 272 of 272 instructions executed, 55 of 56 real planted mistakes seen (the call of the empty debugNull is not compared).
-   The nodes and links of the level, and for each area what belongs to it */
+/* The nodes and links of the level, and for each area what belongs to it.
+   FORM UNCERTAIN (text found by JizzyRivers; accepted by the maintainer for this function alone, against the advice of the review): middle is cleared twice, first between countB and unk08 and again behind them.
+   The first clearing leaves no store. Shown: two of the sums for area->list start with different pairs (0x9E1AD numA + countB, 0x9E1D9 numA + unk08), and the stores stand in the order of the fields;
+   from that order we conclude that the original names an address of the record between the two counts. That it was a clearing left there by oversight is a guess, nothing else in the original points to it.
+   numA cleared twice instead, or the record cleared by a function in the order of its fields and middle again behind it, do not give the bytes */
 void sub_9DEB0(void)
 {
     LevelSetup *level = sub_6A850(dword_79094C);
@@ -1649,6 +1651,9 @@ void sub_9DEB0(void)
             dword_7B6770[i] = area;
             area->numA = 0;
             area->countB = 0;
+            area->middle.x = 0.0f;
+            area->middle.y = 0.0f;
+            area->middle.z = 0.0f;
             area->unk08 = 0;
             area->middle.x = 0.0f;
             area->middle.y = 0.0f;
