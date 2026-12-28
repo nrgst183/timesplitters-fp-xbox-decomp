@@ -26,7 +26,12 @@ Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,471,996 | 100% |
 
-| FESL network library, counted separately | Functions | Share | Code bytes | Share |
+| FESL network library, counted separately | Progress | Share | Count |
+|---|---|---:|---:|
+| FESL functions | `█████████████████████████████░` | 98.1% | 1,079 of 1,100 |
+| FESL code bytes | `███████████████████████████░░░` | 90.7% | 108,905 of 120,136 |
+
+| State of the FESL network library | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
 | **Matching** | 1,079 | 98.1% | 108,905 | 90.7% |
 | **Identical bytes, not counted** | 2 | 0.2% | 778 | 0.6% |

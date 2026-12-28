@@ -55,16 +55,18 @@ def percent(part, whole):
 def block(c, l, accepted):
     f, b = c["functions"], c["bytes"]
     line = lambda name, k: f"| {name} | {f[k]:,} | {percent(f[k], f['total'])} | {b[k]:,} | {percent(b[k], b['total'])} |"
+    row = lambda name, v: f"| {name} | `{bar(v['matching'] / v['total'])}` | {percent(v['matching'], v['total'])} | {v['matching']:,} of {v['total']:,} |"
     return "\n".join([
         START, f"Accepted state of {accepted}. Percentages are rounded to one decimal place.", "",
         "| Matching | Progress | Share | Count |", "|---|---|---:|---:|",
-        f"| Game functions | `{bar(f['matching'] / f['total'])}` | {percent(f['matching'], f['total'])} | {f['matching']:,} of {f['total']:,} |",
-        f"| Game code bytes | `{bar(b['matching'] / b['total'])}` | {percent(b['matching'], b['total'])} | {b['matching']:,} of {b['total']:,} |", "",
+        row("Game functions", f), row("Game code bytes", b), "",
         "| State of the game's own code | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
         line("**Matching**: identical bytes, every address verified", "matching"), line("**Tested, not matching**: passed the recorded differential tests", "tested"),
         line("**Written, not verified**: source exists, behaviour not established", "written"), line("**Not written**", "missing"),
         f"| Total | {f['total']:,} | 100% | {b['total']:,} | 100% |", "",
-        "| FESL network library, counted separately | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
+        "| FESL network library, counted separately | Progress | Share | Count |", "|---|---|---:|---:|",
+        row("FESL functions", l["functions"]), row("FESL code bytes", l["bytes"]), "",
+        "| State of the FESL network library | Functions | Share | Code bytes | Share |", "|---|---:|---:|---:|---:|",
         *(f"| {name} | {l['functions'][k]:,} | {percent(l['functions'][k], l['functions']['total'])} | {l['bytes'][k]:,} | {percent(l['bytes'][k], l['bytes']['total'])} |" for name, k in (("**Matching**", "matching"), ("**Tested, not matching**", "tested"),
           ("**Identical bytes, not counted**", "uncounted"), ("**Written, not matching**", "written"), ("**Not written**", "missing")) if l["functions"][k] or k == "matching"),
         f"| Total | {l['functions']['total']:,} | 100% | {l['bytes']['total']:,} | 100% |", END])
