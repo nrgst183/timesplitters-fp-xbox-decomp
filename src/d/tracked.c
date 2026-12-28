@@ -1033,9 +1033,14 @@ static __inline unsigned int markColour(int type)
     return dword_4DEB28[type].colour2;
 }
 
-/* picture, size and colour of a mark
+/* picture, size and colour of a mark.
+   Shown: at three places the generator goes on and its number is not used (0x1148EC, 0x114966, 0x1149FE). In all five groups of dword_4E6160 that are chosen by chance the last entry
+   is never chosen (3, 7, 12, 14, 18): the count is one too small. The picture of entry 14 is shown all the same, by the like entry 15. No list gives the ends of the groups,
+   they are concluded from the entries that no code names. A mistake or a macro that leaves out its last number: guess.
+   Hypothesis: first + localRand() % (last - first), handed the last entry of each group, gives all five counts, % 1 among them. No such macro is shown elsewhere in the game.
    NONMATCHING: 7 of 114 instructions where the bytes of colour2 are turned round. It matches when markColour returns int and only the two middle
-   bytes in SWAP_BYTES are made unsigned; not written so, nobody would. */
+   bytes in SWAP_BYTES are made unsigned; refused, the original shows no sign: the same copy from the register (0x1148C9) stands in
+   sub_363660 and sub_364810 with even signs, from SWAP_BYTES on an expression. Which expression could stand here is not known; one helper asked for either colour, at both places, does not give it. */
 static void sub_114880(int type, float *size, int *colour, int kind, int *texture, int *a4, short *a5, float *a6)
 {
     int n = -1;
@@ -1162,7 +1167,7 @@ static __inline void randomTurn(int *u, int *v)
 }
 
 /* a mark on a pane of glass, whose corners are given in the world. It matches only while this file sees the body of sub_12D80 (vertexread.h): then the compiler knows that
-   the address of points does not get out */
+   the address of points does not get out. Of the entries 8 to 12 the last is never chosen, see sub_114880; & 3 may also have been written so on purpose */
 Tracked *sub_115070(int kind, Prop *prop, int matrix, Vec3 *pos, Vec3 *normal, PaneVertex *corners, int numCorners)
 {
     int room = markRoom(prop);

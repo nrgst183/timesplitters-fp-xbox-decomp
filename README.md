@@ -15,14 +15,14 @@ Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 97.9% | 10,211 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 88.8% | 3,084,588 of 3,471,996 |
+| Game functions | `█████████████████████████████░` | 98.0% | 10,218 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 89.2% | 3,097,157 of 3,471,996 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,211 | 97.9% | 3,084,588 | 88.8% |
-| **Tested, not matching**: passed the recorded differential tests | 17 | 0.2% | 14,885 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 200 | 1.9% | 372,523 | 10.7% |
+| **Matching**: identical bytes, every address verified | 10,218 | 98.0% | 3,097,157 | 89.2% |
+| **Tested, not matching**: passed the recorded differential tests | 15 | 0.1% | 13,669 | 0.4% |
+| **Written, not verified**: source exists, behaviour not established | 195 | 1.9% | 361,170 | 10.4% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,471,996 | 100% |
 
@@ -44,7 +44,7 @@ Accepted state of 2026-12-27. Percentages are rounded to one decimal place.
 | Question | Game | FESL network library | Where |
 |---|---|---|---|
 | **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
-| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,211 of 10,428 | 1,079 of 1,100 | the tables above |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,218 of 10,428 | 1,079 of 1,100 | the tables above |
 | **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
 None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
@@ -57,7 +57,7 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has source.** That does not mean finished: 217 functions do not match, and for 200 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 210 functions do not match, and for 195 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
@@ -75,7 +75,7 @@ Yes, in an emulator and offline. This is a separate question from the matching f
 | **System Link against the retail game**, in both directions: a match from discovery to the same results on both consoles. This needs a separate, experimental build with the reconstructed network library | System Link with more than two consoles, with a player who leaves, with losses on the line, or on real hardware |
 | | voice chat, with any build |
 
-Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program of the sixth update. Seven functions of the game have changed since. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
+Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program of the sixth update. The game's source has changed since, in the seventh and the eighth update, but none of its network code. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
 
 Tests like these find faults. They do not prove that the program behaves like the original everywhere, and a few differences [are known](docs/KNOWN_DEVIATIONS.md).
 

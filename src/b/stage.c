@@ -72,7 +72,7 @@ void *sub_C0EB0(int kind, int type, int);
 struct AlarmSetup;
 int pathNodeValid(PathNode *node);
 void sub_240C50(LevelSetup *setup), sub_25F9C0(struct AlarmSetup *src), propNamesClear(void), propGroupsClear(void), sub_A8C40(void), sub_C5C40(void);
-void sub_AFF10(), sub_2292B0(void), sub_36CDF0(void), sub_340A60(void);
+void sub_AFF10(int unused), sub_2292B0(void), sub_36CDF0(void), sub_340A60(void);
 void  sub_160820(Prop *obj, int name), sub_1608E0(Prop *obj, int name), sub_160910(Prop *obj, int name), sub_160940(Prop *obj, int name);
 Prop *sub_B8FA0(SwitchSetup *setup);
 Prop *sub_C2D40(int a, int b, int c, int d, int node, PickupRule *rule, int g, int h, int i, int j);

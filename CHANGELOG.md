@@ -2,6 +2,45 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-27, eighth update
+
+**In short:** seven more functions of the game match, among them one of 7,567 bytes.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,211 (97.92%) | 10,218 (97.99%) | +7 |
+| Matching bytes | 3,084,588 (88.84%) | 3,097,157 (89.20%) | +12,569 |
+| Tested, not matching | 17 | 15 | -2 |
+| Written, not verified | 200 | 195 | -5 |
+
+No match was lost. 210 functions of the game are still open. FESL is unchanged: 1,079 of 1,100.
+
+**New matches**
+
+| Function | Bytes | File | What is uncertain |
+|---|---:|---|---|
+| `0x2AB550` | 7,567 | `src/k/pillars.c` | the same colour worked out twice |
+| `0x25FB70` | 2,102 | `src/j/chrsight.c` | a store written in two branches (**exception**) |
+| `0x814B0` | 1,228 | `src/c/texture.c` | two coordinates handed on as one record |
+| `0x32EB00` | 667 | `src/m/preview.c` | four vectors that start at 0, which nothing reads |
+| `0x24CF60` | 549 | `src/j/boss.c` | one field written in two ways (**exception**) |
+| `0x1F2380` | 329 | `src/g/scripts1EA.c` | a store written in two branches (**exception**) |
+| `0x31A130` | 127 | `src/m/tileLight.c` | a question with two equal branches (**exception**) |
+
+**How certain are they?** The bytes are equal. How the original was written at these places is **not** known. All seven are marked `FORM UNCERTAIN`, and the comments say what the original shows and what is a guess.
+
+**Exceptions:** four of the seven do not meet the [source rules](docs/STANDARDS.md#forms-that-leave-no-instruction). The maintainer accepted them by name. `0x5ADC0` and `0x750F0`, which matched before, are now listed as exceptions too. The rules themselves have not changed.
+
+**Not counted:** for five functions a text is known that gives every byte, but its form is not accepted: `0x114880`, `0xBCB00`, `0x28DA10`, `0x2E0500` and `0x363D90`. They stay open.
+
+**Other changes**
+
+- `0x13D4C0` has a plainer text and still matches. `0x133AB0` is nearer to the original, but does not match.
+- `0xAFF10` takes a number that it does not read: its only caller hands it a 0.
+- New in the [oddities of the original](docs/QUIRKS.md): in five groups of marks from which one is chosen by chance, the last entry is never chosen. That this was a mistake is a guess.
+
+**Not repeated for this update:** the System Link tests. They belong to the sixth update. No network code, library or linking changed. The normal build passes its audit. The one with the reconstructed network library is still incomplete, which is not a pass: 0 faults and the same three open places.
+
 ## 2026-12-27, seventh update
 
 **In short:** seven more functions of the game match. Three of them go back to [JizzyRivers](https://github.com/JizzyRivers).

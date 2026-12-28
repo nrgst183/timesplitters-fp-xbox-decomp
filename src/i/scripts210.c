@@ -1882,6 +1882,7 @@ void sub_214FF0(Prop *prop, int *setup)
     case 500: {
         int bits, low;
 
+        /* the low byte of the state has one kind only (one case in the switch): the dropped number (0x215142) fits syncRand() % 1 + 1, as the two fields behind it have % 4 + 1; guess */
         syncRand();
         bits = ((syncRand() & 3) + 1) << 16;
         low = ((syncRand() & 3) + 1) << 8;

@@ -114,7 +114,9 @@ void sub_376C80(TextBox *box, ScreenState *screen, int event)
 }
 
 /* draws the lines that are in view. Does not end the text in time when it is shorter than the box: a 0 is written over its last letter
-   but one or behind it. That first has a start value shows only in the order of two operands of text + first */
+   but one or behind it.
+   FORM UNCERTAIN: first has a value before text is set, and nothing reads it. Shown: in text + first the sum is made in the register of text (0x376D82), and first is set to 0 behind the calls (0x376D36).
+   That it was a start value of 0 is a guess. Not the same bytes: the loop going on from the start value, a start value for old, end, lines or text, up to eight unread locals, one to three steps without code */
 void sub_376CB0(TextBox *box)
 {
     int colour = sub_36CF90();

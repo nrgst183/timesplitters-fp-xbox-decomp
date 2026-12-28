@@ -43,7 +43,15 @@ When several plausible expressions cannot be told apart, evidence for the operat
 - Still refused, even if it matches: whatever only moves a count, arithmetic without meaning, tuned parentheses, conditions that are always true, one thing written in two ways, a branch that holds only the copy of a statement, and equal branches whose contents are not shown.
 - Such a match counts. It stays open for a better text: a plainer form that matches replaces it, and whoever found the first one keeps the credit.
 
-One function is an exception: `0x9DEB0` does not meet point 3. The maintainer accepted it against the advice of the review. It is no precedent.
+**Exceptions.** Seven matches do not meet these rules. The maintainer accepted each of them by name. None is a precedent, the rules stay as they are, and a plainer text that matches replaces them.
+
+| Function | What the rules would refuse |
+|---|---|
+| `0x9DEB0` | a field cleared twice, without a reason one could name (point 3); accepted against the advice of the review |
+| `0x5ADC0`, `0x750F0` | a second name that is a plain copy without a known role |
+| `0x24CF60` | one field written in two ways |
+| `0x25FB70`, `0x1F2380` | a branch that holds only the copy of a statement |
+| `0x31A130` | two equal branches |
 
 ## Style
 

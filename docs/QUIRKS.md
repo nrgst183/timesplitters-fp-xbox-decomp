@@ -236,6 +236,7 @@
 | 0x145E40 | the black square behind the map ends at its height + 30 without the upper edge of the view (0x146292), which every other edge of the map adds; the texture 297 is asked for a second time and the answer dropped |
 | 0x1555E0 | the offset of the menu screen (0x7BA184) is taken off the upper edge of the loading bar twice, off the lower one once (0x156240 to 0x15627B) |
 | 0x1169C0 | takes the arc tangent of half the angle of view where the tangent would give the width |
+| 0x114880, 0x115070 | the last entry of each of the five groups of marks (3, 7, 12, 14 and 18 of `dword_4E6160`; the groups are concluded from the entries no code names) is never chosen; the picture of entry 14 is shown all the same, by the like entry 15; the random count is one too small; for the two groups of two the number is drawn and has no effect. That it was a mistake is a guess, `& 3` in 0x115070 may have been meant so |
 | 0x34C0F0 | the lower edge of the picture is x + height, not y + height |
 | 0xA84F0 | tests x twice, the second time where z is expected |
 | 0xD7D10 | leaves out entries with flag 0x1000 always: a random number of at most 2 is compared with 10 |

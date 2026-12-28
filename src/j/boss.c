@@ -332,11 +332,15 @@ static void sub_24C960(Prop *prop)
 }
 
 /* where to fly: a point of the route, or a place on its curve.
-   NONMATCHING: the first address is [steps + index] in the original, [index + steps] here; seeds 1, 77, 5303: SAME */
+   FORM UNCERTAIN: the flags of the step are read once by the STEP macro and once by the name in full. Shown: one load serves the first two questions (0x24CF80, tested at 0x24CF84 and 0x24D00D),
+   in its address the steps stand in front of the index, and behind the calls the flags are loaded anew (0x24D0B0). The matching sub_24F940 opens with the same line, int flags = STEP.flags.
+   Which notation stood where is a guess: our compiler gives the same bytes for three other mixtures of the two; with the name in full everywhere the first address is turned */
 static void sub_24CF60(Prop *prop)
 {
     int route = dword_78B664;
-    if (dword_51B778[route].steps[dword_78B66C].flags & 4) {
+    int flags = STEP.flags;
+
+    if (flags & 4) {
         dword_78B614.x = dword_51B778[route].keys[dword_51B778[route].steps[dword_78B66C].key[0]].pos.x;
         dword_78B614.y = dword_51B778[route].keys[dword_51B778[route].steps[dword_78B66C].key[0]].pos.y;
         dword_78B614.z = dword_51B778[route].keys[dword_51B778[route].steps[dword_78B66C].key[0]].pos.z;
@@ -346,7 +350,7 @@ static void sub_24CF60(Prop *prop)
         FlightKey *a, *b, *c, *d;
         Vec3 way, left;
         float length;
-        if (dword_51B778[route].steps[dword_78B66C].flags & 2) {
+        if (flags & 2) {
             a = &dword_75EE60;
             b = &dword_75EE70;
             c = &dword_75EE80;

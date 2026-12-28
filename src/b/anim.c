@@ -2038,7 +2038,11 @@ void sub_5FC90(int load)
     }
 }
 
-/* moves a slot on by one tick, backwards too; an animation of flag 1 starts again, the others stay at their end */
+/* moves a slot on by one tick, backwards too; an animation of flag 1 starts again, the others stay at their end.
+   FORM UNCERTAIN: now is a second name for slot, a plain copy without a role that is known. Shown: in the three sums of prevPos the place of b is loaded first for x and z, that of prevPos for y
+   (0x5AF5E, 0x5AF74, 0x5AF8A). With slot alone our compiler turns all three and nothing else. That the original had a second name is a guess;
+   kept as a named exception of the maintainer against the general rule (docs/STANDARDS.md); replaced as soon as a plainer text matches; no precedent.
+   Not the same bytes: one to three steps without code in its place, a second name for header, now for the three sums alone, a pointer to prevPos, the sums or the whole advance as an inlined function */
 void sub_5ADC0(AnimSlot *slot, float scale, Prop *prop)
 {
     int wrapped = 0;
@@ -2047,7 +2051,7 @@ void sub_5ADC0(AnimSlot *slot, float scale, Prop *prop)
     float length = header->numFrames;
     AnimFrame a, b;
     if (length > 0.0f) {
-        AnimSlot *now = slot;       /* needed for the match, cause not found: the original has a second name for the slot here, probably the parameter of an inlined function */
+        AnimSlot *now = slot;       /* see above */
         slot->frame2 = slot->frame;
         slot->unk50 = 0;
         now->frame += now->unk34 * dword_4E794C / dword_4E8CEC;

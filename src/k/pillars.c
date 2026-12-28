@@ -846,26 +846,22 @@ void sub_2AB1B0(Pillar *pillar, Cell *cell, Vec3 *pos, Vec3 *dir, int row, int c
     CORNER(x1, y1, end[2], c1, 1.0f, v1) \
 }
 #define SQUARE_X(x) \
-    sub_2A5DF0(x, at.y + c + s, at.z + s - c, inner, 1.0f, 0.0f, \
-               x, at.y + c - s, at.z + c + s, inner, 1.0f, 1.0f, \
-               x, at.y - c - s, at.z - s + c, inner, 0.0f, 1.0f, \
-               x, at.y - c + s, at.z - s - c, inner, 0.0f, 0.0f);
+    sub_2A5DF0(x, at.y + c + s, at.z + s - c, square, 1.0f, 0.0f, \
+               x, at.y + c - s, at.z + c + s, square, 1.0f, 1.0f, \
+               x, at.y - c - s, at.z - s + c, square, 0.0f, 1.0f, \
+               x, at.y - c + s, at.z - s - c, square, 0.0f, 0.0f);
 #define SQUARE_Z(z) \
-    sub_2A5DF0(at.x + s - c, at.y + c + s, z, inner, 1.0f, 0.0f, \
-               at.x + c + s, at.y + c - s, z, inner, 1.0f, 1.0f, \
-               at.x - s + c, at.y - c - s, z, inner, 0.0f, 1.0f, \
-               at.x - s - c, at.y - c + s, z, inner, 0.0f, 0.0f);
+    sub_2A5DF0(at.x + s - c, at.y + c + s, z, square, 1.0f, 0.0f, \
+               at.x + c + s, at.y + c - s, z, square, 1.0f, 1.0f, \
+               at.x - s + c, at.y - c - s, z, square, 0.0f, 1.0f, \
+               at.x - s - c, at.y - c + s, z, square, 0.0f, 0.0f);
 
 /* draws the four arms of a pillar, turned by an angle, and drops smoke from their ends */
-/* NONMATCHING: 1 instruction: the original adds the 127 of the inner colour to the sum last (`or esi, eax; or esi, 7Fh`), ours to the part for glow
-   (`or eax, 7Fh; or esi, eax`). A variable for the random number (`f`) keeps the parts of a colour apart, one for the last factor (`side`) the squares.
-   With the 127 written a second time at the squares every byte is there; no reason for that is known, so it stays out.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (40, 48 and 22 runs the same, none
-   different, all of the code run; the rest hit limits) */
-
+/* FORM UNCERTAIN: core for the strips and square for the squares are the same colour worked out twice; that there were two is a guess. Shown: the 127 is added to the sum by itself (0x2AB70B), behind the part for glow (0x2AB6CE);
+   our compiler does that in this function only when sum | 127 stands at two places. Corners with like colours of their own stand in l/panelDraw.c (0x2D76B0) */
 void sub_2AB550(Pillar *pillar, float angle)
 {
-    unsigned int outer, inner;
+    unsigned int outer, inner, core, square;
     float place, side;
     int part;                    /* of a colour */
     float f;
@@ -892,7 +888,7 @@ void sub_2AB550(Pillar *pillar, float angle)
     part = 80 + (int)(f * 5.0f);
     inner |= (part & 0xFF) << 8;
     inner |= (unsigned int)(pillar->glow * 127.0f) << 24;
-    inner |= 127;
+    core = inner | 127;
     r = pillar->radius * 0.85f;
     angle += pillar->angle;
     s = SINE(angle) * r;
@@ -910,20 +906,20 @@ void sub_2AB550(Pillar *pillar, float angle)
         end[0] = at.x - pillar->left;
         end[2] = at.x + pillar->right;
         sub_2A8B90(end[0], down, near);
-        STRIP_X(down, near, outer, 0.0f, at.y, at.z, inner, 0.5f)
+        STRIP_X(down, near, outer, 0.0f, at.y, at.z, core, 0.5f)
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         edge = at.z + c;
-        STRIP_X(at.y, at.z, inner, 0.5f, up, edge, outer, 1.0f)
+        STRIP_X(at.y, at.z, core, 0.5f, up, edge, outer, 1.0f)
         sub_2A8B90(end[2], down, edge);
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         sub_2A8B90(end[0], bottom, far);
-        STRIP_X(top, far, outer, 0.0f, at.y, at.z, inner, 0.5f)
+        STRIP_X(top, far, outer, 0.0f, at.y, at.z, core, 0.5f)
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         edge = at.z + s;
-        STRIP_X(at.y, at.z, inner, 0.5f, bottom, edge, outer, 1.0f)
+        STRIP_X(at.y, at.z, core, 0.5f, bottom, edge, outer, 1.0f)
         sub_2A8B90(end[2], top, far);
         sub_1D380();
 
@@ -932,23 +928,24 @@ void sub_2AB550(Pillar *pillar, float angle)
         end[2] = at.z + pillar->front;
         edge = at.x - c;
         sub_2A8B90(edge, down, end[0]);
-        STRIP_Z(edge, down, outer, 0.0f, at.x, at.y, inner, 0.5f)
+        STRIP_Z(edge, down, outer, 0.0f, at.x, at.y, core, 0.5f)
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         edge = at.x + c;
-        STRIP_Z(at.x, at.y, inner, 0.5f, edge, up, outer, 1.0f)
+        STRIP_Z(at.x, at.y, core, 0.5f, edge, up, outer, 1.0f)
         sub_2A8B90(edge, down, end[2]);
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         sub_2A8B90(left, top, end[0]);
-        STRIP_Z(left, top, outer, 0.0f, at.x, at.y, inner, 0.5f)
+        STRIP_Z(left, top, outer, 0.0f, at.x, at.y, core, 0.5f)
         sub_1D380();
         sub_1CD90(2, 146, 0, 6, texture);
         edge = at.x + s;
-        STRIP_Z(at.x, at.y, inner, 0.5f, edge, bottom, outer, 1.0f)
+        STRIP_Z(at.x, at.y, core, 0.5f, edge, bottom, outer, 1.0f)
         sub_2A8B90(left, top, end[2]);
         sub_1D380();
     }
+    square = inner | 127;
     sub_1D0B0(146, 0, 16, texGetId(655));
     side = pillar->left * 0.95f;
     place = at.x - side;

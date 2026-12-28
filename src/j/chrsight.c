@@ -36,11 +36,10 @@ static __inline void hideFromLook(Prop *prop)
 }
 
 /* one character each tick looks for one other: for its target, for a player, or for the one it has not looked for longest */
-/* NONMATCHING: 19 instructions (10 without slots and registers): the original keeps 0 in ebx from the second look on, ours pushes constants; it would, with unkADC = 0 in both last cases
-   of the second look, but it has that store once (0x26031F). At 0x2600DC the address of the other character is still in ebx behind the call of sub_174E0, behind sub_D6D00 g_chrs
-   is read again: the body of the first is known here (chrFlags.h).
-   Stores, tested bits and arguments compared; differential test, seeds 1, 77 and 5303: INCOMPLETE (16 to 36 runs the same, none different, 66 to 77% executed).
-   1,000 own runs on made-up valid records are the same, 604 of 606 instructions executed; 253 of 265 planted mistakes seen */
+/* FORM UNCERTAIN, a named exception of the maintainer against the general rule (docs/STANDARDS.md), no precedent: in the second look unkADC = 0 stands in both last cases, and the last case holds nothing else. Shown: the original keeps a 0 in ebx from 0x26023D on and stores it once, at 0x26031F, where all ways meet.
+   In the texts tried our compiler keeps it only when the store is written twice, and joins the two; a value nobody reads in its place does not do it. That it was written twice is a guess: the first look has the like, the same call in both arms (0x2601B3, 0x2601CC),
+   and sub_2B0B80 clears the field at two places (0x2B0C25, 0x2B1061).
+   At 0x2600DC the address of the other character is still in ebx behind the call of sub_174E0, behind sub_D6D00 g_chrs is read again: the body of the first is known here (chrFlags.h) */
 void sub_25FB70(void)
 {
     Chr *chr = &g_chrs[dword_7A3500];
@@ -180,9 +179,10 @@ void sub_25FB70(void)
             chr->flags2C |= 0x200;
             if (hit == chr->target) {
                 chr->unkADC = 1;
+            } else if (hit && hit->kind == 8) {
+                sub_15BD30(dword_7A3500, hit->chr->index, 1, (int)&dir);
+                chr->unkADC = 0;
             } else {
-                if (hit && hit->kind == 8)
-                    sub_15BD30(dword_7A3500, hit->chr->index, 1, (int)&dir);
                 chr->unkADC = 0;
             }
             chr->prop->flags = flags;

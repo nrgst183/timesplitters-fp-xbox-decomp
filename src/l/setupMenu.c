@@ -2563,7 +2563,8 @@ static __forceinline int cardAlpha(float full, float width, float d, float edge)
 }
 
 /* the pictures from which a player chooses: the characters by group, the lines of a list, or the teams.
-   Every case sets y anew. That it has a start value shows only in the order of two operands; 0 is a guess */
+   FORM UNCERTAIN: y has a value before line is set, and nothing reads it: every case sets y anew. Shown: in line + y at the end of the first loop line is loaded first and y added to it (0x2C505A, 0x2C5063).
+   That it was a start value of 0 is a guess. Not the same bytes: a start value for x0, x1, i or bottom, up to eight unread locals, y set in two statements in that case, one to three steps without code */
 void sub_2C4D20(Menu *menu)
 {
     float time = (1.0f / dword_4E8CEC) * dword_7497A8;

@@ -1009,6 +1009,9 @@ static __forceinline float menuItemTextHeight(MenuItem *item)
     return 0.0f;
 }
 
+/* FORM UNCERTAIN: it, a second name for item in one statement below, is a plain copy without a role that is known; that the original had one is a guess;
+   kept as a named exception of the maintainer against the general rule (docs/STANDARDS.md); replaced as soon as a plainer text matches; no precedent.
+   The match needs it: of 18 natural texts without it none gives the bytes, most differ in the same eight from 0x753CB on */
 static void menuLayoutItems(MenuItem *item)
 {
     float x;

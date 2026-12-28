@@ -551,8 +551,9 @@ static __forceinline void vecNormalize(Vec3 *v)
 
 /* makes the lifts of the level */
 /* NONMATCHING: the three loads from the stack after the unrolled loop over the nodes (0xB0394: n, p, nodes; ours p, nodes, n) are in another order; everything else is the same;
-   differential test INCOMPLETE (26 runs the same, 9% executed) */
-void sub_AFF10(void)
+   differential test INCOMPLETE (26 runs the same, 9% executed).
+   Its only caller hands it a 0 (0x6EA42) and takes it off again (0x6EA4E); nothing here reads it. That the head named it is likely, not shown */
+void sub_AFF10(int unused)
 {
     LevelSetup *level = sub_6A850(dword_79094C);
     int i, k;

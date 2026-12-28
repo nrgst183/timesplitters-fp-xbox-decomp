@@ -1610,7 +1610,7 @@ void sub_9DD60(void)
 /* The nodes and links of the level, and for each area what belongs to it.
    FORM UNCERTAIN (text found by JizzyRivers; accepted by the maintainer for this function alone, against the advice of the review): middle is cleared twice, first between countB and unk08 and again behind them.
    The first clearing leaves no store. Shown: two of the sums for area->list start with different pairs (0x9E1AD numA + countB, 0x9E1D9 numA + unk08), and the stores stand in the order of the fields;
-   from that order we conclude that the original names an address of the record between the two counts. That it was a clearing left there by oversight is a guess, nothing else in the original points to it.
+   from our compiler we conclude that an address of the record is named between the two counts; the original does not show it. That it was a clearing left there by oversight is a guess, nothing else in the original points to it.
    numA cleared twice instead, or the record cleared by a function in the order of its fields and middle again behind it, do not give the bytes */
 void sub_9DEB0(void)
 {

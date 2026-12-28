@@ -331,25 +331,30 @@ int tileLightColourDiffers(TileLight *a, TileLight *b)
     return a->colour != b->colour;
 }
 
-/* NONMATCHING: the parameter light keeps a register of its own in the original, order of the pushes (27 lines). Differential test INCOMPLETE (seeds 1, 77, 5303: 58% reached), no run different.
-   Does the light of the tile, or of one of the selected tiles, differ? Without a light only the colour counts */
+/* Does the light of the tile, or of one of the selected tiles, differ? Without a light only the colour counts.
+   FORM UNCERTAIN, a named exception of the maintainer against the general rule (docs/STANDARDS.md), no precedent: a question on light with the same call in both arms.
+   Shown by the original: light is kept in a saved register (0x31A135) and copied from there (0x31A142); behind that nothing reads the register.
+   By our compiler: this question gives the bytes; the same question on colour, or an unread copy of light in the loop, does not.
+   SPECULATION: the arms may once have differed, or what told them apart stood in code left out of the retail build. Nothing in the original shows either */
 int sub_31A130(MapTile *tile, int colour, TileLight *light, int (*differs)(TileLight *, TileLight *))
 {
     int result = 0;
     TileLight *own = &tile->light;
+    TileLight *wanted = light;
 
     if (!light)
-        light = (TileLight *)&colour;
+        wanted = (TileLight *)&colour;
     if (tile->flags & 2) {
         for (tile = dword_78400C; tile; tile = tile->next) {
-            TileLight *next = &tile->light;
-
-            if ((tile->flags & 2) && differs(next, light)) {
-                result = 1;
-                break;
+            own = &tile->light;
+            if (tile->flags & 2) {
+                if (light ? differs(own, wanted) : differs(own, wanted)) {
+                    result = 1;
+                    break;
+                }
             }
         }
-    } else if (differs(own, light)) {
+    } else if (differs(own, wanted)) {
         result = 1;
     }
     return result;

@@ -438,15 +438,20 @@ void sub_81E40(int x0, int y0, int x1, int y1, unsigned int colour, unsigned cha
 /* one byte of a colour between two: part 0 is a, 1 is b */
 #define MIX_BYTE(a, b, part, shift) ((unsigned int)((int)((a) >> (shift) & 0xFF) * (1.0f - (part)) + (int)((b) >> (shift) & 0xFF) * (part)))
 
+/* a place on the screen */
+typedef struct BarPlace {
+    int x, y;
+} BarPlace;
+
 /* the stretch of the bar from start on, length long, in up to three pieces: the round ends of 8 pixels and the middle */
-static __forceinline void barFill(int x, int y, int y1, int width, int start, int length, unsigned int left, unsigned int right)
+static __forceinline void barFill(BarPlace at, int y1, int width, int start, int length, unsigned int left, unsigned int right)
 {
     int end;
 
     if (start < 8) {
         int n = start + length < 8 ? length : 8;
         n -= start;
-        sub_1BA70((float)(x + start), (float)y, (float)(x + start + n), (float)y1, start << 4, 0, (start + n) << 4, 256, left, left, left, left);
+        sub_1BA70((float)(at.x + start), (float)at.y, (float)(at.x + start + n), (float)y1, start << 4, 0, (start + n) << 4, 256, left, left, left, left);
     }
     end = width - 8;
     if (start < end && start + length >= 8) {
@@ -456,24 +461,24 @@ static __forceinline void barFill(int x, int y, int y1, int width, int start, in
             n = length - from + start;
         else
             n = width - from - 8;
-        sub_1BA70((float)(x + from), (float)y, (float)(x + from + n), (float)y1, 128, 0, 384, 256, left, right, left, right);
+        sub_1BA70((float)(at.x + from), (float)at.y, (float)(at.x + from + n), (float)y1, 128, 0, 384, 256, left, right, left, right);
     }
     if (start + length >= end) {
         int from = start < end ? end : start;
         int n = length - from + start;
-        sub_1BA70((float)(x + from), (float)y, (float)(x + from + n), (float)y1, (from - end + 24) << 4, 0, (n - end + from + 24) << 4, 256, right, right, right, right);
+        sub_1BA70((float)(at.x + from), (float)at.y, (float)(at.x + from + n), (float)y1, (from - end + 24) << 4, 0, (n - end + from + 24) << 4, 256, right, right, right, right);
     }
 }
 
 /* the same pieces for the frame, out of the lower half of the texture */
-static __forceinline void barFrame(int x, int y, int y1, int width, int start, int length, unsigned int frame)
+static __forceinline void barFrame(BarPlace at, int y1, int width, int start, int length, unsigned int frame)
 {
     int end;
 
     if (start < 8) {
         int n = start + length < 8 ? length : 8;
         n -= start;
-        sub_1F090(x + start, y, x + start + n, y1, start << 4, 256, (start + n) << 4, 512, frame);
+        sub_1F090(at.x + start, at.y, at.x + start + n, y1, start << 4, 256, (start + n) << 4, 512, frame);
     }
     end = width - 8;
     if (start < end && start + length >= 8) {
@@ -483,23 +488,28 @@ static __forceinline void barFrame(int x, int y, int y1, int width, int start, i
             n = length - from + start;
         else
             n = width - from - 8;
-        sub_1F090(x + from, y, x + from + n, y1, 128, 256, 384, 512, frame);
+        sub_1F090(at.x + from, at.y, at.x + from + n, y1, 128, 256, 384, 512, frame);
     }
     if (start + length >= end) {
         int from = start < end ? end : start;
         int n = length - from + start;
-        sub_1F090(x + from, y, x + from + n, y1, (from - end + 24) << 4, 256, (n - end + from + 24) << 4, 512, frame);
+        sub_1F090(at.x + from, at.y, at.x + from + n, y1, (from - end + 24) << 4, 256, (n - end + from + 24) << 4, 512, frame);
     }
 }
 
-/* NONMATCHING: 3 of 389 instructions, one stack place: the start of the middle piece lies in the word of the parameter x in the original (0x81762), here in a place of its own. Differential test: INCOMPLETE (instruction limit, 0% reached).
-   A bar that is filled up to value (0 to 1) in a colour between two, the rest in the first of them, with a frame; the texture has round ends of
-   8 pixels. With fromRight it is filled from the right. */
+/* A bar that is filled up to value (0 to 1) in a colour between two, the rest in the first of them, with a frame; the texture has round ends of
+   8 pixels. With fromRight it is filled from the right.
+   FORM UNCERTAIN: x and y are handed to the pieces as one record; that there was a record is a guess. Shown: the start of the middle piece is kept in the word of the parameter x (0x81762, 0x8176C, 0x81774).
+   Our compiler gives that word away only in the texts that use x on every way in front of the pieces; an unread x + width beside y1 gives the same bytes. */
 void sub_814B0(float value, int x, int y, int width, int height, unsigned int frame, unsigned int colour0, unsigned int colour1, int fromRight)
 {
     unsigned int alpha, red, green, blue, mixed, left, right;
     int start, length;
     int y1 = y + height;
+    BarPlace at;
+
+    at.x = x;
+    at.y = y;
     sub_1ED50(g_textureDefs[259].texId);
     if (value > 1.0f)
         value = 1.0f;
@@ -521,7 +531,7 @@ void sub_814B0(float value, int x, int y, int width, int height, unsigned int fr
         left = SWAP_COLOUR(colour0);
         right = SWAP_COLOUR(mixed);
     }
-    barFill(x, y, y1, width, start, length, left, right);
+    barFill(at, y1, width, start, length, left, right);
     if (fromRight) {
         length = start;
         start = 0;
@@ -529,7 +539,7 @@ void sub_814B0(float value, int x, int y, int width, int height, unsigned int fr
         start = length;
         length = width - length;
     }
-    barFrame(x, y, y1, width, start, length, frame);
+    barFrame(at, y1, width, start, length, frame);
 }
 
 /* a frame around a rectangle, filled when fill is not 0 */

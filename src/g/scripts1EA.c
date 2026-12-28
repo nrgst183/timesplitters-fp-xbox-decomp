@@ -2906,7 +2906,8 @@ void sub_1F2240(int event)
     }
 }
 
-/* NONMATCHING: the original keeps the constant 1 in ebx. Differential test INCOMPLETE */
+/* FORM UNCERTAIN, a named exception of the maintainer against the general rule (docs/STANDARDS.md), no precedent: unk0C = 1 stands in both arms of the loop, and the first holds nothing else. Shown: the original keeps a 1 in ebx (0x1F2395, 0x1F2403) and stores it once in the loop, at 0x1F23B8, where all ways meet.
+   In the texts tried our compiler keeps it only when the store is written twice there, and joins the two. That it was written twice is a guess, and so are the arms: if (!run(1) && done) with the store in both of its arms gives the same bytes */
 void sub_1F2380(int unused, int event)
 {
     int i, save;
@@ -2915,10 +2916,13 @@ void sub_1F2380(int unused, int event)
     switch (event) {
     case 2:
         for (i = 0; i < 3; i++) {
-            SelfTest *t = &off_4FFB68[i];
-            if (!t->run(1) && t->done)
-                t->run(4);
-            t->unk0C = 1;
+            if (off_4FFB68[i].run(1)) {
+                off_4FFB68[i].unk0C = 1;
+            } else {
+                if (off_4FFB68[i].done)
+                    off_4FFB68[i].run(4);
+                off_4FFB68[i].unk0C = 1;
+            }
         }
         save = 1;
         break;

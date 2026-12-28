@@ -760,33 +760,39 @@ static void sub_32E8E0(Vec3 *ahead, Vec3 *move)
 /* how far the stick is pushed along an axis; the name is a guess. Without the brackets of the cast the two results are stored earlier than in the original, as with PEDAL in j/turret3.c */
 #define STICK(axis) ((float)(sub_42970(0, axis)))
 
-/* NONMATCHING: registers, and the height of the direction has no slot (35 instructions). Differential test SAME (seeds 1, 77, 5303).
-   The stick moves it over the map */
+static __inline void vecScale(Vec3 *out, Vec3 *v, float scale)
+{
+    out->x = v->x * scale;
+    out->y = v->y * scale;
+    out->z = v->z * scale;
+}
+
+/* The stick moves it over the map.
+   FORM UNCERTAIN: ahead, side, step and sideStep start at 0 and nothing reads these values; no instruction here shows them. Shown: the factor stands first in the products at 0x32EB98 and 0x32EBE5 to 0x32EC1E,
+   and our compiler does that when the vectors are set before the stick is read. For step and sideStep only the order of two sums speaks (0x32EC30, 0x32EC99). Without any one of the four values the code differs.
+   Vectors that are set to 0, 0, 0 and then set anew unread stand in the original at 0x2BFD17; the like at 0x24E2FB */
 static void sub_32EB00(Vec3 *dir, Vec3 *move)
 {
+    Vec3 ahead = { 0.0f, 0.0f, 0.0f };
+    Vec3 side = { 0.0f, 0.0f, 0.0f };
+    Vec3 step = { 0.0f, 0.0f, 0.0f };
+    Vec3 sideStep = { 0.0f, 0.0f, 0.0f };
+    Vec3 up = { 0.0f, 1.0f, 0.0f };
     float strafe = STICK(1);
     float walk = STICK(2);
 
     if (!(dword_778D34->flags & 0xC00)) {
-        float x = dir->x;
-        float y = dir->y;
-        float z = dir->z;
-        float sideX, sideY, sideZ;
-
-        NORMALISE(x, y, z)
-        sideX = y * 0.0f - z * 1.0f;            /* the vector product with 0, 1, 0 */
-        sideY = z * 0.0f - x * 0.0f;
-        sideZ = x * 1.0f - y * 0.0f;
-        x *= walk;
-        y *= walk;
-        z *= walk;
-        sideX *= strafe;
-        sideY *= strafe;
-        sideZ *= strafe;
-        NORMALISE(x, y, z)
-        NORMALISE(sideX, sideY, sideZ)
-        move->x += (sideX + x);
-        move->z += (sideZ + z);
+        ahead.x = dir->x;
+        ahead.y = dir->y;
+        ahead.z = dir->z;
+        NORMALISE(ahead.x, ahead.y, ahead.z)
+        CROSS(&side, &ahead, &up)
+        vecScale(&step, &ahead, walk);
+        vecScale(&sideStep, &side, strafe);
+        NORMALISE(step.x, step.y, step.z)
+        NORMALISE(sideStep.x, sideStep.y, sideStep.z)
+        move->x += (sideStep.x + step.x);
+        move->z += (sideStep.z + step.z);
         move->x *= dword_4E7948;
         move->z *= dword_4E7948;
         NORMALISE(move->x, move->y, move->z)

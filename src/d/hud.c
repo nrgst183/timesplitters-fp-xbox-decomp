@@ -2706,10 +2706,10 @@ static __inline float wrap360(float a)
 #define TURN(from, to) (mathWrapDiff(from, to, 0.0f, 360.0f))    /* degrees, the short way round */
 
 /* the radar in the upper right corner: marks for the others and for what the mode is about, the arrow to the target. The result is half its height, nobody reads it */
-/* NONMATCHING: 73 of 1,155 instructions, 71 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
+/* NONMATCHING: 67 of 1,155 instructions, 65 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
    none different, limits hit, 1% executed); 1,000 made-up records, 99% of the code, none different. TURN at the arrow is a guess: this file names the step in sub_1353B0; with the call written out
    here 36 instead of 34 differ (1344de: a copy of a register stands too early then). halfX and halfY are guesses: the original has the middle first in x + halfX (134ab4, 134c79), and that comes only where halfX
-   is set in front of x; in y + halfY (134aa1, 134c66) it does not come. The disc works its half width out again, as the original does (134228) */
+   is set in front of x. halfY is worked out at the head like halfX, beside high with the same value; that it was set there is a guess, shown is only the order of the two sums (134aa1, 134c66). The disc works its half width out again, as the original does (134228) */
 int sub_133AB0(void)
 {
     Hud  *hud;
@@ -2837,9 +2837,10 @@ int sub_133AB0(void)
     }
     size = dword_7E71C8->smallX ? 30.0f : 35.0f;
     halfX = size * dword_4E68F4;
+    halfY = size * dword_4E68F8;
     high = size * dword_4E68F8;
     x = (float)(dword_7E71C8->x1 - dword_7A6148) - halfX;
-    y = (float)(dword_7E71C8->y0 + dword_7A6144) + high;
+    y = (float)(dword_7E71C8->y0 + dword_7A6144) + halfY;
     texture = texGetId(250);
     sub_1ED50(texture);
     {
@@ -5163,8 +5164,10 @@ void sub_13D1B0(void)
 }
 
 /* the points after a stage: first the sum alone, then the list with what was taken off.
-   The start value of x in the first arm is never read, but the match needs one: without it 747 of the 2,052 bytes differ, with another value it matches as well.
-   Cause not known; those of y and numbers are not needed */
+   FORM UNCERTAIN: x has a value before names is set to 0, and nothing reads it. Shown: in names + x names is loaded and x added to it (0x13D899, 0x13D8A2), and names is set at the head (0x13D4EB).
+   Our compiler puts the one of the two first that is first set later. That it was a start value of 0 is a guess, another value gives the same bytes.
+   Not the same bytes: a start value for title, one or two unread ints, x set in two statements behind the first text, x and y at the head of the function, one to three steps without code.
+   The start value of numbers is read by its first MAX. That of y is not needed for the match and stands here as the same habit (guess) */
 void sub_13D4C0(void)
 {
     switch (dword_74911C) {
@@ -5187,7 +5190,7 @@ void sub_13D4C0(void)
             names = (int)MAX(names, textWidth(sub_3D7B0(5726)));
             names = (int)MAX(names, textWidth(sub_3D7B0(5727)));
             names = (int)MAX(names, textWidth(sub_3D7B0(5728)));
-            numbers = (int)MAX(0.0f, textWidth(strFormat("%d", dword_749124)));
+            numbers = (int)MAX(numbers, textWidth(strFormat("%d", dword_749124)));
             sub_65040(buffer, dword_749138);
             numbers = (int)MAX(numbers, textWidth(strFormat("%s", buffer)));
             sub_65040(buffer, dword_74913C);

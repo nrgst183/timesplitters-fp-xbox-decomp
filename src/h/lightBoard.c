@@ -557,9 +557,9 @@ static __inline float wrapAngle(float a)
 }
 
 /* handler: turn a square and light its wires
-   NONMATCHING: the original keeps middle in ebp and cell on the stack, ours the other way round. Every byte comes out with middle = 1 set in the cases
-   823 and 825 and the last picture stored in three arms (823 with a lit pair, 823 without, any other model); but the original has that store once,
-   behind the join (364494), so the third arm stays out. What names middle once more in the loop is open. Differential test: SAME with seed 77,
+   NONMATCHING: the original keeps middle in ebp and cell on the stack, ours the other way round. With middle = 1 set in the cases 823 and 825 and the last picture stored in the two arms of one question
+   it is anim that takes ebp from middle. Every byte comes out when the picture is stored in a third arm as well (823 with a lit pair, 823 without, any other model); that text is refused, not refuted:
+   it gives middle one more mention in the loop, and nothing shows that this was a store. What named middle there is open. Differential test: SAME with seed 77,
    INCOMPLETE with 1 and 5303 (one and two runs at the instruction limit, none different; 91% of the code) */
 void sub_363D90(Prop *prop)
 {

@@ -527,7 +527,7 @@ int sub_F88C0(void)
 }
 
 /* the local player's character burns (flag 4): two rounds that take a random number and drop it, probably what is left of flames in front of the view (guess).
-   FORM UNCERTAIN: the original uses chr a second time (0xF89FC: its register), and nothing reads the result. That it was inside the loop comes from our compiler alone, and which field it was is a guess:
+   FORM UNCERTAIN: the original uses chr a second time (0xF89FC: its register), and nothing reads the result. That the use stands inside the loop is concluded from our compiler, not read. Which field it was is a guess:
    pos.y, chr->index and the flags give the same bytes; without chr in the loop two registers differ */
 void sub_F89E0(void)
 {
