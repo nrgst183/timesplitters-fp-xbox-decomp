@@ -60,15 +60,34 @@ static __forceinline int wallContains(Wall *w, Vec3 *pos, float radius)
     for (k = 0; k < w->numPoints; k++) {
         WallPoint *p = &w->points[k];
 
-        if ((pos->x - p->pos.x) * p->unk10 - (pos->z - p->pos.z) * p->unk0C < 0.0f - radius)
+        if ((pos->x - p->pos.x) * p->unk10 - (pos->z - p->pos.z) * p->unk0C < (0.0f - radius))
             return 0;
     }
     return 1;
 }
 
+#define DOT(a, b) (((a)[0] * (b)[0]) + ((a)[1] * (b)[1]) + ((a)[2] * (b)[2]))
+
+/* the height of a floor through three points at a place in the ground plane */
+static __inline float floorHeight(float *p1, float *p2, float *p3, float x, float z)
+{
+    float d1[3], d2[3], n[3];
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        d1[i] = p2[i] - p1[i];
+        d2[i] = p3[i] - p2[i];
+    }
+    n[0] = d1[1] * d2[2] - d2[1] * d1[2];
+    n[1] = d1[2] * d2[0] - d2[2] * d1[0];
+    n[2] = d1[0] * d2[1] - d2[0] * d1[1];
+    return (DOT(n, p1) - n[0] * x - n[2] * z) / n[1];
+}
+
 /* the highest of some walls (floors) under a place */
-/* NONMATCHING: 4 instructions without registers: n.x * pos->x is multiplied the other way round (0xC3AA5) and pos->z stands in the product itself (0xC3AAD); the registers of n.x and n.z
-   hang on that. The edges are set axis by axis, y first, as the original's registers and products show */
+/* FORM UNCERTAIN: the brackets round (0.0f - radius) in wallContains. The bytes need one step in front of the sums; which one is not known.
+   Shown: x and z are handed over by value (0xC3AA1, 0xC3AAD). The helper with three points and two arrays follows the signature in the
+   debugging information of TimeSplitters 2 (calcfloorheight); that ours had three points is not shown */
 float sub_C38F0(int count, Wall **walls, int parts, Vec3 *pos, float radius, Wall **hit)
 {
     int i;
@@ -88,20 +107,8 @@ float sub_C38F0(int count, Wall **walls, int parts, Vec3 *pos, float radius, Wal
                 continue;
             if (w->unk08 & 0x10)
                 y = w->points[0].pos.y;
-            else {
-                Vec3 a, b, n;
-
-                b.y = w->points[1].pos.y - w->points[0].pos.y;
-                a.y = w->points[2].pos.y - w->points[1].pos.y;
-                b.z = w->points[1].pos.z - w->points[0].pos.z;
-                a.z = w->points[2].pos.z - w->points[1].pos.z;
-                b.x = w->points[1].pos.x - w->points[0].pos.x;
-                a.x = w->points[2].pos.x - w->points[1].pos.x;
-                n.x = b.y * a.z - b.z * a.y;
-                n.y = b.z * a.x - b.x * a.z;
-                n.z = b.x * a.y - b.y * a.x;
-                y = (n.x * w->points[0].pos.x + n.y * w->points[0].pos.y + n.z * w->points[0].pos.z - n.x * pos->x - n.z * pos->z) / n.y;
-            }
+            else
+                y = floorHeight(&w->points[0].pos.x, &w->points[1].pos.x, &w->points[2].pos.x, pos->x, pos->z);
             if (y > best && pos->y >= y) {
                 best = y;
                 found = walls[i];

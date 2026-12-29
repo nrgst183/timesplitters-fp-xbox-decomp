@@ -15,14 +15,14 @@ Accepted state of 2026-12-28. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 98.1% | 10,234 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 89.4% | 3,103,657 of 3,472,036 |
+| Game functions | `█████████████████████████████░` | 98.2% | 10,236 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 89.4% | 3,104,292 of 3,472,036 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,234 | 98.1% | 3,103,657 | 89.4% |
-| **Tested, not matching**: passed the recorded differential tests | 12 | 0.1% | 13,094 | 0.4% |
-| **Written, not verified**: source exists, behaviour not established | 182 | 1.7% | 355,285 | 10.2% |
+| **Matching**: identical bytes, every address verified | 10,236 | 98.2% | 3,104,292 | 89.4% |
+| **Tested, not matching**: passed the recorded differential tests | 11 | 0.1% | 12,993 | 0.4% |
+| **Written, not verified**: source exists, behaviour not established | 181 | 1.7% | 354,751 | 10.2% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,472,036 | 100% |
 
@@ -44,7 +44,7 @@ Accepted state of 2026-12-28. Percentages are rounded to one decimal place.
 | Question | Game | FESL network library | Where |
 |---|---|---|---|
 | **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
-| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,234 of 10,428 | 1,079 of 1,100 | the tables above |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,236 of 10,428 | 1,079 of 1,100 | the tables above |
 | **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
 None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
@@ -57,7 +57,7 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has source.** That does not mean finished: 194 functions do not match, and for 182 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 192 functions do not match, and for 181 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
@@ -167,7 +167,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 
 ## Sources and related projects
 
-The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed no code. Comparison with [two development builds of *Second Sight*](docs/REFERENCES.md#other-builds-and-other-games) suggested how to look at one function, `0x97C00`, whose match our own executable supports. Names came from other projects: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. Each name was checked against our own executable, and some remain marked as guesses. Projects that study the compiler or use the same one, among them [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
+The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed no function bodies. Comparison with [two development builds of *Second Sight*](docs/REFERENCES.md#other-builds-and-other-games) suggested how to look at one function, `0x97C00`, whose match our own executable supports. Names came from other projects: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. The three points and two arrays of one helper function, in `0xC38F0`, follow that demo too. Each name was checked against our own executable, and some remain marked as guesses. Projects that study the compiler or use the same one, among them [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
 
 These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not by itself mean that they contributed.
 

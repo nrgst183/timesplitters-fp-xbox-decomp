@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-194 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+192 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -25,12 +25,11 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x03fcf0 | `sub_3FCF0` | [src/a/text.c](../src/a/text.c) | 1,378 | written (end uncertain) |
 | 0x013450 | `sub_13450` | [src/a/fxdraw.c](../src/a/fxdraw.c) | 1,529 | written |
 
-### `src/b`: 21
+### `src/b`: 20
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x0606e0 | `sub_606E0` | [src/b/csanim.c](../src/b/csanim.c) | 87 | tested |
-| 0x071be0 | `sub_71BE0` | [src/b/menu.c](../src/b/menu.c) | 101 | tested |
 | 0x0744f0 | `sub_744F0` | [src/b/menu.c](../src/b/menu.c) | 132 | written |
 | 0x0783d0 | `sub_783D0` | [src/b/menu.c](../src/b/menu.c) | 208 | written |
 | 0x0781a0 | `sub_781A0` | [src/b/menu.c](../src/b/menu.c) | 276 | written |
@@ -51,7 +50,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x050630 | `sub_50630` | [src/b/capsule.c](../src/b/capsule.c) | 7,867 | written |
 | 0x05cef0 | `sub_5CEF0` | [src/b/anim.c](../src/b/anim.c) | 8,403 | written |
 
-### `src/c`: 26
+### `src/c`: 25
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -61,7 +60,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x0a92f0 | `sub_A92F0` | [src/c/breakable.c](../src/c/breakable.c) | 252 | written |
 | 0x0c45f0 | `sub_C45F0` | [src/c/chrmove.c](../src/c/chrmove.c) | 266 | written |
 | 0x0a46a0 | `sub_A46A0` | [src/c/propsys.c](../src/c/propsys.c) | 389 | written |
-| 0x0c38f0 | `sub_C38F0` | [src/c/chrmove.c](../src/c/chrmove.c) | 534 | written |
 | 0x08dd10 | `sub_8DD10` | [src/c/objinst.c](../src/c/objinst.c) | 578 | written |
 | 0x08d040 | `sub_8D040` | [src/c/proplight.c](../src/c/proplight.c) | 630 | written |
 | 0x0bcb00 | `sub_BCB00` | [src/c/damage.c](../src/c/damage.c) | 636 | written |

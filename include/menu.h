@@ -360,7 +360,7 @@ struct IdSet;
 struct MapTile;
 void sub_70E40(Menu *);
 int *sub_71750(void *item);
-void sub_71BE0(int, float, float);
+Menu *sub_71BE0(int, float, float);
 void sub_74460(Menu *page, int id, int n);
 int sub_74760(Menu *menu);
 void sub_74950(Menu *menu, int item, char *text);

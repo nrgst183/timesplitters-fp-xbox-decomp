@@ -641,16 +641,25 @@ __inline void sub_71B60(int own, float left, float right)
 }
 
 /* the margins of its items, in the same way */
-/* NONMATCHING: scratch registers from the second store on; differential test: SAME */
-void sub_71BE0(int own, float left, float right)
+/* FORM UNCERTAIN: that it gives the menu back. Shown: the menu is in eax at both ways out (71c14, 71c33) and has a use behind the
+   store at 71c19 that left no code. A guess: that this use is the result; none of the 33 direct calls reads it, and the twin
+   0x71B60 returns nothing. An unread copy of the menu does not do it. */
+Menu *sub_71BE0(int own, float left, float right)
 {
+    Menu *menu;
+    float margin;
+
     if (own) {
         dword_7BB1E8->marginLeft = 0.0f > left ? 0.0f : left;
-        dword_7BB1E8->marginRight = 0.0f > right ? 0.0f : right;
+        margin = 0.0f > right ? 0.0f : right;
+        menu = dword_7BB1E8;
+        menu->marginRight = margin;
     } else {
         dword_7BB1E8->marginLeft = dword_7BB1E8->style->unk1C;
-        dword_7BB1E8->marginRight = dword_7BB1E8->style->unk20;
+        menu = dword_7BB1E8;
+        menu->marginRight = menu->style->unk20;
     }
+    return menu;
 }
 
 /* how far a menu is open, 0 to 1 */

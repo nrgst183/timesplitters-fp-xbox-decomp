@@ -2,6 +2,33 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-28, eleventh update
+
+**In short:** two more functions of the game match. One of them builds on a clue from [JizzyRivers](https://github.com/JizzyRivers).
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,234 (98.14%) | 10,236 (98.16%) | +2 |
+| Matching bytes | 3,103,657 (89.39%) | 3,104,292 (89.41%) | +635 |
+| Tested, not matching | 12 | 11 | -1 |
+| Written, not verified | 182 | 181 | -1 |
+
+No match was lost. 192 functions of the game are still open. FESL is unchanged: 1,079 of 1,100.
+
+**New matches**
+
+| Function | Bytes | File | What is uncertain |
+|---|---:|---|---|
+| `0xC38F0` | 534 | `src/c/chrmove.c` | one pair of brackets |
+| `0x71BE0` | 101 | `src/b/menu.c` | that the function returns the menu it changed |
+
+The bytes of both are equal. How the original was written at these places is not known, so both are marked `FORM UNCERTAIN`.
+
+- **`0x71BE0`:** JizzyRivers [found](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1#issuecomment-8085042603) that the second store goes through a variable of its own, which gave the exact size and 91 of 101 bytes. That is part of the match. The rest is that the function returns the menu. The original has it in the right register at both ends, but none of the 33 direct calls reads it.
+- **`0xC38F0`:** the height of a floor is worked out in a helper function. That there is one, how it gets x and z, and its loop had been read from the retail executable before any outside project was consulted. Its three points and two arrays follow the debugging information of a published *TimeSplitters 2* demo. The last steps to the match came from work on the compiler. [Who contributed what](docs/REFERENCES.md#what-outside-work-has-contributed). One pair of brackets is needed for the bytes. It groups a value as a person might, but something else may have stood there.
+
+**Not repeated for this update:** the System Link tests. They belong to the ninth update, and so does the [unexplained drop](docs/BUILD_READINESS.md#system-link), which is still open. No tool, network code or library changed. The normal build passes its audit. The one with the reconstructed network library is still incomplete, which is not a pass: 0 faults and the same three open places.
+
 ## 2026-12-28, tenth update
 
 **In short:** two more functions of the game match. One of them was suggested by comparison with an earlier game of the same studio, and the reference policy now says what may be consulted.

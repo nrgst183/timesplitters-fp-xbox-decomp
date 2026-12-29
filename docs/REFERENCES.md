@@ -10,7 +10,7 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 |---|---|---|
 | [Primary technical references](#primary-technical-references) | the retail executable and the original SDK with its compiler | yes, everything rests on them |
 | [Development and verification tools](#development-and-verification-tools) | capstone, unicorn, clang, Python, IDA Pro | as tools |
-| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, ideas about the compiler, a suggestion for one match, no code |
+| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, ideas about the compiler, a suggestion for one match, part of the declaration of one helper, no function bodies |
 | [Related projects](#related-projects) | other work on the series | no, unless named under [What outside work has contributed](#what-outside-work-has-contributed) |
 | [Historical and architectural references](#historical-and-architectural-references) | earlier games and the studio's history | no |
 | [Community research and documentation](#community-research-and-documentation) | archive tools, symbol maps, file formats, online services | one of them, for one field name |
@@ -113,7 +113,7 @@ No other match and no name comes from them.
 
 | By | What |
 |---|---|
-| [JizzyRivers](https://github.com/JizzyRivers) | the matches of `0xFA3B0` ([#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)), `0x31E490` ([#3](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/3)) and `0xF89E0` ([#4](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/4)); the text that made `0x9DEB0` match ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)); the correction of the exchanged voice modes ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)); the linker option `/opt:icf` ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)); a public report that retail was linked with SDK 5849.15 ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
+| [JizzyRivers](https://github.com/JizzyRivers) | the matches of `0xFA3B0` ([#2](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/2)), `0x31E490` ([#3](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/3)) and `0xF89E0` ([#4](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/4)); the text that made `0x9DEB0` match ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)); a [clue](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1#issuecomment-8085042603) that is part of the match of `0x71BE0`; the correction of the exchanged voice modes ([#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5)); the linker option `/opt:icf` ([#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6)); a public report that retail was linked with SDK 5849.15 ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)) |
 
 ### What outside work has contributed
 
@@ -146,7 +146,21 @@ The words of the following names come from the debugging information of the *Tim
 
 A few neighbouring names are our own words for something the demo also has, such as `Prop.useDistanceSq` and `useCosine` (its `activationdistsq` and `activationdot`).
 
-That is the complete list so far. No code was copied or translated from any project. No match and no test comes from another project. Comparison with [another game](#other-builds-and-other-games) suggested one match. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
+**The helper function `floorHeight` in `0xC38F0`, `src/c/chrmove.c`,** has three sources:
+
+| What | From |
+|---|---|
+| a helper works out the height; it gets `x` and `z` by value; both edges are set in one loop over the axes | **our own work,** from the retail executable alone (0xC3AA1, 0xC3AAD), on 2026-12-24, before any outside project was read. The function did not match yet |
+| three points as parameters, their names `p1`, `p2`, `p3`, and the arrays `d1[3]` and `d2[3]` | **the debugging information of the same demo,** where the function is called `calcfloorheight` |
+| the order of the products, the normal as an array, the macro for the sum, one pair of brackets | **our own work** on the compiler, on 2026-12-28. These made it match |
+
+- **How the second row was checked:** the source tree of OpenRadical, generated from the debugging information, declares the function with exactly these parameters and arrays and has no bodies there. A second list in the same project was made by a decompiler, and its variables such as `fVar4` are made up. None of those is used here. We have not seen the demo's executable ourselves.
+- The names `d1` and `d2` have no effect on the bytes. That our original had three points is **not** shown.
+- The decompiled bodies in that second list were not read, by the project's records. The formula comes from our executable.
+
+The list of symbols of *TimeSplitters* 1 in [MoAttic/TimeSplittersDecomp](https://github.com/MoAttic/TimeSplittersDecomp) was read on 2026-12-28 as well. No name or match comes from it so far.
+
+That is the complete list so far. No function body was copied or translated from any project. No match and no test comes from another project. Comparison with [another game](#other-builds-and-other-games) suggested one match. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
 
 ## Related projects
 
