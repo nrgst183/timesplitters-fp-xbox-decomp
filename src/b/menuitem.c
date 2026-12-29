@@ -1,9 +1,12 @@
-/* 0x07B360-0x07D680: items of the menus by kind. A file of its own: with these functions in menu.c the compiler knows which registers they leave
-   alone, and sub_78980 there and sub_7B4B0 here no longer match. */
+/* 0x07B360-0x07D7CF: items of the menus by kind. A file of its own: with these functions in menu.c the compiler knows which registers they leave
+   alone, and sub_78980 there and sub_7B4B0 here no longer match.
+   0x7D390, 0x7D560 and 0x7D6D0 stand here for their addresses: 0x7F8B0 calls 0x7BB90 at 0x7F9AF with values in eax and esi, so the two were compiled together, and
+   these lie between them (what is compiled together is taken to lie in one piece) */
 #include <math.h>
 #include <string.h>
 #include "types.h"
 #include "menu.h"
+#include "menuitem.h"
 #include "draw.h"
 #include "text.h"
 #include "game.h"
@@ -1793,4 +1796,68 @@ float sub_801C0(MenuItem *item)
         }
     }
     return 0.0f;
+}
+
+/* the options of an item: how they are shown, their flags and their height */
+void sub_7D390(MenuItem *item, int kind, int flags, float height)
+{
+    int all = S32(dword_7BB1E0, 0x28);
+    if (flags & 0x1C000)
+        all &= ~0x1C000;
+    if (flags & 0x300)
+        all &= ~0x300;
+    all |= flags;
+    item->unkB4 = kind;
+    item->flagsB8 = all;
+    if (item->flagsB8 & 0x100)
+        item->unkBC = dword_7BB1E8->style->unk58;
+    else if (item->flagsB8 & 0x200)
+        item->unkBC = dword_7BB1E8->style->unk50;
+    else
+        item->unkBC = dword_7BB1E8->style->unk54;
+    if (kind == 3) {
+        item->flags |= 4;
+    } else if (S32(dword_7BB1E0, 0x4C) == 2) {
+        height += F32(dword_7BB1E0, 0x54);
+    } else if (S32(dword_7BB1E0, 0x4C) == 1) {
+        item->flagsB8 |= 0x400;
+        height += F32(dword_7BB1E0, 0x54);
+    }
+    item->optionHeight = height;
+    sub_7B3D0(item);
+}
+
+/* a field for text in the item just added */
+void sub_7D560(int flags, int height, char *buffer, int size, float width, int a, int b)
+{
+    sub_7D390(dword_7BB1D8, 5, flags, *(float *)&height);
+    dword_7BB1D8->setting = (int *)buffer;
+    dword_7BB1D8->unk98 = size;
+    dword_7BB1D8->unkA4 = width;
+    dword_7BB1D8->unk8C[2] = b;
+    dword_7BB1D8->unkA8 = a;
+    dword_7BB1D8->flags |= 0x100000;
+}
+
+/* an option that is shown as a line of its own below the item(?) */
+void sub_7D6D0(MenuOption *option)
+{
+    MenuItem *owner = dword_7BB1D8;
+    if (owner->unkB4 == 3) {
+        MenuItem *item;
+        float height = sub_744F0(owner->unkBC, (char *)option->unk04, owner->scale);
+        int kind = S32(dword_7BB1E0, 0x48);
+        int extra = (int)F32(dword_7BB1E0, 0x50);
+        sub_71B10(0, 0.0f, 1, 0);
+        if (owner->row->flags & 0x400)
+            item = sub_79DB0((char *)option->unk04, -1, 0x4000, height, sub_7D2B0, sub_7BCD0);
+        else
+            item = sub_79DB0((char *)option->unk04, -1, 0, height, sub_7D2B0, sub_7BCD0);
+        item->unk8C[0] = (int)owner;
+        textSetFont(item->font);
+        item->margin = flt_7E7264 * dword_7BA030 - 1.0f + 1.0f;
+        item->unkD0 = ((MenuItem *)item->unk8C[0])->numOptions - 1;
+        sub_71B10(kind, (float)extra, 1, 0);
+        dword_7BB1D8 = owner;
+    }
 }

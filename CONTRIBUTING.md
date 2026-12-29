@@ -48,7 +48,7 @@ Notes on a function you did not finish are welcome too, as an issue. Say what yo
 - If you define a variable, give it the initial value of the original, and say in the pull request where you read it. `check.py` reports a wrong or missing one when the variable's address is known, see [initial values](docs/VERIFICATION.md#initial-values). A large table of the game's own data should not be added: ask first.
 - Changing a shared header can change code in many files. Run the full verification after it.
 - Never commit your executable, SDK files, extracted game data, anything from `build/`, disassembly dumps or analysis databases. `.gitignore` covers the usual ones, but look at `git status` yourself.
-- Only submit work that is yours to submit. Do not use leaked source code or other confidential material, and do not submit anything derived from it.
+- Only submit work that is yours to submit. Do not use leaked source code, leaked SDKs or internal documents, and do not submit anything derived from them. Other builds and other games may be consulted for comparison, [under these conditions](docs/REFERENCES.md#other-builds-and-other-games).
 - If a name or an idea came from another project, say so and show the evidence in our executable. [docs/REFERENCES.md](docs/REFERENCES.md#citing-outside-work) explains how to cite it.
 - Do not edit `docs/UNFINISHED.md`, `config/functions.csv`, `config/matched.csv`, `config/progress.json`, `config/target.json` or the progress table by hand. Maintainers regenerate them when a set of changes has been accepted. `tools/verify.py` reports your new matches as `NEW` until then.
 

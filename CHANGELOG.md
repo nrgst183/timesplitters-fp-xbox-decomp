@@ -2,6 +2,41 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-28, tenth update
+
+**In short:** two more functions of the game match. One of them was suggested by comparison with an earlier game of the same studio, and the reference policy now says what may be consulted.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,232 (98.12%) | 10,234 (98.14%) | +2 |
+| Matching bytes | 3,101,448 (89.33%) | 3,103,657 (89.39%) | +2,209 |
+| Tested, not matching | 12 | 12 | 0 |
+| Written, not verified | 184 | 182 | -2 |
+
+No match was lost. 194 functions of the game are still open. FESL is unchanged: 1,079 of 1,100.
+
+**New matches**
+
+| Function | Bytes | File | What made it match |
+|---|---:|---|---|
+| `0x12A590` | 1,279 | `src/d/glass.c` | a length is worked out in place, not in a helper function |
+| `0x97C00` | 930 | `src/c/objinst.c` | a list with one place is cleared with `memset` |
+
+**How `0x97C00` was found:** comparison with two development builds of *Second Sight*, an earlier game of the same studio, suggested looking at one field. The retail executable of *Future Perfect* supports the result by itself: it fills that field as a list, in a loop that runs once. No code and no names were taken.
+
+**Reference policy changed:** development builds, prototypes, published demos and other related executables may now be consulted for comparison. Before, unreleased builds were excluded. Leaked source code, leaked SDKs and copying other projects' code stay excluded, and no such files are distributed here. [What was consulted, and how each build was checked](docs/REFERENCES.md#other-builds-and-other-games).
+
+**Files, no match depends on it**
+
+- `src/d/explosion.c` is now part of `src/d/projmove.cpp`. The addresses of their functions alternate, and one of them takes its argument in a register, so they were probably compiled together.
+- Three functions moved from `src/b/menu.c` to `src/b/menuitem.c` for a similar reason. `src/b/menuitem.h` is new.
+- `src/m/itemMenus.c` no longer needs a compiler switch of its own.
+- Where the original's own files began and ended is not known.
+
+**Tools:** `callconv.py` no longer takes a register for an argument in some cases where only a part of it had been set.
+
+**Not repeated for this update:** the System Link tests. They belong to the ninth update, and so does the [unexplained drop](docs/BUILD_READINESS.md#system-link), which is still open. No network code, library or linking changed. The normal build passes its audit. The one with the reconstructed network library is still incomplete, which is not a pass: 0 faults and the same three open places.
+
 ## 2026-12-28, ninth update
 
 **In short:** 14 more functions of the game match, and one known deviation is gone. System Link was tested again. It passed in both directions, but our build fell out of one match, and the cause is not known.

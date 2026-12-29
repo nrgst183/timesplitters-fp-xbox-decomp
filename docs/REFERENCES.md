@@ -1,6 +1,6 @@
 # References
 
-What this project rests on, which outside work was consulted, and which other projects are related to it. Reviewed on 2026-12-27. Projects change, so check their own pages for their present state.
+What this project rests on, which outside work was consulted, and which other projects are related to it. Reviewed on 2026-12-28. Projects change, so check their own pages for their present state.
 
 Being listed here does **not** mean that a project contributed to this one. Contributions are listed under [What outside work has contributed](#what-outside-work-has-contributed), with the evidence.
 
@@ -10,7 +10,7 @@ Being listed here does **not** mean that a project contributed to this one. Cont
 |---|---|---|
 | [Primary technical references](#primary-technical-references) | the retail executable and the original SDK with its compiler | yes, everything rests on them |
 | [Development and verification tools](#development-and-verification-tools) | capstone, unicorn, clang, Python, IDA Pro | as tools |
-| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, ideas about the compiler, no code |
+| [Outside research consulted](#outside-research-consulted) | records of several projects, read for specific questions | names of fields and types, ideas about the compiler, a suggestion for one match, no code |
 | [Related projects](#related-projects) | other work on the series | no, unless named under [What outside work has contributed](#what-outside-work-has-contributed) |
 | [Historical and architectural references](#historical-and-architectural-references) | earlier games and the studio's history | no |
 | [Community research and documentation](#community-research-and-documentation) | archive tools, symbol maps, file formats, online services | one of them, for one field name |
@@ -85,6 +85,30 @@ Sixteen names, among them `ServiceHubImpl` and `BlobServiceImpl`, are the same a
 
 `src/fesl/md5.c`, `sha1.c`, `rc4.c` and `rsa.c` are public algorithms, reconstructed from the executable. By the project's records no published implementation was open while they were written. General knowledge of the algorithms cannot be ruled out.
 
+### Other builds and other games
+
+Development builds, prototypes, published demos and other executables of related games may be consulted for comparison and history. Up to the ninth update this page excluded unreleased builds, and none had been used. The maintainer changed that on 2026-12-28.
+
+- **They only suggest questions.** The retail executable of *Future Perfect* is the only target. A finding from another build counts for nothing until our executable supports it by itself.
+- **What was used is listed here,** with the build and our own evidence.
+- **Still excluded:** leaked source code, leaked SDKs and internal documents, and copying code that other projects have reconstructed.
+- **Nothing of these builds is distributed here:** no executables, no extracted files, no development material.
+
+**Consulted so far:** two builds of *Second Sight* (2004) for the Xbox, an earlier game of the same studio. The maintainer provided both.
+
+| Build | What it is | How that was checked |
+|---|---|---|
+| 14 June 2004 | preview code | its code puts together the text "Preview Code Jun 14 2004", at two places. The public prototype catalogue Hidden Palace lists a build with the same checksum |
+| 14 July 2004 | review code | its code puts together the text "Review Code Jul 14 2004". The same catalogue lists a build with this name and build time, but gives no checksum |
+
+These names are what the builds call themselves. The headers of both are made for development consoles, so neither is the retail release. How each copy was distributed at the time is not established here.
+
+| What it led to | What was seen there | Evidence in *Future Perfect* |
+|---|---|---|
+| the match of `0x97C00`, `src/c/objinst.c` | at the corresponding place both builds clear the same field of 8 bytes: June by calling `memset`, July with two stores in place. That suggested looking at a field which our source set to 0 as a single value | another function of the retail executable fills the same field in a loop that runs once (0xDB07F to 0xDB0B4), so it is a list with one place. With `memset` all 930 bytes are equal. A loop in its place was not tried and might give the same bytes |
+
+No other match and no name comes from them.
+
 ### Contributions to this repository
 
 | By | What |
@@ -122,7 +146,7 @@ The words of the following names come from the debugging information of the *Tim
 
 A few neighbouring names are our own words for something the demo also has, such as `Prop.useDistanceSq` and `useCosine` (its `activationdistsq` and `activationdot`).
 
-That is the complete list so far. No code was copied or translated from any project. No match and no test comes from another project. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
+That is the complete list so far. No code was copied or translated from any project. No match and no test comes from another project. Comparison with [another game](#other-builds-and-other-games) suggested one match. Ideas about the compiler were tested here before they were used, see [above](#compiler-research). No outside match, test or percentage is counted here.
 
 ## Related projects
 
@@ -148,7 +172,7 @@ Independent projects. None of them is part of this one, and this one does not sp
 | [phobos665/split2-recomp](https://github.com/phobos665/split2-recomp) | static recompilation of *TimeSplitters 2* for the Xbox | the preceding game on the same console, with notes on file formats. Consulted for the bones of a model | another game, other sizes |
 | [Crystal Cut](https://github.com/Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck) | PC port of *TimeSplitters 2* by static recompilation of the PS2 version | context only | PS2 hardware |
 
-**Note.** The trees of OpenRadical and OpenMonkey also contain a part for *TimeSplitters 4*, which was never released. That part is not used here in any way, and neither is anything else that comes from leaked or unreleased material.
+**Note.** The trees of OpenRadical and OpenMonkey also contain a part for *TimeSplitters 4*, which was never released. That part is not used here. For what may be consulted and what may not, see [above](#other-builds-and-other-games).
 
 ### The same method elsewhere
 
@@ -159,6 +183,7 @@ The PS2 project also names [Open-Ape/ae3-decomp](https://github.com/Open-Ape/ae3
 | Reference | Relevance | Limits |
 |---|---|---|
 | [n64decomp/perfect_dark](https://github.com/n64decomp/perfect_dark), a complete matching decompilation of *Perfect Dark* (Nintendo 64), mirrored from [ryandwyer/perfect-dark](https://gitlab.com/ryandwyer/perfect-dark) | founders of Free Radical Design came from Rare, the developer of that game. Some vocabulary is similar | **no shared code is assumed.** A similar word is no evidence about ours |
+| [n64decomp/007](https://github.com/n64decomp/007), a decompilation of *GoldenEye 007* (Nintendo 64) | the same history | parts of it and of the project above were searched on 2026-12-28 for habits of the programmers. Nothing was taken |
 | [Time to Split: the life and death of the Free Radicals](https://www.gamedeveloper.com/design/time-to-split-the-life-and-death-of-the-free-radicals), Game Developer, 2016 | history of the studio. It describes the first engine as written by the studio itself | journalism, not a technical source |
 
 The *TimeSplitters* 1 and 2 projects above belong here too: they show an earlier state of the series. Functions were split, merged and renamed between the games.
@@ -194,7 +219,7 @@ For contributors:
 2. **Say where it came from.** In the pull request, give the project, the file or page, the commit or date, what you took from it, and your evidence with addresses. This also applies to names and ideas, not only to text.
 3. **Add a row** to [What outside work has contributed](#what-outside-work-has-contributed) for each name you took. If you consulted something and took nothing, a line under [Outside research consulted](#outside-research-consulted) is welcome.
 4. **Do not copy or translate code**, whatever the license. Code for another compiler says little about ours, several projects have no license, and others have terms this repository does not meet.
-5. **Nothing leaked or unreleased.** No leaked source, SDK, internal document or prototype, and nothing derived from one.
+5. **No leaked source, SDK or internal document,** and nothing derived from one. Other builds and other games [may be consulted](#other-builds-and-other-games): name the build and show the evidence in our executable. Do not attach or link such files.
 6. **Nothing outside replaces verification.** A match comes from `tools/check.py`, a tested function from `tools/difftest.py`. [STANDARDS.md](STANDARDS.md) applies unchanged.
 
 If you work on one of these projects and find it described wrongly, or credit missing, please open an issue.

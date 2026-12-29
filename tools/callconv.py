@@ -56,14 +56,14 @@ class Original:
                 seen.add((p, depth, frame)); i = ins[p]; m = i.mnemonic; ops = i.operands; r, w = i.regs_access(); r = {i.reg_name(x) for x in r}; w = {i.reg_name(x) for x in w}
                 same = m in ("xor", "sub", "sbb") and len(ops) == 2 and ops[0].type == ops[1].type == X.X86_OP_REG and ops[0].reg == ops[1].reg
                 for full, parts in (("eax", "eax ax al ah"), ("ecx", "ecx cx cl ch"), ("edx", "edx dx dl dh")) if m not in ("push", "call") or m == "call" and ops[0].type != X.X86_OP_IMM else ():
-                    if full not in written and not same and r & set(parts.split()): regs.add(full)
+                    if full not in written and not same and r & set(parts.split()) - written: regs.add(full)      # written holds ah, ch, dh by themselves (lahf): only that byte is no argument then
                 for o in ops:
                     if o.type == X.X86_OP_MEM and not o.mem.index and m != "lea":
                         b = i.reg_name(o.mem.base) if o.mem.base else ""; off = o.mem.disp - depth - 4 if b == "esp" else -1; kind = "float" if isfloat(m) else "any" if m in ("push", "mov") else "int"
                         if off >= 0 and o.access & 1: args[off // 4].add(kind)
                         if b == "ebp" and o.access & 1: framed[p, o.mem.disp, kind].add(frame)            # an argument only if ebp is the frame on every path
                     elif o.type == X.X86_OP_MEM and m == "lea" and o.mem.base and i.reg_name(o.mem.base) == "esp" and o.mem.disp - depth - 4 >= 0: args[(o.mem.disp - depth - 4) // 4].add("address")
-                written = written | {f for f in ("eax", "ecx", "edx") if any(x in w for x in (f, f[1:], f[1] + "l"))}
+                written = written | {f for f in ("eax", "ecx", "edx") if any(x in w for x in (f, f[1:], f[1] + "l"))} | w & {"ah", "ch", "dh"}
                 if m == "push": depth += 4
                 elif m == "pop": depth -= 4
                 elif m in ("sub", "add") and ops[0].type == X.X86_OP_REG and i.reg_name(ops[0].reg) == "esp" and ops[1].type == X.X86_OP_IMM: depth += ops[1].imm if m == "sub" else -ops[1].imm

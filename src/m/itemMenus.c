@@ -1,6 +1,4 @@
-/* flags: /Ob1 */
-/* Menus of the map maker for tiles and items, and what the tiles know about each other.
-   /Ob1: 0x316D80 calls the small 0x316D50 in the original; without the flag it is inlined. */
+/* Menus of the map maker for tiles and items, and what the tiles know about each other. */
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

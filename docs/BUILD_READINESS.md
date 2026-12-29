@@ -1,6 +1,6 @@
 # Build readiness
 
-How far the project is from a program that behaves like the original. State of 2026-12-28, ninth update.
+How far the project is from a program that behaves like the original. State of 2026-12-28, tenth update.
 
 **It builds, and it runs in an emulator.** The source links into a program that starts in [xemu](https://xemu.app/), and its menus, arcade matches, map maker and story levels load and can be played offline. An experimental build with the reconstructed network library has played [System Link](#system-link) matches against the retail game. It is a reconstruction undergoing compatibility testing, not a finished game: no story level has been played to its end, and there are [known gaps](#not-shown). [SETUP.md](SETUP.md#building-a-program) has the commands.
 
@@ -11,8 +11,8 @@ This page is separate from the matching figures on purpose. The two answer diffe
 | Question | What answers it |
 |---|---|
 | Is there source? | reconstruction: all 10,428 functions of the game and all 1,100 of the FESL network library |
-| Is our code the original's code? | matching: 10,232 of 10,428 functions, 89.3% of the bytes. FESL, counted separately: 1,079 of 1,100, 90.7% |
-| Does code that does not match behave the same? | tests: 12 functions of the game passed. For 184 others it is not established, and neither is it for the 19 of FESL |
+| Is our code the original's code? | matching: 10,234 of 10,428 functions, 89.4% of the bytes. FESL, counted separately: 1,079 of 1,100, 90.7% |
+| Does code that does not match behave the same? | tests: 12 functions of the game passed. For 182 others it is not established, and neither is it for the 19 of FESL |
 | Can it be linked, and does the linked program refer to the right things? | [the build](#the-build) and [the audit of the linked program](#the-audit-of-the-linked-program) |
 | Does it run? | [runs in an emulator](#runs-in-xemu), beside the original |
 
@@ -40,16 +40,16 @@ The linked program is not identical to the retail executable and is not meant to
 
 ### Which program was run
 
-The offline tests were spread over three successive builds, A, B and C. **All of them are older than this state of the source.** C was the state of the fifth update. The System Link tests used a program of their own, S, built from this state.
+The offline tests were spread over three successive builds, A, B and C. **All of them are older than this state of the source.** C was the state of the fifth update. The System Link tests used a program of their own, S, from the ninth update.
 
 | Build | What was wrong with it |
 |---|---|
 | A | story level 4 stopped while loading; the map maker had too little memory; the account table was empty; retail's saves counted as damaged |
 | B | the same without the fault of level 4 |
 | C | these four faults corrected. The state of the fifth update |
-| S | System Link only: this state of the source with the whole of `src/fesl` and no stand-in. Program made on 2026-12-27, SHA-256 beginning `24b75c8fee58e71a` |
+| S | System Link only: the source of the ninth update with the whole of `src/fesl` and no stand-in. Program made on 2026-12-27, SHA-256 beginning `24b75c8fee58e71a` |
 
-- **S and this repository.** S was built from the accepted source with the unmodified SDK 5849.15. The same program was also built from this repository: everything behind the file's header is the same, byte for byte. The System Link tests were repeated for this update because it changes network code (`0x356620`).
+- **S and this repository.** S was built from the source of the ninth update with the unmodified SDK 5849.15. The same program was also built from this repository at that update: everything behind the file's header is the same, byte for byte. **The System Link tests were not repeated with the tenth update.** It changes no network code, no library and nothing about the linking.
 - **The normal offline build of this state has not itself been played by the project.** It passed the static checks and the audit. Since C it changed in the points listed in the [changelog](../CHANGELOG.md): among them the SDK, a linker option, the voice modes, the keyboard's tables and sizes of variables.
 - A contributor started a program of their own making, from the fifth update with the changes of [#5](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/5) and [#6](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6). By [their report](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/pull/6) the menus, a saved profile, the beginning of a story level and an arcade match worked, without a crash. The project has not repeated that run.
 
@@ -153,7 +153,7 @@ Comparing functions one by one cannot see a mistake that appears only when every
 | voice chat | never tried, with any build |
 | online play, Xbox Live | not tested. EA's servers no longer exist |
 | signing in and out | offline the menus answer. What the game does when an account signs in or out has never run |
-| behaviour of 184 functions of the game that do not match | not established. Three are [known to differ slightly](KNOWN_DEVIATIONS.md) |
+| behaviour of 182 functions of the game that do not match | not established. Three are [known to differ slightly](KNOWN_DEVIATIONS.md) |
 | the end of many variables that start as zero | see [above](#the-audit-of-the-linked-program) |
 
 ## Code
@@ -187,5 +187,5 @@ All definitions in our source that have a known address were compared with the o
 
 ## Libraries
 
-- **SDK and C runtime.** They come from the SDK, which everybody has to supply. The retail executable was linked with later fixes of five libraries: Direct3D, its graphics helpers, DirectSound, Xbox Live and voice. Since this state the project uses SDK 5849.15, which has the same revisions. JizzyRivers reported this version in [#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1), and the project had come to it independently. [SETUP.md](SETUP.md#which-sdk) has the details.
+- **SDK and C runtime.** They come from the SDK, which everybody has to supply. The retail executable was linked with later fixes of five libraries: Direct3D, its graphics helpers, DirectSound, Xbox Live and voice. Since the sixth update the project uses SDK 5849.15, which has the same revisions. JizzyRivers reported this version in [#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1), and the project had come to it independently. [SETUP.md](SETUP.md#which-sdk) has the details.
 - **FESL.** EA's network library is reconstructed in `src/fesl`: all 1,100 functions have source, 1,079 count as matches. The normal build does not use it yet. There `standins/fesl` takes its place and always answers "no connection". Only the accounts stored on the console are read, through the SDK. The stand-in was written from what our source does with the answers; where an answer follows the original library, its address stands beside it. It is **not a reconstruction**, is compared with nothing and counts for nothing.

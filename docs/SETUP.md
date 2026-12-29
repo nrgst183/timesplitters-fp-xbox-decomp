@@ -20,7 +20,7 @@ The clang used so far is a 24.0 development build made for Xbox targets. A stand
 
 **SDK 5849.15, unmodified.** The retail executable names the revisions of this version for five of its libraries, in its header: Direct3D, its graphics helpers, DirectSound, Xbox Live and voice.
 
-**To compare functions** (`check.py`, `verify.py`) the compiler decides: `CL.Exe`, `C1.Dll`, `C1XX.Dll` and `C2.Dll`, version 13.10.3077. These two tools do not check which SDK you have. For this state all 405 object files are the same with the headers of 5849.1 and of 5849.15. A contributor reported that `verify.py` also passed with SDK 5933, on a state from before the network library was in here ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)). The project has not tried that version.
+**To compare functions** (`check.py`, `verify.py`) the compiler decides: `CL.Exe`, `C1.Dll`, `C1XX.Dll` and `C2.Dll`, version 13.10.3077. These two tools do not check which SDK you have. At the sixth update all 405 object files were the same with the headers of 5849.1 and of 5849.15. A contributor reported that `verify.py` also passed with SDK 5933, on a state from before the network library was in here ([#1](https://github.com/nrgst183/timesplitters-fp-xbox-decomp/issues/1)). The project has not tried that version.
 
 **To build and audit a program** (`link.py`, `linkaudit.py`) the files have to be exactly those of 5849.15. `config/sdk.csv` lists 20 hashes, and `python tools/sdk.py` tells which of yours differ. With any other file `link.py` ends with `INCOMPLETE` and links nothing.
 

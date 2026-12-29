@@ -868,21 +868,10 @@ static __inline void paneGetCentre(Pane *pane, Vec3 *centre)
     centre->z = scale * centre->z;
 }
 
-/* returns the old length */
-static __inline float normalizeLength(Vec3 *v)
-{
-    float length = (float)sqrt((v->x * v->x) + (v->y * v->y) + (v->z * v->z));
-    float scale = 1.0f / length;
-
-    v->x = scale * v->x;
-    v->y = scale * v->y;
-    v->z = scale * v->z;
-    return length;
-}
-
 /* an explosion breaks the panes of a prop whose middle is inside the box
-   NONMATCHING: four instructions of the length in another order. difftest INCOMPLETE (seeds 1, 77, 5303: 22, 12 and 14 runs the same, none different, up to 29% executed).
-   200 made-up explosions (all of the code run) are the same; 69 of 76 planted mistakes were seen */
+   The length of d and its scaling are written out: as an inline function, which only this function would use, four instructions of the length stand in another order (0x12A755).
+   The brackets round the three squares are needed for the bytes; without them sums in front come out in another order.
+   200 made-up explosions (all of the code run) gave the same results before the match */
 void sub_12A590(Prop *prop, Damage *hit, float force, Vec3 *box)
 {
     Pane **panes = PANES(prop);
@@ -893,7 +882,7 @@ void sub_12A590(Prop *prop, Damage *hit, float force, Vec3 *box)
     for (i = 0; i < prop->unk01C; i++) {
         Pane *pane = panes[i];
         Vec3 c, d;
-        float length, f;
+        float length, scale, f;
         float hole[2];
 
         if (!(pane->time >= 0.0f))
@@ -904,7 +893,11 @@ void sub_12A590(Prop *prop, Damage *hit, float force, Vec3 *box)
         d.x = c.x - hit->position->x;
         d.y = c.y - hit->position->y;
         d.z = c.z - hit->position->z;
-        length = normalizeLength(&d);
+        length = ROOT((d.x * d.x) + (d.y * d.y) + (d.z * d.z));
+        scale = 1.0f / length;
+        d.x = scale * d.x;
+        d.y = scale * d.y;
+        d.z = scale * d.z;
         f = (1.0f - length / hit->unk54) * force * 0.2f;
         if (f > 0.0f) {
             Vec3 a, b, pos;

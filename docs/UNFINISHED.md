@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-196 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+194 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -51,7 +51,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x050630 | `sub_50630` | [src/b/capsule.c](../src/b/capsule.c) | 7,867 | written |
 | 0x05cef0 | `sub_5CEF0` | [src/b/anim.c](../src/b/anim.c) | 8,403 | written |
 
-### `src/c`: 27
+### `src/c`: 26
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -68,7 +68,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x08c300 | `sub_8C300` | [src/c/occlude.c](../src/c/occlude.c) | 696 | written |
 | 0x0a3ae0 | `sub_A3AE0` | [src/c/prop.c](../src/c/prop.c) | 805 | written |
 | 0x089280 | `sub_89280` | [src/c/bg.c](../src/c/bg.c) | 874 | written |
-| 0x097c00 | `sub_97C00` | [src/c/objinst.c](../src/c/objinst.c) | 930 | written |
 | 0x088430 | `sub_88430` | [src/c/bg.c](../src/c/bg.c) | 1,127 | written |
 | 0x0a0130 | `sub_A0130` | [src/c/propsys.c](../src/c/propsys.c) | 1,165 | written |
 | 0x0b4680 | `sub_B4680` | [src/c/unittick.c](../src/c/unittick.c) | 1,233 | written |
@@ -83,7 +82,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x08a780 | `sub_8A780` | [src/c/bg.c](../src/c/bg.c) | 5,247 | written |
 | 0x0ccab0 | `sub_CCAB0` | [src/c/view.c](../src/c/view.c) | 8,878 | written |
 
-### `src/d`: 32
+### `src/d`: 31
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
@@ -104,7 +103,6 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x126de0 | `sub_126DE0` | [src/d/misc12.c](../src/d/misc12.c) | 1,008 | written |
 | 0x104f30 | `sub_104F30` | [src/d/fx.c](../src/d/fx.c) | 1,178 | written |
 | 0x116ec0 | `sub_116EC0` | [src/d/weather.c](../src/d/weather.c) | 1,221 | written |
-| 0x12a590 | `sub_12A590` | [src/d/glass.c](../src/d/glass.c) | 1,279 | written |
 | 0x106bd0 | `sub_106BD0` | [src/d/fx.c](../src/d/fx.c) | 1,291 | written |
 | 0x10c660 | `sub_10C660` | [src/d/emitter_update.c](../src/d/emitter_update.c) | 1,431 | tested |
 | 0x101b80 | `sub_101B80` | [src/d/fx.c](../src/d/fx.c) | 1,946 | written |
@@ -118,7 +116,7 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x1028e0 | `sub_1028E0` | [src/d/fx.c](../src/d/fx.c) | 4,370 | written |
 | 0x133ab0 | `sub_133AB0` | [src/d/hud.c](../src/d/hud.c) | 4,644 | written |
 | 0x13ab60 | `sub_13AB60` | [src/d/hud.c](../src/d/hud.c) | 4,769 | written |
-| 0x0edd40 | `sub_EDD40` | [src/d/explosion.c](../src/d/explosion.c) | 7,637 | written |
+| 0x0edd40 | `sub_EDD40` | [src/d/projmove.cpp](../src/d/projmove.cpp) | 7,637 | written |
 
 ### `src/e`: 15
 

@@ -1774,8 +1774,7 @@ static __forceinline void animSlotClear(AnimSlot *slot)
     slot->flags = 0;
 }
 
-/* NONMATCHING: the store of 0 to unk008 comes one instruction late. Differential test: INCOMPLETE (instruction limit, 0 to 82% reached), no difference found
-   A new object for a prop. The matrices of its parts are behind twice as many others in the pages it takes, which are given back at the end */
+/* A new object for a prop. The matrices of its parts are behind twice as many others in the pages it takes, which are given back at the end */
 void *sub_97C00(Prop *p, ModelInfo *def)
 {
     ObjInst *o = 0;
@@ -1796,7 +1795,7 @@ void *sub_97C00(Prop *p, ModelInfo *def)
     }
     o->unk00C = def->header;
     o->model = o->unk00C;
-    o->unk008 = 0;
+    memset(&o->unk008, 0, sizeof(o->unk008));     /* a list with one place: the original fills it in a loop of one round, 0xDB07F to 0xDB0B4 */
     o->prop = p;
     S32(o, 0x1C) = 0;
     o->partPoints = 0;

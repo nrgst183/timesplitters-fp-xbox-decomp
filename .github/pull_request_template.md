@@ -16,5 +16,5 @@ For functions that do not match: the verdict of `tools/difftest.py` for seeds 1,
 - [ ] Nothing is there only to force the match. Forms that need an explanation (docs/STANDARDS.md):
 - [ ] Guessed names and meanings are marked as guesses
 - [ ] No executable, SDK file, game data, disassembly dump or personal path is included
-- [ ] This is my own work, and it does not use leaked or confidential material
+- [ ] This is my own work, and it does not use leaked source code, leaked SDKs or internal documents
 - [ ] I license my original contribution as described in CONTRIBUTING.md, "Licensing"
