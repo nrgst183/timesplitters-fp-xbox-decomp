@@ -2,6 +2,25 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-30, thirteenth update
+
+The mounted gun routine `0x248020` in `src/j/turret3.c` now matches all 1,230 bytes. The source keeps the drive force alive after torque handling ends. The exact block boundary and the two early exits are guesses.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,248 | 10,249 of 10,428 | +1 |
+| Matching bytes | 3,114,433 | 3,115,663 of 3,472,036 | +1,230 |
+| Tested, not matching | 10 | 10 | 0 |
+| Written, not verified | 170 | 169 | -1 |
+
+No earlier match changed. FESL remains at 1,081 of 1,100 functions and 109,683 of 120,136 bytes.
+
+Three functions still differ. `0x54730` comes closer in the capsule calculations. `0x13450` keeps the trail directions alive across the draw pass, and `0x18EA90` keeps the drawing matrix alive through its last use. The latter correction leaves the emitted code unchanged. Seeded tests for these functions remain inconclusive.
+
+The differential tester now checks the bytes written by the lobby routine `0x2EDCE0` in both versions. Its self-test checks for extra writes, missing writes and wrong values.
+
+The [offline audit](docs/BUILD_READINESS.md) passed. The network audit still has three undecided locations and zero reported faults. System Link was not retested. The earlier guest disconnect remains open.
+
 ## 2026-12-29, twelfth update
 
 Twelve more game functions match the retail executable. Two FESL functions that already compiled to identical bytes now count after review. No earlier match was lost.

@@ -50,8 +50,9 @@ void  sub_8EAC0(Prop *prop, int part, RoomMesh *mesh, Mtx *view, Mtx *world, int
 /* draw one part of an object, in one of three passes: its vertices from the card or, when the object has buffers of its own, copied for this once;
    the matrices and the light for the effect of each surface; the indices once for each pass of the effect */
 /* NONMATCHING: 2 of 975 instructions, size exact: behind the loop over the surfaces the original loads pass, o, mesh again (0x18F794 to 0x18F7A2), ours mesh, pass, o. Ten texts on that order did not find its cause.
-   Guesses: that the second colour is set behind the first and normalStride beside colourStride (found by trying: it puts the start values at 0x18EC50 right); that `view` is two locals, each in the block that uses it (it puts
-   every place on the stack right). difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 100 made-up valid records the same, 972 of 975 instructions run; the three others are the
+   Guesses: that the second colour is set behind the first and normalStride beside colourStride (found by trying: it puts the start values at 0x18EC50 right); that the two uses of view are distinct locals.
+   Slot 9 can retain the first view for effect dispatch after the setup block. Keep it alive through deselection. This does not establish initialization on other paths.
+   Prior difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 100 made-up valid records the same, 972 of 975 instructions run; the three others are the
    correction of two unsigned bytes, which no input reaches, and a filler */
 void sub_18EA90(ObjInst *o, int part, int pass, int player)
 {
@@ -110,6 +111,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
         int mode;
         int *flicker;
         float *matrix;
+        Mtx view;
 
         if (own && changed) {
             pos = own->b[1] ? (int *)own->b[1] : (int *)lists[1];
@@ -265,7 +267,6 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
                     }
                 }
                 if (effect == 2 || effect == 39 || effect == 40 || effect == 50 || effect == 51 || effect == 52) {
-                    Mtx view;
                     Vec3 eye;
 
                     eye.x = dword_7B0CC0->unk27C.x;

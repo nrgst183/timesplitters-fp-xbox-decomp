@@ -11,18 +11,18 @@ This repository contains source code, tools and documentation. It contains no ga
 ## Progress
 
 <!-- progress:start (written by tools/progress.py) -->
-Accepted state of 2026-12-29. Percentages are rounded to one decimal place.
+Accepted state of 2026-12-30. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 98.3% | 10,248 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 89.7% | 3,114,433 of 3,472,036 |
+| Game functions | `█████████████████████████████░` | 98.3% | 10,249 of 10,428 |
+| Game code bytes | `██████████████████████████░░░░` | 89.7% | 3,115,663 of 3,472,036 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,248 | 98.3% | 3,114,433 | 89.7% |
+| **Matching**: identical bytes, every address verified | 10,249 | 98.3% | 3,115,663 | 89.7% |
 | **Tested, not matching**: passed the recorded differential tests | 10 | 0.1% | 12,132 | 0.3% |
-| **Written, not verified**: source exists, behaviour not established | 170 | 1.6% | 345,471 | 10.0% |
+| **Written, not verified**: source exists, behaviour not established | 169 | 1.6% | 344,241 | 9.9% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,472,036 | 100% |
 
@@ -43,7 +43,7 @@ Accepted state of 2026-12-29. Percentages are rounded to one decimal place.
 | Question | Game | FESL network library | Where |
 |---|---|---|---|
 | **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
-| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,248 of 10,428 | 1,081 of 1,100 | the tables above |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,249 of 10,428 | 1,081 of 1,100 | the tables above |
 | **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
 None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
@@ -56,7 +56,7 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has source.** That does not mean finished: 180 functions do not match, and for 170 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 179 functions do not match, and for 169 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 

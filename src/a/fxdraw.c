@@ -121,7 +121,8 @@ void sub_13030(Fx *fx)
 }
 
 /* a trail of two crossed ribbons, each point with its own two directions; it begins where the effect is now */
-/* NONMATCHING: the sums of putPair are worked out in another order, with 8 bytes more stack for it; 39 of 365 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 14% executed, nothing different, instruction limit) */
+/* NONMATCHING: putPair sums differ in order. With time 1 and extra 1 the last vertex can reuse the preceding directions. Keep both alive throughout the pass. This is a lifetime correction, not an observed frame or a claim about the original spelling.
+   Differential test INCOMPLETE with seeds 1, 77 and 5303 (up to 14 percent executed, none different). */
 void sub_13450(Fx *fx)
 {
     FxRibbon *d = fx->data;
@@ -153,6 +154,7 @@ void sub_13450(Fx *fx)
         float angle = 0.0f;
         float c, s;
         Vec3 *side = 0, *up = 0;
+        Vec3 sideNow, upNow;
 
         if (pass)
             angle = 1.5707964f;
@@ -165,7 +167,6 @@ void sub_13450(Fx *fx)
             float end = j < fx->time - 2 ? 1.0f : j == fx->time - 2 ? 0.3f : 0.0f;
             unsigned int c2 = (unsigned int)((end * left) * alpha * level) << 24 | colour;
             Vec3 *p;
-            Vec3 sideNow, upNow;
 
             if (j == -1) {
                 Vec3 v;

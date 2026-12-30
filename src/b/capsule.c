@@ -887,25 +887,26 @@ static __forceinline float signOf(float f)
 }
 
 /* a capsule against a face: its edges, then the two ends over the inside, then the place where the line goes through; how many points were found, at most max */
-/* NONMATCHING: the two operands of three products at the start and of one product in the second inside test, 12 of 794 instructions; constants, calls and stores agree.
-   Differential test: INCOMPLETE (instruction limit; 77, 87 and 62% of the code executed), 102, 200 and 56 runs the same, none different, with seeds 1, 77 and 5303 */
+/* NONMATCHING: three products have reversed operands and the reload order differs. The separate corner cursors and shared output pointer are guesses from a search.
+   Differential test INCOMPLETE (instruction limit, insufficient float cases). Seeds 1, 77 and 5303 reached 77, 87 and 62 percent, with 102, 233 and 56 equal runs, none different. */
 int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSided, unsigned int max, int stride, void *vertices, PartFaces *faces, float *origin, int packed, Face *face)
 {
     Vec3 *page = sub_3D6E0(1);  /* the normal, then the corners */
     unsigned int num = face->numCorners;
-    Vec3 *plane = page, *corners = page + 1, *first, *last;
+    Vec3 *plane = page, *corners = page + 1, *first, *edgeStart;
     signed char *index = faces->corners + face->corners;
     unsigned int count, i;
     int axis0, axis1, inside;
     float square, off, da, db;
     Vec3 u;
+    float *to;
 
     plane->x = face->normal[0] * (1.0f / 127.0f);
     plane->y = face->normal[1] * (1.0f / 127.0f);
     plane->z = face->normal[2] * (1.0f / 127.0f);
-    last = &corners[num - 1];
-    sub_12D80(&last->x, vertices, origin, packed, index[num - 1]);
-    off = ((plane->x * last->x) + (plane->y * last->y)) + (plane->z * last->z);
+    edgeStart = &corners[num - 1];
+    sub_12D80(&edgeStart->x, vertices, origin, packed, index[num - 1]);
+    off = ((plane->x * edgeStart->x) + (plane->y * edgeStart->y)) + (plane->z * edgeStart->z);
     da = (((plane->x * box->a.x) + (plane->z * box->a.z)) + (plane->y * box->a.y)) - off;
     /* the original adds y last here */
     db = (((plane->x * box->b.x) + (plane->z * box->b.z)) + (plane->y * box->b.y)) - off;
@@ -924,12 +925,12 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
         float uu, uv, vv, uw, vw, det, sn, sd, tn, td, s, t, l;
 
         sub_12D80(&vertex->x, vertices, origin, packed, index[i]);
-        v.x = vertex->x - last->x;
-        v.y = vertex->y - last->y;
-        v.z = vertex->z - last->z;
-        w.x = box->a.x - last->x;
-        w.y = box->a.y - last->y;
-        w.z = box->a.z - last->z;
+        v.x = vertex->x - edgeStart->x;
+        v.y = vertex->y - edgeStart->y;
+        v.z = vertex->z - edgeStart->z;
+        w.x = box->a.x - edgeStart->x;
+        w.y = box->a.y - edgeStart->y;
+        w.z = box->a.z - edgeStart->z;
         uu = u.x * u.x + u.y * u.y + u.z * u.z;
         uv = u.x * v.x + u.y * v.y + u.z * v.z;
         vv = v.x * v.x + v.y * v.y + v.z * v.z;
@@ -981,9 +982,9 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
         c0.x = s * u.x + box->a.x;
         c0.y = s * u.y + box->a.y;
         c0.z = s * u.z + box->a.z;
-        q.x = t * v.x + last->x;
-        q.y = t * v.y + last->y;
-        q.z = t * v.z + last->z;
+        q.x = t * v.x + edgeStart->x;
+        q.y = t * v.y + edgeStart->y;
+        q.z = t * v.z + edgeStart->z;
         d.x = c0.x - q.x;
         d.y = c0.y - q.y;
         d.z = c0.z - q.z;
@@ -1006,19 +1007,19 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
             depths[count] = 0.0f - (box->radius - l);
             count++;
         }
-        last = vertex;
+        edgeStart = vertex;
     }
     first = &corners[num - 1];
     axis0 = face->unk04 & 3;
     axis1 = (face->unk04 >> 2) & 3;
     if (count < max && da > 0.0f && box->radius >= da) {
+        Vec3 *last;
         Vec3 at;
         at.x = box->a.x - plane->x * da;
         at.y = box->a.y - plane->y * da;
         at.z = box->a.z - plane->z * da;
         CHECK_INSIDE(at, first, &corners[i], x)
         if (inside) {
-            float *to;
             normal->x = plane->x;
             normal->y = plane->y;
             normal->z = plane->z;
@@ -1031,13 +1032,13 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
         }
     }
     if (count < max && db > 0.0f && box->radius >= db) {
+        Vec3 *last;
         Vec3 at;
         at.x = box->b.x - plane->x * db;
         at.y = box->b.y - plane->y * db;
         at.z = box->b.z - plane->z * db;
         CHECK_INSIDE(at, first, &corners[i], x)
         if (inside) {
-            float *to;
             normal->x = plane->x;
             normal->y = plane->y;
             normal->z = plane->z;
@@ -1051,6 +1052,7 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
     }
     if (count < max && signOf(da) != signOf(db)) {
         float t = 0.0f;
+        Vec3 *last;
         Vec3 at;
 
         if (da != 0.0f || db != 0.0f)
@@ -1060,7 +1062,7 @@ int sub_54730(Capsule *box, Vec4 *points, float *depths, Vec3 *normal, int twoSi
         at.z = t * u.z + box->a.z;
         CHECK_INSIDE(at, first, &corners[i], x)
         if (inside) {
-            float *to = &points->x + count * stride;
+            to = &points->x + count * stride;
             to[0] = at.x;
             to[1] = at.y;
             to[2] = at.z;

@@ -2,7 +2,7 @@
 
 Generated from the accepted records. Do not edit by hand.
 
-180 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
+179 functions have source that does not compile to the original's bytes. Every known function of the game has source. In `src/`, the comment above an unfinished function starts with `NONMATCHING` and usually says what is left.
 
 **Status** is `tested` when the function passed the differential tests recorded in `config/equivalent.csv`, and `written` when its behaviour has not been verified.
 Size is the size of the original function in bytes. Smaller is usually easier, but a small function that is still open has often been tried many times.
@@ -206,14 +206,13 @@ Before you start on one, look for an open issue or pull request that names its a
 | 0x217050 | `sub_217050` | [src/i/props21.c](../src/i/props21.c) | 5,599 | written |
 | 0x21e6d0 | `sub_21E6D0` | [src/i/props21.c](../src/i/props21.c) | 7,198 | written |
 
-### `src/j`: 9
+### `src/j`: 8
 
 | Address | Function | File | Size | Status |
 |---|---|---|---:|---|
 | 0x23fb90 | `sub_23FB90` | [src/j/mapSetup.c](../src/j/mapSetup.c) | 382 | written |
 | 0x251450 | `sub_251450` | [src/j/boss.c](../src/j/boss.c) | 931 | written |
 | 0x27ea10 | `sub_27EA10` | [src/j/chrupdate.c](../src/j/chrupdate.c) | 1,115 | written |
-| 0x248020 | `sub_248020` | [src/j/turret3.c](../src/j/turret3.c) | 1,230 | written |
 | 0x272800 | `sub_272800` | [src/j/assault27.c](../src/j/assault27.c) | 2,558 | written |
 | 0x2682a0 | `sub_2682A0` | [src/j/chrscript26.c](../src/j/chrscript26.c) | 3,727 | written |
 | 0x269240 | `sub_269240` | [src/j/chrscript26.c](../src/j/chrscript26.c) | 4,775 | written |

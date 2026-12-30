@@ -182,46 +182,50 @@ static __forceinline float length(Vec3 *v)
 }
 
 /* drives it, and measures a jump: time, height and distance.
-   NONMATCHING: one store of a float stands an instruction early. difftest INCOMPLETE (seeds 1, 77, 5303; 84-88% of the code, 389 runs the same, none different) */
+   The scope ending after jump and torque handling and the two early exits are guesses. The drive force outlives the torque. */
 void sub_248020(Prop *p)
 {
     MountedGun *d = p->mount;
-    Vec3 force = { 0, 0, 0 }, torque = { 0, 0, 0 };
-    float *m = bodyGet(p->body)->unk000;
-    float power = 500.0f;
-    char time[200];
-    char *unit, *text;
-    float x;
-    int total;
-    if (dword_4E8CEC != 50)
-        power = 570.0f;
-    x = d->unk18 * 3.5f;
-    torque.y = 0.0f - x;
-    force.x = (0.0f - d->speed * power) * m[0];
-    force.y = (0.0f - d->speed * power) * m[1];
-    force.z = (0.0f - d->speed * power) * m[2];
-    if (force.y > 0.2f)
-        force.y *= 1.5f;
-    if (!sub_1679A0(p->body) && sub_168090(p->body) < dword_7DE318 - 5) {
-        if (g_gameFlags & 0x40) {
-            if (!d->jumping) {
-                d->jumping = 1;
-                d->start.x = p->pos.x;
-                d->start.y = p->pos.y;
-                d->start.z = p->pos.z;
+    Vec3 force = { 0, 0, 0 };
+
+    {
+        Vec3 torque = { 0, 0, 0 };
+        float *m = bodyGet(p->body)->unk000;
+        float power = 500.0f;
+        char time[200];
+        char *unit, *text;
+        float x;
+        int total;
+        if (dword_4E8CEC != 50)
+            power = 570.0f;
+        x = d->unk18 * 3.5f;
+        torque.y = 0.0f - x;
+        force.x = (0.0f - d->speed * power) * m[0];
+        force.y = (0.0f - d->speed * power) * m[1];
+        force.z = (0.0f - d->speed * power) * m[2];
+        if (force.y > 0.2f)
+            force.y *= 1.5f;
+        if (!sub_1679A0(p->body) && sub_168090(p->body) < dword_7DE318 - 5) {
+            if (g_gameFlags & 0x40) {
+                if (!d->jumping) {
+                    d->jumping = 1;
+                    d->start.x = p->pos.x;
+                    d->start.y = p->pos.y;
+                    d->start.z = p->pos.z;
+                }
+                d->height = p->pos.y - d->start.y > d->height ? p->pos.y - d->start.y : d->height;
+                x = distance(&p->pos, &d->start);
+                d->distance = absf(x);
+                d->airTime = dword_7DE318 - sub_168090(p->body);
             }
-            d->height = p->pos.y - d->start.y > d->height ? p->pos.y - d->start.y : d->height;
-            x = distance(&p->pos, &d->start);
-            d->distance = absf(x);
-            d->airTime = dword_7DE318 - sub_168090(p->body);
+            if (sub_168090(p->body) < dword_7DE318 - dword_4E8CEC) {
+                x = d->unk1C * 3.5f;
+                torque.z = 0.0f - x;
+                if (absf(torque.y) > 0.0001f)
+                    sub_16C6A0(p->body, &torque.x);
+            }
+            return;
         }
-        if (sub_168090(p->body) < dword_7DE318 - dword_4E8CEC) {
-            x = d->unk1C * 3.5f;
-            torque.z = 0.0f - x;
-            if (absf(torque.y) > 0.0001f)
-                sub_16C6A0(p->body, &torque.x);
-        }
-    } else {
         if (d->airTime > dword_4E8CEC) {
             unit = g_language == 4 ? "m." : sub_3D7B0(6104);
             sub_65040(time, d->airTime);
@@ -248,13 +252,13 @@ void sub_248020(Prop *p)
         d->airTime = 0;
         d->height = 0.0f;
         d->distance = 0.0f;
-        if (d->state == 3) {
-            if (absf(torque.y) > 0.0001f)
-                sub_16C6A0(p->body, &torque.x);
-            if ((force.z * force.z) + (force.y * force.y) + (force.x * force.x) > 0.0001f)
-                sub_16C630(p->body, &force.x);
-        }
+        if (d->state != 3)
+            return;
+        if (absf(torque.y) > 0.0001f)
+            sub_16C6A0(p->body, &torque.x);
     }
+    if ((force.z * force.z) + (force.y * force.y) + (force.x * force.x) > 0.0001f)
+        sub_16C630(p->body, &force.x);
 }
 
 /* it lies on its side, its nose or its back: a button throws it over */

@@ -174,6 +174,7 @@ class Machine:
     def wrote(self, mu, access, a, size, value, _):
         self.store = mu.reg_read(X.UC_X86_REG_EIP); self.into = a, a + size
         if not STACK <= a < STACK + 0x100000:
+            if hasattr(self, "lobby_stores"): self.lobby_stores.append((self.store, a, size, value))
             for i in range(size): self.writes[a + i] = (value >> (8 * i)) & 255
     def invented(self, a):
         """is this address in a page that was made when it was touched: not in the image, not our code, not the stack"""
@@ -293,6 +294,37 @@ def argument(r, k, ints=None, ordinary=None, seed=0, near=()):
     if k.startswith("int"): return r.randrange(0, 40) if r.random() < .8 else r.choice(SPECIAL)
     return r.choice((word(r), r.choice(SPECIAL), ARENA + r.randrange(0, 0x40000) * 16))
 
+def lobby_bytes(teams):
+    """Retail 2EDCE0..2EDD86. Include every store even if it leaves the old value."""
+    words = dict.fromkeys((0x7894F4, 0x761C64, 0x761C58, 0x7625F4), 0)
+    words[0x761C7C] = 1
+    for base in (0x761C68, 0x761BDC):
+        for i in range(4): words[base + 4*i] = 0
+    for i in range(16):
+        slot = 0x777288 + 0x124*i
+        words[slot] = 1 if teams else i + 1
+        words[slot + 0xD0] = 0x3F800000
+        words[slot + 0xD4] = 0 if teams else 1
+    return {a+i: b for a, w in words.items() for i, b in enumerate(struct.pack("<I", w))}
+
+def lobby_errors(expected, writes):
+    return sorted(a for a in expected.keys() | writes.keys() if expected.get(a) != writes.get(a))
+
+def lobby_check(m, result, side):
+    def before(a):
+        return next((data[a-p] for p, data in m.first.items() if p <= a < p+len(data)), None)
+    flag = before(0x7DE458)
+    if flag is None: return [f"{side} lobby flag unavailable"]
+    expected = lobby_bytes(flag & 1)
+    writes = result["writes"]
+    errors = lobby_errors(expected, writes)
+    if not errors: return []
+    a = errors[0]
+    final = m.mu.mem_read(a, 1)[0] if a & ~4095 in m.pages else None
+    hits = [(hex(pc), hex(p), size, value) for pc, p, size, value in m.lobby_stores if p <= a < p+size]
+    return [f"{side} lobby: {len(errors)} wrong bytes, first {a:#x} expected {expected.get(a)}, map {writes.get(a)}, "
+            f"before {before(a)}, after {final}, idle {a in result['idle']}, hooks {hits}"]
+
 def differ(o, n, ret):
     kind, size = ret; out = []
     if kind.startswith("rec"): kind, size = ("word", size) if size in (1, 2, 4) else ("qword", 8) if size == 8 else ("word", 4)       # in registers, or the hidden pointer comes back
@@ -353,7 +385,11 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
         if pair: v = regs.get(NAMED[pair[0]], argument(x, "float4")); regs[NAMED[pair[0]]] = regs[NAMED[pair[1]]] = v
         if case: regs.update({getattr(X, "UC_X86_REG_" + k.upper()): v for k, v in case.get("registers", {}).items()}); args = case["stack"] + args[len(case["stack"]):]
         for patience in (1, 15):                                             # a second of real time is not much on a busy computer: a run that needed more is made again
-            a = Machine(secs, mem, seed * 7919 + i, fpcw, case, ordinary, near or ()); a.patience = patience; only and a.watch(); o = a.call(va, (va, va + size), regs, args, limit); b = Machine(secs, mem, seed * 7919 + i, fpcw, case, ordinary, near or ()); b.patience = patience; only and b.watch(); n = b.call(new, (new, new + len(body)), regs, args, limit)
+            a = Machine(secs, mem, seed * 7919 + i, fpcw, case, ordinary, near or ())
+            if va == 0x2EDCE0: a.lobby_stores = []
+            a.patience = patience; only and a.watch(); o = a.call(va, (va, va + size), regs, args, limit); b = Machine(secs, mem, seed * 7919 + i, fpcw, case, ordinary, near or ())
+            if va == 0x2EDCE0: b.lobby_stores = []
+            b.patience = patience; only and b.watch(); n = b.call(new, (new, new + len(body)), regs, args, limit)
             if "time limit" not in (o["end"], n["end"]): break
         if only: given = dict(regs=regs, args=args); [reads.update((x, m.first[x & ~4095][x & 4095] if x & ~4095 in m.first else None) for x in m.reads) for m in (b, a)]
         if o["end"] or n["end"]:
@@ -364,7 +400,11 @@ def _compare(path, name, runs=200, seed=1, fpcw=GAME_FPCW, limit=30000, case=Non
         if case: outcome = o["writes"], n["writes"]
         where, there = channel(*ret, o); put += there; behind = [v for v in args + list(regs.values()) if ARENA <= v < ARENA + 0x400000]; w = o["writes"].keys() | n["writes"].keys()
         for k in [where] * bool(where) + ["memory"] * bool(w) + ["output parameters"] * any(p <= x < p + 4096 for p in behind for x in w): places[k] = places.get(k, 0) + 1
-        d = differ(o, n, ret); usual and ordinary in usual and usual.update({ordinary: usual[ordinary] + 1}); e = "" if d else alike(o, n, ret); other.update({e: other.get(e, 0) + 1} if e else {}); ok += not d; seen |= a.seen; mine |= b.seen          # only conclusive runs count as coverage
+        d = differ(o, n, ret)
+        if va == 0x2EDCE0:
+            d.extend(lobby_check(a, o, "original"))
+            d.extend(lobby_check(b, n, "ours"))
+        usual and ordinary in usual and usual.update({ordinary: usual[ordinary] + 1}); e = "" if d else alike(o, n, ret); other.update({e: other.get(e, 0) + 1} if e else {}); ok += not d; seen |= a.seen; mine |= b.seen          # only conclusive runs count as coverage
         if d: bad.append((i, d)); marks[i] = mark(o, n, d)
     return dict(marks=marks, address=va, ok=ok, bad=bad, inconclusive=inconclusive, why=why, covered=len([x for x in seen if va <= x < va + size]) / size, ours=len([x for x in mine if new <= x < new + len(body)]) / len(body), body=body, compared=places, ordinary=usual, alike=other, reads=reads, given=given, outcome=outcome, put=put if ret[0] != "void" else None, unseen=unseen(ret[0], places, put, static), pair=pair, apart=apart, kinds=kinds, regs=(theirs[0], own[0]))
 
@@ -477,6 +517,28 @@ def one_test(f):
 def selftest():
     from concurrent.futures import ProcessPoolExecutor
     fails = 0; fs = sorted(os.listdir(j("tests", "diff"))); A.units([j("tests", "diff", f) for f in fs])
+    for teams in (0, 1):
+        expected = lobby_bytes(teams)
+        extra = {**expected, 0x226182: 87}
+        missing = expected.copy()
+        del missing[0x761C64]
+        wrong = {**expected, 0x761C7C: 0}
+        ok = (len(expected) == 244 and expected[0x777288 + 15*0x124] == (1 if teams else 16)
+              and expected[0x77735C] == 1-teams and not lobby_errors(expected, expected.copy())
+              and lobby_errors(expected, extra) == [0x226182] and lobby_errors(expected, missing) == [0x761C64]
+              and lobby_errors(expected, wrong) == [0x761C7C])
+        from types import SimpleNamespace
+        initial = {0x7DE458: bytes([teams]), 0x226182: b"W", 0x761C64: bytes(4)}
+        probe = SimpleNamespace(first=initial, pages={0x226000}, lobby_stores=[(0x1234, 0x226182, 1, 87)],
+                                mu=SimpleNamespace(mem_read=lambda a, size: initial[a][:size]))
+        for side in ("original", "ours"):
+            def check_map(data):
+                return lobby_check(probe, dict(writes=data, idle={0x226182, 0x761C64} & data.keys()), side)
+            detail = " ".join(check_map(extra))
+            ok = (ok and not check_map(expected) and bool(check_map(missing)) and bool(check_map(wrong))
+                  and "before 87, after 87, idle True" in detail and "0x1234" in detail)
+        print("ok" if ok else "FAIL", "lobby stores, extra idle, missing zero and wrong value, teams", teams)
+        fails += not ok
     if len(fs) < 25: print("FAIL some of the deliberate failure cases are missing"); fails = 1
     with ProcessPoolExecutor(4) as pool: results = list(pool.map(one_test, fs))
     for f, m, r in results:

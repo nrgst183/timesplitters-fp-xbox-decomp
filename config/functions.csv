@@ -6949,7 +6949,7 @@ address,size,kind,state,name,file,end
 0x247da0,329,game,matching,sub_247DA0,src/j/turret3.c,
 0x247ef0,152,game,matching,sub_247EF0,src/j/turret3.c,
 0x247f90,141,game,matching,sub_247F90,src/j/turret3.c,
-0x248020,1230,game,written,sub_248020,src/j/turret3.c,
+0x248020,1230,game,matching,sub_248020,src/j/turret3.c,
 0x2484f0,985,game,matching,sub_2484F0,src/j/turret3.c,
 0x2488d0,51,game,matching,sub_2488D0,src/j/monitor2.c,
 0x248910,90,game,matching,sub_248910,src/j/monitor2.c,
