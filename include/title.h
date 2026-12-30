@@ -29,8 +29,6 @@ typedef struct SpinBand {
 } SpinBand;
 ASSERT_SIZE(SpinBand, 40);
 
-typedef struct { int first, second; } SpinPictures;
-
 /* a panel that goes round and changes its picture behind the camera (guess), 68 bytes */
 typedef struct SpinPanel {
     SpinPoint **rows;           /* 0x00 */

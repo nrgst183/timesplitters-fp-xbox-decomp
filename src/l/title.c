@@ -30,7 +30,7 @@ extern float dword_78982C, dword_789828, dword_789830, dword_789838, dword_7899A
 void sub_2D9650(void)
 {
     int   pictures[2][20];      /* front and back (guess) */
-    SpinPictures pair;
+    int pair[2];
     float bottom;
     HelpLine *help;
     int   i, j;
@@ -122,12 +122,12 @@ void sub_2D9650(void)
     sub_2DA830(&dword_789834->band[3], 1.3f, 3, 49, 0.25f, 0.4f, 1.0f, pictures[0][18], 0.0f, 1.0f, 2.0f, -2.0f, 0, 1, 0x547F7F7F);
     sub_2DA830(&dword_789834->band[4], 1.3f, 3, 49, -1.1f, 0.4f, 1.0f, pictures[0][18], 0.0f, 1.0f, 2.0f, -2.0f, 0, 1, 0x547F7F7F);
     sub_2DA830(&dword_789834->band[5], 1.3f, 3, 49, -0.95f, 0.45f, 1.0f, pictures[0][19], 0.0f, 1.0f, -3.0f, -3.0f, 0, 0, 0x547F7F7F);
-    pair.first = pictures[0][16];
-    pair.second = pictures[1][16];
+    pair[0] = pictures[0][16];
+    pair[1] = pictures[1][16];
     if (sub_3C420())
-        sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -62.0f, 124.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);
+        sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -62.0f, 124.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, pair);
     else
-        sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -58.0f, 116.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);
+        sub_2DAD90(&dword_789834->panel, 2.5f, 8, 8, -2.0f, 3.6f, -58.0f, 116.0f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, pair);
     dword_789834->panel.angle = 0.0f;
     sub_2DA830(&dword_789834->band[0], 1.3f, 3, 49, -0.5f, 0.5f, 1.0f, pictures[0][0], 0.0f, 0.99f, -3.0f, -3.0f, 0, 0, 0x7F7F7F7F);
     sub_2DA830(&dword_789834->band[2], 1.3f, 3, 49, -0.5f, 0.25f, 1.0f, pictures[0][17], 0.0f, 0.16667f, 2.0f, 2.0f, 0, 0, 0x7F7F7F7F);
@@ -159,16 +159,16 @@ void sub_2D9650(void)
     dword_789834->time = 0.0f;
     dword_789834->hidden = 0.0f;
     for (i = 0; i < 8; i++) {
-        pair.first = pictures[0][9];
-        pair.second = pictures[0][9];
-        sub_2DAD90(&dword_789834->panels[0][i], 1.3f, 4, 4, -0.5f, 0.64f, -18.82353f, 37.64706f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);
+        pair[0] = pictures[0][9];
+        pair[1] = pictures[0][9];
+        sub_2DAD90(&dword_789834->panels[0][i], 1.3f, 4, 4, -0.5f, 0.64f, -18.82353f, 37.64706f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, pair);
         dword_789834->panels[0][i].angle = (float)i * 45.0f;
         dword_789834->panels[0][i].speed = 0.24f;
     }
     for (i = 0; i < 8; i++) {
-        pair.first = pictures[0][i];
-        pair.second = pictures[1][i];
-        sub_2DAD90(&dword_789834->panels[1][i], 1.3f, 4, 4, -0.5f, 0.78f, -21.17647f, 42.35294f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, &pair);
+        pair[0] = pictures[0][i];
+        pair[1] = pictures[1][i];
+        sub_2DAD90(&dword_789834->panels[1][i], 1.3f, 4, 4, -0.5f, 0.78f, -21.17647f, 42.35294f, 1.0f, -1.0f, 0.0f, 1.0f, 0.1f, pair);
         dword_789834->panels[1][i].angle = (float)-i * 45.0f;
         dword_789834->panels[1][i].speed = 0.12f;
     }

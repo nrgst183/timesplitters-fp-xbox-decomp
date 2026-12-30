@@ -573,6 +573,7 @@ address,size,sha,name,file
 0x3b9f00,75,2fba246f5eeb1daca4ec5c13388ed470c65e056a7f8c5e1ca7e874338fed85b5,sub_3B9F00,src/fesl/tagfield.c
 0x3b9f50,386,b71c5c90aa81fd2d5aec1b806672813de63a842009d28716fc33e3832e431e32,sub_3B9F50,src/fesl/tagfield.c
 0x3ba0e0,396,d5abdb9ad910799faa04df15d7755f7f86e0e4e18445ac7761e7ccad2ef9eaa8,sub_3BA0E0,src/fesl/tagfield.c
+0x3ba270,327,e5e6ff603e9f9f04117d96c3d59ccf5d768fdaca7decb5d7482a40a09a70d433,sub_3BA270,src/fesl/tagfield.c
 0x3ba3c0,402,dc11c17471db042bd0e706c695ba37aca0bb2f14e271a4654856c01ba1851b46,sub_3BA3C0,src/fesl/tagfield.c
 0x3ba560,52,1d0f74c224e865f5e51b6b249de15a26711b7ca50c595670f3bbe7d03d956486,?isLeapYear@@YA_NH@Z,src/fesl/date.cpp
 0x3ba5a0,120,c3dbef1896e63e0d83b2ac0208a82f26848e2a076def7cebe76bacfa8c3a5645,?sub_3BA5A0@FeslDate@@QAEHH@Z,src/fesl/date.cpp
@@ -840,6 +841,7 @@ address,size,sha,name,file
 0x3c1d20,149,9ccd7bc6731c16487ccd17fb692df11e7711509e03e3b41140a1ce1795133407,sub_3C1D20,src/fesl/friends.c
 0x3c1dc0,131,e374cf13ff33dfeadcc51fa7aeb1dede126590755ca7f1703b0645a180bf117c,sub_3C1DC0,src/fesl/secure.c
 0x3c1e50,290,07240c851d3198763a3b6523468a79ea358bfaa2ca3a1866f30a4343ddaab5df,sub_3C1E50,src/fesl/secure.c
+0x3c1f80,451,42230175892110e35a632f1c65001b19f9e3621a1c68d78bb11821e92727d0fc,sub_3C1F80,src/fesl/secure.c
 0x3c2150,268,d91d986dce9ce60d196b16b7fd106e976dbb1b9f3f8b6fdae1deac79e957c5d2,sub_3C2150,src/fesl/secure.c
 0x3c2260,54,9b58c4968ab9e211413f659d6aef08e31c1d7eb6affe296d09bb4d47270a4c72,sub_3C2260,src/fesl/secure.c
 0x3c22a0,54,32c6f750b38c975720aa291af592efa5c10c17f3caab8a89d0ea710bd647dbfb,sub_3C22A0,src/fesl/secure.c

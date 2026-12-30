@@ -43,8 +43,7 @@ static __inline float absf(float x)
     return *(float *)&bits;
 }
 
-/* the two edges of a ribbon at one of its points. The order of the parameters is a guess, the function is always written in: with both directions in front of both
-   scales 12 instructions of 0x13A50 differ in place of 8; the other two users stay the same */
+/* the two edges of a ribbon at one of its points. The order of the parameters is a guess, the function is always written in */
 static __forceinline void putPair(Vec3 *p, Vec3 *side, float c, Vec3 *up, float s, unsigned int colour)
 {
     Vec3 a, b;
@@ -207,8 +206,8 @@ void sub_13450(Fx *fx)
     }
 }
 
-/* the same with one pair of directions for the whole trail */
-/* NONMATCHING: the factors of two products of putPair (side.x and side.y) are exchanged, 8 of 269 instructions; differential test: INCOMPLETE with seeds 1, 77 and 5303 (up to 16% executed, nothing different, instruction limit) */
+/* the same with one pair of directions for the whole trail. Guesses: that the two edges are worked out here and not by putPair (TimeSplitters 2 has two such locals and no helper,
+   the original does not show it), and the product with 1.0f / life: a division gives the same code there, only the order of the operands in the sums behind it speaks for the product */
 void sub_13A50(Fx *fx)
 {
     FxType *look = &g_fxTypes[fx->subType];
@@ -245,16 +244,24 @@ void sub_13A50(Fx *fx)
         i = first;
         sub_18EA0(2, 13, 22, count >> 1);
         for (j = -extra; j < fx->time; j++) {
-            float left = 1.0f - (fx->unk0C - d->time[i]) / life;
+            float left = 1.0f - (fx->unk0C - d->time[i]) * (1.0f / life);
             float end = j < fx->time - 2 ? 1.0f : j == fx->time - 2 ? 0.3f : 0.0f;
             unsigned int c2 = (unsigned int)((end * left) * alpha * level) << 24 | rgb;
             Vec3 *p;
+            Vec3 a, b;
 
             if (j == -1)
                 p = &fx->pos;
             else
                 p = &d->p[i];
-            putPair(p, &d->side, c, &d->up, s, c2);
+            a.x = p->x + d->side.x * c + d->up.x * s;
+            a.y = p->y + d->side.y * c + d->up.y * s;
+            a.z = p->z + d->side.z * c + d->up.z * s;
+            b.x = p->x - d->side.x * c - d->up.x * s;
+            b.y = p->y - d->side.y * c - d->up.y * s;
+            b.z = p->z - d->side.z * c - d->up.z * s;
+            PUT(a.x); PUT(a.y); PUT(a.z); PUT_COLOUR(c2); PUT(0.0f); PUT(0.0f);
+            PUT(b.x); PUT(b.y); PUT(b.z); PUT_COLOUR(c2); PUT(0.0f); PUT(1.0f);
             if (j != -1 && --i < 0)
                 i += look->duration;
         }

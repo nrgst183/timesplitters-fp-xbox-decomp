@@ -98,7 +98,9 @@ int sub_3C1E50(FeslSecure *c, int ssl)
     return 0;
 }
 
-/* makes a record of it, ready to be sent. Every byte is right, but it is NOT COUNTED (config/not_counted.csv, the maintainer's decision: the limit of texts was passed) */
+/* makes a record of it, ready to be sent.
+   FORM UNCERTAIN: `& 255` on the four bytes of the counter. Shown: the third byte is loaded alone (0x3C204A), where the sister sub_3C2150 shifts the whole word (0x3C21BB),
+   so the two were written differently. That it was this mask, and on all four bytes, is a guess: three spellings give the same bytes */
 static int sub_3C1F80(FeslSecure *c, const unsigned char *data, int size)
 {
     FeslSsl *s = c->ssl;

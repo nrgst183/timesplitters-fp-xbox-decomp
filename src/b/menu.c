@@ -1290,8 +1290,11 @@ void sub_78320(int a, int b, int c)
     S32(dword_7BB1E0, 0x24) = c;
 }
 
-/* the end of a group of items: its height becomes that from its first item to the last */
-/* NONMATCHING: operand order of one sum; differential test: INCOMPLETE (instruction limit) */
+/* the end of a group of items: its height becomes that from its first item to the last.
+   FORM UNCERTAIN. Shown by the original: the order of the sums, and that the group is read before the first sum and again behind the call (0x783FB, 0x78429).
+   Our compiler gives that order when one more step stands in the first statement and in each arm. We write the steps as bracket pairs; that the original had brackets there is NOT shown,
+   another ordinary writing could have the same effect. The first pair groups the bottom edge of the last item (height + y); it was looked for because a step was wanted, and a pair round
+   the whole right side gives the same bytes. The pairs in the two arms are written as in the sister sub_79460, where a search found them */
 void sub_783D0(void)
 {
     float height;
@@ -1299,15 +1302,16 @@ void sub_783D0(void)
     Menu *menu;
     menuFlushItem();
     dword_7BB1D4->unk50[2] = dword_7BA248;
-    dword_7BB1D4->height = F32(PTR(dword_7BB1D4, 0x58), 0x70) + F32(PTR(dword_7BB1D4, 0x58), 0x68) - F32(PTR(dword_7BB1D4, 0x54), 0x68) + dword_7BB1D4->height;
+    group = dword_7BB1D4;
+    group->height = (((MenuItem *)group->unk50[2])->height + ((MenuItem *)group->unk50[2])->y) - ((MenuItem *)group->unk50[1])->y + group->height;
     height = frameStyleGetCurrent()->unk0C;
     group = dword_7BB1D4;
     menu = dword_7BB1E8;
     if (group->flags & 0x40)
-        menu->height += height;
+        menu->height = (menu->height + height);
     else
-        menu->unk68 = height + menu->unk68;
-    group->height += height;
+        menu->unk68 = (menu->unk68 + height);
+    group->height = height + group->height;
     dword_7BB1D4 = 0;
     F32(dword_7BB1E0, 0x30) = dword_7BB1E8->style->unk0C[0];
     F32(dword_7BB1E0, 0x34) = dword_7BB1E8->width - dword_7BB1E8->style->unk0C[2];
@@ -3928,24 +3932,17 @@ float sub_744A0(int font, char *text, float width)
     return dword_7BA18C * used;
 }
 
-static __inline float larger(float a, float b)
-{
-    float result = b;
-
-    if (a > b)
-        result = a;
-    return result;
-}
-
-/* its height, from the number of lines, at least one */
-/* NONMATCHING: the original loads the 1 in front of the test for a text, 3 of 35 instructions; differential test: INCOMPLETE (instruction limit in 8 runs),
-   215, 221 and 239 runs the same, none different, with seeds 1, 77 and 5303, all of the code executed */
+/* its height, from the number of lines, at least one. Shown is that 1.0 is loaded in front of the question for a text (0x744FB); that the larger is taken behind it is read in the
+   counterpart in Second Sight's preview build of June 2004 (0x373FE), not in the original */
 float sub_744F0(int font, char *text, float width)
 {
     int old = textSetFont(font);
+    float lines = 1.0f;
     float height;
 
-    height = (text ? larger(1.0f, sub_40F30(text, dword_7BA038 * width)) : 1.0f) * flt_7E7264;
+    if (text)
+        lines = sub_40F30(text, dword_7BA038 * width);
+    height = MAX(1.0f, lines) * flt_7E7264;
     textSetFont(old);
     return dword_7BA030 * height;
 }

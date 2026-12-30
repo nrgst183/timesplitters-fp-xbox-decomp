@@ -2173,10 +2173,10 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
     ItemDef *def;
 
     item.type = si->type;
-    item.unk08 = si->unk10;
     pos.x = si->x;
     pos.y = si->y;
     pos.z = si->z;
+    item.unk08 = si->unk10;
     item.variant = si->variant;
     def = &word_524F58[item.type];
     if (item.type == 53 || item.type == 54 || item.type == 55) {
@@ -2220,10 +2220,10 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
     mapItemAdd(tile, pos, &item);
 }
 
-/* NONMATCHING: 135 instructions, 45 without slots and registers: the original keeps 0 in edi over the whole loop and the counter of the items on the stack
-   (8 bytes more); registers and slots follow from that.
+/* NONMATCHING: 134 of 953 instructions, 44 without slots and registers: the original keeps 0 in edi over the whole loop and the counter of the items on the stack
+   (8 bytes more); registers and slots follow from that. A guess: that loadItem reads the values in the order in which sub_3006C0 writes them.
    Constants, calls and stores compared. Differential test, seeds 1, 77, 5303: INCOMPLETE (no conclusive run, instruction limit);
-   on made-up map files 1,000 runs the same, 949 of 953 instructions executed */
+   on 100 made-up map files the same, 949 of 953 instructions executed */
 /* reads a map file into the editor, the reverse of sub_3006C0. flags: 1 keeps the floor and the screen, 2 takes the score of the profile.
    Returns 0 if the file is not one of this version */
 int sub_301A90(void *map, int flags)

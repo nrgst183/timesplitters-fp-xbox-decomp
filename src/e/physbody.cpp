@@ -275,9 +275,7 @@ static __inline float rowDot(ContactRow *a, ContactRow *b)
         + (a->angular.x * b->angular.x) + (a->angular.y * b->angular.y) + (a->angular.z * b->angular.z);
 }
 
-#define MOST(x, most) ((x) > (most) ? (most) : (x))
-
-#define LEAST(x, least) ((x) > (least) ? (x) : (least))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 static __inline void massClear(MassInfo *m)
 {
@@ -288,14 +286,14 @@ static __inline void massClear(MassInfo *m)
 /* the least values */
 static __inline void massLimit(MassInfo *m, float mass)
 {
-    m->realMass = LEAST(mass, 0.5f);
-    m->mass = LEAST(m->realMass, 1.0f);
+    m->realMass = MAX(mass, 0.5f);
+    m->mass = MAX(m->realMass, 1.0f);
 }
 
 static __inline void massSphere(MassInfo *m, float density, float r)
 {
     massClear(m);
-    r = LEAST(r, 0.15f);
+    r = MAX(r, 0.15f);
     massLimit(m, (((density * r) * r) * r) * 4.1887903f);
     m->matrix[0] = m->matrix[5] = m->matrix[10] = m->mass * r * r * 0.4f;
 }
@@ -303,9 +301,9 @@ static __inline void massSphere(MassInfo *m, float density, float r)
 static __inline void massBox(MassInfo *m, float density, float a, float b, float c)
 {
     massClear(m);
-    a = LEAST(a, 0.15f);
-    b = LEAST(b, 0.15f);
-    c = LEAST(c, 0.15f);
+    a = MAX(a, 0.15f);
+    b = MAX(b, 0.15f);
+    c = MAX(c, 0.15f);
     massLimit(m, ((a * b) * c) * density);
     m->matrix[0] = (((c * c) + (b * b)) * m->mass) * 0.083333336f;
     m->matrix[5] = (((a * a) + (c * c)) * m->mass) * 0.083333336f;
@@ -316,8 +314,8 @@ static __inline void massCapsule(MassInfo *m, float density, float r, float leng
 {
     float round;
     massClear(m);
-    r = LEAST(r, 0.15f);
-    length = LEAST(length, 0.15f);
+    r = MAX(r, 0.15f);
+    length = MAX(length, 0.15f);
     massLimit(m, (((((length - r * 2.0f) * r) * r) * 3.1415927f) + (((r * r) * r) * 4.1887903f)) * density);
     round = (m->mass * r) * r;
     m->matrix[0] = (((m->mass * length) * length) * 0.083333336f) + (round * 0.25f);
@@ -1082,33 +1080,30 @@ int sub_1671E0(int body, Vec3 *pos, Vec3 *size, float *matrix, int unused, Prop 
     return result;
 }
 
-/* is a contact behind the thing it belongs to */
-static __inline int behind(Contact *c)
-{
-    float z = c->pos.z - c->b->pos.z;
-    float y = c->pos.y - c->b->pos.y;
-    float x = c->pos.x - c->b->pos.x;
-    return (c->normal.x * x) + (c->normal.y * y) + (c->normal.z * z) < 0.0f;
-}
-
-/* is a contact not wanted: a character on the far side, or a wheel at a pickup (0x400000 against 0x40 and 0x20) */
-static __inline int dropped(Contact *c)
-{
-    if (c->kind == 3)
-        return behind(c);
-    return (c->a->kind == 0x400000 && (c->b->kind == 0x40 || c->b->kind == 0x20)) || (c->b->kind == 0x400000 && (c->a->kind == 0x40 || c->a->kind == 0x20));
-}
-
-/* tidy the list of contacts: characters are only pushed from the side they stand on, wheels do not touch pickups, and contacts closer than
-   5 cm become one. A dropped contact is only taken out at the head of the list (as in the original)
-   NONMATCHING: 13 of 145 instructions: in behind() the original works out all three differences first, and other float registers follow from it. Same constants, stores and orders of sums.
-   A text with 6 lines off is known: it is right but for a small amount, and adds the squares of the unit length in another order, so the last bits differ from the original. It stays out of here */
+/* tidy the list of contacts: characters are only pushed from the side they stand on, wheels do not touch pickups (0x400000 against 0x40
+   and 0x20), and contacts closer than 5 cm become one. A dropped contact is only taken out at the head of the list (as in the original).
+   A guess: that the two questions set a flag and stand here, not in a helper (other spellings of the flag give the same code). That the way
+   is a Vec3 rests on the comparison of two texts */
 Contact *sub_167540(Contact *list)
 {
     Contact *prev = 0;
     Contact *c = list;
     while (c) {
-        if (!dropped(c)) {
+        int bad = 0;
+
+        if (c->kind == 3) {
+            Vec3 d;
+
+            d.x = c->pos.x - c->b->pos.x;
+            d.y = c->pos.y - c->b->pos.y;
+            d.z = c->pos.z - c->b->pos.z;
+            if ((c->normal.x * d.x) + (c->normal.y * d.y) + (c->normal.z * d.z) < 0.0f)
+                bad = 1;
+        } else if ((c->a->kind == 0x400000 && (c->b->kind == 0x40 || c->b->kind == 0x20))
+                   || (c->b->kind == 0x400000 && (c->a->kind == 0x40 || c->a->kind == 0x20))) {
+            bad = 1;
+        }
+        if (!bad) {
             Contact *last = c;
             Contact *p;
             for (p = c->next; p && p->a == c->a; last = p, p = p->next) {
@@ -1116,7 +1111,7 @@ Contact *sub_167540(Contact *list)
                 float y = c->pos.y - p->pos.y;
                 float z = c->pos.z - p->pos.z;
                 if ((x * x) + (y * y) + (z * z) < 0.05f * 0.05f) {
-                    float dot = vecDot(&p->normal, &c->normal);
+                    float dot = (p->normal.x * c->normal.x) + (p->normal.y * c->normal.y) + (p->normal.z * c->normal.z);
                     if (dot > 0.0f && dot < 0.9999f) {
                         c->normal.x += p->normal.x;
                         c->normal.y += p->normal.y;
@@ -1571,7 +1566,7 @@ static int sub_168720(ContactRow *ra, ContactRow *rb, Contact *c, float *speed, 
         depth = 0.0f;
     } else {
         float x = 0.0f - c->unk18;
-        depth = LEAST(0.0f, MOST(x, 0.1f));
+        depth = MAX(0.0f, MIN(0.1f, x));
     }
     r.x = c->pos.x - a->pos[0];
     r.y = c->pos.y - a->pos[1];
@@ -2995,7 +2990,7 @@ static int sub_16DA90(int body, Contact *c, float friction, float roll, float sp
         NORMALIZE(n.x, n.y, n.z);
         along = vecDot(&n, &t);
         push = sub_166260(body, &r, &n, 0.0f - along);
-        push = LEAST(push, limit);
+        push = MAX(push, limit);
         slow = absf(along);
         if (slow < 0.1f)
             push = (slow * 10.0f) * push;
@@ -3073,7 +3068,7 @@ static int sub_16DF60(int body1, int body2, Contact *c, float friction, float ro
         NORMALIZE(n.x, n.y, n.z);
         along = ((n.z * t.z) + (n.y * t.y)) + (n.x * t.x);
         push = sub_166380(body1, body2, &r1, &r2, &n, 0.0f - along);
-        push = LEAST(push, limit);
+        push = MAX(push, limit);
         p.x = push * n.x;
         p.y = push * n.y;
         p.z = push * n.z;
@@ -3576,7 +3571,7 @@ static void sub_16FC00(Contact *c, float dt, float speed, Vec3 *v)
         sum -= vecDot(&fb.linear, &ra.linear);
     }
     push = ((target * rate) - sum) / mass;
-    push = LEAST(lo, MOST(push, hi));
+    push = MAX(lo, MIN(hi, push));
     if (absf(push) > 0.0000001f) {
         BodyImpact *impact;
         a->force[0] += push * ra.linear.x;
@@ -3676,7 +3671,7 @@ static int sub_170690(Contact **list, Contact **out, int max)
             int rooms[10];
             int i, k, numRooms;
             float range = (speed * speed) * bodyMass(b->unk1E4);
-            range = LEAST(0.0f, MOST(range, 400.0f));
+            range = MAX(0.0f, MIN(400.0f, range));
             numRooms = sub_89A60(c->a->roomNum, rooms, 10);
             for (i = g_numPlayers; i < dword_74C37C; i++) {
                 Chr *chr = dword_7A3580[i];
@@ -3723,7 +3718,7 @@ static int sub_170690(Contact **list, Contact **out, int max)
             if (ticks < 1)
                 ticks = 1;
             other->unk1C8 = ticks;
-            c->bounce = MOST(material2->bounce, material->bounce);
+            c->bounce = MIN(material->bounce, material2->bounce);
             if (other->unk1EC)
                 other->unk1EC(dword_74C46C[other->unk1E4 & 0xFFFF], c, speed);
             break;

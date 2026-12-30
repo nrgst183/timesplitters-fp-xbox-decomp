@@ -182,9 +182,6 @@ static __inline int levelHasFlags(Stage *stage)
 }
 
 
-#define IS_INSIDE(p, limit) \
-    ((p).x >= 0.0f - (limit) && (limit) >= (p).x && (p).y >= 0.0f - (limit) && (limit) >= (p).y && (p).z >= 0.0f - (p).w && (p).w >= (p).z)
-
 /* draws the sparks of this view as strips with a width on the screen */
 /* NONMATCHING: 4 of 243 instructions, one place (0x127150): the colour and the shifted alpha have each other's register;
    difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). On 300 made-up sets of sparks (99% of the code run) everything is the same */
@@ -214,7 +211,8 @@ void sub_126DE0(void)
                 matTransformPoint4(dword_7B0CC0->mtx20C, &end, &q);
                 limit = p.w * 1.5f;
                 limit2 = q.w * 1.5f;
-                if (IS_INSIDE(p, limit) && IS_INSIDE(q, limit2)) {
+                if (p.x >= 0.0f - limit && p.x <= limit && p.y >= 0.0f - limit && p.y <= limit && p.z >= 0.0f - p.w && p.z <= p.w
+                    && q.x >= 0.0f - limit2 && q.x <= limit2 && q.y >= 0.0f - limit2 && q.y <= limit2 && q.z >= 0.0f - q.w && q.z <= q.w) {
                     inverse = 1.0f / p.w;
                     inverse2 = 1.0f / q.w;
                     p.x = inverse * p.x;

@@ -73,8 +73,8 @@ void sub_2DA830(SpinBand *band, float radius, int numRows, int numColumns, float
             Vec3  at;
             float t;
 
-            at.z = (float)(cos(angle) * radius * scale);
-            at.x = (float)(sin(angle) * radius * scale);
+            at.z = (float)cos(angle) * radius * scale;
+            at.x = (float)sin(angle) * radius * scale;
             at.y = y;
 
             if (j < ((numColumns - 1) / 2))
@@ -133,11 +133,10 @@ void sub_2DAB80(SpinBand *band, float *view, float *offset)
     }
 }
 
-/* makes the points of a panel */
-/* NONMATCHING: the angle stays on the x87 stack for sine and cosine (ours loads it again), two parameter slots used for temporary values are
-   exchanged, one store of a texture stands earlier; same constants, calls and stores. Differential test: INCOMPLETE (instruction limit, 98% reached, none different), seeds 1, 77, 5303 */
+/* makes the points of a panel. Guesses: that the pictures come as a list and no record, and that they are copied by a loop
+   (two assignments and the copy of a record do not give the code of the original) */
 void sub_2DAD90(SpinPanel *panel, float radius, int numColumns, int numRows, float bottom, float height, float left, float width,
-                float u0, float u1, float v0, float v1, float speed, SpinPictures *pictures)
+                float u0, float u1, float v0, float v1, float speed, int *pictures)
 {
     int i, j;
 
@@ -149,8 +148,8 @@ void sub_2DAD90(SpinPanel *panel, float radius, int numColumns, int numRows, flo
     panel->seen = 0;
     panel->speed = speed;
     panel->angle = randomFloat() * 360.0f;
-    panel->texture[0] = pictures->first;
-    panel->texture[1] = pictures->second;
+    for (i = 0; i < 2; i++)
+        panel->texture[i] = pictures[i];
     panel->shown = 0;
     panel->numColumns = numColumns;
     panel->numRows = numRows;
@@ -165,9 +164,9 @@ void sub_2DAD90(SpinPanel *panel, float radius, int numColumns, int numRows, flo
             float angle = (float)j * (width * DEG / (float)(numColumns - 1)) + left * DEG;
             SpinPoint *p = &panel->rows[i][j];
 
-            p->x = (float)(sin(angle) * radius);
+            p->x = (float)sin(angle) * radius;
             p->y = y;
-            p->z = (float)(cos(angle) * radius);
+            p->z = (float)cos(angle) * radius;
             p->u = (u1 / (float)(numColumns - 1)) * (float)j + u0;
             p->v = v;
         }

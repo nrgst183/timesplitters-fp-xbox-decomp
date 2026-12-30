@@ -131,7 +131,7 @@ The two builds of this state: the normal one passes. The one with the reconstruc
 - The list of functions can be corrected too. With the fourth update of 2026-12-25 it changed from 10,488 functions to 10,428, because 62 entries were library code, FESL or parts of other functions, and two functions had been missing. Such a step is published apart from new matches, and older figures are not recalculated: [changelog](../CHANGELOG.md). A figure from before that date and one from after it have different bases.
 - **A match whose form is uncertain counts like any other,** because the count says that the bytes are equal. Its comment begins with `FORM UNCERTAIN` and says what the original shows, what is a guess and what else gives the same bytes. [When such a form is accepted](STANDARDS.md#forms-that-leave-no-instruction).
 - FESL has a table of its own and is never added to the game's code. Its matches are listed in `config/matched_fesl.csv`.
-- **Not counted:** a FESL function with identical bytes that is left out on purpose, because finding it took more attempts than the project's rules allow. `config/not_counted.csv` names the two.
+- `config/not_counted.csv` lists identical functions excluded from the count. It is now empty. [Attempt limits](#attempt-limits) explains the two changes in FESL.
 - **Reconstruction, matching and runtime are three questions.** A function can have source without matching, and a program can work in a test without either being shown for all of it. The figures here answer only the second one.
 - FESL's list grew from 895 to 1,100 functions with the sixth update. 201 functions had been missing, mostly small start functions, and 4 entries came from the list of libraries. That is a correction, no progress. Code of the SDK and the C runtime is not counted.
 
@@ -150,3 +150,22 @@ You can repeat the main part yourself with `python tools/verify.py`.
 - Matching code can have wrong names, types and comments. One case is known and not corrected yet: the names for sets of weapons and sets of characters are probably exchanged. `botSet`, `bots` and `sets` seem to hold weapons, `WeaponSet` and `weaponSets` characters.
 - That the program links, passes the audit and has been played for a while does not show that it behaves like the original everywhere. [BUILD_READINESS.md](BUILD_READINESS.md) says what was run.
 - The emulator calculates `rsqrtss` and `rcpss` more precisely than the console's processor. Both sides get the same values, so comparisons hold, but the size of a difference can be another one on the console.
+
+## Attempt limits
+
+The limits control how much work goes into finding a match. An overrun must be disclosed and the source independently reviewed. A later match does not authorize the extra attempts. The five overruns below were unauthorized. All five functions passed the byte checks and a separate review of the source.
+
+| Function | Attempts | Limit | Decision |
+|---|---|---|---|
+| `0xC38F0` | 51 reduced copies and 7 full versions | 48 per function | retained with a wider uncertainty label |
+| `0x332490` | 21 reduced copies and 4 full versions | 12 for one question at one place | form uncertain |
+| `0x3F050` | 56 reduced copies and 8 full versions | 48 per function | ordinary source |
+| `0x3C1F80` | 32 versions, about 23 for one question | 12 for that question | form uncertain |
+| `0x3BA270` | 14 versions, 13 or 14 for one question | 12 for that question | form uncertain |
+
+In the first three cases, trials on cut-down copies of the function were recorded separately. They should have counted towards the same limit. At `0x783D0` one extra attempt beyond twelve had approval in advance.
+
+The last two functions belong to FESL. Their bytes already matched. The twelfth update counts them after review and corrects the source comments to explain the guesses.
+
+- At `0x3C1F80` the compiler loads the third byte of a counter separately (`0x3C204A`). Three expressions produce the same bytes. Applying `& 255` to all four bytes is one possibility.
+- At `0x3BA270` the loads at `0x3BA33A` and `0x3BA35C` differ in signedness. The mix of a cast in the loop and a byte pointer for the rest is a guess.

@@ -163,9 +163,8 @@ int *sub_242700(char *name, int i)
 }
 
 /* loads the tables of the props of this level and makes a ModelInfo of each record.
-   NONMATCHING: the pointer to the records starts in another register, 7 instructions in front of the last loop; all else is the same.
-   difftest INCOMPLETE (seeds 1, 77, 5303; it needs the files) */
-int sub_242780(void)
+   It returns nothing: the original sets no result, and the only call through the table (propsys.c) takes none */
+void sub_242780(void)
 {
     char name[256];
     int all, i, j, count;
@@ -238,10 +237,9 @@ int sub_242780(void)
             dword_75EAA8++;
         }
     }
-    return dword_78B850;
 }
 
-int sub_242BA0(void)
+void sub_242BA0(void)
 {
     memset(dword_78B740, 0, 0x50);
     memset(dword_78B7A0, 0, 0x50);
@@ -250,7 +248,7 @@ int sub_242BA0(void)
     dword_78B850 = 0;
     dword_75EA98 = memAlloc(0x7500, 1);
     dword_75EAA0 = memAlloc(0x50, 1);
-    return sub_242780();
+    sub_242780();
 }
 
 /* the kind of a unit, by its number */

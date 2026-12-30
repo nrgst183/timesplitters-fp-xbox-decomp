@@ -1127,8 +1127,8 @@ static __inline void setVec(Vec3 *v, float x, float y, float z)
 }
 
 /* six glowing threads that hang from the machine, each with a bend; at first they grow. The first four end in a drop.
-   NONMATCHING: both distances take y before z in ours; near z is worked out behind far z; xor ebx, ebx (the 0 of the loop) stands behind the
-   call of ftol2, in front of it in the original; registers at the head of the loop; 4 bytes shorter. setVec and way are guesses: the products with
+   NONMATCHING: both distances take y before z in ours; near z is worked out behind far z; registers at the head of the loop;
+   the colour is set in the loop, the compiler lifts it out behind the start of i, as in the original; 4 bytes shorter. setVec and way are guesses: the products with
    the quotient and the stores of the points have the order of the original with them. Differential test INCOMPLETE with seeds 1, 77 and 5303: 0% of
    the code ran; on made-up valid records 500 runs the same, all of the code (evidence, not a verdict) */
 void sub_204E20(Prop *prop)
@@ -1149,10 +1149,10 @@ void sub_204E20(Prop *prop)
     centre.x = prop->centre.x + prop->pos.x;
     centre.y = prop->centre.y + prop->pos.y;
     centre.z = prop->centre.z + prop->pos.z;
-    colour = (unsigned int)(part * 63.0f) & 0xFF | 0x7F7F4F00;
     for (i = 0; i < 6; i++) {
         float low = points[i].y - 1.0f;
 
+        colour = (unsigned int)(part * 63.0f) & 0xFF | 0x7F7F4F00;
         setVec(&from, (-1.0f / (float)tan(76.6f * (3.1415927f / 180.0))) * low + centre.x, low + centre.y, points[i].z * 0.3f + centre.z);
         setVec(&to, from.x, centre.y + points[i].y, points[i].z + centre.z);
         setVec(&mid, from.x, to.y, (SIGN(points[i].z) * (points[i].y / SINE(70.0f * 0.017453292f))) * COSINE(70.0f * 0.017453292f) + from.z);

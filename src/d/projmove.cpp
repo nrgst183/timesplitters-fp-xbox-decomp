@@ -4657,18 +4657,16 @@ static void sub_E81B0(Projectile *p)
             if (prop && !(prop->flags & 0x80000000) && prop != p->unk10C
                 && !(prop->kind == 8 && prop->chr && sub_D6D00(prop->chr->unk04A))) {
                 Vec3 at;
-                float dx, dz, square;
+                float square;
 
                 at.x = prop->centre.x + prop->pos.x;
                 at.y = prop->centre.y + prop->pos.y;
                 at.z = prop->centre.z + prop->pos.z;
-                dz = at.z - p->unk01C.z;
-                dx = at.x - p->unk01C.x;
-                square = dx * dx + dz * dz;
+                square = SQUARE(at.x - p->unk01C.x) + SQUARE(at.z - p->unk01C.z);
 
                 if (square >= inner && square <= outer) {
                     vecSet(&dir, at.x - prop->pos.x, at.y - prop->pos.y, at.z - prop->pos.z);
-                    if (ABSF((float)(p->surface.z * dir.z + p->surface.x * dir.x + p->surface.y * dir.y < 1.5f)) != 0.0f) {
+                    if (ABSF((float)(p->surface.x * dir.x + p->surface.y * dir.y + p->surface.z * dir.z < 1.5f)) != 0.0f) {
                         sub_B91F0(&damage);
                         damage.unk14 = 48;
                         damage.type = 48;

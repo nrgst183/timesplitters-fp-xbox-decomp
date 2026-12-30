@@ -189,93 +189,88 @@ void blockUnloadModel(int pool, int index)
 typedef struct BlockFile { int textures, header, materials; } BlockFile;    /* where the parts are in what was read, 0 = none */
 #define PART(file, offset) ((offset) ? (void *)((char *)(file) + (offset)) : 0)
 
-/* starts to read the next texture; 0 when there is none left */
-static __forceinline int nextTexture(StreamBlock *b, ObjPartTex *list)
+/* one block: reads the model itself first, then its textures one after the other, one file at a time.
+   That this step was a function of its own is a guess, and so are its name and parameters; for it speaks a comparison of two texts:
+   with the search for the next texture as a helper of its own, two instructions of the address differ (0x3F26E, 0x3F274) */
+static __forceinline void blockTick(int pool, int i)
 {
-    char path[200];
-    int k = b->unk24 + 1;
-
-    for (; b->header->partTex[k].texture != -1; k++) {
-        if (list[k].flags & 0x40000) {
-            b->unk24 = k;
-            sprintf(path, "textures/%06x%s", list[k].texture, ".xbt");
-            b->size = (pakFileSize(path) + 2047) & ~2047;
-            b->stream = pakGetSortKey(path, 0, "d:/build/game/mem/memstreamblock.c", 440);
-            sub_29850(b->stream, b->mem + b->pos, 0, b->size);
-            return 1;
+    StreamBlock *b = &g_blockPools[pool].blocks[i];
+    if (b->model == -1 || b->loaded)
+        return;
+    if (b->state) {
+        b->state -= dword_4E7940;
+        if (b->state <= 0) {
+            b->state = 0;
+            sub_29850(b->stream, b->mem, 0, b->size);
+        }
+    } else if (streamIsDone(b->stream)) {
+        ModelInfo *info = &dword_791D4C[word_78B860[b->model]];
+        streamClose(b->stream);
+        b->stream = -1;
+        if (!b->header) {
+            BlockFile *file = (BlockFile *)g_blockPools[pool].blocks[i].mem;
+            b->header = PART(file, file->header);
+            b->header->partTex = PART(file, file->textures);
+            b->header->materials = PART(file, file->materials);
+            b->pos += b->size;
+            b->size = 0;
+            dword_6B83F8 = b->header->partTex;
+            dword_6B83FC = b->header;
+            info->header = b->header;
+            sub_8DF60(b->header, (int *)file);
+            sub_8DD10(b->header->materials, file, (struct TexRef *)b->header->partTex);
+            if (b->header->partTex) {
+                int k;
+                for (k = 0; b->header->partTex[k].texture != -1; k++) {
+                    ObjPartTex *t = &b->header->partTex[k];
+                    if (t->texture != 0x40000000 && (t->flags & 0x200000)) {
+                        if (t->flags & 0x10000000) {
+                            t->texture = (int)PART(file, t->texture);
+                            sub_18A30((void *)t->texture, (struct TexRef *)t, &t->texture);
+                        } else {
+                            t->flags |= 0x40000;
+                        }
+                    }
+                }
+            }
+        }
+        if (b->header) {
+            if (b->header->partTex) {
+                int k;
+                if (b->unk24 >= 0) {
+                    char *data = b->mem + b->pos;
+                    ObjPartTex *t = &b->header->partTex[b->unk24];
+                    t->flags &= ~0x40000;
+                    b->pos += b->size;
+                    b->size = 0;
+                    sub_18A30(data, (struct TexRef *)t, &t->texture);
+                }
+                for (k = b->unk24 + 1; b->header->partTex[k].texture != -1; k++) {
+                    ObjPartTex *t = &b->header->partTex[k];
+                    if (t->flags & 0x40000) {
+                        char path[200];
+                        b->unk24 = k;
+                        sprintf(path, "textures/%06x%s", t->texture, ".xbt");
+                        b->size = (pakFileSize(path) + 2047) & ~2047;
+                        b->stream = pakGetSortKey(path, 0, "d:/build/game/mem/memstreamblock.c", 440);
+                        sub_29850(b->stream, b->mem + b->pos, 0, b->size);
+                        return;
+                    }
+                }
+            }
+            b->loaded = 1;
         }
     }
-    return 0;
 }
 
-/* the models that are being read into blocks, each tick: first the model itself, then its textures one after the other */
-/* NONMATCHING: 8 of 251 instructions (6 without registers), in nextTexture: the address of the list is copied once more, and the place of the entry that is found is worked out again.
-   The same in 1,000 own runs on made-up valid records (248 of 251 instructions): a check with scratch tools, no verdict; differential test: INCOMPLETE with seeds 1, 77 and 5303 (25 to 37% executed, nothing different) */
+/* the models that are being read into blocks, each tick */
 void sub_3F050(void)
 {
     int pool, i;
 
-    for (pool = 0; pool < 2; pool++) {
-        for (i = 0; i < g_blockPools[pool].count; i++) {
-            StreamBlock *b = &g_blockPools[pool].blocks[i];
-            if (b->model == -1 || b->loaded)
-                continue;
-            if (b->state) {
-                b->state -= dword_4E7940;
-                if (b->state <= 0) {
-                    b->state = 0;
-                    sub_29850(b->stream, b->mem, 0, b->size);
-                }
-            } else if (streamIsDone(b->stream)) {
-                ModelInfo *info = &dword_791D4C[word_78B860[b->model]];
-                streamClose(b->stream);
-                b->stream = -1;
-                if (!b->header) {
-                    BlockFile *file = (BlockFile *)g_blockPools[pool].blocks[i].mem;
-                    b->header = PART(file, file->header);
-                    b->header->partTex = PART(file, file->textures);
-                    b->header->materials = PART(file, file->materials);
-                    b->pos += b->size;
-                    b->size = 0;
-                    dword_6B83F8 = b->header->partTex;
-                    dword_6B83FC = b->header;
-                    info->header = b->header;
-                    sub_8DF60(b->header, (int *)file);
-                    sub_8DD10(b->header->materials, file, (struct TexRef *)b->header->partTex);
-                    if (b->header->partTex) {
-                        int k;
-                        for (k = 0; b->header->partTex[k].texture != -1; k++) {
-                            ObjPartTex *t = &b->header->partTex[k];
-                            if (t->texture != 0x40000000 && (t->flags & 0x200000)) {
-                                if (t->flags & 0x10000000) {
-                                    t->texture = (int)PART(file, t->texture);
-                                    sub_18A30((void *)t->texture, (struct TexRef *)t, &t->texture);
-                                } else {
-                                    t->flags |= 0x40000;
-                                }
-                            }
-                        }
-                    }
-                }
-                if (b->header) {
-                    ObjPartTex *list = b->header->partTex;
-                    if (list) {
-                        if (b->unk24 >= 0) {
-                            char *data = b->mem + b->pos;
-                            ObjPartTex *t = &list[b->unk24];
-                            t->flags &= ~0x40000;
-                            b->pos += b->size;
-                            b->size = 0;
-                            sub_18A30(data, (struct TexRef *)t, &t->texture);
-                        }
-                        if (nextTexture(b, b->header->partTex))
-                            continue;
-                    }
-                    b->loaded = 1;
-                }
-            }
-        }
-    }
+    for (pool = 0; pool < 2; pool++)
+        for (i = 0; i < g_blockPools[pool].count; i++)
+            blockTick(pool, i);
 }
 
 int blockGetModel(int pool, int index) { return g_blockPools[pool].blocks[index].model; }

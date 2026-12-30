@@ -1803,6 +1803,25 @@ void sub_A14B0(Mtx *matrix, Prop *prop, int place, int mirror)
     }
 }
 
+/* looks through the props of one room for a higher floor. That the search, which stands twice in the original, was one function is a guess */
+static __forceinline void floorSearch(int room, Vec3 *pos, float *best, Wall **found, Prop **prop)
+{
+    int i;
+
+    for (i = 0; i < dword_7B54E0[room]; i++) {
+        Prop *p = dword_7B5F00[room][i];
+        if (p->unk1F0 && (p->def->flags & 6) && (p->flags & 0x40) && !(p->flags & 0x80000000)) {
+            Wall *under;
+            float y = sub_C38F0(p->numUnk1F0, p->unk1F0, p->obj->shownParts, pos, 0.0f, &under);
+            if (y > *best) {
+                *best = y;
+                *found = under;
+                *prop = p;
+            }
+        }
+    }
+}
+
 /* the highest floor that the props of a room have under a place; when there is none, those that stand in no room (213) */
 /* NONMATCHING: 8 of 124 instructions: the two addresses of the room's list are in each other's register. Differential test: INCOMPLETE with seeds 1, 77 and 5303
    (instruction and memory limit; 54% executed, 9 runs the same, none different) */
@@ -1811,34 +1830,10 @@ float sub_A46A0(int room, Vec3 *pos, Wall **wall, Prop **on)
     float best = -3.4028235e38f;
     Wall *found = 0;
     Prop *prop = 0;
-    int i;
 
-    for (i = 0; i < dword_7B54E0[room]; i++) {
-        Prop *p = dword_7B5F00[room][i];
-        if (p->unk1F0 && (p->def->flags & 6) && (p->flags & 0x40) && !(p->flags & 0x80000000)) {
-            Wall *under;
-            float y = sub_C38F0(p->numUnk1F0, p->unk1F0, p->obj->shownParts, pos, 0.0f, &under);
-            if (y > best) {
-                best = y;
-                found = under;
-                prop = p;
-            }
-        }
-    }
-    if (!prop) {
-        for (i = 0; i < dword_7B54E0[213]; i++) {
-            Prop *p = dword_7B5F00[213][i];
-            if (p->unk1F0 && (p->def->flags & 6) && (p->flags & 0x40) && !(p->flags & 0x80000000)) {
-                Wall *under;
-                float y = sub_C38F0(p->numUnk1F0, p->unk1F0, p->obj->shownParts, pos, 0.0f, &under);
-                if (y > best) {
-                    best = y;
-                    found = under;
-                    prop = p;
-                }
-            }
-        }
-    }
+    floorSearch(room, pos, &best, &found, &prop);
+    if (!prop)
+        floorSearch(213, pos, &best, &found, &prop);
     if (wall)
         *wall = found;
     if (on)

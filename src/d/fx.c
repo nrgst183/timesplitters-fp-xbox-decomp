@@ -1683,10 +1683,7 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
     }
 }
 
-#define SQUARE(x) ((x) * (x))
 #define FROM_TO(out, a, b) { (out).x = ((b).x - (a).x); (out).y = ((b).y - (a).y); (out).z = ((b).z - (a).z); }
-#define HALFWAY(a, b) (((b) - (a)) * 0.5f + (a))
-#define LENGTH_2D(x, y) ((float)sqrt(SQUARE(x) + SQUARE(y)))
 
 /* least to least + 0.05. That it was a macro with these brackets is a guess: they decide where the product and the sum of r5 stand (1040D1) */
 #define RANDOM_FROM(least) ((sub_153BD0() * 0.05f) + (least))
@@ -1694,7 +1691,7 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
 /* the direction of (x, y), of length 1 */
 static __forceinline void setDirection(float *out, float x, float y)
 {
-    float length = LENGTH_2D(x, y);
+    float length = mathSqrt(x * x + y * y);
 
     out[0] = x;
     out[1] = y;
@@ -1803,8 +1800,8 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
         float r3 = RANDOM_FROM(r2);
         float r4 = RANDOM_FROM(0.7f);
         float r5 = RANDOM_FROM(0.85f);
-        float x = HALFWAY(from[i][0], from[k][0]);
-        float y = HALFWAY(from[i][1], from[k][1]);
+        float x = (from[k][0] - from[i][0]) * 0.5f + from[i][0];
+        float y = (from[k][1] - from[i][1]) * 0.5f + from[i][1];
         float p0[2], p1[2], p2[2], p3[2];
 
         setDirection(b->away, x, y);

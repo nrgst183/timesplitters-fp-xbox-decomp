@@ -24,7 +24,7 @@ This can happen at any time and is a good way in.
 
 ## 4. Decompile FESL
 
-FESL 1.4 is EA's network library: 1,100 functions, 120,136 bytes, from 0x3A9CB0 on. All have source now, in `src/fesl`, and 1,079 count as matches. `python tools/fesl.py` shows the state. What is left:
+FESL 1.4 is EA's network library: 1,100 functions, 120,136 bytes, from 0x3A9CB0 on. All have source now, in `src/fesl`, and 1,081 count as matches. `python tools/fesl.py` shows the state. What is left:
 
 - Match the 19 functions that differ.
 - Use the library in the normal build in place of the stand-in. That needs an audit without open places.

@@ -6252,10 +6252,11 @@ static __inline float hudTextLevel(void)
 }
 
 /* the row of weapons while the player chooses */
-/* NONMATCHING: 89 of 604 instructions, 6 besides slots and registers: x1 at the end of its limit.
+/* NONMATCHING: 26 of 604 instructions, every place on the stack as in the original: at 0x14224E, 0x142281 and 0x142338 the original adds with the value first, and the registers follow from it.
+   Guesses, taken from the frame: that the second loop has a flag of its own (found), and that the first loop reads the character from the player at each use, as the two others do.
    x is one variable for both loops: the original has it in one word of its frame in both (0x1421A7, 0x1424B9),
    which does not prove it: x as one variable is a guess.
-   500 runs on made-up valid records, 602 of the 604 instructions executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit) */
+   100 runs on made-up valid records, 602 of the 604 instructions executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit) */
 void sub_141E30(void)
 {
     Hud  *hud;
@@ -6266,6 +6267,7 @@ void sub_141E30(void)
     int   place[70];
     int   chosenPlace[70];
     int   after;
+    int   found;
     int   n;
     float at;
     float start, x, y, x0, x1, y0, y1;
@@ -6289,7 +6291,7 @@ void sub_141E30(void)
     for (i = 0; i < 70; i++) {
         int item = dword_4FC888[i];
         int group = dword_4FA128[item].group;
-        if (itemPicture(chr, item) != -1) {
+        if (itemPicture(dword_7B0C7C->prop->chr, item) != -1) {
             if (!seen[group]) {
                 chosenPlace[group] = after;
                 place[group] = n;
@@ -6324,7 +6326,7 @@ void sub_141E30(void)
     y0 = PART_Y(y);
     x1 = (float)(dword_7E71C8->x1 - dword_7A6148);
     y1 = PART_Y(y) + sub_141590(high);
-    after = 0;
+    found = 0;
     for (i = 0; i < 70; i++) {
         int item = dword_4FC888[i];
         int group = dword_4FA128[item].group;
@@ -6338,12 +6340,12 @@ void sub_141E30(void)
                 box = pitch;
             }
             x = (box - width + (pitch - box)) * 0.5f + x;
-            if (after)
+            if (found)
                 x1 = PART_X(x) + (float)PART_WIDTH() * width * 0.01f;
             else {
                 x0 = PART_X(x);
                 x1 = PART_X(x) + (float)PART_WIDTH() * width * 0.01f;
-                after = 1;
+                found = 1;
             }
         }
     }

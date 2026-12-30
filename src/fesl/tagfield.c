@@ -543,8 +543,8 @@ int sub_3BA0E0(const char *value, char *out, int size, const char *missing)
     return length - 1;
 }
 
-/* bytes: the one or two characters left over are read through it, those in the loop are not: a guess, the original reads one place with and without a sign (0x3BA33A, 0x3BA343).
-   Every byte is right, but it is NOT COUNTED (config/not_counted.csv, the maintainer's decision: the limit of texts was most likely passed) */
+/* FORM UNCERTAIN: what is left over is read through `bytes`, the loop casts each character; a mixture found by trying. Shown: the original reads one character without a sign and,
+   through a pointer, with one (0x3BA33A, 0x3BA35C). `bytes` everywhere, and the cast everywhere, did not give the bytes */
 void sub_3BA270(int length, const char *in, char *out)
 {
     const unsigned char *bytes = (const unsigned char *)in;

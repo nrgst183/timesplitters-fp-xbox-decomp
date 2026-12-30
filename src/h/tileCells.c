@@ -492,7 +492,9 @@ void sub_332330(MapTile *tile, ItemPos *pos, int node)
         sub_331E10(tile, 0, tile->rot, pos);
 }
 
-/* NONMATCHING: the kind of the tile is read again in the second branch of the original. Differential test INCOMPLETE (seeds 1, 77, 5303: 16 to 65% reached), no run different.
+/* FORM UNCERTAIN: shown is that the kind of the tile is read a second time in the second branch, in front of the call (0x3324E5). In what was tried, our compiler did so only when the field is named there as an
+   index before it goes into `type`; straight into a local it was taken from the flags test. sub_3257A0 names a field as an index twice and has the same picture. That it was this table,
+   and that the place in it had a name, is a guess: another table or a helper that takes the list and the tile would give the same.
    The number that a node of a tile has in the whole map */
 int sub_332490(int id, MapTile *tile)
 {
@@ -504,9 +506,10 @@ int sub_332490(int id, MapTile *tile)
         if (dword_529510[t->type].flags & 2) {
             before += sub_331990(OPEN(t));
         } else {
+            TileNodes **entry = &dword_785000[t->type];
             int type = t->type;
             if (sub_331A20(type, OPEN(t)))
-                before += dword_785000[type]->numNodes;
+                before += (*entry)->numNodes;
         }
     }
     if (t == tile) {

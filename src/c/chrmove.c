@@ -85,7 +85,9 @@ static __inline float floorHeight(float *p1, float *p2, float *p3, float x, floa
 }
 
 /* the highest of some walls (floors) under a place */
-/* FORM UNCERTAIN: the brackets round (0.0f - radius) in wallContains. The bytes need one step in front of the sums; which one is not known.
+/* FORM UNCERTAIN: the bracket pairs, those round (0.0f - radius) in wallContains and those in DOT, and the order of the factors in the normal. They were found by trying
+   on cut-down copies; the bytes ask for the order of the operands at 0xC3A4C and in the last sum and do not name what gives it. DOT is a guess: with the plain sum the operands
+   of the last sum came in another order in all that was tried.
    Shown: x and z are handed over by value (0xC3AA1, 0xC3AAD). The helper with three points and two arrays follows the signature in the
    debugging information of TimeSplitters 2 (calcfloorheight); that ours had three points is not shown */
 float sub_C38F0(int count, Wall **walls, int parts, Vec3 *pos, float radius, Wall **hit)
@@ -437,23 +439,22 @@ void sub_C4560(int num, ChrMove *m)
     }
 }
 
-/* 1: nothing but one kind of floor (0x800) is near a character that stands on it */
-/* NONMATCHING: one instruction later. Differential test: INCOMPLETE (96%), no difference found */
+/* 1: nothing but one kind of floor (0x800) is near a character that stands on it: four points round it, 0.2 off on each side. The original ends both loops at 3 (cmp, jl), what our compiler makes of i < 2 with i * 2 - 1 */
 int sub_C45F0(Chr *chr)
 {
     int i, j;
     if (!chr->unkC00 || !(chr->unkC00->unk08 & 0x800))
         return 0;
-    for (i = -1; i < 3; i += 2)
-        for (j = -1; j < 3; j += 2) {
+    for (i = 0; i < 2; i++)
+        for (j = 0; j < 2; j++) {
             Vec3 at;
             Prop *prop = chr->prop;
             float y;
             at.x = prop->pos.x;
             at.y = prop->pos.y;
             at.z = prop->pos.z;
-            at.x += i * 0.2f;
-            at.z += j * 0.2f;
+            at.x += (i * 2 - 1) * 0.2f;
+            at.z += (j * 2 - 1) * 0.2f;
             dword_733084 = 1;
             y = sub_C3E60(&at, dword_53A3C8[chr->type48].unk1C, 0.0f, 0, 0, 0);
             dword_733084 = 0;

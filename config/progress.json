@@ -1,17 +1,17 @@
 {
- "accepted": "2026-12-28",
- "revision": "af16048",
+ "accepted": "2026-12-29",
+ "revision": "f2d6356",
  "functions": {
-  "matching": 10236,
-  "tested": 11,
-  "written": 181,
+  "matching": 10248,
+  "tested": 10,
+  "written": 170,
   "missing": 0,
   "total": 10428
  },
  "bytes": {
-  "matching": 3104292,
-  "tested": 12993,
-  "written": 354751,
+  "matching": 3114433,
+  "tested": 12132,
+  "written": 345471,
   "missing": 0,
   "total": 3472036
  },
@@ -29,18 +29,18 @@
  },
  "fesl": {
   "functions": {
-   "matching": 1079,
+   "matching": 1081,
    "tested": 0,
    "written": 19,
-   "uncounted": 2,
+   "uncounted": 0,
    "missing": 0,
    "total": 1100
   },
   "bytes": {
-   "matching": 108905,
+   "matching": 109683,
    "tested": 0,
    "written": 10453,
-   "uncounted": 778,
+   "uncounted": 0,
    "missing": 0,
    "total": 120136
   }

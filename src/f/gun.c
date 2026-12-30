@@ -136,8 +136,6 @@ static __inline void clipCount(HeldGun *held, int weapon, int *type, int *count,
     }
 }
 
-static __inline float *boneMatrix(ObjInst *obj, int part) { return obj->mtx + part * 16; }
-static __inline float *handMatrix(ObjInst *obj, int hand) { int part; if (hand == 1) part = obj->bones->hand[1]; else part = obj->bones->hand[0]; return obj->mtx + part * 16; }
 static __inline Chr *playerChr(Player *p) { return p->prop->chr; }
 #define PLAYER_CHR(p) ((Chr *)(p)->prop->data)
 
@@ -3553,99 +3551,6 @@ void sub_1BE7D0(Chr *chr)
         sub_1BACA0(chr);
 }
 
-/* where the shots of a gun leave it, and which way. A guess: that this is a function of its own; written in the caller, `turn` and `place` are exchanged on the stack.
-   __forceinline because __inline leaves a call */
-static __forceinline void gunAim(Prop *prop, Chr *chr, HeldGun *held)
-{
-    WeaponDef *def;
-    Prop *model;
-    float at[16], place[16];
-
-    model = held->prop;
-    def = &off_4F9BAC[held->weapon];
-    if (sub_D6EC0(chr->type48) && !sub_65250()) {
-        held->muzzle.x = prop->pos.x;
-        held->muzzle.y = prop->pos.y;
-        held->muzzle.z = prop->pos.z;
-        held->muzzle.y += 1.0f;
-        sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
-    } else if (held->weapon == 61) {
-        if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
-            held->muzzle.x = prop->pos.x;
-            held->muzzle.y = prop->pos.y;
-            held->muzzle.z = prop->pos.z;
-            held->muzzle.y += 1.8f;
-        } else {
-            Mtx turn;
-
-            sub_153440(&turn, prop->heading * 0.017453292f);
-            held->muzzle.x = PARTPOINT(prop, 11 << 16)->pos.x;
-            held->muzzle.y = PARTPOINT(prop, 11 << 16)->pos.y;
-            held->muzzle.z = PARTPOINT(prop, 11 << 16)->pos.z;
-            matTransformPoint(boneMatrix(prop->obj, prop->obj->bones->hand[1]), &held->muzzle);
-            matTransformPoint(&turn, &held->muzzle);
-            held->muzzle.y -= 0.075f;
-            held->muzzle.x = prop->pos.x + held->muzzle.x;
-            held->muzzle.y = prop->pos.y + held->muzzle.y;
-            held->muzzle.z = prop->pos.z + held->muzzle.z;
-        }
-        sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
-    } else if (held->weapon == 56) {
-        if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
-            held->muzzle.x = prop->pos.x;
-            held->muzzle.y = prop->pos.y;
-            held->muzzle.z = prop->pos.z;
-            held->muzzle.y += 1.8f;
-        } else {
-            Mtx turn;
-
-            sub_153440(&turn, prop->heading * 0.017453292f);
-            held->muzzle.x = PARTPOINT(prop, 11 << 16 | 3)->pos.x;
-            held->muzzle.y = PARTPOINT(prop, 11 << 16 | 3)->pos.y;
-            held->muzzle.z = PARTPOINT(prop, 11 << 16 | 3)->pos.z;
-            matTransformPoint(boneMatrix(prop->obj, prop->obj->bones->hand[1]), &held->muzzle);
-            matTransformPoint(&turn, &held->muzzle);
-            held->muzzle.x = prop->pos.x + held->muzzle.x;
-            held->muzzle.y = prop->pos.y + held->muzzle.y;
-            held->muzzle.z = prop->pos.z + held->muzzle.z;
-        }
-        sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
-    } else if (model) {
-        if ((model->flags & 0x100) || !(model->room & 0xFFFF) || !model->obj->mtx) {
-            Prop *target;
-
-            held->muzzle.x = chr->shotPos.x;
-            held->muzzle.y = chr->shotPos.y;
-            held->muzzle.z = chr->shotPos.z;
-            target = chr->target;
-            if (target) {
-                chr->unkB7C.x = target->pos.x - prop->pos.x;
-                if (target->kind == 8)
-                    chr->unkB7C.y = target->pos.y - (dword_53A3C8[chr->type48].unk1C * 0.8f + prop->pos.y);
-                else
-                    chr->unkB7C.y = target->pos.y - prop->pos.y;
-                chr->unkB7C.z = target->pos.z - prop->pos.z;
-                NORMALISE(chr->unkB7C);
-            }
-        } else {
-            sub_1534E0(place, model->pos.x, model->pos.y, model->pos.z, model->heading * 0.017453292f);
-            matMul(at, model->obj->mtx, place);
-            if (def->points[0] != -1) {
-                Vec3 *point = (Vec3 *)sub_12E90(held->prop, def->points[0]);
-                sub_153550(place, point->x, point->y, point->z);
-                sub_153650(at, place);
-            }
-            held->muzzle.x = at[12];
-            held->muzzle.y = at[13];
-            held->muzzle.z = at[14];
-            chr->unkB7C.x = at[8];
-            chr->unkB7C.y = at[9];
-            chr->unkB7C.z = at[10];
-            NORMALISE(chr->unkB7C);
-        }
-    }
-}
-
 /* the gun in a hand of a character, each tick: where its shots leave it and which way, and another model when the item has changed */
 /* NONMATCHING: 2 of 478 instructions, one byte short: at 0x1BEE35 the original loads chr->unkB7C.x and multiplies by inv, ours copies inv and multiplies by the field.
    Differential test, seeds 1, 77 and 5303: INCOMPLETE (15, 10 and 10 conclusive runs, 45 to 50% executed).
@@ -3672,7 +3577,95 @@ void sub_1BE870(Prop *prop, int hand)
                 held->heat = 1.0f;
         }
     }
-    gunAim(prop, chr, held);
+    {
+        WeaponDef *def;
+        Prop *model;
+        float at[16], place[16];
+
+        model = held->prop;
+        def = &off_4F9BAC[held->weapon];
+        if (sub_D6EC0(chr->type48) && !sub_65250()) {
+            held->muzzle.x = prop->pos.x;
+            held->muzzle.y = prop->pos.y;
+            held->muzzle.z = prop->pos.z;
+            held->muzzle.y += 1.0f;
+            sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
+        } else if (held->weapon == 61) {
+            if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
+                held->muzzle.x = prop->pos.x;
+                held->muzzle.y = prop->pos.y;
+                held->muzzle.z = prop->pos.z;
+                held->muzzle.y += 1.8f;
+            } else {
+                Mtx turn;
+
+                sub_153440(&turn, prop->heading * 0.017453292f);
+                held->muzzle.x = PARTPOINT(prop, 11 << 16)->pos.x;
+                held->muzzle.y = PARTPOINT(prop, 11 << 16)->pos.y;
+                held->muzzle.z = PARTPOINT(prop, 11 << 16)->pos.z;
+                matTransformPoint(prop->obj->mtx + prop->obj->bones->hand[1] * 16, &held->muzzle);
+                matTransformPoint(&turn, &held->muzzle);
+                held->muzzle.y -= 0.075f;
+                held->muzzle.x += prop->pos.x;
+                held->muzzle.y += prop->pos.y;
+                held->muzzle.z += prop->pos.z;
+            }
+            sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
+        } else if (held->weapon == 56) {
+            if (chr->prop && chr->index >= g_numPlayers && ((chr->prop->flags & 0x100) || !(chr->prop->room & 0xFFFF))) {
+                held->muzzle.x = prop->pos.x;
+                held->muzzle.y = prop->pos.y;
+                held->muzzle.z = prop->pos.z;
+                held->muzzle.y += 1.8f;
+            } else {
+                Mtx turn;
+
+                sub_153440(&turn, prop->heading * 0.017453292f);
+                held->muzzle.x = PARTPOINT(prop, 11 << 16 | 3)->pos.x;
+                held->muzzle.y = PARTPOINT(prop, 11 << 16 | 3)->pos.y;
+                held->muzzle.z = PARTPOINT(prop, 11 << 16 | 3)->pos.z;
+                matTransformPoint(prop->obj->mtx + prop->obj->bones->hand[1] * 16, &held->muzzle);
+                matTransformPoint(&turn, &held->muzzle);
+                held->muzzle.x += prop->pos.x;
+                held->muzzle.y += prop->pos.y;
+                held->muzzle.z += prop->pos.z;
+            }
+            sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
+        } else if (model) {
+            if ((model->flags & 0x100) || !(model->room & 0xFFFF) || !model->obj->mtx) {
+                Prop *target;
+
+                held->muzzle.x = chr->shotPos.x;
+                held->muzzle.y = chr->shotPos.y;
+                held->muzzle.z = chr->shotPos.z;
+                target = chr->target;
+                if (target) {
+                    chr->unkB7C.x = target->pos.x - prop->pos.x;
+                    if (target->kind == 8)
+                        chr->unkB7C.y = target->pos.y - (dword_53A3C8[chr->type48].unk1C * 0.8f + prop->pos.y);
+                    else
+                        chr->unkB7C.y = target->pos.y - prop->pos.y;
+                    chr->unkB7C.z = target->pos.z - prop->pos.z;
+                    NORMALISE(chr->unkB7C);
+                }
+            } else {
+                sub_1534E0(place, model->pos.x, model->pos.y, model->pos.z, model->heading * 0.017453292f);
+                matMul(at, model->obj->mtx, place);
+                if (def->points[0] != -1) {
+                    Vec3 *point = (Vec3 *)sub_12E90(held->prop, def->points[0]);
+                    sub_153550(place, point->x, point->y, point->z);
+                    sub_153650(at, place);
+                }
+                held->muzzle.x = at[12];
+                held->muzzle.y = at[13];
+                held->muzzle.z = at[14];
+                chr->unkB7C.x = at[8];
+                chr->unkB7C.y = at[9];
+                chr->unkB7C.z = at[10];
+                NORMALISE(chr->unkB7C);
+            }
+        }
+    }
     sub_1BC890(held);
     if (chr->unk080 && (!hand || (g_gameFlags & 0x1000)))
         weapon = -1;

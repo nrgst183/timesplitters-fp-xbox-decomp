@@ -41,20 +41,40 @@ static __forceinline void quatSet(float *q, float x, float y, float z, float w)
     q[3] = w;
 }
 
-static __forceinline float quatLenSq(float x, float y, float z, float w)
+/* the difference of two quaternions, each part squared in place, and below it the sum. So it is done in the preview build of Second Sight of June 2004, whose slerp (0xB5016) calls
+   two small functions for it (0x1216E, 0x120E6). The original shows of it that the square of z stands in the later word of q[2] (0x150A2C).
+   That they were functions here too, and their names, is a guess */
+static __inline void quatDiffSq(float *out, float *a, float *b)
 {
-    return ((w * w + z * z) + y * y) + x * x;       /* the original adds in this order. A last bit decides which way round is shorter */
+    out[0] = a[0] - b[0];
+    out[1] = a[1] - b[1];
+    out[2] = a[2] - b[2];
+    out[3] = a[3] - b[3];
+    out[0] = out[0] * out[0];
+    out[1] = out[1] * out[1];
+    out[2] = out[2] * out[2];
+    out[3] = out[3] * out[3];
+}
+
+static __inline void quatSumSq(float *out, float *a, float *b)
+{
+    out[0] = a[0] + b[0];
+    out[1] = a[1] + b[1];
+    out[2] = a[2] + b[2];
+    out[3] = a[3] + b[3];
+    out[0] = out[0] * out[0];
+    out[1] = out[1] * out[1];
+    out[2] = out[2] * out[2];
+    out[3] = out[3] * out[3];
 }
 
 /* the brackets are seen in the original at the arc cosine: its result is stored behind the four instructions that follow (0x150B75), without them at once; a guess for the sines */
 #define TO_FLOAT(x) ((float)(x))
 
 /* from a (t 0) to b (t 1) on the shorter way */
-/* NONMATCHING: order of the loads and squares in the comparison of the two distances; the sums have the original's order (quatLenSq). Differential test: SAME with seeds 1, 77
-   and 5303 */
 void sub_150960(float *a, float *b, float t, float *out)
 {
-    float q[4];
+    float q[4], sum[4];
     float cosine, wa, wb;
     if (t == 0.0f) {
         float x = a[0], y = a[1], z = a[2], w = a[3];
@@ -72,7 +92,9 @@ void sub_150960(float *a, float *b, float t, float *out)
         out[3] = w;
         return;
     }
-    if (quatLenSq(a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]) > quatLenSq(a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3])) {
+    quatDiffSq(q, a, b);
+    quatSumSq(sum, a, b);
+    if (q[0] + q[1] + q[2] + q[3] > sum[0] + sum[1] + sum[2] + sum[3]) {
         quatSet(q, 0.0f - b[0], 0.0f - b[1], 0.0f - b[2], 0.0f - b[3]);
     } else {
         q[0] = b[0];

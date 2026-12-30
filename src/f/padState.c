@@ -46,40 +46,18 @@ void sub_18FEB0(void)
     sub_25860();
 }
 
-/* 0 to 255 with 128 in the middle; a tenth of the range round it counts as the middle */
-static __forceinline int padStick(int value, int range)
+/* 0 to 255 with 128 in the middle; `middle` is the part of the range round it that counts as the middle. One function for sticks and triggers with that part and a flag handed over,
+   as in the preview build of Second Sight of June 2004 (0xC91DC, six calls); its names are guesses */
+static __forceinline int padAxis(int value, int range, float middle, int trigger)
 {
     int result;
 
     if (range > 1) {
         int dead;
 
-        range /= 2;
-        dead = (int)((float)range * 0.1f);
-        range -= dead;
-        if (value < -dead)
-            value += dead;
-        else if (value > dead)
-            value -= dead;
-        else
-            value = 0;
-        result = value * 127 / range + 128;
-        if (result < 0)
-            result = 0;
-        else if (result > 255)
-            result = 255;
-    } else
-        result = 128;
-    return result;
-}
-
-static __forceinline int padTrigger(int value, int range)
-{
-    int result;
-
-    if (range > 1) {
-        int dead = (int)((float)range * 0.1f);
-
+        if (!trigger)
+            range /= 2;
+        dead = (int)((float)range * middle);
         range -= dead;
         if (value < -dead)
             value += dead;
@@ -135,12 +113,12 @@ void sub_18FF70(Pad *pad, int index)
             for (i = 0; i < 16; i += 2)
                 if (state.Gamepad.bAnalogButtons[dword_47DF40[i]] > 60)
                     pad->unk0C |= dword_47DF40[i + 1];
-            pad->axis[1] = padStick(state.Gamepad.sThumbLX, (WORD)caps->In.Gamepad.sThumbLX);
-            pad->axis[2] = padStick(state.Gamepad.sThumbLY, (WORD)caps->In.Gamepad.sThumbLY);
-            pad->axis[3] = padStick(state.Gamepad.sThumbRX, (WORD)caps->In.Gamepad.sThumbRX);
-            pad->axis[4] = padStick(state.Gamepad.sThumbRY, (WORD)caps->In.Gamepad.sThumbRY);
-            pad->axis[5] = padTrigger(state.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER], caps->In.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER]);
-            pad->axis[6] = padTrigger(state.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER], caps->In.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER]);
+            pad->axis[1] = padAxis(state.Gamepad.sThumbLX, (WORD)caps->In.Gamepad.sThumbLX, 0.1f, 0);
+            pad->axis[2] = padAxis(state.Gamepad.sThumbLY, (WORD)caps->In.Gamepad.sThumbLY, 0.1f, 0);
+            pad->axis[3] = padAxis(state.Gamepad.sThumbRX, (WORD)caps->In.Gamepad.sThumbRX, 0.1f, 0);
+            pad->axis[4] = padAxis(state.Gamepad.sThumbRY, (WORD)caps->In.Gamepad.sThumbRY, 0.1f, 0);
+            pad->axis[5] = padAxis(state.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER], caps->In.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER], 0.1f, 1);
+            pad->axis[6] = padAxis(state.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER], caps->In.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER], 0.1f, 1);
             pad->buttons = pad->unk0C & ~pad->unk08;
             pad->buttonsPressed = pad->unk08 & ~pad->unk0C;
         } else {

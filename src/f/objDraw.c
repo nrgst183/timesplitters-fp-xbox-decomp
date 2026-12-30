@@ -47,18 +47,12 @@ void  sub_8EAC0(Prop *prop, int part, RoomMesh *mesh, Mtx *view, Mtx *world, int
 #define NO_NEAR 0.0001f
 #define BYTE_OF(c, n) (((unsigned int)(c) >> ((n) * 8)) & 0xFF)
 
-static __inline ObjBuffers *ownBuffers(ObjInst *o, int part, int pass)
-{
-    if (o->buffers)
-        return &o->buffers[part * 3 + pass];
-    return 0;
-}
-
 /* draw one part of an object, in one of three passes: its vertices from the card or, when the object has buffers of its own, copied for this once;
    the matrices and the light for the effect of each surface; the indices once for each pass of the effect */
-/* NONMATCHING: 33 of 975 instructions, 13 without places on the stack and registers: the original keeps 1 in eax while the start values are set (0x18EC50) and writes the zeros out, here 0 is kept, so the two
-   questions behind them compare with it; and places on the stack. difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 300 made-up valid records the same, 972 of 975 instructions run;
-   the three others are the correction of two unsigned bytes, which no input reaches, and a filler. 51 of 53 planted mistakes seen, two without a result */
+/* NONMATCHING: 2 of 975 instructions, size exact: behind the loop over the surfaces the original loads pass, o, mesh again (0x18F794 to 0x18F7A2), ours mesh, pass, o. Ten texts on that order did not find its cause.
+   Guesses: that the second colour is set behind the first and normalStride beside colourStride (found by trying: it puts the start values at 0x18EC50 right); that `view` is two locals, each in the block that uses it (it puts
+   every place on the stack right). difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 100 made-up valid records the same, 972 of 975 instructions run; the three others are the
+   correction of two unsigned bytes, which no input reaches, and a filler */
 void sub_18EA90(ObjInst *o, int part, int pass, int player)
 {
     int changed = 0, direct = 0;
@@ -69,7 +63,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     Material *materials;
     ObjBuffers *own;
     float *matrices;
-    Mtx plain, world, view, result, turned, both, scale;
+    Mtx plain, world, turned, both, scale;
     ModelSurface *surface;
     SurfaceIndices *batch;
     int *lists;
@@ -82,7 +76,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     mesh = &parts[part];
     partTex = o->partTex ? o->partTex : model->partTex;
     materials = o->partAnim ? (Material *)o->partAnim : model->materials;
-    own = ownBuffers(o, part, pass);
+    own = o->buffers ? &o->buffers[part * 3 + pass] : 0;
     if (own && (own->b[0] || own->b[1] || own->b[2] || own->b[4] || own->b[3]))
         changed = 1;
     matrices = (float *)o->unk020[player];
@@ -101,14 +95,14 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     batch = mesh->unkBC[pass];
     lists = mesh->unk00[pass];
     if (surface) {
-        int normalStride = model->flags & SHORT_NORMALS ? 2 : 4;
         int *pos = (int *)lists[1];
         int *uv = (int *)lists[2];
         int *normal = (int *)lists[3];
         int *colour = (int *)lists[4];
-        int *tangent = (int *)lists[5];
         int *colour2 = 0;
+        int *tangent = (int *)lists[5];
         int colourStride = 1;
+        int normalStride = model->flags & SHORT_NORMALS ? 2 : 4;
         float dark = 0.0f;
         int first = 0;
         int shared = 1;
@@ -271,6 +265,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
                     }
                 }
                 if (effect == 2 || effect == 39 || effect == 40 || effect == 50 || effect == 51 || effect == 52) {
+                    Mtx view;
                     Vec3 eye;
 
                     eye.x = dword_7B0CC0->unk27C.x;
@@ -321,6 +316,8 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     }
     sub_8F490();
     if (dword_7B0CC0 && (dword_7B0CC0->flags & 0x10) && !pass && mesh->numLights > 0) {
+        Mtx view, result;
+
         if (prop->unk032 == 3) {
             if (!prop->unk031) {
                 matMul(&result, &world, dword_7B0CC0->mtx208);

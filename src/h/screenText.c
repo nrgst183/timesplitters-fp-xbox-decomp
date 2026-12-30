@@ -131,13 +131,6 @@ static __inline float turnToAngle(float turn)
     return angle;
 }
 
-/* place of an angle in the sine table */
-static __inline int tableIndex(float angle)
-{
-    angle *= 325.94931f;
-    return (int)(angle + 0.5f);
-}
-
 static __inline float tableCos(float angle)
 {
     angle *= 325.94931f;
@@ -399,9 +392,7 @@ static __inline float randomBoth(float range)
 #define SUM_SQ(x, y, z) (SQ(x) + SQ(y) + SQ(z))
 #define LENGTH(x, y, z) ((float)sqrt(SUM_SQ(x, y, z)))
 
-/* a line of an overlay goes to another place of the room, and sparks fly there
-   NONMATCHING: one load behind the call of matRotateVec stands two places later, nothing else. Constants and calls are the same.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (4 to 6 of 360 runs hit a limit), none of the others differs, all of the code executed */
+/* a line of an overlay goes to another place of the room, and sparks fly there */
 static void sub_341A40(int index, TextOverlay *overlay)
 {
     OverlayRay *ray = &overlay->ray[index];
@@ -447,10 +438,10 @@ static void sub_341A40(int index, TextOverlay *overlay)
         ray->start.z = way.z;
         if (overlay->id == 1 || overlay->id == 3) {
             Mtx m;
-            int turn = tableIndex(turnToAngle(randomFloat()));
+            float angle = turnToAngle(randomFloat());
 
-            ray->start.x = dword_7A38A0[(turn + 512) & 2047] * shape->x[0];
-            ray->start.y = dword_7A38A0[turn & 2047] * shape->y[0];
+            ray->start.x = tableCos(angle) * shape->x[0];
+            ray->start.y = tableSin(angle) * shape->y[0];
             ray->start.z = 0.0f;
             sub_153440(&m, overlay->turn * 0.017453292f);
             matRotateVec(&m, &ray->start);

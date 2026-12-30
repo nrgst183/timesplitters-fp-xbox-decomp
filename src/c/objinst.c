@@ -74,20 +74,18 @@ int sub_8DC70(int *p, int base)
     return p[0] || p[1] || p[2] || p[3] || p[4];
 }
 
-/* what a texture slot of a material needs: an animation becomes a pointer; the textures are marked as used */
-#define FIX_SLOT(n, bit, also) \
-    if (mat->flags & (bit)) { \
-        TexAnim *anim = mat->slot[n].anim = AT(data, mat->slot[n].tex); \
-        for (i = 0; i < anim->numFrames; i++) \
-            refs[anim->frame[i].tex].flags |= 0x200000; \
-    } else if (also mat->slot[n].tex >= 0) \
-        refs[mat->slot[n].tex].flags |= 0x200000
+/* the textures of an animation are used. A function of its own, as in the preview build of Second Sight of June 2004 (0x48598); its name and __forceinline are guesses */
+static __forceinline void texAnimMark(TexAnim *anim, TexRef *refs)
+{
+    int i;
+    for (i = 0; i < anim->numFrames; i++)
+        refs[anim->frame[i].tex].flags |= 0x200000;
+}
 
 /* NONMATCHING: esi and edi are exchanged. Differential test: INCOMPLETE (memory limit, 0% reached)
    The offsets in the materials of a file become pointers */
 void sub_8DD10(Material *mat, void *data, TexRef *refs)
 {
-    int i;
     for (; mat->unk10 != -1; mat++) {
         mat->unk20[0] = (int)AT(data, mat->unk20[0]);
         if (mat->unk20[0] && sub_8DC70((int *)mat->unk20[0], (int)data))
@@ -101,10 +99,26 @@ void sub_8DD10(Material *mat, void *data, TexRef *refs)
         mat->unk20[3] = (int)AT(data, mat->unk20[3]);
         if (mat->unk20[3] && sub_8DC70((int *)mat->unk20[3], (int)data))
             mat->flags |= 4;
-        FIX_SLOT(0, 8, );
-        FIX_SLOT(1, 0x10, );
-        FIX_SLOT(2, 0x20, !(mat->flags & 0x100) &&);
-        FIX_SLOT(3, 0x40, );
+        if (mat->flags & 8) {
+            mat->slot[0].anim = AT(data, mat->slot[0].tex);
+            texAnimMark(mat->slot[0].anim, refs);
+        } else if (mat->slot[0].tex >= 0)
+            refs[mat->slot[0].tex].flags |= 0x200000;
+        if (mat->flags & 0x10) {
+            mat->slot[1].anim = AT(data, mat->slot[1].tex);
+            texAnimMark(mat->slot[1].anim, refs);
+        } else if (mat->slot[1].tex >= 0)
+            refs[mat->slot[1].tex].flags |= 0x200000;
+        if (mat->flags & 0x20) {
+            mat->slot[2].anim = AT(data, mat->slot[2].tex);
+            texAnimMark(mat->slot[2].anim, refs);
+        } else if (!(mat->flags & 0x100) && mat->slot[2].tex >= 0)
+            refs[mat->slot[2].tex].flags |= 0x200000;
+        if (mat->flags & 0x40) {
+            mat->slot[3].anim = AT(data, mat->slot[3].tex);
+            texAnimMark(mat->slot[3].anim, refs);
+        } else if (mat->slot[3].tex >= 0)
+            refs[mat->slot[3].tex].flags |= 0x200000;
         if (mat->unk18 == 19)
             mat->flags |= 0x20000;
     }

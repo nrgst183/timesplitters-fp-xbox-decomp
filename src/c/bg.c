@@ -1427,20 +1427,20 @@ void sub_89280(int room)
         r->half.x = r->unk7C.x - r->unk70.x;
         r->half.y = r->unk7C.y - r->unk70.y;
         r->half.z = r->unk7C.z - r->unk70.z;
-        r->volume = (r->unk7C.z - r->unk70.z) * (r->unk7C.y - r->unk70.y) * (r->unk7C.x - r->unk70.x);
+        r->volume = (r->unk7C.x - r->unk70.x) * (r->unk7C.y - r->unk70.y) * (r->unk7C.z - r->unk70.z);
         h.x = r->half.x * 0.5f;
         h.y = r->half.y * 0.5f;
         h.z = r->half.z * 0.5f;
-        r->centre.x = h.x + r->unk70.x;
-        r->centre.y = h.y + r->unk70.y;
-        r->centre.z = h.z + r->unk70.z;
-        r->radius = (float)sqrt(h.z * h.z + h.y * h.y + h.x * h.x);
+        r->centre.x = r->unk70.x + h.x;
+        r->centre.y = r->unk70.y + h.y;
+        r->centre.z = r->unk70.z + h.z;
+        r->radius = (float)sqrt(h.x * h.x + h.y * h.y + h.z * h.z);
     }
     dword_7B9760[0] = MIN(r->centre.x - r->half.x, dword_7B9760[0]);
     dword_7B9760[1] = MIN(r->centre.y - r->half.y, dword_7B9760[1]);
     dword_7B9760[2] = MIN(r->centre.z - r->half.z, dword_7B9760[2]);
     dword_7B976C[0] = MAX(dword_7B976C[0], r->centre.x + r->half.x);
-    dword_7B976C[1] = MAX(dword_7B976C[1], r->half.y + r->centre.y);
+    dword_7B976C[1] = MAX(dword_7B976C[1], r->centre.y + r->half.y);
     dword_7B976C[2] = MAX(dword_7B976C[2], r->centre.z + r->half.z);
     r->numWalls = 0;
     for (k = 0; k < sub_87800(room, 0); k++)

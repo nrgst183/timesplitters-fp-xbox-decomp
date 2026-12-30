@@ -2804,10 +2804,9 @@ static __inline float partDrag(BossPart *part, Prop *prop, float want)
 }
 
 /* a part of the machine of sub_220350 on its own: state 1 it drops and another prop takes its place, 2 it catches itself, 3 it flies, 4 it goes.
-   NONMATCHING: order of loads and stores and SSE registers at three places: the light (0x21E77C to 0x21E7C1), state 2 (1.0 lies in another register, 0x21EB7F to 0x21ECED), the spread of the
-   shot (y with its 0.8 in front of x, 0x21FC30 to 0x21FCAF). `dir` by vecSet is a guess: in lines the square of `to` (0x21F90C) adds in another order; with up, ahead and aim by vecSet too, sums of
-   states 2 and 3 do. Differential test,
-   seeds 1, 77 and 5303: INCOMPLETE, no run different (342 to 352 the same, 44 to 46% of the code); on made-up valid records 1,000 runs the same, 99% of the code (evidence, not a verdict).
+   NONMATCHING: 32 of 1,543 instructions, 11 without registers: in state 2 (0x21EB7F to 0x21ED01) 1.0 and along lie in each other's register. `dir` by vecSet is a guess: in lines the square of `to`
+   (0x21F90C) adds in another order; with up, ahead and aim by vecSet too, sums of states 2 and 3 do. That the spread of the shot is scaled in place is a guess (it puts 0x21FC30 to 0x21FCAF right).
+   Differential test, seeds 1, 77 and 5303: INCOMPLETE, no run different (352, 348 and 342 the same, 44 to 46% of the code); on 300 made-up valid records the same, 1,533 instructions executed, 7 of 8 planted mistakes seen, not the one at 0x21F3CE (evidence, not a verdict).
    HEADING_OF is a guess: with the angle written out the load of pos.y (0x21FF3D) comes in front of fpatan. In sub_217050 it changes no byte */
 void sub_21E6D0(Prop *prop)
 {
@@ -2826,14 +2825,16 @@ void sub_21E6D0(Prop *prop)
     light = &part->light;
     for (i = 0; i < 6; i++)
         ((float *)light)[i] = -1.0f;            /* ambient and colour[0], as in sub_21DB50 */
+    light->colour[1].x = 0.0f;
     light->colour[1].y = 0.33f;
     light->colour[1].z = 0.5f;
-    vecSet(&light->colour[2], glow, glow * 0.12f, glow * 0.0f);
-    light->pitch[1] = 1.5079645f;
-    light->yaw[1] = 1.6336281f;
-    light->colour[1].x = 0.0f;
+    light->colour[2].x = glow;
+    light->colour[2].y = glow * 0.12f;
+    light->colour[2].z = glow * 0.0f;
     light->strength[1] = 1.0f;
     light->strength[2] = 1.0f;
+    light->pitch[1] = 1.5079645f;
+    light->yaw[1] = 1.6336281f;
     light->pitch[2] = 0.0f - (prop->unk0C0 * 0.017453292f);
     light->yaw[2] = 0.7853982f - (prop->heading * 0.017453292f);
     prop->light = light;
@@ -2897,7 +2898,7 @@ void sub_21E6D0(Prop *prop)
             prop->unk0E0 *= 0.9f;
         prop->unk0C0 += SECONDS_PER_TICK * prop->unk0E0 * dword_4E794C * SLOW;
         prop->unk0B8 -= STEP * (9.8f * SLOW);
-        along = (prop->unk0BC * up.z + prop->unk0B8 * up.y + prop->unk0B4 * up.x) * -0.2f;
+        along = (prop->unk0B4 * up.x + prop->unk0B8 * up.y + prop->unk0BC * up.z) * -0.2f;
         prop->unk0B4 += along * up.x;
         prop->unk0B8 += along * up.y;
         prop->unk0BC += along * up.z;
@@ -2924,7 +2925,7 @@ void sub_21E6D0(Prop *prop)
         matRotateVec(m, &up);
         matRotateVec(m, &ahead);
         up.y = 0.0f;
-        along = (prop->unk0BC * ahead.z + prop->unk0B8 * ahead.y + prop->unk0B4 * ahead.x) * 0.001f;
+        along = (prop->unk0B4 * ahead.x + prop->unk0B8 * ahead.y + prop->unk0BC * ahead.z) * 0.001f;
         prop->unk0B4 += along * up.x;
         prop->unk0B8 += along * up.y;
         prop->unk0BC += along * up.z;
@@ -3110,9 +3111,12 @@ void sub_21E6D0(Prop *prop)
                             spread.x = randomSigned();
                             spread.y = randomSigned();
                             spread.z = randomSigned();
-                            aim.x += spread.x * 1.5f;
-                            aim.y += spread.y * 1.5f;
-                            aim.z += spread.z * 1.5f;
+                            spread.x *= 1.5f;
+                            spread.y *= 1.5f;
+                            spread.z *= 1.5f;
+                            aim.x += spread.x;
+                            aim.y += spread.y;
+                            aim.z += spread.z;
                             aim.y += 0.8f;
                             normalizeBy(&aim, aim.z * aim.z + aim.y * aim.y + aim.x * aim.x);
                         }

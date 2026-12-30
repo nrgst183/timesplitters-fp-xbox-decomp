@@ -48,7 +48,7 @@ A first line such as `/* flags: /GX */` adds compiler flags for that file. `tool
 | `aliases.csv`, `shared.csv` | two special cases, each with its evidence: destructors the linker merged, and inline functions that several files emit |
 | `data_pointers.csv` | words in the game's data that are pointers, or are not, although their type does not say so. Places and reasons, no values |
 | `matched_fesl.csv` | the same as `matched.csv`, for the FESL library |
-| `not_counted.csv` | functions with identical bytes that are not counted as matches, with the reason |
+| `not_counted.csv` | functions with identical bytes that are not counted as matches, with the reason. Currently empty |
 | `fesl.csv`, `fesl_borders.csv` | the functions of FESL, their files as far as the original shows them, and where they begin and end |
 | `linkaudit_known.csv` | places that `linkaudit.py` cannot decide, each with its reason |
 | `audit_functions.csv` | where the list of functions used by `linkaudit.py` differs from `functions.csv` |

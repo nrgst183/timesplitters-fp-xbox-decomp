@@ -191,7 +191,7 @@ static __inline void *bspAllocTemp(int size)
 
 static __inline void *bspAlloc(int size)
 {
-    BspMem *mem = bspAllocTemp(size + sizeof(BspMem));
+    BspMem *mem = memAlloc(size + sizeof(BspMem) + 16, 0);
 
     mem->next = dword_74A9CC;
     dword_74A9CC = mem;

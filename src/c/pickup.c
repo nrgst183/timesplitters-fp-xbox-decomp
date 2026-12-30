@@ -1709,10 +1709,8 @@ static __forceinline int nearlyFull(int most)
     return (int)((RANDOM() * 0.2f + 0.8f) * most);
 }
 
-/* NONMATCHING: 4 instructions of 771 and registers (item and gun are in each other's) and the order of two stores (0xC2198, 0xC21A0); constants, calls and field offsets are the same. differential test: INCOMPLETE with
-   seeds 1, 77 and 5303 (359, 356 and 360 runs the same, none different, 7 to 24% executed); on made-up records 1,133 of 1,200 runs the same, 67 broken off on both sides at the same places
-   (100% executed); 259 of 273 planted mistakes seen, the 14 others read one by one (evidence, not a verdict).
-   A character loses a gun (gun), or a pick-up leaves the one that carried it (gun 0): it falls to a path node, or as a body in story mode */
+/* A character loses a gun (gun), or a pick-up leaves the one that carried it (gun 0): it falls to a path node, or as a body in story mode.
+   A guess: that the four ways to the first node were one flat chain (nested, the jump at 0xC2A9D goes elsewhere) */
 void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
 {
     Prop *p, *owner;
@@ -1745,16 +1743,15 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
             return;
         if (sub_12F50(gun->weapon) & 0x10)      /* weapon flag 0x10: cannot be left behind (guess) */
             return;
-        {
-            WeaponDef *def = &off_4F9BAC[gun->weapon];
-            ammo2 = def->ammo2;
-            ammo = def->ammo;
-        }
         rounds = 0;
         rounds2 = 0;
+        ammo = off_4F9BAC[gun->weapon].ammo;
+        ammo2 = off_4F9BAC[gun->weapon].ammo2;
         if (byte_7DE455 == 10) {
-            short *r = &chr->def->unk1C[byte_7DE457][0];
-            if (r[0] == -1 || chr->def->unk1C[byte_7DE457][1] == -1) {
+            short *r;
+            if (chr->def->unk1C[byte_7DE457][0] != -1 && chr->def->unk1C[byte_7DE457][1] != -1)
+                r = chr->def->unk1C[byte_7DE457];
+            else {
                 r = sub_6B6E0(chr->unk094, chr->def->unk1A);
                 if (chr->def->unk1C[byte_7DE457][0] != -1)
                     r[0] = chr->def->unk1C[byte_7DE457][0];
@@ -1774,10 +1771,8 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
                 int w = dword_4FA128[chr->unk094].weapons[1];
                 if (w >= 0 && w < 66) {
                     short *full = &off_4F9BAC[w].clip;
-                    int clip = full[0], clip2 = full[1];
-                    rounds = clip < rounds ? clip : rounds;
-                    if (clip2 < rounds2)
-                        rounds2 = clip2;
+                    rounds = MINF(full[0], rounds);
+                    rounds2 = MINF(full[1], rounds2);
                 }
             }
         }
@@ -1890,27 +1885,26 @@ void sub_C2090(Prop *item, Chr *chr, HeldGun *gun)
         k->unk9C = node;
     else {
         n = pathGetNode(node);
-        if (n) {
-            if (n->type > 0.5f) {
-                Vec3 v;
-                float world[16];
-                float far_ = RANDOM() * (n->type * 0.5f - 0.05f - 0.1f) + 0.1f;
-                float turn = RANDOM() * 360.0f;
+        if (n && n->type > 0.5f) {
+            Vec3 v;
+            float world[16];
+            float far_ = RANDOM() * (n->type * 0.5f - 0.05f - 0.1f) + 0.1f;
+            float turn = RANDOM() * 360.0f;
 
-                v.x = 0.0f;
-                v.y = 0.0f;
-                v.z = far_;
-                sub_153440(world, DEG(turn));
-                matRotateVec(world, &v);
-                v.x += n->pos.x;
-                v.y += n->pos.y;
-                v.z += n->pos.z;
-                k->unk9C = sub_9D3B0(&v, sub_9A4C0(node), 0);
-                if (k->unk9C == -1)
-                    k->unk9C = node;
-            } else
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = far_;
+            sub_153440(world, DEG(turn));
+            matRotateVec(world, &v);
+            v.x += n->pos.x;
+            v.y += n->pos.y;
+            v.z += n->pos.z;
+            k->unk9C = sub_9D3B0(&v, sub_9A4C0(node), 0);
+            if (k->unk9C == -1)
                 k->unk9C = node;
-        } else if (chr->node >= 0)
+        } else if (n)
+            k->unk9C = node;
+        else if (chr->node >= 0)
             k->unk9C = chr->node;
         else
             k->unk9C = 0;

@@ -93,19 +93,6 @@ static __forceinline Prop *findProp(unsigned int *id)
     return slot;
 }
 
-/* the first free seat of one kind, -1 none */
-static __forceinline int freeSeat(Prop *vehicle, int kind)
-{
-    int next = 0;
-    do {
-        int number = next;
-        Seat *seat = sub_172C80(vehicle, &next);
-        if (seat->kind == kind && !resolve(&seat->rider))
-            return number;
-    } while (next);
-    return -1;
-}
-
 /* walk on, and aim at the target while it is in sight: a guess */
 static __forceinline void walkArmed(Prop *prop, Chr *chr, int seen)
 {
@@ -119,8 +106,7 @@ static __forceinline void walkArmed(Prop *prop, Chr *chr, int seen)
 }
 
 /* it goes to a vehicle and gets in. States: 0 find a seat, 1 on the way, 2 the last steps, 3 get in
-   NONMATCHING: 9 of 454 instructions: the original clears the vehicle itself when the id is out of date, ours the slot, which it copies then; the scratch
-   register of `i`. difftest INCOMPLETE x3 (160, 117 and 62 runs the same, none different, 55 to 68% executed) */
+   NONMATCHING: one place, 0x29FFF4: the original clears the vehicle itself when the id is out of date, ours the slot, which it copies then. The search for a seat as j/hostage2.c writes it. difftest INCOMPLETE x3 (none different, 55 to 68% executed); 100 made-up but valid records are the same */
 void sub_29FF40(Prop *prop)
 {
     Chr *chr = prop->chr;
@@ -131,10 +117,20 @@ void sub_29FF40(Prop *prop)
         unsigned int id;
         if (vehicle || (vehicle = sub_17C6A0(&prop->pos, 15.0f)) != 0) {
             int kinds[6] = { 0, 4, 3, 1, 2, -1 };
-            int i = -1, kind, seat;
+            int i = -1, kind, seat = -1;
             do {
-                kind = kinds[++i];
-                seat = freeSeat(vehicle, kind);
+                int next;
+                i++;
+                next = 0;
+                kind = kinds[i];
+                do {
+                    int number = next;
+                    Seat *s = sub_172C80(vehicle, &next);
+                    if (s->kind == kind && !resolve(&s->rider)) {
+                        seat = number;
+                        break;
+                    }
+                } while (next);
             } while (seat == -1 && i < 4 && kind >= 0);
             if (seat != -1) {
                 int node = sub_177530(vehicle, seat, 0.85f);

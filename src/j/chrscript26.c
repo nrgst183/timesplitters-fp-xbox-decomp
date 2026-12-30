@@ -3385,7 +3385,7 @@ void sub_2682A0(Prop *prop)
 #define CLAMP(x, lo, hi) (MAX(x, lo) > (hi) ? (hi) : MAX(x, lo))
 
 #define NORMALIZE(v) { \
-    float len = (((v).x * (v).x) + ((v).y * (v).y)) + ((v).z * (v).z); \
+    float len = (v).x * (v).x + (v).y * (v).y + (v).z * (v).z; \
     if (len > 1e-7f) { \
         float scale = divSqrt(1.0f, len); \
         (v).x = scale * (v).x; \
@@ -3410,17 +3410,13 @@ static __forceinline int gunIsListed(Prop *gun)
     return 0;
 }
 
-/* how fast the pitch changes: by the difference of the heights that it aims at */
-static __forceinline float pitchDrop(float from, float to, float dist)
-{
-    float turn = mathWrapDiff(from, to, 0.0f, 360.0f);
-    return sqrtGuess(absFloat(((float)tan(turn * 0.017453292f) - ((float)tan(to * 0.017453292f))) * dist * 0.2f));
-}
+/* RAD, TAN and the brackets of the products in DOT were found by trying */
+#define RAD(x) ((x) * 0.017453292f)
+#define TAN(x) ((float)tan(x))
+#define DOT(a, b) (((a).x * (b).x) + ((a).y * (b).y) + ((a).z * (b).z))
 
-/* NONMATCHING: 3 of 1,178 instructions besides registers and stack slots (10 with the registers): one zero is set two instructions later (0x269C15),
-   y and z of NORMALIZE(chr->aim) have each other's register (0x269DDA), and one filler.
-   difftest: seeds 77 and 5303 INCOMPLETE, none different; seed 1 has one run (20) that ends in made-up code behind def->findTarget, on both sides, in another way.
-   With made-up but valid records 1,000 runs are the same, 14 of them end at 0x26A0C4 on both sides
+/* NONMATCHING: 3 of 1,178 instructions in 3 places: the factors of z in the dot are exchanged (0x269B38), one zero is set two instructions later (0x269C15), and one filler.
+   difftest: seeds 1, 77 and 5303 INCOMPLETE, none different; 300 made-up but valid records are the same
    order 4: go to a mounted gun and shoot with it. 0 choose the node, 1 on the way, 2 waits for a target, 3 aims beside it(?), 4 shoots, 5 lost it */
 void sub_269240(Prop *prop)
 {
@@ -3548,14 +3544,12 @@ void sub_269240(Prop *prop)
             }
         }
         {
-            float dot, drop;
+            float turn, drop;
             sub_153CD0(&way, &wantPitch, &wantYaw);
-            drop = pitchDrop(pitch, wantPitch, dist);
-            /* the sum in steps, in the order of the original (0x269B16, 0x269B26, 0x269B38) */
-            dot = chr->aim.y * way.y;
-            dot += chr->aim.x * way.x;
-            dot += chr->aim.z * way.z;
-            pitch = mathWrapStep(pitch, wantPitch, (1.5f - absFloat(dot)) * drop * speed * dt * 75.0f, -180.0f, 180.0f);
+            turn = mathWrapDiff(pitch, wantPitch, 0.0f, 360.0f);
+            /* how fast the pitch changes: by the difference of the heights that it aims at */
+            drop = sqrtGuess(absFloat((TAN(RAD(turn)) - TAN(RAD(wantPitch))) * dist * 0.2f));
+            pitch = mathWrapStep(pitch, wantPitch, (1.5f - absFloat(DOT(chr->aim, way))) * drop * speed * dt * 75.0f, -180.0f, 180.0f);
             yaw = mathWrapStep(yaw, wantYaw, speed * dt * 75.0f, -180.0f, 180.0f);
         }
         if (unit->unk34 != 0.0f || unit->unk38 != 0.0f)

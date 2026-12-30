@@ -20,7 +20,7 @@ void sub_302A20(void);
 void sub_9E2C0(int i, int (*a)(int));
 void sub_9E380(int (*a)(PropSpawnSetup *));
 void sub_242680(void), sub_2426B0(void), sub_2426D0(Prop *p);
-int  sub_242BA0(void);
+void sub_242BA0(void);
 int  sub_3D360(int i);
 void sub_389B0();
 int  sub_6A580(char *text);

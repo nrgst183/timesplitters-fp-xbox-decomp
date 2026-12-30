@@ -2,6 +2,42 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2026-12-29, twelfth update
+
+Twelve more game functions match the retail executable. Two FESL functions that already compiled to identical bytes now count after review. No earlier match was lost.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,236 (98.16%) | 10,248 (98.27%) | +12 |
+| Matching bytes | 3,104,292 (89.41%) | 3,114,433 (89.70%) | +10,141 |
+| Tested, not matching | 11 | 10 | -1 |
+| Written, not verified | 181 | 170 | -11 |
+
+Of the 180 still open, ten passed the recorded tests. The quaternion function `0x150960` moved from tested to matching.
+
+| Game function | Bytes | Source | Form |
+|---|---:|---|---|
+| `0x13A50` | 1,112 | `src/a/fxdraw.c` | ordinary |
+| `0x3F050` | 750 | `src/a/block.c` | ordinary |
+| `0x744F0` | 132 | `src/b/menu.c` | ordinary |
+| `0x783D0` | 208 | `src/b/menu.c` | uncertain. Two ways of grouping the bottom edge of the last item give the same bytes |
+| `0xC2090` | 3,237 | `src/c/pickup.c` | ordinary |
+| `0xC45F0` | 266 | `src/c/chrmove.c` | ordinary |
+| `0x150960` | 861 | `src/e/quat.c` | ordinary |
+| `0x167540` | 571 | `src/e/physbody.cpp` | ordinary |
+| `0x242780` | 1,049 | `src/j/kind1b2.c` | ordinary |
+| `0x2DAD90` | 497 | `src/l/spinner.c` | ordinary |
+| `0x332490` | 197 | `src/h/tileCells.c` | uncertain. The tile kind is read twice. Another table or a helper gives the same bytes |
+| `0x341A40` | 1,261 | `src/h/screenText.c` | ordinary |
+
+**FESL.** The count goes from 1,079 to 1,081 of 1,100 and from 108,905 to 109,683 of 120,136 bytes. The counter in `src/fesl/secure.c` (`0x3C1F80`, 451 bytes) and the character loads in `src/fesl/tagfield.c` (`0x3BA270`, 327 bytes) both carry the label `FORM UNCERTAIN`. The 19 remaining functions differ.
+
+**Correction to the eleventh update.** We understated the uncertainty in `0xC38F0`. It extends to the parentheses in `wallContains` and `DOT` and the order of the factors in the normal. Trying reduced copies led to this spelling. Even the use of a macro is a guess. [Attempt limits](docs/VERIFICATION.md#attempt-limits) gives the figures and review decisions for all five unauthorized overruns, including both FESL functions.
+
+**Credits.** The June preview of *Second Sight* helped with quaternion interpolation and menu height, and suggested helpers for textures and controller input. Debug declarations from a *TimeSplitters 2* demo suggested drawing both edges of a trail directly. [References](docs/REFERENCES.md) separates those clues from what the retail code shows.
+
+**Still open.** Four revised functions (`0x141E30`, `0x18EA90`, `0x21E6D0` and `0x301A90`) still differ. All twelve seeded tests were inconclusive. In a separate test with substitute callees, 600 observations agreed, but the test missed one deliberately changed multiply at `0x21F3CE`. None of the four counts as tested. The [network audit](docs/BUILD_READINESS.md) still has three open places. System Link was not retested.
+
 ## 2026-12-28, eleventh update
 
 **In short:** two more functions of the game match. One of them builds on a clue from [JizzyRivers](https://github.com/JizzyRivers).
