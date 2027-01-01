@@ -73,7 +73,7 @@ int   sub_31BD70(void), sub_31D360(void), sub_3226E0(void), sub_325AA0(void);
 
 /* chunk 0xC77671: what lies behind Editor.objectCopy */
 typedef struct SavedExtra { char unk00; int unk04, unk08; char unk0C, unk0D; } SavedExtra;
-typedef struct SavedUsers { int flags[2]; } SavedUsers;     /* chunk 0xC77670: a byte for each EditorUser */
+typedef struct SavedUsers { unsigned char user[2][4]; } SavedUsers;     /* chunk 0xC77670: a byte for each EditorUser */
 extern Colours dword_783A80;
 extern int dword_762CB8;                    /* areas of all tiles */
 extern SavedExtra dword_762C20;
@@ -2133,7 +2133,7 @@ int sub_3006C0(void *map, int flags)
 
         for (i = 0; i < 2; i++)
             for (j = 0; j < 4; j++)
-                ((unsigned char *)&users.flags[i])[j] = sub_31DCD0((int *)&dword_7844A8->user[i][j]);
+                users.user[i][j] = sub_31DCD0((int *)&dword_7844A8->user[i][j]);
         CHUNK(0xC77670, sizeof(SavedUsers));
         pos = putData(map, pos, &users, sizeof(users));
     }
@@ -2166,19 +2166,14 @@ int sub_3006C0(void *map, int flags)
 #define NEW_GROUP EDITOR->groups[EDITOR->numGroups]
 
 /* puts one item of a map file on its tile */
-static __forceinline void loadItem(MapTile *tile, SavedItem *si)
+static __forceinline void loadItem(MapTile *tile, ItemPos pos, SavedItem *si)
 {
     MapItem item;
-    ItemPos pos;
-    ItemDef *def;
+    ItemDef *def = &word_524F58[si->type];
 
     item.type = si->type;
-    pos.x = si->x;
-    pos.y = si->y;
-    pos.z = si->z;
     item.unk08 = si->unk10;
     item.variant = si->variant;
-    def = &word_524F58[item.type];
     if (item.type == 53 || item.type == 54 || item.type == 55) {
         unsigned int bits;
 
@@ -2220,10 +2215,9 @@ static __forceinline void loadItem(MapTile *tile, SavedItem *si)
     mapItemAdd(tile, pos, &item);
 }
 
-/* NONMATCHING: 134 of 953 instructions, 44 without slots and registers: the original keeps 0 in edi over the whole loop and the counter of the items on the stack
-   (8 bytes more); registers and slots follow from that. A guess: that loadItem reads the values in the order in which sub_3006C0 writes them.
-   Constants, calls and stores compared. Differential test, seeds 1, 77, 5303: INCOMPLETE (no conclusive run, instruction limit);
-   on 100 made-up map files the same, 949 of 953 instructions executed */
+/* NONMATCHING: 40 of 953 instructions, 26 without slots and registers; with `default: break;` in the outer switch, which the original does not show, three lines are left.
+   Shown: the number of items is asked about in front of their loop (0x302243). Guesses: loadItem, that it gets the place by value and reads the values in the order in which sub_3006C0 writes them; that numTiles
+   is set in front of keep. Differential test, seeds 1, 77, 5303: INCOMPLETE (no conclusive run, instruction limit); on 100 made-up map files the same, 949 of 953 instructions executed */
 /* reads a map file into the editor, the reverse of sub_3006C0. flags: 1 keeps the floor and the screen, 2 takes the score of the profile.
    Returns 0 if the file is not one of this version */
 int sub_301A90(void *map, int flags)
@@ -2231,9 +2225,9 @@ int sub_301A90(void *map, int flags)
     char *data;
     int floor = EDITOR->floor;
     int screen = EDITOR->screen;
+    int numTiles = -1;
     int keep = flags & 1;
     int own = ((unsigned int)flags >> 1) & 1;
-    int numTiles = -1;
     MapTile **tiles;
     MapChunk *chunk;
     int i, j;
@@ -2360,11 +2354,17 @@ int sub_301A90(void *map, int flags)
                 mapAddTiles(tile, 0);
                 tiles[i] = tile;
                 at += (sub_333700(in->type) + sub_2FDF50(in->type)) * 8 + 40;
-                for (j = 0; j < in->numItems; j++) {
-                    SavedItem *si = (SavedItem *)at;
+                if (in->numItems > 0) {
+                    for (j = 0; j < in->numItems; j++) {
+                        SavedItem *si = (SavedItem *)at;
+                        ItemPos pos;
 
-                    loadItem(tile, si);
-                    at += (si->numNodes * 4 + 27) & ~3;
+                        pos.x = si->x;
+                        pos.y = si->y;
+                        pos.z = si->z;
+                        loadItem(tile, pos, si);
+                        at += (si->numNodes * 4 + 27) & ~3;
+                    }
                 }
             }
             break;
@@ -2427,7 +2427,7 @@ int sub_301A90(void *map, int flags)
 
             for (i = 0; i < 2; i++)
                 for (j = 0; j < 4; j++)
-                    sub_31DD10((int *)&EDITOR->user[i][j], ((unsigned char *)&users->flags[i])[j]);
+                    sub_31DD10((int *)&EDITOR->user[i][j], users->user[i][j]);
             break;
         }
         case 0xC77671:

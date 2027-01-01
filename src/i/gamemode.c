@@ -1109,16 +1109,15 @@ void sub_22A580(Prop *prop)
     matTransformPoint(dword_7B0CC0->mtx208, &pos);
     matTransformPoint4(dword_7B0CC0->mtx204, &pos, (Vec4 *)clip);
     {
-        float inv = 1.0f / clip[3];
-        float depth = inv * clip[2];
+        float depth = clip[2] / clip[3];
 
         if (clip[2] > -clip[3] && clip[2] < clip[3]) {
             float left = (float)dword_7E71C8->x0;
             float top = (float)dword_7E71C8->y0;
             float right = (float)dword_7E71C8->x1;
             float bottom = (float)dword_7E71C8->y1;
-            float x = (1.0f / clip[3] * clip[0]) * dword_7E71C8->halfWidth + dword_7E71C8->cx;
-            float y = dword_7E71C8->cy - (1.0f / clip[3] * clip[1]) * dword_7E71C8->halfHeight;
+            float x = (clip[0] / clip[3]) * dword_7E71C8->halfWidth + dword_7E71C8->cx;
+            float y = dword_7E71C8->cy - (clip[1] / clip[3]) * dword_7E71C8->halfHeight;
             float part = MAX(0.0f, MIN(1.0f, MIN(chr->unk9E0, 1.5f) * 0.6666667f));
             float width, height, dx, dy, x1, y1;
 
@@ -1126,16 +1125,14 @@ void sub_22A580(Prop *prop)
             pos.y = 16.0f;
             pos.z = clip[3];
             matTransformPoint(dword_7B0CC0->mtx204, &pos);
-            inv = 1.0f / clip[3];
-            width = inv * pos.y;
-            height = inv * pos.x;
+            width = pos.y / clip[3];
+            height = pos.x / clip[3];
             pos.x = 80.0f;
             pos.y = -10.0f;
             pos.z = clip[3];
             matTransformPoint(dword_7B0CC0->mtx204, &pos);
-            inv = 1.0f / clip[3];
-            dx = inv * pos.x;
-            dy = inv * pos.y;
+            dx = pos.x / clip[3];
+            dy = pos.y / clip[3];
             sub_19D70(1);
             x -= dx + width;
             y -= dy + height;
@@ -1147,7 +1144,7 @@ void sub_22A580(Prop *prop)
                     unsigned int colour[2];     /* behind the bar, the bar */
 
                     colour[0] = 0x3C3C3C3C;
-                    colour[1] = ((127 - c) << 24) | ((c & 0xFF) << 16) | 0x5A;
+                    colour[1] = ((127u - c) << 24) | ((c & 0xFF) << 16) | 0x5A;
                     sub_1A4D0(x, y, x1, y1, colour[0], depth);
                     sub_1A4D0(x, y1 - height * part, x1, y1, colour[1], depth);
                 }

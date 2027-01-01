@@ -4008,10 +4008,10 @@ int sub_33F770(void)
 
 static __inline int nextSection(int section)
 {
-    int found = section;
+    int found = section + 1;
     int i;
 
-    for (i = section; i < dword_78CC00.numSections; i++)
+    for (i = found; i < dword_78CC00.numSections; i++)
         if (dword_78CC00.sections[i].unk14 == 3) {
             found = i;
             break;
@@ -4019,20 +4019,37 @@ static __inline int nextSection(int section)
     return found;
 }
 
+/* has a section, counted from 1, a target or a place to start? */
+static __inline int isSectionUsed(int section)
+{
+    int used = 0;
+
+    if ((dword_7789F8[section - 1] && dword_7789F8[section - 1]->count) || sub_33C300(section))
+        used = 1;
+    return used;
+}
+
 /* the section after this one.
-   NONMATCHING: the original keeps the address of the array and the offset apart in the loop of nextSection, and 3 in a register: its loop has a second use of the section that leaves no code. Differential test: INCOMPLETE with seeds 1, 77 and 5303, no run different (instruction limit, 476 runs the same) */
+   NONMATCHING: 9 instructions, 2 without registers: the original keeps the address of the array and the offset apart in the loop of nextSection, and 3 in a register. The search has a value of its own there (0x33F82B);
+   that nextSection adds the 1 itself, and that the 1 is added in both, is a guess. No valid record exists for this function. Differential test: INCOMPLETE with seeds 1, 77 and 5303, no run different (instruction limit, 476 runs the same) */
 int sub_33F7D0(int section)
 {
+    int first = section + 1;
+    int found = 0, result = 0;
     int i;
 
-    section++;
     for (i = 0; i < dword_78CC00.numSections; i++) {
-        int next = i + section;
+        int next = first + i;
 
-        if (next < dword_78CC00.numSections && ((dword_7789F8[next] && dword_7789F8[next]->count) || sub_33C300(next + 1)))
-            return next + 1;
+        if (next < dword_78CC00.numSections && isSectionUsed(next + 1)) {
+            result = next + 1;
+            found = 1;
+            break;
+        }
     }
-    return nextSection(section);
+    if (!found)
+        result = nextSection(section);
+    return result;
 }
 
 /* the conditions of a section that are targets */
@@ -4126,7 +4143,7 @@ void sub_33AF40(void)
 
         if (setup->unk14 != 3) {
             dword_78CECC[setup->unk04].state = 5;
-            *setup = dword_74C36C->sections[nextSection(i + 1)];
+            *setup = dword_74C36C->sections[nextSection(i)];
         }
     }
 }

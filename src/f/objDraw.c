@@ -49,7 +49,8 @@ void  sub_8EAC0(Prop *prop, int part, RoomMesh *mesh, Mtx *view, Mtx *world, int
 
 /* draw one part of an object, in one of three passes: its vertices from the card or, when the object has buffers of its own, copied for this once;
    the matrices and the light for the effect of each surface; the indices once for each pass of the effect */
-/* NONMATCHING: 2 of 975 instructions, size exact: behind the loop over the surfaces the original loads pass, o, mesh again (0x18F794 to 0x18F7A2), ours mesh, pass, o. Ten texts on that order did not find its cause.
+/* FORM UNCERTAIN: that `own` starts at 0 is a guess; nobody reads that value and no instruction shows it. Shown: behind the loop over the surfaces the original loads pass, o, mesh (0x18F794 to 0x18F7A2);
+   our compiler does that when a pointer of the head has a start value, `materials = 0` gives the same bytes. Pointers that are set to 0 and set again unread stand in the original at 0x60061 and 0x6F700.
    Guesses: that the second colour is set behind the first and normalStride beside colourStride (found by trying: it puts the start values at 0x18EC50 right); that the two uses of view are distinct locals.
    Slot 9 can retain the first view for effect dispatch after the setup block. Keep it alive through deselection. This does not establish initialization on other paths.
    Prior difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit; no conclusive run). On 100 made-up valid records the same, 972 of 975 instructions run; the three others are the
@@ -62,7 +63,7 @@ void sub_18EA90(ObjInst *o, int part, int pass, int player)
     RoomMesh *parts, *mesh;
     ObjPartTex *partTex;
     Material *materials;
-    ObjBuffers *own;
+    ObjBuffers *own = 0;
     float *matrices;
     Mtx plain, world, turned, both, scale;
     ModelSurface *surface;

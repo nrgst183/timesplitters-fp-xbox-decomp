@@ -581,7 +581,7 @@ static __forceinline void normalize(Vec3 *v)
     }
 }
 
-/* NONMATCHING: two registers exchanged and one load of the turned y (3 instructions besides). Differential test INCOMPLETE (seeds 1, 77, 5303: instruction limit, all code reached with 77), no run different.
+/* FORM UNCERTAIN: shown is that up has a value in front of dir; that the first product reads it is a guess (with 0.0f and 1.0f written there it gives the same bytes). A second vector for 0, 1, 0 does not match.
    a ray of light: four strips through its middle; only in level 5 turned to its direction */
 void sub_1FF580(Vec3 *a, Vec3 *b, float width, unsigned int colour, int texture)
 {
@@ -597,15 +597,18 @@ void sub_1FF580(Vec3 *a, Vec3 *b, float width, unsigned int colour, int texture)
         if (dword_79094C == 5) {
             Vec3 dir, side, up, flat;
 
+            up.x = 0.0f;
+            up.y = 1.0f;
+            up.z = 0.0f;
             dir.x = a->x - b->x;
             dir.y = a->y - b->y;
             dir.z = a->z - b->z;
             flat.y = out.y;
             flat.z = out.z;
             normalize(&dir);
-            side.x = dir.y * 0.0f - dir.z * 1.0f;
-            side.y = dir.z * 0.0f - dir.x * 0.0f;
-            side.z = dir.x * 1.0f - dir.y * 0.0f;
+            side.x = dir.y * up.z - dir.z * up.y;
+            side.y = dir.z * up.x - dir.x * up.z;
+            side.z = dir.x * up.y - dir.y * up.x;
             normalize(&side);
             up.x = side.z * dir.y - side.y * dir.z;
             up.y = side.x * dir.z - side.z * dir.x;

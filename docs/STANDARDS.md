@@ -28,7 +28,11 @@ If the same statement ends both arms of a branch, write it twice only if the ori
 
 ## Forms that leave no instruction
 
-Commercial source contains unused variables, calculations without a use and remnants of features that were removed. The compiler drops them, but they can still decide a register or the order of two instructions. Such a form may be a value that nobody reads, a start value, a second name for something, or a test or loop that was dropped. It is accepted when **all** of these hold:
+Commercial source contains unused variables, calculations without a use and remnants of features that were removed. The compiler drops them, but they can still decide a register or the order of two instructions. Such a form may be a value that nobody reads, a start value, a second name for something, or a test or loop that was dropped.
+
+**What `FORM UNCERTAIN` means.** The function compiles to exactly the bytes of the original, so it counts as a match. What is not known is how the original source was written at some place. Several ways of writing it may give the same bytes, or the form rests on evidence that does not settle it. The label is no statement about the behaviour of the function, and it does not mean that the match is half finished. The comment says which part is shown, which is a guess, and what else gives the same bytes. The label goes when better evidence or a plainer text that matches is found.
+
+A form that leaves no instruction is accepted when **all** of these hold:
 
 1. **It is specific.** The match depends on this value or operation, not on how many variables, parentheses or statements there are. Show it with a few controls: the same kind of thing with another value, and names that are used, must not match as well.
 2. **It leaves a trace in the original,** at an address you can name: a register, a place on the stack, an order, a load that nobody uses, the head of a loop. "It matches" is not the trace.
@@ -40,18 +44,69 @@ Commercial source contains unused variables, calculations without a use and remn
 When several plausible expressions cannot be told apart, evidence for the operation is enough. Write the plainest one and name the others.
 
 - A plain copy, of the same type and with the same value, also needs a role that its first name does not have.
-- Still refused, even if it matches: whatever only moves a count, arithmetic without meaning, tuned parentheses, conditions that are always true, one thing written in two ways, a branch that holds only the copy of a statement, and equal branches whose contents are not shown.
+- Some forms are never accepted, and others need more evidence: [below](#unusual-forms-uneven-use-and-counting).
 - Such a match counts. It stays open for a better text: a plainer form that matches replaces it, and whoever found the first one keeps the credit.
 
-**Exceptions.** Seven matches do not meet these rules. The maintainer accepted each of them by name. None is a precedent, the rules stay as they are, and a plainer text that matches replaces them.
+### Unusual forms, uneven use and counting
 
-| Function | What the rules would refuse |
-|---|---|
-| `0x9DEB0` | a field cleared twice, without a reason one could name (point 3); accepted against the advice of the review |
-| `0x5ADC0`, `0x750F0` | a second name that is a plain copy without a known role |
-| `0x24CF60` | one field written in two ways |
-| `0x25FB70`, `0x1F2380` | a branch that holds only the copy of a statement |
-| `0x31A130` | two equal branches |
+These rules hold for work submitted since 2026-12-30. Earlier decisions stay as they are. They ask nothing more of a form that nobody would have questioned if it had been written first. For the forms they name, they go before the six points above.
+
+**Never accepted,** unless the maintainer decides otherwise for a single function:
+
+- filler, in any number. Parentheses that group nothing and only move a count are filler;
+- calculations without meaning;
+- a question whose answer is plain to the reader;
+- names or comments that hide what a form is for;
+- invented code that is said to have been left out of the original.
+
+**Unusual forms** are refused at first, even if every byte matches. These are a branch that only repeats another, a choice whose branches are all equal, a second name for a value, a start value nobody reads, and a block without a reason. One can be accepted when **all** of these hold:
+
+1. Every byte matches, and the review has compiled it again.
+2. The original gives evidence. Either this function has a trace at an address you can name, and the form explains it. Or the same habit stands at two separate places in matching functions, and no plainer text that was tried removes the difference here.
+3. You can say in one sentence what the programmer meant, without mentioning the compiler. "An oversight" alone is not enough.
+4. The plainer versions you know were tried and do not match.
+5. A control of the same weight but with another meaning does not match. None is needed if the trace is an instruction of the original that no count can bring about.
+6. The comment says what is shown, what is a guess, and which other forms give the same bytes.
+
+If the control matches as well, the maintainer decides, provided there is evidence under point 2. Without it, the form is refused. The maintainer also confirms each of the first five forms accepted in this way.
+
+**Uneven use** means that a macro, a helper or a way of writing stands at some places of its kind and not at others. First compile the consistent versions. If none of them matches, uneven use can be accepted when:
+
+- the places differ in meaning, and you wrote down that difference and its reason **before** you had the match. Or the original itself uses different kinds of instruction there, such as another sign or width, and not only another order;
+- the macro, helper or way of writing stands in a matching function, or the original shows it;
+- you did not draw another line after the first one had failed;
+- the comment says that the use is uneven and that the consistent version does not match.
+
+A form that is both unusual and uneven needs the evidence for both.
+
+**Found by counting.** If you found a form by trying how many variables, parentheses or statements it takes, say so. That counts neither for it nor against it. One notation kept up for everything of a kind, such as a pair of parentheses round every product, is allowed in this way. Without a match, a form whose only reason is the count does not go into the source.
+
+Whatever is accepted under these rules is marked `FORM UNCERTAIN`.
+
+### Two kinds of special acceptance
+
+**Single decisions.** The matches in this table do **not** meet the rules. The maintainer accepted each one by name, for that function only. None is a precedent, the rules stay as they are, and a plainer text that matches replaces them.
+
+| Function | What the rules would refuse | History and reason |
+|---|---|---|
+| `0x9DEB0` | a field cleared twice, without a reason one could name (point 3); accepted against the advice of the review | text found by JizzyRivers. Accepted with the seventh update |
+| `0x5ADC0`, `0x750F0` | a second name that is a plain copy without a known role | matched before, and listed here since the eighth update |
+| `0x24CF60` | one field written in two ways | accepted with the eighth update |
+| `0x25FB70`, `0x1F2380` | a branch that holds only the copy of a statement | accepted with the eighth update |
+| `0x31A130` | two equal branches | accepted with the eighth update |
+| `0x18EA90` | a start value nobody reads | First refused, because setting another pointer to 0 gives the same bytes. A further control then did not match, and the original has two places where pointers are set to 0 and set again unread (`0x60061`, `0x6F700`). The review recommended it with its doubts, and the maintainer accepted it |
+| `0x10EE10` | a macro used at two of four places | First refused as uneven. The maintainer accepted it because the difference in meaning had been written down before the match, `0x10D070` supports it, and inconsistent writing is plausible in the original. It is not ruled out that the number of brackets alone decides |
+| `0x2E0500` | three equal branches | Refused three times. The original loads the value they ask about and never uses it. The maintainer reopened it on new supporting evidence: two other matches, one with equal branches (`0x19A130`) and one with such an unused load (`0x22A3B0`). What stood in the branches is a guess |
+| `0xBCB00` | one position reached in two ways | First refused. The review later withdrew its main objection: each consistent version gives only one of two details of the original, and `0x176360` has a similar mixture. The maintainer then accepted it |
+| `0x363D90` | a branch that only repeats another | Listed as refused in the eighth update. A published PS2 demo of the same game, about three months older, has three separate stores at this place (`0x4D34CC`, `0x4D351C`, `0x4D3524` there). The Xbox version has one (`0x364494`), so that its source still had three is inferred. An earlier control spoke against the third branch. It did not match, was not repeated, and stays unresolved |
+| `0xD73B0` | five branches that can never run | First accepted, then withdrawn by the maintainer, because the evidence came only from *Second Sight*, another game. Then the PS2 demo of this game was found to have the same six branches (`0x1D7E48` there). Five of them could not run there either. The Xbox version shows that there was more than one branch, but two give the same bytes. That all six were still there is inferred. The function stays open for a better text |
+
+**Accepted under the rule for unusual forms.** These **meet** its conditions. They are listed because the maintainer confirms the first five.
+
+| Function | Form | Evidence |
+|---|---|---|
+| `0xE4EA0` | a vector is cleared whole, and two of its parts are set again before anything reads them | the same habit in our matching source of `0x85CC0`, `0x22E7E0` and `0x1D8C90`. It was not checked whether their bytes show it. A control of the same weight does not match. The original shows only the third part being cleared |
+| `0x219CA0` | the body stands in a loop over a list with one entry | the PS2 demo has that loop (`0x360CCC` to `0x360D28` there), and our matching source of `0xD7780` and `0xDAC30` has the same habit. A pointer, an index without the loop, and a loop that does not use its index do not match. The Xbox version shows no loop, so that it was still there is inferred |
 
 ## Style
 

@@ -148,7 +148,6 @@ int   sub_24D290(int stage);
 int   sub_24D360(int a);
 void  sub_1EB9F0(Prop *);
 void  sub_24C920(void);
-extern float dword_78DD90;
 extern int dword_78E20C;
 extern int dword_75BEE8;
 void  sub_365500(Vec3 *);
@@ -1413,9 +1412,7 @@ void sub_1F3400(Prop *prop)
         data->unk14 += (1.0f / dword_4E8CEC) * dword_4E7944;
         matRotateVec(prop->obj->mtx + 32, &right);
         for (i = 0, fired = 0; i < 12; i++) {
-            int bit = 1 << i;
-
-            if (data->unkC8 & bit) {
+            if (data->unkC8 & (1 << i)) {
                 fired++;
             } else if (!(syncRand() % 12) && !(data->unk14 < 0.5f)) {
                 Vec3 *tube = partPoints(prop->obj->model, (i + 2) >> 16) + ((i + 2) & 0xFFFF) * 2;
@@ -1435,7 +1432,7 @@ void sub_1F3400(Prop *prop)
                     if ((int)popCount(data->unkC8) > 2)
                         shot->flags &= ~0x400000;
                 }
-                data->unkC8 |= bit;
+                data->unkC8 |= 1 << i;
                 data->unk14 = 0.0f;
                 data->unk50 = 0.1f;
             }

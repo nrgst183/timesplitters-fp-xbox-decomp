@@ -3,6 +3,7 @@ PASS needs BOTH: the check's own exit code 0, and its own line "0 problems, 0 in
 
 usage: python tools/verdict.py [-o LOG] TOOL [ARGS..]      runs tools/TOOL.py and judges it. The last line is VERDICT: PASS, FAIL or INCOMPLETE; exit code 0 only for PASS, 1, 2
        python tools/verdict.py --check [--tool TOOL] [--commit COMMIT] LOG [LOG..]      0 only if every one of these logs was written by -o, for this tool and this commit, and ends with VERDICT: PASS
+With -o the screen gets the VERDICT line, and the first reasons when it is no pass: never pipe this through tail or grep and never put a command behind it, the exit code of the script would be that of the last one.
 Scripts start every verification through this and go on only with `&&` or `|| exit 1`; nothing is announced from anything but the VERDICT line."""
 import os, re, subprocess, sys
 LINE = re.compile(r"(\d+) problems, (\d+) incomplete checks"); STATUS = re.compile(r"(PASSED|FAILED|INCOMPLETE) \(exit code (\d+)\)"); HEAD = "VERDICT OF "; WORDS = re.compile(r"(?:INCOMPLETE|NO RESULT|NOT PROCESSED|FAILED|FAIL)\b")
@@ -58,5 +59,6 @@ def main(a):
     if log:
         with open(log, "a", encoding="utf-8") as f: f.write(r.stdout.rstrip("\n") + "\n" + end + "\n")
     else: print(r.stdout.rstrip("\n"))
+    if log and state != "PASS": [print(l[:300]) for l in [l for l in r.stdout.splitlines() if re.match(r"(?!PASSED)[A-Z]{4,}\b", l)][:12]]      # the reasons, so that nobody pipes this through tail or grep and loses the exit code
     print(end); return {"PASS": 0, "FAIL": 1}.get(state, 2)
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

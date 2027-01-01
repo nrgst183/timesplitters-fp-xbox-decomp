@@ -11,18 +11,18 @@ This repository contains source code, tools and documentation. It contains no ga
 ## Progress
 
 <!-- progress:start (written by tools/progress.py) -->
-Accepted state of 2026-12-30. Percentages are rounded to one decimal place.
+Accepted state of 2027-01-01. Percentages are rounded to one decimal place.
 
 | Matching | Progress | Share | Count |
 |---|---|---:|---:|
-| Game functions | `█████████████████████████████░` | 98.3% | 10,249 of 10,428 |
-| Game code bytes | `██████████████████████████░░░░` | 89.7% | 3,115,663 of 3,472,036 |
+| Game functions | `█████████████████████████████░` | 98.6% | 10,281 of 10,428 |
+| Game code bytes | `███████████████████████████░░░` | 91.1% | 3,162,346 of 3,472,036 |
 
 | State of the game's own code | Functions | Share | Code bytes | Share |
 |---|---:|---:|---:|---:|
-| **Matching**: identical bytes, every address verified | 10,249 | 98.3% | 3,115,663 | 89.7% |
-| **Tested, not matching**: passed the recorded differential tests | 10 | 0.1% | 12,132 | 0.3% |
-| **Written, not verified**: source exists, behaviour not established | 169 | 1.6% | 344,241 | 9.9% |
+| **Matching**: identical bytes, every address verified | 10,281 | 98.6% | 3,162,346 | 91.1% |
+| **Tested, not matching**: passed the recorded differential tests | 6 | 0.1% | 10,456 | 0.3% |
+| **Written, not verified**: source exists, behaviour not established | 141 | 1.4% | 299,234 | 8.6% |
 | **Not written** | 0 | 0% | 0 | 0% |
 | Total | 10,428 | 100% | 3,472,036 | 100% |
 
@@ -43,7 +43,7 @@ Accepted state of 2026-12-30. Percentages are rounded to one decimal place.
 | Question | Game | FESL network library | Where |
 |---|---|---|---|
 | **Reconstruction:** is there source for it? | all 10,428 functions | all 1,100 functions | `src/` |
-| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,249 of 10,428 | 1,081 of 1,100 | the tables above |
+| **Byte matching:** does the source compile to exactly the original's bytes, and does it count officially? | 10,281 of 10,428 | 1,081 of 1,100 | the tables above |
 | **Runtime:** what has the built program been seen to do? | see [Does it run?](#does-it-run) | System Link matches between two emulated consoles | [Build readiness](docs/BUILD_READINESS.md) |
 
 None of these answers another one. Source can exist and be wrong, a match says nothing about data or about the program as a whole, and a successful test proves neither a match nor equal behaviour everywhere.
@@ -56,7 +56,7 @@ The main figures cover the game's own code, including the online code that calls
 
 The executable also contains 1,165 identified functions of the Xbox SDK and C runtime (219,615 bytes). These are not being decompiled. Another 31,619 bytes in the game's code range belong to no known function. Most of them are jump tables.
 
-**Every known function of the game has source.** That does not mean finished: 179 functions do not match, and for 169 of them it is not established that they behave like the original.
+**Every known function of the game has source.** That does not mean finished: 147 functions do not match, and for 141 of them it is not established that they behave like the original.
 
 The [changelog](CHANGELOG.md) shows how the figures changed, and separates new matches from corrections of the list of functions.
 
@@ -74,7 +74,7 @@ Yes, in an emulator and offline. This is a separate question from the matching f
 | **System Link against the retail game**, in both directions: a match from discovery to the same results on both consoles. This needs a separate, experimental build with the reconstructed network library | System Link without drops: [our build once fell out of a match](docs/BUILD_READINESS.md#system-link), cause unknown. System Link with more than two consoles, with a player who leaves, with losses on the line, or on real hardware |
 | | voice chat, with any build |
 
-Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with a program of the ninth update. The game's source has changed since, but none of its network code. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
+Most of these tests were done by scripts, with the retail game beside the rebuilt one. A person tried the controls and found that they seemed right. The tests are spread over three successive builds. The arcade levels and modes were run on the first of them, and four story levels only on the second. All of these offline tests belong to earlier states of the source than this one. The System Link matches were played with two other programs, one from the ninth update and one from an earlier state of this one. [Build readiness](docs/BUILD_READINESS.md#which-program-was-run) tells the programs apart.
 
 Tests like these find faults. They do not prove that the program behaves like the original everywhere, and a few differences [are known](docs/KNOWN_DEVIATIONS.md).
 
@@ -166,7 +166,7 @@ Contributions are welcome, from a single better name to a large function. Start 
 
 ## Sources and related projects
 
-The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed no function bodies. Comparison with [two development builds of *Second Sight*](docs/REFERENCES.md#other-builds-and-other-games) suggested how to read three matches and how to split two functions that still differ. Names came from other projects: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. That demo also suggested the three points and two arrays in a helper in `0xC38F0` and how to draw the edges of a trail in `0x13A50`. Each name was checked against our own executable, and some remain marked as guesses. Projects that study the compiler or use the same one, among them [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
+The reconstruction is made from two primary sources: the retail Xbox executable and the original compiler. Every match is checked against that executable. Outside research has contributed no function bodies. The machine code of a published PS2 demo of *Future Perfect* helped with ten matches of the fourteenth update, and [two development builds of *Second Sight*](docs/REFERENCES.md#other-builds-and-other-games) with four matches in all. Where the demo shows something that the Xbox version does not, the comment in the source says so. Names came from other projects: `PakEntry.packedSize`, and the words for about 40 fields and 5 types from the debugging information of a published *TimeSplitters 2* demo. That demo also suggested the three points and two arrays in a helper in `0xC38F0`, how to draw the edges of a trail in `0x13A50`, and arrays in `0x1028E0`. Each name was checked against our own executable, and some remain marked as guesses. Projects that study the compiler or use the same one, among them [c2scope](https://github.com/NoahBPeterson/c2scope) and [halo2-decompiled](https://github.com/kirklandsig/halo2-decompiled), were read for ideas, which were then tested here. Some held, others did not.
 
 These are independent projects, most of them about the same series. They were catalogued after the first public release, and being listed does not by itself mean that they contributed.
 

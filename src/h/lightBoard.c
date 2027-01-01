@@ -556,11 +556,11 @@ static __inline float wrapAngle(float a)
         sub_12B960(0x7F287F28); \
 }
 
-/* handler: turn a square and light its wires
-   NONMATCHING: the original keeps middle in ebp and cell on the stack, ours the other way round. With middle = 1 set in the cases 823 and 825 and the last picture stored in the two arms of one question
-   it is anim that takes ebp from middle. Every byte comes out when the picture is stored in a third arm as well (823 with a lit pair, 823 without, any other model); that text is refused, not refuted:
-   it gives middle one more mention in the loop, and nothing shows that this was a store. What named middle there is open. Differential test: SAME with seed 77,
-   INCOMPLETE with 1 and 5303 (one and two runs at the instruction limit, none different; 91% of the code) */
+/* handler: turn a square and light its wires.
+   FORM UNCERTAIN, accepted by the maintainer for this function alone (docs/STANDARDS.md); first refused: the last picture is stored in three arms, and the one for the other models holds only the store that 823 without a lit pair has as well.
+   Shown by this executable: middle is kept in ebp and anim on the stack (0x363DB9, 0x363E20), and there is ONE store, behind the join (0x364494); two arms of one question do not give that.
+   Shown by the PS2 demo of the same game (its file is dated November 2004; 0x4D3130 there): three stores (0x4D34CC, 0x4D351C, 0x4D3524), the last two through registers of their own, the model asked first, middle set in
+   every case. INFERRED: that this version still had all three. A control that put the copied store at another place left a test retail lacks and settled nothing; it stays unresolved */
 void sub_363D90(Prop *prop)
 {
     ObjPartTex *tex;
@@ -581,7 +581,6 @@ void sub_363D90(Prop *prop)
     tex[6].a = -1;
     col = (prop->name >> 8) & 0xFF;
     row = prop->name & 0xFF;
-    middle = 1;
     cell = &word_7738A0.cell[row * 7 + col];
     angle = cell->turn * -3.1415927f;
     if (cell->unk04 == 1)
@@ -606,9 +605,9 @@ void sub_363D90(Prop *prop)
     if (prop->timer < 0.0f)
         prop->timer = 0.0f;
     switch (prop->modelNum) {
-    case 823: part = 4; break;
+    case 823: middle = 1; part = 4; break;
     case 824: middle = 2; part = 4; break;
-    case 825: part = 3; break;
+    case 825: middle = 1; part = 3; break;
     default:  part = 0; middle = 0; break;
     }
     wires = cell->wires;
@@ -622,20 +621,26 @@ void sub_363D90(Prop *prop)
         if (wires & 2)
             LIGHT_WIRE(prop, anim, part + 2, wire, 0.0f, -1.0f)
         if (wires & 0xF) {
-            int piece;
-
-            if (prop->modelNum == 823 && (((wires & 5) && cell->turn == (float)(int)cell->turn) || ((wires & 10) && cell->turn != (float)(int)cell->turn)))
-                piece = middle + 1;
-            else
-                piece = middle;
-            anim[piece].texture = wire + 2;
+            if (prop->modelNum == 823) {
+                if (((wires & 5) && cell->turn == (float)(int)cell->turn) || ((wires & 10) && cell->turn != (float)(int)cell->turn))
+                    anim[middle + 1].texture = wire + 2;
+                else
+                    anim[middle].texture = wire + 2;
+            } else {
+                anim[middle].texture = wire + 2;
+            }
         }
         wires >>= 4;
     }
 }
 
-static __inline int passSquare(int x, int y, int turns, int side)
+typedef struct BoardPlace {
+    int   x, y;
+} BoardPlace;
+
+static __inline int passSquare(BoardPlace *at, float turn, int side)
 {
+    int turns = (int)(turn * 2.0f);
     int out;
 
     switch (turns) {
@@ -647,7 +652,7 @@ static __inline int passSquare(int x, int y, int turns, int side)
         side += 4;
     if (side >= 4)
         side -= 4;
-    out = word_7738A0.cell[y * 7 + x].out[side];
+    out = word_7738A0.cell[at->y * 7 + at->x].out[side];
     if (out != -1) {
         switch (turns) {
         case 1: out = out + 1 < 0 ? 3 : out + 1; break;
@@ -676,7 +681,7 @@ void sub_3644C0(void)
         for (n = 0; n < 2; n++) {
             int stop = 0;
             int side;
-            struct { int x, y; } at;
+            BoardPlace at;
 
             if (n == 0) {
                 at.x = word_7738A0.from[i].x;
@@ -697,7 +702,7 @@ void sub_3644C0(void)
             at.y = at.y <= 0 ? 0 : at.y;
             do {
                 int in = side;
-                int out = passSquare(at.x, at.y, (int)(word_7738A0.cell[at.y * 7 + at.x].turn * 2.0f), side);
+                int out = passSquare(&at, word_7738A0.cell[at.y * 7 + at.x].turn, side);
 
                 side = out;
                 if (out != -1) {
@@ -713,7 +718,9 @@ void sub_3644C0(void)
                 case 2: at.y--; break;
                 case -1: stop = 1; break;
                 }
-            } while (at.x >= 0 && at.x < word_7738A0.width && at.y >= 0 && at.y < word_7738A0.height && !stop);
+                if (at.x < 0 || at.x >= word_7738A0.width || at.y < 0 || at.y >= word_7738A0.height)
+                    stop = 1;
+            } while (!stop);
             if (n == 0 && at.x == word_7738A0.to[i].x && at.y == word_7738A0.to[i].y) {
                 joined++;
                 break;

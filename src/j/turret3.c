@@ -181,8 +181,9 @@ static __forceinline float length(Vec3 *v)
     return mathSqrt(square);
 }
 
-/* drives it, and measures a jump: time, height and distance.
-   The scope ending after jump and torque handling and the two early exits are guesses. The drive force outlives the torque. */
+/* FORM UNCERTAIN: every byte agrees, but that a block of its own holds the jump and the torque and ends in front of the last step, and that two
+   early exits leave the function inside it, are guesses. Shown is only that the torque ends its life earlier than the drive force (0x2480A0, 0x2480D7).
+   Drives it, and measures a jump: time, height and distance. */
 void sub_248020(Prop *p)
 {
     MountedGun *d = p->mount;

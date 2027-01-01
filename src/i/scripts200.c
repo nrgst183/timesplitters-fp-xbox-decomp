@@ -166,8 +166,8 @@ static __inline void alongFace(Vec3 *v, float x, float y, float z, Vec3 *normal)
 }
 
 /* a ball that turns and throws sparks at the walls around it; two switches decide which way.
-   NONMATCHING: same size, 22 of 659 instructions: where the part along the normal is taken out some products are loaded in another order (y and z of the
-   speed, x of the push), as are base and index of the room's flag. The sums are added in the original's order: (y + z) + x for the new speed, (x + y) + z for
+   NONMATCHING: same size, 16 of 659 instructions, 15 without registers: where the part along the normal is taken out y and z of the speed are loaded in another
+   order, as are base and index of the room's flag. The second point on the ball is a vector of its own in the PS2 demo of the same game; onBall, addTo and its name are guesses. The sums are added in the original's order: (y + z) + x for the new speed, (x + y) + z for
    the push; both orders are stated by a pair of brackets.
    Differential test: INCOMPLETE with the seeds 1, 77 and 5303 (instruction limit, none different, at most 13% executed); on 1,000 made-up valid records
    the same, 99% of the code (evidence, not a verdict) */
@@ -274,14 +274,14 @@ void sub_2007D0(Prop *prop)
                     s->velocity.z = (0.0f - along) * s->normal.z + z;
                 }
             } else {
-                Vec3 at, push;
+                Vec3 at, ball, push;
                 int j, u, v;
                 float *last;
 
                 s->pitch += (RANDOM - 0.5f) * (1.0f / dword_4E8CEC) * dword_4E7944 * 0.7853982f;
                 s->yaw += (RANDOM - 0.5f) * (1.0f / dword_4E8CEC) * dword_4E7944 * 0.7853982f;
-                onBall(&at, s->pitch, s->yaw);
-                addTo(&at, &prop->pos, &at);
+                onBall(&ball, s->pitch, s->yaw);
+                addTo(&at, &prop->pos, &ball);
                 addTo(&at, &prop->centre, &at);
                 at.y += SINE((prop->timer * 4.0f) * 0.017453292f) * 0.5f;
                 sub_12B840(&at, (Vec3 *)s->pos, 1.0f);

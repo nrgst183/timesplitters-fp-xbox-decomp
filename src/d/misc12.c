@@ -24,7 +24,10 @@ typedef struct {            /* 0x38 bytes */
     float unk10[3];         /* 10 */
     int   unk1C;
     float unk20[5];         /* 20 */
-    int   colour;           /* 34 */
+    union {
+        int colour;         /* 34 */
+        unsigned char part[4];          /* 37 the strength */
+    };
 } Spark;
 ASSERT_SIZE(Spark, 0x38);
 
@@ -183,8 +186,8 @@ static __inline int levelHasFlags(Stage *stage)
 
 
 /* draws the sparks of this view as strips with a width on the screen */
-/* NONMATCHING: 4 of 243 instructions, one place (0x127150): the colour and the shifted alpha have each other's register;
-   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). On 300 made-up sets of sparks (99% of the code run) everything is the same */
+/* FORM UNCERTAIN: the original loads the one byte (0x126E5C), which a shift of the whole number would do too, but the shift does not match. The union and the name part are guesses;
+   found by way of a bit field tried for a wrong reason, and bit fields give the same bytes */
 void sub_126DE0(void)
 {
     int i;
@@ -197,7 +200,7 @@ void sub_126DE0(void)
             float part = (g_sparkTime - s->time) / s->unk0C;
             if (part < 1.0f) {
                 float        width = s->unk20[4] * 0.5f;
-                unsigned int strength = (unsigned int)s->colour >> 24;
+                unsigned int strength = s->part[3];
                 float        length = (s->unk20[3] * 1.25f) * part + 0.2f;
                 Vec3         end, a, b, c, d;
                 Vec4         p, q;

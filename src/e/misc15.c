@@ -189,9 +189,14 @@ static __inline void *bspAllocTemp(int size)
     return memAlloc(size + 16, 0);
 }
 
+static __inline void bspFreeTemp(void *mem)
+{
+    memFree(mem);
+}
+
 static __inline void *bspAlloc(int size)
 {
-    BspMem *mem = memAlloc(size + sizeof(BspMem) + 16, 0);
+    BspMem *mem = bspAllocTemp(size + sizeof(BspMem));
 
     mem->next = dword_74A9CC;
     dword_74A9CC = mem;
@@ -239,7 +244,7 @@ void sub_157600(BspNode *node, int *limits, int depth)
         cost[axis] = costs[i];
         place[axis] = node->items[i]->max[axis];
     }
-    memFree(costs);
+    bspFreeTemp(costs);
     if (cost[0] < cost[1])
         axis = cost[0] < cost[2] ? 0 : 2;
     else
@@ -344,7 +349,7 @@ void sub_157970(void *out, int *limits, BspItem *items, int count, void *(*alloc
     tree->max[2] = root.max[2];
     for (mem = dword_74A9CC; mem; mem = next) {
         next = mem->next;
-        memFree(mem);
+        bspFreeTemp(mem);
     }
     dword_74A9CC = 0;
 }

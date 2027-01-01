@@ -703,11 +703,12 @@ int sub_332DF0(MapTile *tile, unsigned short side, float x, float y, float z, Sa
     return 0;
 }
 
-/* NONMATCHING: 2 of 93 instructions: two loads in front of the loop are exchanged. Differential test INCOMPLETE (seeds 1, 77, 5303: instruction limit, 65% reached), no run different.
-   The node of a shape next to the middle of a cell: its number, -1 none; and a copy */
+/* copies the node nearest the centre of the cell's top face to *out and returns its ID.
+   If no node qualifies, returns 0 and leaves *out unchanged. That list is set at its declaration is a guess */
 static int sub_333590(int type, int x, int y, int z, PathNode *out)
 {
     TileNodes *nodes = dword_785000[type];
+    PathNode *list = nodes->node;
     Vec3 at, low, high;
     float best = 3.4028235e38f;
     int id = 0, i;
@@ -721,7 +722,7 @@ static int sub_333590(int type, int x, int y, int z, PathNode *out)
     high.z = low.z + 6.0f;
     at.y = high.y;
     for (i = 0; i < nodes->numNodes; i++) {
-        PathNode *n = &nodes->node[i];
+        PathNode *n = &list[i];
         if (n->pos.x > low.x && n->pos.x < high.x && n->pos.y > low.y && n->pos.y < high.y && n->pos.z > low.z && n->pos.z < high.z && n->pos.y < at.y) {
             float z = n->pos.z - at.z, y = n->pos.y - at.y, x = n->pos.x - at.x;
             float d = (y * y) + (x * x + z * z);

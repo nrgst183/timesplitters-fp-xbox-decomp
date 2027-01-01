@@ -95,8 +95,7 @@ extern int   dword_790944, dword_78F624, dword_790640, dword_78F590;     /* kind
 
 void  sub_1D1970(void);
 extern Vec4  dword_790280[60], dword_78F640[60];        /* rings about 0, made by sub_1D1BD0 */
-extern Vec4  dword_78F380[11], dword_78F430[13], dword_790660[11], dword_790710[13];    /* half rings from the same function; the
-                                                                       original goes through each pair as one array of 24 */
+extern Vec4  dword_78F380[24], dword_790660[24];        /* half rings: 11 points, 11 nearer ones, two in the middle */
 extern int   dword_4FDC58;                              /* dword_4FDC24 still holds the names of the nodes */
 extern float dword_78F588, dword_78F58C, dword_78F628, dword_78F62C;    /* the edge of the water on the screen? */
 void  sub_1DD510(void);
@@ -125,83 +124,85 @@ int   animStateNearEnd(ObjInst *obj, float frames);
 #define DISTSQ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 
 
+#define COPY3(out, in) ((out).x = (in).x, (out).y = (in).y, (out).z = (in).z)
+
 /* the shapes for the water about a worm: full rings of 20 points and arcs of 11.
-   NONMATCHING: the cosine and the sine are stored from the x87 stack, the original loads them into xmm2 and xmm3 first; the same size.
-   Differential test SAME with seeds 1, 77 and 5303 */
+   FORM UNCERTAIN: the cast to double in the two functions is needed (39 lines differ without it); cosf and sinf of the C++ library, whose bodies these are, give the same
+   bytes. That the depth of an arc is a local set in each arm is a guess: the PS2 demo of the same game reads it from the table again */
+static __inline float cosF(float x) { return ((float)cos((double)x)); }
+static __inline float sinF(float x) { return ((float)sin((double)x)); }
+
 void sub_1D1BD0(void)
 {
     int i;
 
     for (i = 0; i < 20; i++) {
-        float a = i * 0.31415927f;
-        float v = (float)cos(a);
-
-        dword_790280[i].x = v;
-        dword_78F640[i].x = v;
-        dword_790280[i + 20].x = v * 0.6f;
-        dword_78F640[i + 20].x = v * 0.6f;
-        dword_78F640[i + 40].x = v * 0.6f;
-        v = (float)sin(a);
-        dword_790280[i].z = v;
-        dword_78F640[i].z = v;
-        dword_790280[i + 20].z = v * 0.6f;
-        dword_78F640[i + 20].z = v * 0.6f;
-        dword_78F640[i + 40].z = v * 0.6f;
+        dword_790280[i].x = cosF(i * 6.2831855f / 20.0f);
         dword_790280[i].y = 0.0f;
+        dword_790280[i].z = sinF(i * 6.2831855f / 20.0f);
         dword_790280[i].w = 1.0f;
+        dword_78F640[i].x = dword_790280[i].x;
         dword_78F640[i].y = 0.0f;
+        dword_78F640[i].z = dword_790280[i].z;
         dword_78F640[i].w = 1.0f;
+        dword_790280[i + 20].x = cosF(i * 6.2831855f / 20.0f) * 0.6f;
         dword_790280[i + 20].y = 1.0f;
+        dword_790280[i + 20].z = sinF(i * 6.2831855f / 20.0f) * 0.6f;
         dword_790280[i + 20].w = 1.0f;
+        dword_78F640[i + 20].x = dword_790280[i + 20].x;
         dword_78F640[i + 20].y = 0.0f;
+        dword_78F640[i + 20].z = dword_790280[i + 20].z;
         dword_78F640[i + 20].w = 1.0f;
         dword_790280[i + 40].x = 0.0f;
         dword_790280[i + 40].y = 0.0f;
         dword_790280[i + 40].z = 0.0f;
         dword_790280[i + 40].w = 1.0f;
+        dword_78F640[i + 40].x = dword_790280[i + 20].x;
         dword_78F640[i + 40].y = 0.0f;
+        dword_78F640[i + 40].z = dword_790280[i + 20].z;
         dword_78F640[i + 40].w = 1.0f;
     }
     for (i = 0; i <= 10; i++) {
         float n = (float)i;
-        float a = n * 0.31415927f;
-        float c = (float)cos(a);
+        float z;
 
-        if (10 - i < 5)
-            n = (float)(10 - i);
-        dword_78F380[i].x = c;
+        dword_78F380[i].x = cosF(n * 3.1415927f / 10.0f);
         dword_78F380[i].y = 0.0f;
-        dword_78F380[i].z = n * 0.2f;
+        if (i > 5)
+            z = (10 - i) * 2.0f / 10.0f;
+        else
+            z = n * 2.0f / 10.0f;
+        dword_78F380[i].z = z;
         dword_78F380[i].w = 1.0f;
-        dword_790660[i].x = c;
+        dword_790660[i].x = dword_78F380[i].x;
         dword_790660[i].y = 0.0f;
-        dword_790660[i].z = n * 0.2f;
+        dword_790660[i].z = z;
         dword_790660[i].w = 1.0f;
-        dword_78F430[i].x = c * 0.6f;
-        dword_78F430[i].y = 0.25f;
-        dword_78F430[i].z = (float)sin(a) * 0.6f;
-        dword_78F430[i].w = 1.0f;
-        dword_790710[i].x = c * 0.6f;
-        dword_790710[i].y = 0.0f;
-        dword_790710[i].z = 0.0f;
-        dword_790710[i].w = 1.0f;
+        dword_78F380[i + 11].x = cosF(n * 3.1415927f / 10.0f) * 0.6f;
+        dword_78F380[i + 11].y = 0.25f;
+        dword_78F380[i + 11].z = sinF(n * 3.1415927f / 10.0f) * 0.6f;
+        dword_78F380[i + 11].w = 1.0f;
+        dword_790660[i + 11].x = dword_78F380[i + 11].x;
+        dword_790660[i + 11].y = 0.0f;
+        dword_790660[i + 11].z = 0.0f;
+        dword_790660[i + 11].w = 1.0f;
     }
-    dword_78F430[11].x = 0.0f;
-    dword_78F430[11].y = 0.4f;
-    dword_78F430[11].z = 0.0f;
-    dword_78F430[11].w = 1.0f;
-    dword_790710[11].x = 0.0f;
-    dword_790710[11].y = 0.0f;
-    dword_790710[11].z = -0.6f;
-    dword_790710[11].w = 1.0f;
-    dword_78F430[12].x = 0.0f;
-    dword_78F430[12].y = 0.0f;
-    dword_78F430[12].z = -4.0f;
-    dword_78F430[12].w = 1.0f;
-    dword_790710[12].x = 0.0f;
-    dword_790710[12].y = 0.0f;
-    dword_790710[12].z = -4.0f;
-    dword_790710[12].w = 1.0f;
+    dword_78F380[22].x = 0.0f;
+    dword_78F380[22].y = 0.4f;
+    dword_78F380[22].z = 0.0f;
+    dword_78F380[22].w = 1.0f;
+    dword_790660[22].x = 0.0f;
+    dword_790660[22].y = 0.0f;
+    dword_790660[22].z = -0.6f;
+    dword_790660[22].w = 1.0f;
+    dword_78F380[23].x = 0.0f;
+    dword_78F380[23].y = 0.0f;
+    dword_78F380[23].z = -4.0f;
+    dword_78F380[23].w = 1.0f;
+    dword_790660[23].x = 0.0f;
+    dword_790660[23].y = 0.0f;
+    dword_790660[23].z = -4.0f;
+    dword_790660[23].w = 1.0f;
 }
 
 static __forceinline float vecDistance(Vec3 *a, Vec3 *b)
@@ -417,7 +418,6 @@ void sub_1D2690(Vec3 *left, Vec3 *right)
     }
 }
 
-#define COPY3(out, in) ((out).x = (in).x, (out).y = (in).y, (out).z = (in).z)
 
 /* where a point under the water is on the screen, not below the edge of the water */
 #define TOSCREEN(point, out) { \
@@ -534,14 +534,14 @@ void sub_1D2800(Worm *worm)
         TOSCREEN(shapeUnder[i], screen[i]);
     for (i = 1; i < 16; i++) {
         COPY3(shape[i * 5], dword_78F380[0]);
-        COPY3(shape[i * 5 + 1], dword_78F430[0]);
-        COPY3(shape[i * 5 + 2], dword_78F430[11]);
-        COPY3(shape[i * 5 + 3], dword_78F430[10]);
+        COPY3(shape[i * 5 + 1], dword_78F380[11]);
+        COPY3(shape[i * 5 + 2], dword_78F380[22]);
+        COPY3(shape[i * 5 + 3], dword_78F380[21]);
         COPY3(shape[i * 5 + 4], dword_78F380[10]);
         COPY3(shapeUnder[i * 5], dword_790660[0]);
-        COPY3(shapeUnder[i * 5 + 1], dword_790710[0]);
-        COPY3(shapeUnder[i * 5 + 2], dword_790710[11]);
-        COPY3(shapeUnder[i * 5 + 3], dword_790710[10]);
+        COPY3(shapeUnder[i * 5 + 1], dword_790660[11]);
+        COPY3(shapeUnder[i * 5 + 2], dword_790660[22]);
+        COPY3(shapeUnder[i * 5 + 3], dword_790660[21]);
         COPY3(shapeUnder[i * 5 + 4], dword_790660[10]);
         sub_153440(m, worm->headings[i * 4]);
         scale = 1.0f - i * 0.0625f;
@@ -1101,14 +1101,13 @@ static __inline void putAt3(float x, float y, float z)
 }
 
 /* a strip of light along the line of the state: bright in the middle, 0.6 high. State 1 it grows, else it fades out.
-   NONMATCHING: 17 instructions, all of them xmm1 and xmm2 exchanged for x and z of the direction; size exact.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (3, 6 and 12 conclusive runs, none different, 2% of the code run);
-   300 own runs on made-up valid records the same, 100% executed */
+   FORM UNCERTAIN: the direction and the side of the strip are one vector, x resting in y while it turns, as in the PS2 demo of the same game; the original does not tell,
+   with the old x in a float of its own every byte comes out as well. width is our name; with 0.3f written out it does not match */
 void sub_1D7200(void)
 {
     unsigned int colour;
     int texture, filter, blend, old;
-    Vec3 dir, end, side;
+    Vec3 dir, end;
     float width = 0.3f;
 
     if (!dword_75B0C4->state)
@@ -1126,34 +1125,35 @@ void sub_1D7200(void)
         vecSet(&end, dword_75B0C4->to.x, dword_75B0C4->to.y, dword_75B0C4->to.z);
     }
     normalize(&dir);
-    side.x = dir.z * width;
-    side.z = dir.x * -width;
+    dir.y = dir.x;
+    dir.x = dir.z * width;
+    dir.z = -dir.y * width;
     if (dword_75B0C4->state == 1) {
-        side.y = 0.6f;
+        dir.y = 0.6f;
     } else {
-        side.y = dword_75B0C4->unk24 * 0.6f;
+        dir.y = dword_75B0C4->unk24 * 0.6f;
         colour = (unsigned int)(MAX(dword_75B0C4->unk24 * 2.0f - 1.0f, 0.0f) * 127.0f) | 0xFFFF4600;
     }
     filter = sub_19D70(2);
     blend = sub_19650(2);
     old = sub_1CD60(0);
     sub_1CD90(2, 146, 0, 6, texture);
-    putAt3(dword_75B0C4->from.x - side.x, dword_75B0C4->from.y, dword_75B0C4->from.z - side.z);
+    putAt3(dword_75B0C4->from.x - dir.x, dword_75B0C4->from.y, dword_75B0C4->from.z - dir.z);
     colourPut(swapColour(colour));
     uvPut(0.0f, 0.0f);
-    putAt3(end.x - side.x, end.y, end.z - side.z);
+    putAt3(end.x - dir.x, end.y, end.z - dir.z);
     colourPut(swapColour(colour));
     uvPut(0.0f, 0.0f);
-    putAt3(dword_75B0C4->from.x, dword_75B0C4->from.y + side.y, dword_75B0C4->from.z);
+    putAt3(dword_75B0C4->from.x, dword_75B0C4->from.y + dir.y, dword_75B0C4->from.z);
     colourPut(swapColour(0xFFFF4600));
     uvPut(0.0f, 0.0f);
-    putAt3(end.x, end.y + side.y, end.z);
+    putAt3(end.x, end.y + dir.y, end.z);
     colourPut(swapColour(0xFFFF4600));
     uvPut(0.0f, 0.0f);
-    putAt3(dword_75B0C4->from.x + side.x, dword_75B0C4->from.y, dword_75B0C4->from.z + side.z);
+    putAt3(dword_75B0C4->from.x + dir.x, dword_75B0C4->from.y, dword_75B0C4->from.z + dir.z);
     colourPut(swapColour(colour));
     uvPut(0.0f, 0.0f);
-    putAt3(end.x + side.x, end.y, end.z + side.z);
+    putAt3(end.x + dir.x, end.y, end.z + dir.z);
     colourPut(swapColour(colour));
     uvPut(0.0f, 0.0f);
     sub_1D380();
@@ -2980,10 +2980,11 @@ static __inline void vecSub(Vec3 *out, Vec3 *a, Vec3 *b)
    Differential test, seeds 1, 77, 5303: INCOMPLETE (5, 7 and 9 conclusive runs, none different) */
 void sub_1DD510(void)
 {
-    Vec3 way, at;
     int i;
 
     if (dword_75B0C4->state == 1) {
+        Vec3 way, at;
+
         dword_75B0C4->unk24 += ((1.0f / dword_4E8CEC) * dword_4E7944);
         if (dword_75B0C4->unk24 > 1.0f)
             dword_75B0C4->unk24 = 1.0f;
@@ -3028,6 +3029,8 @@ void sub_1DD510(void)
             sub_10EB90(dword_75B0C4->effects[i], 10.0f);
     }
     if (dword_75B0C4->state && (dword_75B0C4->state != 2 || !(dword_75B0C4->unk24 < 0.5f))) {
+        Vec3 way;
+
         way.x = dword_75B0C4->to.x - dword_75B0C4->from.x;
         way.y = dword_75B0C4->to.y - dword_75B0C4->from.y;
         way.z = dword_75B0C4->to.z - dword_75B0C4->from.z;

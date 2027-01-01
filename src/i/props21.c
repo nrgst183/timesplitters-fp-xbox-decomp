@@ -2619,8 +2619,8 @@ void sub_21DCA0(Prop *prop, Vec3 *dir, Vec3 *side)
     for (i = -10; i < 11; i++) {
         unsigned int light = syncRand();
 
-        addAlong(&end, &at, dir, (float)i * COSINE(quarter) * width + COSINE(straight) * reach);
-        moveAlong(&end, side, (float)i * SINE(quarter) * width + SINE(straight) * reach);
+        addAlong(&end, &at, dir, (float)i * width * COSINE(quarter) + COSINE(straight) * reach);
+        moveAlong(&end, side, (float)i * width * SINE(quarter) + SINE(straight) * reach);
         sub_1FE500(at.x, at.y, at.z, end.x, end.y, end.z, ((light & 0x1F) + 95) | 0x7F280000, 0, 33.0f, 66.0f);
     }
     sub_1CD90(2, 146, 0, 3, texture);
@@ -2640,8 +2640,9 @@ void sub_21DCA0(Prop *prop, Vec3 *dir, Vec3 *side)
         PUT_FLOAT((u + size * 0.25f) * 0.01f);
         PUT_FLOAT((v + size) * 0.01f);
     }
-    addAlong(&end, &at, dir, COSINE(straight) * reach - COSINE(quarter) * 40.0f);
-    moveAlong(&end, side, SINE(straight) * reach - SINE(quarter) * 40.0f);
+    /* the corner that closes it, as the corners in the loop with i = -10 (a guess; 40 is the same number) */
+    addAlong(&end, &at, dir, -10.0f * width * COSINE(quarter) + COSINE(straight) * reach);
+    moveAlong(&end, side, -10.0f * width * SINE(quarter) + SINE(straight) * reach);
     PUT_FLOAT(end.x);
     PUT_FLOAT(end.y);
     PUT_FLOAT(end.z);
@@ -2845,9 +2846,9 @@ void sub_21E6D0(Prop *prop)
     case 1:
         prop->unk0C8 = 0.0f;
         prop->unk032 = 2;
-        prop->unk0E0 += STEP * 67.5f;
+        prop->unk0E0 += SECONDS_PER_TICK * 90.0f * dword_4E794C * SLOW;      /* SLOW as a factor of its own is a guess: the original has the product */
         prop->unk0C0 += SECONDS_PER_TICK * prop->unk0E0 * dword_4E794C * SLOW;
-        prop->unk0B8 -= STEP * (9.8f * SLOW);
+        prop->unk0B8 -= SECONDS_PER_TICK * 9.8f * dword_4E794C * SLOW;
         prop->pos.x += (STEP * SLOW) * prop->unk0B4;
         prop->pos.y += (STEP * SLOW) * prop->unk0B8;
         prop->pos.z += (STEP * SLOW) * prop->unk0BC;
@@ -2893,11 +2894,11 @@ void sub_21E6D0(Prop *prop)
         sub_A14B0((Mtx *)m, prop, 0, 0);
         matRotateVec(m, &up);
         prop->unk032 = 2;
-        prop->unk0E0 += mathAngleDiffDeg(prop->unk0C0, 0.0f) * SECONDS_PER_TICK * dword_4E794C * 7.5f;
+        prop->unk0E0 += mathAngleDiffDeg(prop->unk0C0, 0.0f) * 10.0f * SECONDS_PER_TICK * dword_4E794C * SLOW;
         for (i = 0; i < dword_4E7944; i++)
             prop->unk0E0 *= 0.9f;
         prop->unk0C0 += SECONDS_PER_TICK * prop->unk0E0 * dword_4E794C * SLOW;
-        prop->unk0B8 -= STEP * (9.8f * SLOW);
+        prop->unk0B8 -= SECONDS_PER_TICK * 9.8f * dword_4E794C * SLOW;
         along = (prop->unk0B4 * up.x + prop->unk0B8 * up.y + prop->unk0BC * up.z) * -0.2f;
         prop->unk0B4 += along * up.x;
         prop->unk0B8 += along * up.y;

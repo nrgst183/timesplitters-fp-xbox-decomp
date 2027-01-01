@@ -421,14 +421,21 @@ void sub_7F0E0(MenuItem *item, Rect *bar, Rect *knob)
     }
 }
 
-#define TEXT_ROOM(menu) (F32(dword_7BB1E0, 0x34) - F32(dword_7BB1E0, 0x30) - 0.8f - 0.8f - ((menu)->style->unk1C + 0.8f) - ((menu)->style->unk20 + 0.8f))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+/* the width a menu has for its text */
+static __inline float textRoomOf(Menu *menu)
+{
+    return F32(dword_7BB1E0, 0x34) - F32(dword_7BB1E0, 0x30) - 0.8f - 0.8f - (menu->style->unk1C + 0.8f) - (menu->style->unk20 + 0.8f);
+}
 
 /* fills the screen with the keyboard and the text above it, as many lines as the longest text needs */
-/* NONMATCHING: xmm3 and xmm4 (`limit` and 0) are exchanged; differential test INCOMPLETE: no run comes to an end; on valid records 600 of 600 the same, all instructions */
+/* FORM UNCERTAIN: that the chosen width is a variable of its own is shown by the PS2 demo of the same game and needed (with need itself 9 lines differ); how the choice is written is
+   open, if and else give every byte too. The name width is ours */
 void sub_7E800(Menu *menu)
 {
     int style = menuStyleSetState(6);
-    float line, limit, height, need, room, letter;
+    float line, limit, height, need, room, letter, width;
     int lines;
 
     sub_75B70(0, 0, 80.0f, 0, sub_7CDE0);
@@ -442,16 +449,15 @@ void sub_7E800(Menu *menu)
     line = flt_7E7264 * dword_7BA030;
     limit = dword_7BA244;
     if (menu->unk220[2] & 0x2000)
-        menu->textRoom = TEXT_ROOM(menu);
+        menu->textRoom = textRoomOf(menu);
     if (need == 0.0f && limit == 0.0f) {
         lines = 1;
     } else {
-        room = TEXT_ROOM(menu);
-        if (need == 0.0f || (limit != 0.0f && !(limit > need)))
-            need = limit;
-        need /= room;
-        lines = (int)need;
-        if (need - lines > 0.0f)
+        room = textRoomOf(menu);
+        width = need == 0.0f ? limit : limit == 0.0f ? need : MIN(need, limit);
+        width /= room;
+        lines = (int)width;
+        if (width - lines > 0.0f)
             lines++;
         if (menu->unk220[0]) {
             int n = (unsigned int)sub_40F30((char *)menu->unk220[0], dword_7BA038 * room);
@@ -476,7 +482,6 @@ void  sub_7F0E0(MenuItem *item, Rect *bar, Rect *knob);
 extern char byte_7BA1C0[128];
 
 #define SWAP_COLOUR(c) (((((c) << 16) | ((c) & 0xFF00)) << 8) | ((((c) & 0xFF0000) | ((c) >> 16)) >> 8))
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 /* the text of an option: in the colour of the item, dimmed or lit up */
 static void sub_7B620(Menu *menu, MenuItem *item, MenuOption *option, float x, float y, float width)

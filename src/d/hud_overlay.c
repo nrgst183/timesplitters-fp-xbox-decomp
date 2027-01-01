@@ -636,12 +636,9 @@ static void sub_FAD90(Flash *f)
     sub_19650(blend);
 }
 
-/* a square and a root as in hud.c */
-#define SQUARE(a) ((a) * (a))
-#define ROOT(a) ((float)sqrt(a))
 
-/* NONMATCHING: 37 of 220 instructions, 17 without slots and registers: alpha is kept in ebp, in the original on the stack, and ym as a whole number in ebp;
-   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run); 400 runs on made-up valid records, all of the code executed: none different */
+/* FORM UNCERTAIN: the pairs round the first two factors of the size and of the cube are guesses, chosen by trying among ordinary forms; without either some lines turn.
+   Shown: the strength is doubled for the inner ring only (0xFBB00) and cut to a byte once behind both ways (0xFBB3B), the colour lies on the stack */
 /* two rings on the screen, one inside the other (type 4) */
 static void sub_FBA60(Flash *f)
 {
@@ -655,17 +652,18 @@ static void sub_FBA60(Flash *f)
         unsigned int strength, alpha;
         int texture, tw, th;
 
-        size = ((ROOT(age) * 0.9f) * scale + 0.1f) * ((f->unk24 + 1.0f) * 0.5f);
+        size = (((float)sqrt(age) * 0.9f) * scale + 0.1f) * ((f->unk24 + 1.0f) * 0.5f);
         w = dword_7E71C8->width * size;
         h = dword_7E71C8->height * size;
-        strength = (unsigned int)((1.0f - SQUARE(age) * age) * f->unk24 * 127.0f);
+        strength = (unsigned int)((1.0f - (age * age) * age) * f->unk24 * 127.0f);
         if (i)
-            strength *= 2;
-        alpha = strength & 0xFF;
+            alpha = (strength * 2) & 0xFF;
+        else
+            alpha = strength & 0xFF;
         x0 = f->x - w;
         y0 = f->y - h;
-        x1 = w + f->x;
-        y1 = h + f->y;
+        x1 = f->x + w;
+        y1 = f->y + h;
         xm = f->x;
         ym = f->y;
         texture = texGetId(955);

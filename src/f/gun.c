@@ -200,17 +200,6 @@ static __forceinline void normalise(Vec3 *v)
     }
 }
 
-/* the same, written out for the fields of a record */
-#define NORMALISE(v) { \
-    float square = (v).x * (v).x + (v).y * (v).y + (v).z * (v).z; \
-    if (square > 0.0000001f) { \
-        float inv = divSqrt(1.0f, square); \
-        (v).x *= inv; \
-        (v).y *= inv; \
-        (v).z *= inv; \
-    } \
-}
-
 static __inline float lengthSquared(float x, float y, float z)
 {
     return x * x + y * y + z * z;
@@ -3552,10 +3541,9 @@ void sub_1BE7D0(Chr *chr)
 }
 
 /* the gun in a hand of a character, each tick: where its shots leave it and which way, and another model when the item has changed */
-/* NONMATCHING: 2 of 478 instructions, one byte short: at 0x1BEE35 the original loads chr->unkB7C.x and multiplies by inv, ours copies inv and multiplies by the field.
-   Differential test, seeds 1, 77 and 5303: INCOMPLETE (15, 10 and 10 conclusive runs, 45 to 50% executed).
-   1,000 own runs on made-up valid
-   records are the same, every instruction executed; 157 of 162 planted mistakes seen */
+/* FORM UNCERTAIN. The headings hand the address of the field on once; both ways with a model fill the direction through a local pointer and call normalise.
+   The pointer and its block are guesses: the original forms the address of the heading at 0x1BE99E and shares the scaling at 0x1BEE35. The pointer everywhere,
+   or the field everywhere with normalise, does not match (1,967 and 2,008 bytes for 1,930) */
 void sub_1BE870(Prop *prop, int hand)
 {
     Chr *chr = prop->chr;
@@ -3632,6 +3620,7 @@ void sub_1BE870(Prop *prop, int hand)
             }
             sub_153C60(&chr->unkB7C, 0.0f, prop->heading);
         } else if (model) {
+            Vec3 *dir = &chr->unkB7C;
             if ((model->flags & 0x100) || !(model->room & 0xFFFF) || !model->obj->mtx) {
                 Prop *target;
 
@@ -3640,13 +3629,13 @@ void sub_1BE870(Prop *prop, int hand)
                 held->muzzle.z = chr->shotPos.z;
                 target = chr->target;
                 if (target) {
-                    chr->unkB7C.x = target->pos.x - prop->pos.x;
+                    dir->x = target->pos.x - prop->pos.x;
                     if (target->kind == 8)
-                        chr->unkB7C.y = target->pos.y - (dword_53A3C8[chr->type48].unk1C * 0.8f + prop->pos.y);
+                        dir->y = target->pos.y - (dword_53A3C8[chr->type48].unk1C * 0.8f + prop->pos.y);
                     else
-                        chr->unkB7C.y = target->pos.y - prop->pos.y;
-                    chr->unkB7C.z = target->pos.z - prop->pos.z;
-                    NORMALISE(chr->unkB7C);
+                        dir->y = target->pos.y - prop->pos.y;
+                    dir->z = target->pos.z - prop->pos.z;
+                    normalise(dir);
                 }
             } else {
                 sub_1534E0(place, model->pos.x, model->pos.y, model->pos.z, model->heading * 0.017453292f);
@@ -3659,10 +3648,10 @@ void sub_1BE870(Prop *prop, int hand)
                 held->muzzle.x = at[12];
                 held->muzzle.y = at[13];
                 held->muzzle.z = at[14];
-                chr->unkB7C.x = at[8];
-                chr->unkB7C.y = at[9];
-                chr->unkB7C.z = at[10];
-                NORMALISE(chr->unkB7C);
+                dir->x = at[8];
+                dir->y = at[9];
+                dir->z = at[10];
+                normalise(dir);
             }
         }
     }

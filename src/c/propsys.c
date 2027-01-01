@@ -513,11 +513,7 @@ static __inline int propIsUsed(int i)
     int bit = 1 << (i % 8);
     return (((unsigned char *)dword_72F5F4)[i / 8] & bit) != 0;
 }
-/* NONMATCHING: 19 of 345 instructions (5 without registers), size exact: the zero of the first loop and the second gun have ebp and edi exchanged
-   (the second loop decides that: without the test of the bit the zero gets ebp).
-   Tested bits, arguments and stores are the same; differential test, seeds 1, 77 and 5303: INCOMPLETE (one run each the same, 8 to 41% executed). 1,000 own runs on made-up
-   valid records are the same, 336 of 345 instructions executed; 140 of 149 planted mistakes seen.
-   Chooses the props that are worked on in this frame: those that were seen, that move or that ask for it */
+/* chooses the props that are worked on in this frame: those that were seen, that move or that ask for it */
 void sub_A0130(void)
 {
     char used[314];
@@ -525,9 +521,9 @@ void sub_A0130(void)
 
     sub_1295A0();
     dword_72F5F4 = used;
-    memset(used, 0, sizeof(used));
     dword_7B4CC0 = 0;
     dword_7B54D8 = 0;
+    memset(used, 0, sizeof(used));
     for (i = 0; i < dword_7B4FAC; i++) {
         Prop *p = &g_props[i];
 
@@ -561,13 +557,11 @@ void sub_A0130(void)
                     } else {
                         chr->unkB3C = 0.0f;
                     }
-                    if (SEEN(p))
-                        chr->flags2C |= 0x10;
                 } else if (SEEN(p)) {
                     chr->unkB3C = 0.0f;
-                    if (SEEN(p))
-                        chr->flags2C |= 0x10;
                 }
+                if (SEEN(p))
+                    chr->flags2C |= 0x10;
             } else {
                 Player *player = &g_players[chr->index];
                 if (player->controller >= 0 && player->view)

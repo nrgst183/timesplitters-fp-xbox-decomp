@@ -89,15 +89,17 @@ static __forceinline void vecNormalise(Vec3 *v)
     }
 }
 
-typedef struct PathCorner { Vec3 pos; float u, v, unk14, alpha; } PathCorner;     /* 28 bytes, 0x189AA0 */
+typedef struct PathCorner { Vec3 pos, tex; float alpha; } PathCorner;     /* 28 bytes, 0x189AA0 */
 
 /* the point of a line where its height is `y`; nothing when the line is level */
 void sub_1899B0(PathCorner *out, PathCorner a, PathCorner b, float y)
 {
     if (a.pos.y != b.pos.y) {
-        Vec3 d;
-        struct { float u, v; } e;
+        Vec3 d, e;
         float t;
+
+        a.tex.z = 0.0f;
+        b.tex.z = 0.0f;
         t = (a.pos.y - y) / (a.pos.y - b.pos.y);
         d.x = b.pos.x - a.pos.x;
         d.y = b.pos.y - a.pos.y;
@@ -105,11 +107,12 @@ void sub_1899B0(PathCorner *out, PathCorner a, PathCorner b, float y)
         out->pos.x = d.x * t + a.pos.x;
         out->pos.y = d.y * t + a.pos.y;
         out->pos.z = d.z * t + a.pos.z;
-        e.u = b.u - a.u;
-        e.v = b.v - a.v;
-        out->u = e.u * t + a.u;
-        out->v = e.v * t + a.v;
-        out->unk14 = 0.0f * t;
+        e.x = b.tex.x - a.tex.x;
+        e.y = b.tex.y - a.tex.y;
+        e.z = b.tex.z - a.tex.z;
+        out->tex.x = e.x * t + a.tex.x;
+        out->tex.y = e.y * t + a.tex.y;
+        out->tex.z = e.z * t + a.tex.z;
         out->alpha = a.alpha + (b.alpha - a.alpha) * t;
     }
 }
@@ -142,8 +145,8 @@ static __forceinline void putPathCorner(PathCorner *corner, Vec3 *shift, unsigne
     putFloat(at.y);
     putFloat(at.z);
     putInt(SWAP_COLOUR(colour));
-    putFloat(corner->u);
-    putFloat(corner->v);
+    putFloat(corner->tex.x);
+    putFloat(corner->tex.y);
 }
 
 /* the light with which the flyers search: a triangle in front of each, 15 metres long and 30 high, cut off at a height of 50, the colour by
@@ -213,12 +216,12 @@ void sub_189AA0(void)
         corner[2].pos.x = corner[1].pos.x - up.x * 30.0f;
         corner[2].pos.y = corner[1].pos.y - up.y * 30.0f;
         corner[2].pos.z = corner[1].pos.z - up.z * 30.0f;
-        corner[0].u = 0.0f;
-        corner[0].v = scroll + 0.5f;
-        corner[1].u = 1.0f;
-        corner[1].v = scroll;
-        corner[2].u = 1.0f;
-        corner[2].v = scroll + 1.0f;
+        corner[0].tex.x = 0.0f;
+        corner[0].tex.y = scroll + 0.5f;
+        corner[1].tex.x = 1.0f;
+        corner[1].tex.y = scroll;
+        corner[2].tex.x = 1.0f;
+        corner[2].tex.y = scroll + 1.0f;
         corner[0].alpha = 1.0f;
         corner[1].alpha = corner[2].alpha = 0.0f;
         if (corner[1].pos.y < GROUND && corner[2].pos.y < GROUND) {
@@ -284,10 +287,7 @@ void sub_189AA0(void)
             sub_1D380();
         }
         time = sub_153890() * (1.0f / dword_4E8CEC) - (int)(sub_153890() * (1.0f / dword_4E8CEC));
-        if ((int)(sub_153890() * (1.0f / dword_4E8CEC)) % 2)
-            time = (1.0f - time - 0.5f) * 30.0f;
-        else
-            time = (time - 0.5f) * 30.0f;
+        time = (((int)(sub_153890() * (1.0f / dword_4E8CEC)) % 2 ? 1.0f - time : time) - 0.5f) * 30.0f;
         end.x = ahead.x * 15.0f + prop->pos.x;
         end.y = ahead.y * 15.0f + prop->pos.y;
         end.z = ahead.z * 15.0f + prop->pos.z;
@@ -296,10 +296,14 @@ void sub_189AA0(void)
         end.z += up.z * time;
         if (end.y < GROUND && end.y != prop->pos.y) {
             float part = (prop->pos.y - GROUND) / (prop->pos.y - end.y);
+            Vec3 down;          /* the way to the ground; a vector of its own in the PS2 demo, the name is ours */
 
-            end.x = (end.x - prop->pos.x) * part + prop->pos.x;
-            end.y = (end.y - prop->pos.y) * part + prop->pos.y;
-            end.z = (end.z - prop->pos.z) * part + prop->pos.z;
+            down.x = end.x - prop->pos.x;
+            down.y = end.y - prop->pos.y;
+            down.z = end.z - prop->pos.z;
+            end.x = down.x * part + prop->pos.x;
+            end.y = down.y * part + prop->pos.y;
+            end.z = down.z * part + prop->pos.z;
         }
         sub_1AEA0(prop->pos.x, prop->pos.y, prop->pos.z, end.x, end.y, end.z, rgb | 0x7F, rgb);
         sub_19650(blend);
@@ -508,11 +512,11 @@ void sub_188D40(Prop *prop, Glider *flyer)
 #define DOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
 
 /* takes away what of the speed goes into a surface; along is the speed along its normal */
-static __forceinline void stopAt(Glider *flyer, Contact *c, float along)
+static __forceinline void stopAt(Glider *flyer, Contact *c, float along, float share)
 {
-    flyer->speed.x += (0.0f - (0.0f > along ? along : 0.0f)) * c->normal.x;
-    flyer->speed.y += (0.0f - (0.0f > along ? along : 0.0f)) * c->normal.y;
-    flyer->speed.z += (0.0f - (0.0f > along ? along : 0.0f)) * c->normal.z;
+    flyer->speed.x += (0.0f - (0.0f > along * share ? along * share : 0.0f)) * c->normal.x;
+    flyer->speed.y += (0.0f - (0.0f > along * share ? along * share : 0.0f)) * c->normal.y;
+    flyer->speed.z += (0.0f - (0.0f > along * share ? along * share : 0.0f)) * c->normal.z;
 }
 
 static __forceinline float vecLen(float x, float y, float z)
@@ -526,8 +530,8 @@ static __forceinline int inGroup(PropSetup *setup)
 }
 
 /* bounces off the walls, and off the flyers of its group; at is a point away from the wall.
-   NONMATCHING: 71 instructions, 22 without slots and registers: the registers of the direction to the other flyer, and the operands of the first two sums; seeds 1, 77, 5303: INCOMPLETE, 37, 40 and 26% run, no difference.
-   With valid records (contacts, the list of props and their flyers given; no verdict): 1,000 runs the same, 99% run */
+   NONMATCHING: 59 lines, 13 besides registers and stack words, one byte short: the first dot (0x189141) and the two with dir (0x1895C3, 0x189609), whose orders are stated here as the original adds them. Guesses: `hits`,
+   a kept answer, at both places (an unread value in its place does not do it); the share as a parameter of stopAt. difftest INCOMPLETE (seeds 1, 77, 5303: no run differs, 26 to 40% of the code); 100 made-up valid records the same, 395 of 396 instructions */
 void sub_189040(Prop *prop, Glider *flyer, Vec3 *at)
 {
     ContactQuery query;
@@ -552,28 +556,32 @@ void sub_189040(Prop *prop, Glider *flyer, Vec3 *at)
         if (sub_88CA0(prop->roomNum, &pos, &delta, vecLen(prop->unk1C0.x, prop->unk1C0.y, prop->unk1C0.z), 0, &query, -16, 0)) {
             Contact *c;
             float nearest = 3.40282347e+38f;
-            float along = ((flyer->speed.x * query.first->normal.x) + (flyer->speed.z * query.first->normal.z) + (flyer->speed.y * query.first->normal.y));
+            float along = DOT(flyer->speed, query.first->normal);
 
             for (c = query.first; c; c = c->next) {
+                int hits;
+
                 if (flyer->state == 3) {
-                    if (c->depth < STEP_TIME * 0.5f)
-                        stopAt(flyer, c, ((c->normal.z * flyer->speed.z) + (c->normal.y * flyer->speed.y) + (c->normal.x * flyer->speed.x)));
+                    hits = c->depth < STEP_TIME * 0.5f;
+                    if (hits)
+                        stopAt(flyer, c, DOT(flyer->speed, c->normal), 1.0f);
                 } else {
                     if (nearest > c->depth)
                         nearest = c->depth;
-                    if (flyer->state == 2 && c->depth < STEP_TIME * 0.5f) {
-                        stopAt(flyer, c, ((flyer->speed.y * c->normal.y) + (flyer->speed.z * c->normal.z) + (flyer->speed.x * c->normal.x)) * 1.2f);
+                    hits = flyer->state == 2 && c->depth < STEP_TIME * 0.5f;
+                    if (hits) {
+                        stopAt(flyer, c, DOT(flyer->speed, c->normal), 1.2f);
                     } else if (c->unk18 > 0) {
-                        stopAt(flyer, c, 2.0f * (0.5f * (c->normal.y * flyer->speed.y + c->normal.z * flyer->speed.z + c->normal.x * flyer->speed.x)));
+                        stopAt(flyer, c, DOT(flyer->speed, c->normal) * 0.5f, 2.0f);
                         break;
                     }
                 }
             }
             flyer->nearest = nearest;
             if (flyer->state == 3) {
-                stopAt(flyer, query.first, along * 0.2f);
+                stopAt(flyer, query.first, along, 0.2f);
             } else {
-                stopAt(flyer, query.first, along * 0.2f);
+                stopAt(flyer, query.first, along, 0.2f);
                 at->x = query.first->normal.x * 2.0f + flyer->pos.x;
                 at->y = query.first->normal.y * 2.0f + flyer->pos.y;
                 at->z = query.first->normal.z * 2.0f + flyer->pos.z;
@@ -584,8 +592,7 @@ void sub_189040(Prop *prop, Glider *flyer, Vec3 *at)
         n = propGroupList(prop->setup->unk04, list, 4);
         for (i = 0; i < n; i++) {
             if (list[i] != prop && lenSq(prop->pos.x - list[i]->pos.x, prop->pos.y - list[i]->pos.y, prop->pos.z - list[i]->pos.z) < 5.76f) {
-                Prop *p = list[i];
-                Glider *other = (Glider *)p->data;
+                Glider *other = (Glider *)list[i]->data;
                 float along;
 
                 dir.x = list[i]->pos.x - prop->pos.x;

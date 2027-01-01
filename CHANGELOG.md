@@ -2,6 +2,88 @@
 
 Each entry is an accepted state that was published here. [How a state is accepted](docs/VERIFICATION.md#how-a-state-is-accepted) explains what that means.
 
+## 2027-01-01, fourteenth update
+
+**In short:** 32 more functions of the game match. For 27 of them the bytes are equal but the original wording is not known. Eight needed a special decision, listed with its reasons. Ten of the matches were helped by a published PS2 demo of the same game. This entry covers three accepted states. The first of them added no match.
+
+| Game code | Before | Now | Change |
+|---|---:|---:|---:|
+| Matching functions | 10,249 (98.28%) | 10,281 (98.59%) | +32 |
+| Matching bytes | 3,115,663 (89.74%) | 3,162,346 (91.08%) | +46,683 |
+| Tested, not matching | 10 | 6 | -4 |
+| Written, not verified | 169 | 141 | -28 |
+
+No match was lost. 147 functions of the game are still open. FESL is unchanged: 1,081 of 1,100 functions, 109,683 of 120,136 bytes.
+
+**New matches**
+
+| Function | Bytes | File | Source form |
+|---|---:|---|---|
+| `0x1028E0` | 4,370 | `src/d/fx.c` | uncertain |
+| `0xE4EA0` | 4,023 | `src/d/projmove.cpp` | uncertain, rule for unusual forms |
+| `0x103A00` | 3,690 | `src/d/fx.c` | uncertain |
+| `0x18EA90` | 3,653 | `src/f/objDraw.c` | uncertain, **single decision** |
+| `0x1FD950` | 2,987 | `src/g/scripts1F8.c` | uncertain |
+| `0x10EE10` | 2,558 | `src/d/emitter.c` | uncertain, **single decision** |
+| `0x101B80` | 1,946 | `src/d/fx.c` | uncertain |
+| `0x1BE870` | 1,930 | `src/f/gun.c` | uncertain |
+| `0x363D90` | 1,828 | `src/h/lightBoard.c` | uncertain, **single decision** |
+| `0x174120` | 1,702 | `src/e/vehicle.c` | uncertain |
+| `0xC54A0` | 1,450 | `src/c/chrmove.c` | uncertain |
+| `0x1D7200` | 1,356 | `src/g/scripts1D5.c` | uncertain |
+| `0x2E5F20` | 1,284 | `src/l/pauseMenu.c` | uncertain |
+| `0xA3E40` | 1,261 | `src/c/prop.c` | uncertain |
+| `0x1FF580` | 1,254 | `src/i/scripts203.c` | uncertain |
+| `0xA0130` | 1,165 | `src/c/propsys.c` | ordinary |
+| `0x219CA0` | 1,129 | `src/i/scripts218.c` | uncertain, rule for unusual forms |
+| `0x1FE500` | 1,051 | `src/g/scripts1F8.c` | uncertain |
+| `0x126DE0` | 1,008 | `src/d/misc12.c` | uncertain |
+| `0x2E0500` | 945 | `src/l/padPicture.c` | uncertain, **single decision** |
+| `0xFBA60` | 780 | `src/d/hud_overlay.c` | uncertain |
+| `0xE81B0` | 724 | `src/d/projmove.cpp` | ordinary |
+| `0x1D1BD0` | 675 | `src/g/scripts1D5.c` | uncertain |
+| `0xBCB00` | 636 | `src/c/damage.c` | uncertain, **single decision** |
+| `0x131C60` | 606 | `src/d/hud.c` | uncertain |
+| `0x7E800` | 559 | `src/b/menuitem.c` | uncertain |
+| `0x16A0D0` | 543 | `src/e/physbody.cpp` | uncertain |
+| `0x148EE0` | 508 | `src/d/hud.c` | ordinary |
+| `0x333590` | 353 | `src/h/tileCells.c` | ordinary |
+| `0x37ACF0` | 302 | `src/h/flyer.c` | ordinary |
+| `0xD73B0` | 251 | `src/c/chr.c` | uncertain, **single decision** |
+| `0x28E650` | 156 | `src/k/bosses.c` | uncertain |
+
+"Uncertain" means `FORM UNCERTAIN`: every byte is equal, and the comment says which part of the wording is a guess. [What the label means](docs/STANDARDS.md#forms-that-leave-no-instruction).
+
+**Exceptions and rules**
+
+- **Six single decisions.** `0x18EA90`, `0x10EE10`, `0x2E0500`, `0xBCB00`, `0x363D90` and `0xD73B0` do not meet the source rules. The maintainer accepted each one by name, for that function only. `0xBCB00`, `0x2E0500` and `0x363D90` were listed as refused in the eighth update. The [table of exceptions](docs/STANDARDS.md#two-kinds-of-special-acceptance) gives the history of each.
+- **Two matches under a new rule.** `0xE4EA0` and `0x219CA0` are the first accepted under the rule for unusual forms.
+- **New rules for work submitted since 2026-12-30.** [Source standards](docs/STANDARDS.md#unusual-forms-uneven-use-and-counting) now says when an unusual form or uneven use can be accepted, and what is never accepted. Earlier decisions stay as they are.
+- **Still not counted.** For some functions, among them `0x106BD0`, `0x13AB60` and `0x116EC0`, a text is known that gives every byte, but its form is not accepted.
+
+**Corrections**
+
+- `0x248020`, new in the thirteenth update, was published without the label `FORM UNCERTAIN`, although that entry named its guesses. It has the label now.
+- `0x101B80` and `0x1028E0` leave the [known deviations](docs/KNOWN_DEVIATIONS.md), because they match. Two constructed cases for `0x4C560` and `0x4E2F0` are new there.
+- The second of the three states was accepted with an outdated record: the test results listed for `0x1D1BD0` belonged to another version of its code. The checks for this repository found it, so that state was never published. The function matches now and the record is gone.
+
+**Closer, not matching:** `0x36010`, `0x4C560`, `0x4E2F0`, `0x88430`, `0x8D040`, `0xCCAB0`, `0x104870`, `0x112A40`, `0x116EC0`, `0x133AB0`, `0x16DF60`, `0x17AEE0`, `0x17E010`, `0x189040`, `0x1E77E0`, `0x2007D0`, `0x301A90`, `0x33F7D0` and `0x369940`.
+
+**Sources**
+
+- **A PS2 demo of *Future Perfect*,** published on the disc of a magazine's February 2005 issue, helped with ten matches: all of the last state's eleven except `0x131C60`. For `0x219CA0`, `0x363D90` and `0xD73B0` it shows code that the Xbox version does not show. That this code was still in the Xbox source is inferred. The demo's executable has the file date 24 November 2004, about three months before the retail build.
+- **Two builds of *Second Sight*** helped with `0xC54A0`, which matches now, and with `0xCCAB0`, which still differs.
+- **The debugging information of a *TimeSplitters 2* demo** suggested arrays in `0x1028E0`.
+
+[References](docs/REFERENCES.md#the-two-ps2-demos) says what was seen where, and what is our own guess. No file or code of these builds is distributed here.
+
+**Tests**
+
+- **System Link was tested again,** because a network function changed. Both directions passed against the retail game. With our build as host the first try failed. The cause appears to be a fault in the test script, but for that match this is inferred. [All attempts](docs/BUILD_READINESS.md#system-link). The earlier drop of our build did not come back, and its cause is still unknown. The tested program is from the second state. It was not tested again with the last 11 matches, which change no network code.
+- **The normal build passes its audit.** The build with the reconstructed network library is still `INCOMPLETE`, which is not a pass: 0 faults and the same three open places.
+- **One test was skipped.** This slow test plants mistakes in copies of the project and expects the verification to reject each. It was not run for the last two states: for the first of them by the maintainer's decision, for the other because the project's rules did not ask for it. The tools it tests had not changed.
+- **Attempt limits.** Two were passed by one attempt each, [one of them without permission](docs/VERIFICATION.md#attempt-limits), and neither led to a match. `0x1D1BD0` had one more attempt with permission, and matches.
+
 ## 2026-12-30, thirteenth update
 
 The mounted gun routine `0x248020` in `src/j/turret3.c` now matches all 1,230 bytes. The source keeps the drive force alive after torque handling ends. The exact block boundary and the two early exits are guesses.

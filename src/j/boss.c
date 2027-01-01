@@ -1584,7 +1584,9 @@ void sub_250CD0(Prop *prop)
    here it is the other way round at each; seeds 1, 77, 5303: INCOMPLETE, instruction limit, no difference */
 void sub_251450(Prop *prop, int unused)
 {
+    Vec3 start = { -169.0f, 20.0f, -15.0f };
     int i;
+
     sub_A5CE0(prop, 2, sub_24F830);
     sub_A5CE0(prop, 3, sub_250CD0);
     sub_9E720(prop, sub_24E580);
@@ -1636,9 +1638,9 @@ void sub_251450(Prop *prop, int unused)
         }
     } else {
         dword_78B678 = 0;
-        prop->pos.x = -169.0f;
-        prop->pos.y = 20.0f;
-        prop->pos.z = -15.0f;
+        prop->pos.x = start.x;
+        prop->pos.y = start.y;
+        prop->pos.z = start.z;
         dword_78B600 = 0;
         dword_78B670 = 0;
         dword_78B664 = 0;

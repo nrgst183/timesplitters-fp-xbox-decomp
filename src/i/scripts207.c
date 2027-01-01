@@ -698,11 +698,26 @@ void sub_2092A0(Prop *prop)
     }
 }
 
-/* does a character stand near the line in front of a prop? */
-static __forceinline int chrNearLine(Prop *prop)
+/* a beam: it goes off when a character stands near its line, and sets off the alarm when it hits a player.
+   NONMATCHING: the original keeps 36.0 in a register during the loop over the characters, and so has to load 1.0 again behind it:
+   33 of 275 instructions, 4 without registers and stack slots. SQ at the distance is a guess; with the squares written out 37 and 8 differ.
+   Differential test INCOMPLETE with seeds 1, 77 and 5303: nothing different, 52% of the code ran at most; 300 made-up valid records the same, 99% of the code */
+void sub_209680(Prop *prop)
 {
+    BeamState *beam = prop->data;
+    Vec3 dir, middle;
+    float volume;
     int i;
 
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = 10.0f;
+    volume = -1.0f;
+    if (beam->wait > 0.0f) {
+        beam->wait -= (1.0f / dword_4E8CEC) * dword_4E794C;
+        if (beam->wait < 0.0f)
+            beam->wait = 0.0f;
+    }
     if (dword_74C37C - g_numPlayers > 0) {
         float angle = prop->heading * 0.017453292f;
         float z = (float)cos(angle) * 8.0f + prop->pos.z - prop->pos.z;
@@ -724,34 +739,11 @@ static __forceinline int chrNearLine(Prop *prop)
                 continue;
             if (absf(dx * z + dz * x) > 2.0f)
                 continue;
-            return 1;
+            beam->wait = 1.0f;
+            break;
         }
     }
-    return 0;
-}
-
-/* a beam: it goes off when a character stands near its line, and sets off the alarm when it hits a player.
-   NONMATCHING: the original keeps 36.0 in a register during the loop over the characters, and so has to load 1.0 again behind it:
-   33 of 275 instructions, 4 without registers and stack slots. SQ at the distance is a guess; with the squares written out 37 and 8 differ.
-   Differential test INCOMPLETE with seeds 1, 77 and 5303: nothing different, 52% of the code ran at most; 300 made-up valid records the same, 99% of the code */
-void sub_209680(Prop *prop)
-{
-    BeamState *beam = prop->data;
-    Vec3 dir, middle;
-    float volume;
-
-    dir.x = 0.0f;
-    dir.y = 0.0f;
-    dir.z = 10.0f;
-    volume = -1.0f;
-    if (beam->wait > 0.0f) {
-        beam->wait -= (1.0f / dword_4E8CEC) * dword_4E794C;
-        if (beam->wait < 0.0f)
-            beam->wait = 0.0f;
-    }
-    if (chrNearLine(prop)) {
-        beam->wait = 1.0f;
-    } else if (beam->wait <= 0.0f) {
+    if (beam->wait <= 0.0f) {
         if (beam->state == 1 || beam->state == 2) {
             beam->flicker -= (1.0f / dword_4E8CEC) * dword_4E794C;
             if (beam->flicker < 0.0f) {

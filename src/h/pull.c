@@ -603,32 +603,30 @@ void sub_34F5B0(Prop *prop)
                 return;
             }
         }
-        x = place.x - pos[0];
-        y = place.y - pos[1];
-        z = place.z - pos[2];
-        step.x = x;
-        step.y = y;
-        step.z = z;
-        square = (x * x) + (y * y) + (z * z);
-        along = player->unk0C0 * x;
-        along += player->unk0C4 * y;
-        along += player->unk0C8 * z;
+        step.x = place.x - pos[0];
+        step.y = place.y - pos[1];
+        step.z = place.z - pos[2];
+        square = (step.x * step.x) + (step.y * step.y) + (step.z * step.z);
+        along = player->unk0C0 * step.x;
+        along += player->unk0C4 * step.y;
+        along += player->unk0C8 * step.z;
         if (square <= 1.1920929e-7f) {
             step.x = 0.0f;
             step.y = 0.0f;
             step.z = 0.0f;
         } else {
             float speed;
+            Vec3 ahead;         /* the part along the view; a vector of its own in the PS2 demo, the name is ours */
 
-            x = player->unk0C0 * along;
-            y = player->unk0C4 * along;
-            z = player->unk0C8 * along;
+            ahead.x = player->unk0C0 * along;
+            ahead.y = player->unk0C4 * along;
+            ahead.z = player->unk0C8 * along;
             speed = ((1.0f / dword_4E8CEC) * square) * 55.0f;
             speed = 3.0f > speed ? speed : 3.0f;
 
-            step.x = divSqrt(speed, square) * step.x + x;
-            step.y = divSqrt(speed, square) * step.y + y;
-            step.z = divSqrt(speed, square) * step.z + z;
+            step.x = divSqrt(speed, square) * step.x + ahead.x;
+            step.y = divSqrt(speed, square) * step.y + ahead.y;
+            step.z = divSqrt(speed, square) * step.z + ahead.z;
         }
         sub_167880(prop->body);
         if (joint == -1) {

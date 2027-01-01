@@ -2661,24 +2661,22 @@ void sub_2445C0(Prop *p, Vec3 *out);
 extern int dword_6D613C;
 
 /* the view of the player: where it stands, where it looks, and its matrices. Once from tick for each view */
-/* NONMATCHING: 41 instructions without registers and stack places. 0xCE5D9 to 0xCEB32: all five NORMALIZE load the field (or dir) first, ours the root; 0xCE748, 0xCE768: the
-   factor of dir first in the original; target has another stack place. The arc cosine is stored late (0xCECD2: TO_FLOAT), sine and cosine are not.
-   Differential test INCOMPLETE (seeds 1, 77, 5303: 358, 353 and 353 runs the same, none different, about half of the code executed). 1,000 records of its own (1,743 of 1,750 instructions executed) are the same; 40 of the mistakes planted in it (60 records) were not seen */
+/* NONMATCHING: 55 lines, 33 without registers and stack places, 20 bytes short. That the local vectors are float[3] is a lead from the symbols of TimeSplitters 2, another game of the same engine; the original's frame does not tell it from Vec3.
+   0xCE5D9 to 0xCEB32: all five NORMALIZE load the field (or dir) first, ours the root; 0xCD9F3: the order of
+   two loads. Guesses: that place and way are locals of EACH case, and the block of the keys in case 27; MAX for the divisor and 1.0f / dword_4E8CEC written out at both places were
+   found by counting the locals in front of 0xCE56F: with one of them alone the squared length there takes its squares in another order.
+   The arc cosine is stored late (0xCECD2: TO_FLOAT), sine and cosine are not.
+   Differential test INCOMPLETE (seeds 1, 77, 5303: 358, 353 and 353 runs the same, none different, about half of the code executed); 100 made-up valid records the same, 1,608 of 1,750
+   instructions, 8 of 8 planted mistakes seen. Earlier 1,000 records of its own were the same; 40 of the mistakes planted in it (60 records) were not seen */
 void sub_CCAB0(void)
 {
     Player *player = dword_7B0C7C;
-    Vec3 target, up, at, dir;
-    Quat d;                                         /* from way, or from rotation */
-    TrackKey from, to;
-    Mtx mtx[3];
+    float up[3] = { 0.0f, 1.0f, 0.0f };
+    float target[3] = { 0.0f, 0.0f, 0.0f };
+    float at[3], dir[3];
+    Mtx turn, back;
     int flip;
     float x, z;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    target.x = 0.0f;
-    target.y = 0.0f;
-    target.z = 0.0f;
     flip = 0;
     if (!dword_7B0CC0)
         return;
@@ -2818,40 +2816,44 @@ void sub_CCAB0(void)
         case 29:
             sub_C9470();
             break;
-        case 2:
-            sub_2445C0(dword_7B0CC0->unk2AC, &target);
-            d.x = target.x - dword_7B0CC0->unk27C.x;
-            d.y = target.y - dword_7B0CC0->unk27C.y;
-            d.z = target.z - dword_7B0CC0->unk27C.z;
+        case 2: {
+            float pos[3], way[3];
+            Mtx m;
+            sub_2445C0(dword_7B0CC0->unk2AC, (Vec3 *)pos);
+            way[0] = pos[0] - dword_7B0CC0->unk27C.x;
+            way[1] = pos[1] - dword_7B0CC0->unk27C.y;
+            way[2] = pos[2] - dword_7B0CC0->unk27C.z;
             dword_7B0CC0->room2 = dword_7B0CC0->room;
-            dword_7B0CC0->room = sub_888A0(&dword_7B0CC0->unk27C, dword_7B0CC0->room, (Vec3 *)&d, 0);
-            dword_7B0CC0->unk27C.x = target.x;
-            dword_7B0CC0->unk27C.y = target.y;
-            dword_7B0CC0->unk27C.z = target.z;
+            dword_7B0CC0->room = sub_888A0(&dword_7B0CC0->unk27C, dword_7B0CC0->room, (Vec3 *)way, 0);
+            dword_7B0CC0->unk27C.x = pos[0];
+            dword_7B0CC0->unk27C.y = pos[1];
+            dword_7B0CC0->unk27C.z = pos[2];
             {
                 Unit *unit = dword_7B0CC0->unk2AC->data;
 
-                matFromEuler(&mtx[2], (dword_7B0CC0->unk2AC->unk0C0 + unit->unk1C) * DEG,
+                matFromEuler(&m, (dword_7B0CC0->unk2AC->unk0C0 + unit->unk1C) * DEG,
                     (unit->unk24 + dword_7B0CC0->unk2AC->heading) * DEG,
                     (dword_7B0CC0->unk2AC->unk0C8 + unit->unk2C) * DEG);
             }
-            dword_7B0CC0->unk334.x = mtx[2].m[2][0];
-            dword_7B0CC0->unk334.y = mtx[2].m[2][1];
-            dword_7B0CC0->unk334.z = mtx[2].m[2][2];
+            dword_7B0CC0->unk334.x = m.m[2][0];
+            dword_7B0CC0->unk334.y = m.m[2][1];
+            dword_7B0CC0->unk334.z = m.m[2][2];
             break;
+        }
         case 31: {
+            float pos[3], way[3];
             Prop *prop = dword_7B0CC0->unk2AC;
             if (!prop || (prop->flags & 0x80000000) || prop->kind != 8 || !prop->obj)
                 return;
-            sub_37A6F0(prop, &target);
-            d.x = target.x - dword_7B0CC0->unk27C.x;
-            d.y = target.y - dword_7B0CC0->unk27C.y;
-            d.z = target.z - dword_7B0CC0->unk27C.z;
+            sub_37A6F0(prop, (Vec3 *)pos);
+            way[0] = pos[0] - dword_7B0CC0->unk27C.x;
+            way[1] = pos[1] - dword_7B0CC0->unk27C.y;
+            way[2] = pos[2] - dword_7B0CC0->unk27C.z;
             dword_7B0CC0->room2 = dword_7B0CC0->room;
-            dword_7B0CC0->room = sub_888A0(&dword_7B0CC0->unk27C, dword_7B0CC0->room, (Vec3 *)&d, 0);
-            dword_7B0CC0->unk27C.x = target.x;
-            dword_7B0CC0->unk27C.y = target.y;
-            dword_7B0CC0->unk27C.z = target.z;
+            dword_7B0CC0->room = sub_888A0(&dword_7B0CC0->unk27C, dword_7B0CC0->room, (Vec3 *)way, 0);
+            dword_7B0CC0->unk27C.x = pos[0];
+            dword_7B0CC0->unk27C.y = pos[1];
+            dword_7B0CC0->unk27C.z = pos[2];
             sub_3797B0(dword_7B0CC0->unk2AC, &dword_7B0CC0->unk334);
             break;
         }
@@ -2860,14 +2862,17 @@ void sub_CCAB0(void)
             int last = anim->numKeys - 1;
             int room = dword_7B0CC0->room;
             float before = dword_7B0CC0->unkFD4;
-            float step = 1.0f / dword_4E8CEC;
-            float end = last * step;
+            float end = last * (1.0f / dword_4E8CEC);
             if ((U8(anim, 8) & 2) && dword_70E164)
                 dword_7B0CC0->unkFD4 = dword_70E164->unk08;
             else
-                dword_7B0CC0->unkFD4 += step * dword_4E794C;
+                dword_7B0CC0->unkFD4 += (1.0f / dword_4E8CEC) * dword_4E794C;
             if (dword_4E7944 && before != dword_7B0CC0->unkFD4) {
-                float frame, ticks, s, t, fov;
+                float frame, s, t, fov;
+                float pos[3];
+                TrackKey from, to;
+                Quat rot;
+                Mtx m;
                 int i, j;
                 if (g_animFlags[g_animIndex[dword_7B0CC0->unkFD0]] & 1) {
                     if (padGetButtons(dword_7B0C7C->num) & dword_7B0C7C->controls.button[2]) {
@@ -2899,8 +2904,7 @@ void sub_CCAB0(void)
                 frame = dword_7B0CC0->unkFD4 * dword_4D1994;
                 i = (int)frame;
                 j = i + dword_4E7944;
-                ticks = dword_4E794C > 1.0f ? dword_4E794C : 1.0f;
-                t = (frame - i) / ticks;
+                t = (frame - i) / MAX(dword_4E794C, 1.0f);
                 s = 1.0f - t;
                 if (i >= last)
                     i = last;
@@ -2917,30 +2921,30 @@ void sub_CCAB0(void)
                         s = 0.0f;
                     }
                 }
-                target.x = from.pos.x * s + to.pos.x * t;
-                target.y = from.pos.y * s + to.pos.y * t;
-                target.z = from.pos.z * s + to.pos.z * t;
+                pos[0] = from.pos.x * s + to.pos.x * t;
+                pos[1] = from.pos.y * s + to.pos.y * t;
+                pos[2] = from.pos.z * s + to.pos.z * t;
                 fov = F32(&from, 0x1C) * s + F32(&to, 0x1C) * t;
-                sub_150960(&from.rot.x, &to.rot.x, t, &d.x);
-                quatToMatrix(mtx[2].m[0], &d.x);
-                dword_7B0CC0->room = sub_C3C50(&target, 0.1f, 0.1f);
+                sub_150960(&from.rot.x, &to.rot.x, t, &rot.x);
+                quatToMatrix(m.m[0], &rot.x);
+                dword_7B0CC0->room = sub_C3C50((Vec3 *)pos, 0.1f, 0.1f);
                 if (!dword_7B0CC0->room)
                     dword_7B0CC0->room = dword_7B0CC0->room2;
                 if (dword_79094C == 17 && dword_7B0CC0->room == 80)
                     dword_7B0CC0->room = 81;
                 dword_7B0CC0->room2 = room;
-                dword_7B0CC0->unk27C.x = target.x;
-                dword_7B0CC0->unk27C.y = target.y;
-                dword_7B0CC0->unk27C.z = target.z;
-                dword_7B0CC0->unk364.x = mtx[2].m[1][0];
-                dword_7B0CC0->unk364.y = mtx[2].m[1][1];
-                dword_7B0CC0->unk364.z = mtx[2].m[1][2];
-                dword_7B0CC0->unk334.x = mtx[2].m[0][0];
-                dword_7B0CC0->unk334.y = mtx[2].m[0][1];
-                dword_7B0CC0->unk334.z = mtx[2].m[0][2];
-                up.x = dword_7B0CC0->unk364.x;
-                up.y = dword_7B0CC0->unk364.y;
-                up.z = dword_7B0CC0->unk364.z;
+                dword_7B0CC0->unk27C.x = pos[0];
+                dword_7B0CC0->unk27C.y = pos[1];
+                dword_7B0CC0->unk27C.z = pos[2];
+                dword_7B0CC0->unk364.x = m.m[1][0];
+                dword_7B0CC0->unk364.y = m.m[1][1];
+                dword_7B0CC0->unk364.z = m.m[1][2];
+                dword_7B0CC0->unk334.x = m.m[0][0];
+                dword_7B0CC0->unk334.y = m.m[0][1];
+                dword_7B0CC0->unk334.z = m.m[0][2];
+                up[0] = dword_7B0CC0->unk364.x;
+                up[1] = dword_7B0CC0->unk364.y;
+                up[2] = dword_7B0CC0->unk364.z;
                 if (dword_7B0CC0->flags & 0x1000000) {
                     dword_7B0CC0->fov = viewGetFov(dword_7B0CC0);
                     dword_7B0CC0->wantedFov = dword_7B0CC0->fov;
@@ -2952,9 +2956,9 @@ void sub_CCAB0(void)
                     dword_7B0CC0->wantedFov = angle;
                 }
             } else {
-                up.x = dword_7B0CC0->unk364.x;
-                up.y = dword_7B0CC0->unk364.y;
-                up.z = dword_7B0CC0->unk364.z;
+                up[0] = dword_7B0CC0->unk364.x;
+                up[1] = dword_7B0CC0->unk364.y;
+                up[2] = dword_7B0CC0->unk364.z;
             }
             sub_C77C0(dword_4DCB08, dword_4DCB0C, ASPECT, dword_7B0CC0->fov);
             break;
@@ -2964,7 +2968,7 @@ void sub_CCAB0(void)
             if (dword_7B0C7C && dword_7B0C7C->state == 0x2000) {    /* the player can move it from little with the right stick */
                 Player *p = dword_7B0C7C;
                 float right, forward, yaw, pitch, x, z;
-                Vec3 to;
+                float to[3];
                 c = (CameraDef *)p->view->unk26C;
                 right = sub_42970(p->num, 3);
                 forward = sub_42970(p->num, 4);
@@ -2979,12 +2983,12 @@ void sub_CCAB0(void)
                 CAMERA_VEC(c, 6).x += (CAMERA_VEC(c, 5).x - CAMERA_VEC(c, 6).x) * 0.07f;
                 CAMERA_VEC(c, 6).y += (CAMERA_VEC(c, 5).y - CAMERA_VEC(c, 6).y) * 0.07f;
                 CAMERA_VEC(c, 6).z += (CAMERA_VEC(c, 5).z - CAMERA_VEC(c, 6).z) * 0.07f;
-                to.x = x * right * 0.4f + CAMERA_VEC(c, 0).x;
-                to.y = forward * 0.3f + CAMERA_VEC(c, 0).y;
-                to.z = z * right * 0.4f + CAMERA_VEC(c, 0).z;
-                CAMERA_VEC(c, 1).x = to.x;
-                CAMERA_VEC(c, 1).y = to.y;
-                CAMERA_VEC(c, 1).z = to.z;
+                to[0] = x * right * 0.4f + CAMERA_VEC(c, 0).x;
+                to[1] = forward * 0.3f + CAMERA_VEC(c, 0).y;
+                to[2] = z * right * 0.4f + CAMERA_VEC(c, 0).z;
+                CAMERA_VEC(c, 1).x = to[0];
+                CAMERA_VEC(c, 1).y = to[1];
+                CAMERA_VEC(c, 1).z = to[2];
                 CAMERA_VEC(c, 2).x += (CAMERA_VEC(c, 1).x - CAMERA_VEC(c, 2).x) * 0.07f;
                 CAMERA_VEC(c, 2).y += (CAMERA_VEC(c, 1).y - CAMERA_VEC(c, 2).y) * 0.07f;
                 CAMERA_VEC(c, 2).z += (CAMERA_VEC(c, 1).z - CAMERA_VEC(c, 2).z) * 0.07f;
@@ -3001,15 +3005,16 @@ void sub_CCAB0(void)
             break;
         }
         case 4: {
+            float pos[3];
             CameraDef *c = (CameraDef *)dword_7B0CC0->unk26C;
             if (dword_7B0CC0->cameraDef->flags & 0x2000)
-                cameraTarget(&target, dword_7B0CC0->cameraDef, dword_7B0CC0->unk2AC);
+                cameraTarget((Vec3 *)pos, dword_7B0CC0->cameraDef, dword_7B0CC0->unk2AC);
             else
-                sub_C6440(dword_7B0CC0->unk2AC, &target);
+                sub_C6440(dword_7B0CC0->unk2AC, (Vec3 *)pos);
             sub_C73C0(&CAMERA_VEC(c, 0), dword_7B0CC0);
-            dword_7B0CC0->unk334.x = target.x - dword_7B0CC0->unk27C.x;
-            dword_7B0CC0->unk334.y = target.y - dword_7B0CC0->unk27C.y;
-            dword_7B0CC0->unk334.z = target.z - dword_7B0CC0->unk27C.z;
+            dword_7B0CC0->unk334.x = pos[0] - dword_7B0CC0->unk27C.x;
+            dword_7B0CC0->unk334.y = pos[1] - dword_7B0CC0->unk27C.y;
+            dword_7B0CC0->unk334.z = pos[2] - dword_7B0CC0->unk27C.z;
             break;
         }
         case 13:
@@ -3017,26 +3022,27 @@ void sub_CCAB0(void)
         case 15:
         case 28: {
             int ticks;
+            float way[3];
             dword_7B0CC0->unk27C.x = dword_7B0CC0->unk2B0.x;
             dword_7B0CC0->unk27C.y = dword_7B0CC0->unk2B0.y;
             dword_7B0CC0->unk27C.z = dword_7B0CC0->unk2B0.z;
             dword_7B0CC0->room = dword_7B0CC0->unk2BC;
-            sub_C72D0(dword_7B0CC0, &target, &at);
-            ticks = sub_C73C0(&target, dword_7B0CC0);
+            sub_C72D0(dword_7B0CC0, (Vec3 *)target, (Vec3 *)at);
+            ticks = sub_C73C0((Vec3 *)target, dword_7B0CC0);
             if (!ticks)
                 dword_7B0CC0->flags &= ~0x1000;
             if (((CameraDef *)dword_7B0CC0->unk26C)->flags & 0x80) {
                 PlayerView *v = dword_7B0CC0;
-                sub_C6440(v->unk2AC, &at);
-                d.x = at.x - v->unk27C.x;
-                d.y = at.y - v->unk27C.y;
-                d.z = at.z - v->unk27C.z;
+                sub_C6440(v->unk2AC, (Vec3 *)at);
+                way[0] = at[0] - v->unk27C.x;
+                way[1] = at[1] - v->unk27C.y;
+                way[2] = at[2] - v->unk27C.z;
             } else {
-                d.x = at.x - target.x;
-                d.y = at.y - target.y;
-                d.z = at.z - target.z;
+                way[0] = at[0] - target[0];
+                way[1] = at[1] - target[1];
+                way[2] = at[2] - target[2];
             }
-            sub_C7610((Vec3 *)&d, ticks);
+            sub_C7610((Vec3 *)way, ticks);
             dword_7B0CC0->unk2B0.x = dword_7B0CC0->unk27C.x;
             dword_7B0CC0->unk2B0.y = dword_7B0CC0->unk27C.y;
             dword_7B0CC0->unk2B0.z = dword_7B0CC0->unk27C.z;
@@ -3052,69 +3058,69 @@ void sub_CCAB0(void)
             break;
         case 25:
         case 26:
-            sub_CC1C0(&dir, &at);
+            sub_CC1C0((Vec3 *)dir, (Vec3 *)at);
             break;
         }
         break;
     }
-    dir.x = dword_7B0CC0->unk334.x;
-    dir.y = dword_7B0CC0->unk334.y;
-    dir.z = dword_7B0CC0->unk334.z;
-    x = dir.x;
-    z = dir.z;
+    dir[0] = dword_7B0CC0->unk334.x;
+    dir[1] = dword_7B0CC0->unk334.y;
+    dir[2] = dword_7B0CC0->unk334.z;
+    x = dir[0];
+    z = dir[2];
     if (absf(dword_7B0CC0->unk34C) > 0.001f || absf(dword_7B0CC0->unk350) > 0.001f) {   /* the player looks aside */
-        sub_153440(&mtx[1], -(float)atan2(dir.x, dir.z));
-        matTransformPoint(&mtx[1], &dir);
-        sub_1533E0(&mtx[0], (dword_7B0CC0->unk350 * -45.0f) * DEG);
-        matTransformPoint(&mtx[0], &dir);
-        sub_153440(&mtx[0], (dword_7B0CC0->unk34C * -45.0f) * DEG);
-        matTransformPoint(&mtx[0], &dir);
-        sub_1530E0(&mtx[0], &mtx[1]);
-        matTransformPoint(&mtx[0], &dir);
-        if ((absf(x) >= absf(z) && ((x >= 0.0f && dir.x <= 0.0f) || (x <= 0.0f && dir.x >= 0.0f)))
-            || (absf(x) < absf(z) && ((z >= 0.0f && dir.z <= 0.0f) || (z <= 0.0f && dir.z >= 0.0f)))) {
-            if (dir.x == 0.0f && dir.z == 0.0f) {
-                dir.x = x >= 0.0f ? 1.1920929e-7f : -1.1920929e-7f;
-                dir.z = z >= 0.0f ? 1.1920929e-7f : -1.1920929e-7f;
+        sub_153440(&back, -(float)atan2(dir[0], dir[2]));
+        matTransformPoint(&back, (Vec3 *)dir);
+        sub_1533E0(&turn, (dword_7B0CC0->unk350 * -45.0f) * DEG);
+        matTransformPoint(&turn, (Vec3 *)dir);
+        sub_153440(&turn, (dword_7B0CC0->unk34C * -45.0f) * DEG);
+        matTransformPoint(&turn, (Vec3 *)dir);
+        sub_1530E0(&turn, &back);
+        matTransformPoint(&turn, (Vec3 *)dir);
+        if ((absf(x) >= absf(z) && ((x >= 0.0f && dir[0] <= 0.0f) || (x <= 0.0f && dir[0] >= 0.0f)))
+            || (absf(x) < absf(z) && ((z >= 0.0f && dir[2] <= 0.0f) || (z <= 0.0f && dir[2] >= 0.0f)))) {
+            if (dir[0] == 0.0f && dir[2] == 0.0f) {
+                dir[0] = x >= 0.0f ? 1.1920929e-7f : -1.1920929e-7f;
+                dir[2] = z >= 0.0f ? 1.1920929e-7f : -1.1920929e-7f;
             } else
                 flip = 1;
         }
     }
-    dword_7B0CC0->unk358.x = dir.x;
-    dword_7B0CC0->unk358.y = dir.y;
-    dword_7B0CC0->unk358.z = dir.z;
+    dword_7B0CC0->unk358.x = dir[0];
+    dword_7B0CC0->unk358.y = dir[1];
+    dword_7B0CC0->unk358.z = dir[2];
     dword_7B0CC0->unk328.x = dword_7B0CC0->unk334.x + dword_7B0CC0->unk27C.x;
     dword_7B0CC0->unk328.y = dword_7B0CC0->unk334.y + dword_7B0CC0->unk27C.y;
     dword_7B0CC0->unk328.z = dword_7B0CC0->unk334.z + dword_7B0CC0->unk27C.z;
     if (dword_7B0CE8 == 9) {
         if (dword_6D613C) {
-            dword_7B0CC0->unk364.x = up.x;
-            dword_7B0CC0->unk364.y = up.y;
-            dword_7B0CC0->unk364.z = up.z;
+            dword_7B0CC0->unk364.x = up[0];
+            dword_7B0CC0->unk364.y = up[1];
+            dword_7B0CC0->unk364.z = up[2];
         }
-        dword_7B0CC0->unk370.x = dword_7B0CC0->unk364.y * dir.z - dword_7B0CC0->unk364.z * dir.y;
-        dword_7B0CC0->unk370.y = dword_7B0CC0->unk364.z * dir.x - dword_7B0CC0->unk364.x * dir.z;
-        dword_7B0CC0->unk370.z = dword_7B0CC0->unk364.x * dir.y - dword_7B0CC0->unk364.y * dir.x;
+        dword_7B0CC0->unk370.x = dword_7B0CC0->unk364.y * dir[2] - dword_7B0CC0->unk364.z * dir[1];
+        dword_7B0CC0->unk370.y = dword_7B0CC0->unk364.z * dir[0] - dword_7B0CC0->unk364.x * dir[2];
+        dword_7B0CC0->unk370.z = dword_7B0CC0->unk364.x * dir[1] - dword_7B0CC0->unk364.y * dir[0];
         NORMALIZE(dword_7B0CC0->unk370.x, dword_7B0CC0->unk370.y, dword_7B0CC0->unk370.z);
     } else {
         if (dword_7B0CC0->flags & 0x10000) {
-            dir.x = dword_7B0CC0->unk334.x;
-            dir.y = dword_7B0CC0->unk334.y;
-            dir.z = dword_7B0CC0->unk334.z;
+            dir[0] = dword_7B0CC0->unk334.x;
+            dir[1] = dword_7B0CC0->unk334.y;
+            dir[2] = dword_7B0CC0->unk334.z;
         } else {
-            NORMALIZE(dir.x, dir.y, dir.z);
-            if (absf(dir.x * up.x + dir.y * up.y + dir.z * up.z) >= 1.0f) {
-                up.x = dir.y * dword_7B0CC0->unk370.z - dir.z * dword_7B0CC0->unk370.y;
-                up.y = dir.z * dword_7B0CC0->unk370.x - dir.x * dword_7B0CC0->unk370.z;
-                up.z = dir.x * dword_7B0CC0->unk370.y - dir.y * dword_7B0CC0->unk370.x;
+            NORMALIZE(dir[0], dir[1], dir[2]);
+            if (absf(dir[0] * up[0] + dir[1] * up[1] + dir[2] * up[2]) >= 1.0f) {
+                up[0] = dir[1] * dword_7B0CC0->unk370.z - dir[2] * dword_7B0CC0->unk370.y;
+                up[1] = dir[2] * dword_7B0CC0->unk370.x - dir[0] * dword_7B0CC0->unk370.z;
+                up[2] = dir[0] * dword_7B0CC0->unk370.y - dir[1] * dword_7B0CC0->unk370.x;
             }
-            dword_7B0CC0->unk370.x = up.y * dir.z - up.z * dir.y;
-            dword_7B0CC0->unk370.y = up.z * dir.x - up.x * dir.z;
-            dword_7B0CC0->unk370.z = up.x * dir.y - up.y * dir.x;
+            dword_7B0CC0->unk370.x = up[1] * dir[2] - up[2] * dir[1];
+            dword_7B0CC0->unk370.y = up[2] * dir[0] - up[0] * dir[2];
+            dword_7B0CC0->unk370.z = up[0] * dir[1] - up[1] * dir[0];
             NORMALIZE(dword_7B0CC0->unk370.x, dword_7B0CC0->unk370.y, dword_7B0CC0->unk370.z);
-            dword_7B0CC0->unk364.x = dir.y * dword_7B0CC0->unk370.z - dir.z * dword_7B0CC0->unk370.y;
-            dword_7B0CC0->unk364.y = dir.z * dword_7B0CC0->unk370.x - dir.x * dword_7B0CC0->unk370.z;
-            dword_7B0CC0->unk364.z = dir.x * dword_7B0CC0->unk370.y - dir.y * dword_7B0CC0->unk370.x;
+            dword_7B0CC0->unk364.x = dir[1] * dword_7B0CC0->unk370.z - dir[2] * dword_7B0CC0->unk370.y;
+            dword_7B0CC0->unk364.y = dir[2] * dword_7B0CC0->unk370.x - dir[0] * dword_7B0CC0->unk370.z;
+            dword_7B0CC0->unk364.z = dir[0] * dword_7B0CC0->unk370.y - dir[1] * dword_7B0CC0->unk370.x;
             NORMALIZE(dword_7B0CC0->unk364.x, dword_7B0CC0->unk364.y, dword_7B0CC0->unk364.z);
         }
         if (flip) {
@@ -3126,22 +3132,24 @@ void sub_CCAB0(void)
             dword_7B0CC0->unk370.z = 0.0f - dword_7B0CC0->unk370.z;
         }
         if (dword_4E7944 > 0)
-            sub_C79C0(&dir);
+            sub_C79C0((Vec3 *)dir);
     }
     NORMALIZE(dword_7B0CC0->unk334.x, dword_7B0CC0->unk334.y, dword_7B0CC0->unk334.z);
     matLookAlong(dword_7B0CC0->mtx208, dword_7B0CC0->unk27C.x, dword_7B0CC0->unk27C.y, dword_7B0CC0->unk27C.z,
-        dir.x, dir.y, dir.z, dword_7B0CC0->unk364.x, dword_7B0CC0->unk364.y, dword_7B0CC0->unk364.z);
+        dir[0], dir[1], dir[2], dword_7B0CC0->unk364.x, dword_7B0CC0->unk364.y, dword_7B0CC0->unk364.z);
     matMul(dword_7B0CC0->mtx20C, dword_7B0CC0->mtx208, dword_7B0CC0->mtx204);
     matInvertAffine(dword_7B0CC0->mtx210, dword_7B0CC0->mtx208);
     dword_7B0CC0->unk268 = (float)dword_7E71C8->height / (float)dword_4E8CF4;
     if (dword_7B0CC0->flags & 0x400) {              /* how fast the picture changes, 0 to 1 */
-        float x = dword_7B0CC0->unk27C.x - dword_7B0CC0->unk288.x;
-        float y = dword_7B0CC0->unk27C.y - dword_7B0CC0->unk288.y;
-        float z = dword_7B0CC0->unk27C.z - dword_7B0CC0->unk288.z;
-        float moved = x * x + y * y + z * z;
-        float dot = dword_7B0CC0->unk340.x * dword_7B0CC0->unk334.x + dword_7B0CC0->unk340.y * dword_7B0CC0->unk334.y
+        float way[3];
+        float moved, dot, turned;
+
+        way[0] = dword_7B0CC0->unk27C.x - dword_7B0CC0->unk288.x;
+        way[1] = dword_7B0CC0->unk27C.y - dword_7B0CC0->unk288.y;
+        way[2] = dword_7B0CC0->unk27C.z - dword_7B0CC0->unk288.z;
+        moved = way[0] * way[0] + way[1] * way[1] + way[2] * way[2];
+        dot = dword_7B0CC0->unk340.x * dword_7B0CC0->unk334.x + dword_7B0CC0->unk340.y * dword_7B0CC0->unk334.y
             + dword_7B0CC0->unk340.z * dword_7B0CC0->unk334.z;
-        float turned;
         if (absf(dot) < 0.999999f)
             turned = absf(TO_FLOAT(acos(dot)));
         else

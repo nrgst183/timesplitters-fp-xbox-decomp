@@ -298,14 +298,35 @@ static __forceinline int cellAfter(float *place, float inv)
     return n;
 }
 
-static __inline float dot3(Vec3 *n, float x, float y, float z)
+#define DOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
+
+/* how deep the corner of a cell that lies deepest inside stands behind a side of the view */
+static __forceinline float nearestDepth(Vec3 *side, Vec3 *cell, float w, float h, float d)
 {
-    return n->x * x + n->y * y + n->z * z;
+    Vec3 at;
+
+    at.x = cell->x - dword_7B0CC0->unk27C.x;
+    at.y = cell->y - dword_7B0CC0->unk27C.y;
+    at.z = cell->z - dword_7B0CC0->unk27C.z;
+    if (side->x < 0.0f)
+        at.x += w;
+    if (side->y < 0.0f)
+        at.y += h;
+    if (side->z < 0.0f)
+        at.z += d;
+    return DOT(*side, at);
+}
+
+/* two ranges that do not touch */
+static __inline int apart(float low, float high, float from, float to)
+{
+    return low > to || from > high;
 }
 
 /* draws the drops of each cell that the view can see; the last `fade` metres before the end get paler */
-/* NONMATCHING: about 50 of 284 instructions: low.z > cell->z + d loads d first in the original, and with that the registers of the sums behind it
-   change; difftest INCOMPLETE (seeds 1, 77, 5303: 28, 16 and 16 runs the same, none different, limits hit, 13 to 22% executed). */
+/* NONMATCHING: 2 lines, one sum: at 0x117089 the original loads d and adds cell->z, ours the other way round. nearestDepth and apart are guesses (names and shape).
+   With apart at three of the five ranges only every byte is right: refused as uneven. difftest INCOMPLETE (seeds 1, 77, 5303: 28, 16 and 16 runs the same, none different,
+   limits hit, 13 to 22% executed); 200 made-up valid records the same, 282 of 284 instructions */
 void sub_116EC0(int *record, float w, float h, float d, float reach, float fade, unsigned int colour)
 {
     int i = dword_7B0CC0->numRooms;
@@ -326,41 +347,24 @@ void sub_116EC0(int *record, float w, float h, float d, float reach, float fade,
             WeatherBox *box = &weather->boxes[j];
             float *limit = limits[j];
 
-            if (low.x > limit[3] || limit[0] > high.x || low.y > limit[4] || limit[1] > high.y
-                || low.z > limit[5] || limit[2] > high.z)
+            if (apart(low.x, high.x, limit[0], limit[3]) || apart(low.y, high.y, limit[1], limit[4])
+                || apart(low.z, high.z, limit[2], limit[5]))
                 continue;
             for (z = box->count[2] - 1; z >= 0; z--) {
                 for (x = box->count[0] - 1; x >= 0; x--) {
                     for (y = box->count[1] - 1; y >= 0; y--) {
                         Vec3 *cell = &box->cells[(z * box->count[1] + y) * box->count[0] + x];
-                        float dx, dy, dz, strength;
+                        float strength;
                         unsigned int fraction;
                         float *m;
 
-                        if (low.x > cell->x + w || cell->x > high.x || low.z > cell->z + d || cell->z > high.z)
+                        if (apart(low.x, high.x, cell->x, cell->x + w) || apart(low.z, high.z, cell->z, cell->z + d))
                             continue;
-                        dx = cell->x - dword_7B0CC0->unk27C.x;
-                        dy = cell->y - dword_7B0CC0->unk27C.y;
-                        dz = cell->z - dword_7B0CC0->unk27C.z;
                         for (k = 3; k >= 0; k--) {
-                            float nearX = dx, nearY = dy, nearZ = dz;       /* the corner that lies deepest inside */
-
-                            if (sides[k].x < 0.0f)
-                                nearX += w;
-                            if (sides[k].y < 0.0f)
-                                nearY += h;
-                            if (sides[k].z < 0.0f)
-                                nearZ += d;
-                            if (dot3(&sides[k], nearX, nearY, nearZ) > 0.0f)
+                            if (nearestDepth(&sides[k], cell, w, h, d) > 0.0f)
                                 goto next;
                         }
-                        if (sides[4].x < 0.0f)
-                            dx += w;
-                        if (sides[4].y < 0.0f)
-                            dy += h;
-                        if (sides[4].z < 0.0f)
-                            dz += d;
-                        strength = (fade - (sides[4].y * dy + (sides[4].x * dx + sides[4].z * dz))) * scale;
+                        strength = (fade - nearestDepth(&sides[4], cell, w, h, d)) * scale;
                         if (strength < 0.0f)
                             continue;
                         if (strength > 1.0f)

@@ -1021,26 +1021,27 @@ void sub_87F80(int room, int distance, int x0, int x1, int y0, int y1)
 }
 
 /* does a point lie inside the corners, seen along the third axis? */
-static __forceinline int inside(Vec3 *corners, int count, float *at, int a, int b)
+static __forceinline int inside(Portal *p, float *at, int a, int b)
 {
-    Vec3 *last = &corners[count - 1];
+    Vec3 *last = &p->corners[p->numCorners - 1];
     int k;
-    for (k = 0; k < count; k++) {
-        Vec3 *cur = &corners[k];
-        if ((((&last->x)[b] - (&cur->x)[b]) * (at[a] - (&last->x)[a]) + ((&cur->x)[a] - (&last->x)[a]) * (at[b] - (&last->x)[b]) > 0.0f))
+    for (k = 0; k < p->numCorners; k++) {
+        Vec3 *cur = &p->corners[k];
+        if (((((&last->x)[b] - (&cur->x)[b]) * (at[a] - (&last->x)[a])) + (((&cur->x)[a] - (&last->x)[a]) * (at[b] - (&last->x)[b])) > 0.0f))
             return 0;
         last = cur;
     }
     return 1;
 }
 
-/* NONMATCHING: 104 of 290 instructions, all in registers and the order of loads in the sums. INCOMPLETE with seeds 1, 77 and 5303
-   (instruction limit; up to 78% of the code executed), no run differs.
+/* NONMATCHING: 24 lines, 18 besides registers and stack words, all in side, toward, along and away (0x8851C to 0x885ED). Guesses: partX (the original makes the product of x once and adds it in both sums, y and z are
+   multiplied again: 0x88562, 0x88580, 0x885B7), `still` (a kept answer), the way as a vector and the pairs in inside; without `still` three places turn, an unread value in its place does not do it.
+   INCOMPLETE with seeds 1, 77 and 5303 (instruction limit; up to 78% of the code executed), no run differs; 200 made-up valid records the same, all of the code
    The room behind the nearest portal that a way goes through, or the same room. notThis: a room that does not count; endless: also portals
    beyond the end of the way; pos2, delta2: the place in the portal and the rest of the way */
 int sub_88430(Vec3 *pos, Vec3 *delta, int room, int notThis, int endless, Vec3 *pos2, Vec3 *delta2)
 {
-    int found = room, i;
+    int found = room, still, i;
     float best = 3.4028235e38f;
     Vec3 hit;
     int *list;
@@ -1050,13 +1051,14 @@ int sub_88430(Vec3 *pos, Vec3 *delta, int room, int notThis, int endless, Vec3 *
     list = g_rooms[room].portals;
     if (!list)
         return room;
-    if (delta->x == 0.0f && delta->y == 0.0f && delta->z == 0.0f)
+    still = delta->x == 0.0f && delta->y == 0.0f && delta->z == 0.0f;
+    if (still)
         return room;
     for (i = 0; i < list[0]; i++) {
         int number = list[i + 1];
         Portal *p;
-        Vec3 *corners;
-        float side, toward, along, away, t, square;
+        Vec3 way;
+        float partX, side, toward, along, away, t, square;
         float step[3], at[3];
         int other, a, b;
 
@@ -1068,19 +1070,22 @@ int sub_88430(Vec3 *pos, Vec3 *delta, int room, int notThis, int endless, Vec3 *
         other = p->room == room ? p->unk04 : p->room;
         if (other == notThis)
             continue;
-        corners = p->corners;
-        side = (p->normal.y * (pos->y - corners->y) + p->normal.z * (pos->z - corners->z)) + p->normal.x * (pos->x - corners->x);     /* which room it is hangs on the last bit: the original's order */
-        toward = p->normal.z * delta->z + p->normal.y * delta->y + p->normal.x * delta->x;
+        way.x = pos->x - p->corners[0].x;
+        way.y = pos->y - p->corners[0].y;
+        way.z = pos->z - p->corners[0].z;
+        side = (p->normal.y * way.y + p->normal.z * way.z) + p->normal.x * way.x;
+        partX = p->normal.x * delta->x;
+        toward = p->normal.z * delta->z + p->normal.y * delta->y + partX;
         if (side > 0.0f && toward > 0.0f)
             continue;
         if (side < 0.0f && toward < 0.0f)
             continue;
-        along = p->normal.z * delta->z + p->normal.y * delta->y + p->normal.x * delta->x;
+        along = p->normal.z * delta->z + p->normal.y * delta->y + partX;
         if (p->room == room && along <= 0.0f)
             continue;
         if (p->unk04 == room && along >= 0.0f)
             continue;
-        away = p->normal.y * (corners->y - pos->y) + p->normal.z * (corners->z - pos->z) + p->normal.x * (corners->x - pos->x);
+        away = p->normal.y * (p->corners[0].y - pos->y) + p->normal.z * (p->corners[0].z - pos->z) + p->normal.x * (p->corners[0].x - pos->x);
         if (away < 0.0f && along > 0.0f)
             continue;
         if (away > 0.0f && along < 0.0f)
@@ -1098,25 +1103,25 @@ int sub_88430(Vec3 *pos, Vec3 *delta, int room, int notThis, int endless, Vec3 *
         at[1] = pos->y + step[1];
         at[2] = pos->z + step[2];
         if (p->normal.x < -0.57f) {
-            a = 1;
             b = 2;
+            a = 1;
         } else if (p->normal.x > 0.57f) {
-            a = 2;
             b = 1;
+            a = 2;
         } else if (p->normal.z < -0.57f) {
-            a = 0;
             b = 1;
-        } else if (p->normal.z > 0.57f) {
-            a = 1;
-            b = 0;
-        } else if (p->normal.y < -0.57f) {
-            a = 2;
-            b = 0;
-        } else {
             a = 0;
+        } else if (p->normal.z > 0.57f) {
+            b = 0;
+            a = 1;
+        } else if (p->normal.y < -0.57f) {
+            b = 0;
+            a = 2;
+        } else {
             b = 2;
+            a = 0;
         }
-        if (!inside(corners, p->numCorners, at, a, b))
+        if (!inside(p, at, a, b))
             continue;
         best = square;
         found = other;
@@ -1400,8 +1405,9 @@ static int sub_89170(int room, Wall *wall)
 /* the parts of a room stand in front of its model */
 static __inline RoomMesh *modelMeshes(RoomModel *model) { return (RoomMesh *)model - model->numParts; }
 
-/* NONMATCHING: 14 of 225 instructions: the order in which the centre is worked out, one sum with its operands exchanged and the padding
-   before a loop. Constants, calls and stores are the same.
+/* NONMATCHING: the retail function has 215 instructions (874 bytes, 0x89280 through 0x895E9).
+   The order of the centre calculations, the operand order of one sum and the padding before a loop differ.
+   Constants, calls and stores are the same.
    INCOMPLETE with seeds 1, 77 and 5303 (memory and instruction limits; up to 84% of the code executed), no run differs.
    Works out the size of a room, the area of its walls and the share of each */
 void sub_89280(int room)
@@ -2939,6 +2945,7 @@ static __inline int joinsRooms(Portal *p, int a, int b)
 
 /* puts the rooms of an edited map together: each tile brings a file with rooms and portals. Then the portals of neighbouring tiles are joined where they meet, those that lead nowhere go, and several
    between the same two rooms become one.
+   That the vectors of the joining are float[3] is a lead from the symbols of TimeSplitters 2, another game of the same engine; the original's frame does not tell it from Vec3.
    NONMATCHING: 2 of 1,411 instructions differ, and two fillers: which factor of normal.y * inv is loaded first (8b8f2). Constants, calls and conditions
    are the same. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (12% executed, 1,078 runs the same, none different, 2 at the instruction limit);
    10 runs with a made-up map file, 96% executed: the same (evidence, no verdict) */
@@ -3118,69 +3125,69 @@ void sub_8A780(void)
                         float facing = p->normal.x * q->normal.x + p->normal.y * q->normal.y + p->normal.z * q->normal.z;
 
                         if (facing < -0.999f || facing > 0.001f) {
-                            Vec3 centre = { 0.0f, 0.0f, 0.0f };
-                            Vec3 least = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
-                            Vec3 most = { -3.4028235e38f, -3.4028235e38f, -3.4028235e38f };
-                            Vec3 centre2 = { 0.0f, 0.0f, 0.0f };
-                            Vec3 least2 = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
-                            Vec3 most2 = { -3.4028235e38f, -3.4028235e38f, -3.4028235e38f };
-                            Vec3 apart, apartLeast, apartMost;
+                            float centre[3] = { 0.0f, 0.0f, 0.0f };
+                            float least[3] = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
+                            float most[3] = { -3.4028235e38f, -3.4028235e38f, -3.4028235e38f };
+                            float centre2[3] = { 0.0f, 0.0f, 0.0f };
+                            float least2[3] = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
+                            float most2[3] = { -3.4028235e38f, -3.4028235e38f, -3.4028235e38f };
+                            float apart[3], apartLeast[3], apartMost[3];
                             float part;
 
                             for (k = 0; k < p->numCorners; k++) {
-                                centre.x += p->corners[k].x;
-                                centre.y += p->corners[k].y;
-                                centre.z += p->corners[k].z;
-                                if (p->corners[k].x > most.x)
-                                    most.x = p->corners[k].x;
-                                if (p->corners[k].y > most.y)
-                                    most.y = p->corners[k].y;
-                                if (p->corners[k].z > most.z)
-                                    most.z = p->corners[k].z;
-                                if (p->corners[k].x < least.x)
-                                    least.x = p->corners[k].x;
-                                if (p->corners[k].y < least.y)
-                                    least.y = p->corners[k].y;
-                                if (p->corners[k].z < least.z)
-                                    least.z = p->corners[k].z;
+                                centre[0] += p->corners[k].x;
+                                centre[1] += p->corners[k].y;
+                                centre[2] += p->corners[k].z;
+                                if (p->corners[k].x > most[0])
+                                    most[0] = p->corners[k].x;
+                                if (p->corners[k].y > most[1])
+                                    most[1] = p->corners[k].y;
+                                if (p->corners[k].z > most[2])
+                                    most[2] = p->corners[k].z;
+                                if (p->corners[k].x < least[0])
+                                    least[0] = p->corners[k].x;
+                                if (p->corners[k].y < least[1])
+                                    least[1] = p->corners[k].y;
+                                if (p->corners[k].z < least[2])
+                                    least[2] = p->corners[k].z;
                             }
                             part = 1.0f / (float)p->numCorners;
-                            centre.x *= part;
-                            centre.y *= part;
-                            centre.z *= part;
+                            centre[0] *= part;
+                            centre[1] *= part;
+                            centre[2] *= part;
                             for (k = 0; k < q->numCorners; k++) {
-                                centre2.x += q->corners[k].x;
-                                centre2.y += q->corners[k].y;
-                                centre2.z += q->corners[k].z;
-                                if (q->corners[k].x > most2.x)
-                                    most2.x = q->corners[k].x;
-                                if (q->corners[k].y > most2.y)
-                                    most2.y = q->corners[k].y;
-                                if (q->corners[k].z > most2.z)
-                                    most2.z = q->corners[k].z;
-                                if (q->corners[k].x < least2.x)
-                                    least2.x = q->corners[k].x;
-                                if (q->corners[k].y < least2.y)
-                                    least2.y = q->corners[k].y;
-                                if (q->corners[k].z < least2.z)
-                                    least2.z = q->corners[k].z;
+                                centre2[0] += q->corners[k].x;
+                                centre2[1] += q->corners[k].y;
+                                centre2[2] += q->corners[k].z;
+                                if (q->corners[k].x > most2[0])
+                                    most2[0] = q->corners[k].x;
+                                if (q->corners[k].y > most2[1])
+                                    most2[1] = q->corners[k].y;
+                                if (q->corners[k].z > most2[2])
+                                    most2[2] = q->corners[k].z;
+                                if (q->corners[k].x < least2[0])
+                                    least2[0] = q->corners[k].x;
+                                if (q->corners[k].y < least2[1])
+                                    least2[1] = q->corners[k].y;
+                                if (q->corners[k].z < least2[2])
+                                    least2[2] = q->corners[k].z;
                             }
                             part = 1.0f / (float)q->numCorners;
-                            centre2.x *= part;
-                            centre2.y *= part;
-                            centre2.z *= part;
-                            apart.x = centre2.x - centre.x;
-                            apart.y = centre2.y - centre.y;
-                            apart.z = centre2.z - centre.z;
-                            apartLeast.x = least2.x - least.x;
-                            apartLeast.y = least2.y - least.y;
-                            apartLeast.z = least2.z - least.z;
-                            apartMost.x = most2.x - most.x;
-                            apartMost.y = most2.y - most.y;
-                            apartMost.z = most2.z - most.z;
-                            if (apart.x * apart.x + apart.y * apart.y + apart.z * apart.z <= 0.2501f
-                                && apartLeast.x * apartLeast.x + apartLeast.y * apartLeast.y + apartLeast.z * apartLeast.z <= 0.2501f
-                                && apartMost.x * apartMost.x + apartMost.y * apartMost.y + apartMost.z * apartMost.z <= 1.2501f) {
+                            centre2[0] *= part;
+                            centre2[1] *= part;
+                            centre2[2] *= part;
+                            apart[0] = centre2[0] - centre[0];
+                            apart[1] = centre2[1] - centre[1];
+                            apart[2] = centre2[2] - centre[2];
+                            apartLeast[0] = least2[0] - least[0];
+                            apartLeast[1] = least2[1] - least[1];
+                            apartLeast[2] = least2[2] - least[2];
+                            apartMost[0] = most2[0] - most[0];
+                            apartMost[1] = most2[1] - most[1];
+                            apartMost[2] = most2[2] - most[2];
+                            if (apart[0] * apart[0] + apart[1] * apart[1] + apart[2] * apart[2] <= 0.2501f
+                                && apartLeast[0] * apartLeast[0] + apartLeast[1] * apartLeast[1] + apartLeast[2] * apartLeast[2] <= 0.2501f
+                                && apartMost[0] * apartMost[0] + apartMost[1] * apartMost[1] + apartMost[2] * apartMost[2] <= 1.2501f) {
                                 int room, room2;
                                 int keep, drop;
                                 Vec3 size, size2;
@@ -3193,11 +3200,11 @@ void sub_8A780(void)
                                     room2 = q->room;
                                 else
                                     room2 = q->unk04;
-                                vecBetween(&size, &most, &least);
-                                vecBetween(&size2, &most2, &least2);
-                                /* the larger one of the two stays; the second sum is written in the order in which the original adds */
+                                vecBetween(&size, (Vec3 *)most, (Vec3 *)least);
+                                vecBetween(&size2, (Vec3 *)most2, (Vec3 *)least2);
+                                /* the larger one of the two stays */
                                 if (size.x * size.x + size.y * size.y + size.z * size.z
-                                    > size2.y * size2.y + size2.z * size2.z + size2.x * size2.x) {
+                                    > size2.x * size2.x + size2.y * size2.y + size2.z * size2.z) {
                                     keep = i + 1;
                                     drop = j + 1;
                                 } else {

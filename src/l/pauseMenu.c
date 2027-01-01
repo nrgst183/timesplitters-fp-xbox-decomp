@@ -766,10 +766,15 @@ void sub_2E5D70(Grid *grid, int texture, unsigned int colour)
 /* four bytes of a colour, the alpha first */
 #define PACK(a, r, g, b) (((((((unsigned int)(a) << 8) | ((unsigned int)(r) & 0xFF)) << 8) | ((unsigned int)(g) & 0xFF)) << 8) | ((unsigned int)(b) & 0xFF))
 
+/* a part of one and a part of the other */
+static __inline float mix(float a, float ka, float b, float kb)
+{
+    return a * ka + b * kb;
+}
+
 /* lines that run over the sheet: each of them brightens the part behind it and shifts the picture there. lines: how far each has got.
-   NONMATCHING: 91 instructions, 39 without registers, the size is right: a and b exchange esi and edi, and the products of the points stand in another
-   order. Constants, calls and stores compared; 1,000 made-up valid records the same, 98% executed; differential test, seeds 1, 77 and 5303: INCOMPLETE
-   (8 to 15 runs, all the same, then the instruction limit) */
+   FORM UNCERTAIN: retail does not show which values had names. `visible`, `lit` and `place` are guesses, looked for because three steps without code were missing; an unread value in place of `visible` does not match,
+   another named value in place of `place` was not tried. mix (name and shape a guess) stands at all ten mixtures; written out they do not match */
 void sub_2E5F20(Grid *grid, int texture, unsigned int colour, unsigned int glow, float *lines, float length, float push, float steps)
 {
     float glow0 = (float)(glow >> 24);
@@ -785,37 +790,42 @@ void sub_2E5F20(Grid *grid, int texture, unsigned int colour, unsigned int glow,
         for (j = 0; j < grid->rows; j++) {
             float step = 1.0f / (float)grid->rows;
             float y = (float)j * step;
+            int visible;
 
-            if (front > y && (float)(j + 1) * step > back) {
+            visible = front > y && (float)(j + 1) * step > back;
+            if (visible) {
                 GridPoint *a = &grid->points[(grid->cols + 1) * j + i];
                 GridPoint *b = &grid->points[(grid->cols + 1) * (j + 1) + i];
+                GridPoint *a1 = &grid->points[(grid->cols + 1) * j + i + 1];
+                GridPoint *b1 = &grid->points[(grid->cols + 1) * (j + 1) + i + 1];
 
                 sub_1CD90(2, 145, 0, (int)((steps + 1.0f) * 2.0f), texture);
                 for (k = 0; (float)k <= steps; k++) {
                     unsigned int mixed = colour;
                     float shift = 0.0f;
                     float part = 1.0f / steps * (float)k;
-                    float at = (part * step + y - back) / (front - back);
+                    float place = part * step + y;
+                    float at = (place - back) / (front - back);
                     float light = at * at;
-                    float rest;
+                    int lit;
                     Vec3 p, q;
                     float u0, v0, u1, v1;
 
-                    if (at > 0.0f && at < 1.0f) {
+                    lit = at > 0.0f && at < 1.0f;
+                    if (lit) {
                         mixed = sub_154F30(colour, PACK(light * glow0, light * glow1, light * glow2, light * glow3));
                         shift = light * push;
                     }
-                    rest = 1.0f - part;
-                    p.x = b[0].pos.x * part + a[0].pos.x * rest;
-                    p.y = b[0].pos.y * part + a[0].pos.y * rest;
-                    p.z = b[0].pos.z * part + a[0].pos.z * rest;
-                    q.x = b[1].pos.x * part + a[1].pos.x * rest;
-                    q.y = b[1].pos.y * part + a[1].pos.y * rest;
-                    q.z = rest * a[1].pos.z + part * b[1].pos.z;
-                    u0 = rest * a[0].u + b[0].u * part + shift;
-                    u1 = b[1].u * part + a[1].u * rest + shift;
-                    v0 = rest * a[0].v + b[0].v * part;
-                    v1 = b[1].v * part + a[1].v * rest;
+                    p.x = mix(b->pos.x, part, a->pos.x, 1.0f - part);
+                    p.y = mix(b->pos.y, part, a->pos.y, 1.0f - part);
+                    p.z = mix(b->pos.z, part, a->pos.z, 1.0f - part);
+                    q.x = mix(b1->pos.x, part, a1->pos.x, 1.0f - part);
+                    q.y = mix(b1->pos.y, part, a1->pos.y, 1.0f - part);
+                    q.z = mix(b1->pos.z, part, a1->pos.z, 1.0f - part);
+                    u0 = mix(b->u, part, a->u, 1.0f - part) + shift;
+                    u1 = mix(b1->u, part, a1->u, 1.0f - part) + shift;
+                    v0 = mix(b->v, part, a->v, 1.0f - part);
+                    v1 = mix(b1->v, part, a1->v, 1.0f - part);
                     putPos(p.x, p.y, p.z);
                     *(unsigned int *)g_vtxOut = mixed; g_vtxOut++;
                     putUV(u0, v0);

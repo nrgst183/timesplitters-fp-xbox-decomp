@@ -1508,15 +1508,14 @@ static __forceinline void middleOf(Prop *p, Vec3 *at)
 {
     Vec3 *pos = &p->pos;
 
-    at->x = pos->x + p->centre.x;
+    at->x = p->pos.x + p->centre.x;
     at->y = pos->y + p->centre.y;
     at->z = pos->z + p->centre.z;
 }
 
-/* NONMATCHING: 2 of 156 instructions: one addition stands behind the store of the flag instead of in front. With p->pos.x written out for x alone every byte comes out;
-   the original shows no second spelling, and sub_1832C0 has the same order of the sums from one plain spelling. All three written out so: the store is right, the sums turn.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (360, 360 and 359 runs the same, none different, 13% executed);
-   on made-up records 800 runs the same, all of the code (evidence, not a verdict).
+/* FORM UNCERTAIN, accepted by the maintainer for this function alone (docs/STANDARDS.md); first refused. middleOf reaches the place of the prop in two ways, x through p, y and z through a pointer.
+   Shown: x is added the other way round than y and z (0xBCB84, 0xBCBA0, 0xBCBB7), and pos.x is read in front of the store of the flags (0xBCB94). All three through p, or all three through the pointer,
+   give one of the two and not both. That it was written so is a guess; sub_176360 has the like.
    Hits all props of a name from one place, with a random amount from lo to lo + range; those without a body get one of kind */
 void sub_BCB00(int name, Vec3 *from, float lo, float range, int kind)
 {

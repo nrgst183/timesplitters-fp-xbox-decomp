@@ -468,9 +468,9 @@ void sub_112A20(Tracked *t, float a)
 }
 
 /* add a face to the places of a mark when it looks the same way and is not among them
-   NONMATCHING: the parameters are loaded in another order (the original: partNum, faceNum, obj) and the loop is aligned; the order of the
-   parameters of the static makes no difference (35 tried), nor do helpers for the part.
-   Differential test INCOMPLETE: 236, 215 and 233 runs the same with the seeds 1, 77 and 5303, none different, 95%, 8 runs at the limit; on valid records 600 of 600 the same, all instructions */
+   NONMATCHING: 4 instructions: the order of the loads and differences of one distance (0x112BCD to 0x112BEE); size exact. That the list of the faces is a local and the face is
+   asked for by its number each time is a guess; the order of the parameters of the static makes no difference (35 tried).
+   Differential test INCOMPLETE (seeds 1, 77, 5303: none different, 95%, 8 runs at the limit); 100 made-up valid records the same, all instructions, 7 of 8 planted mistakes seen */
 static void sub_112A40(Vec3 *pos, MarkPlace *list, int *count, ObjInst *obj, int partNum, int faceNum, Vec3 *normal)
 {
     RoomModel *model = (RoomModel *)obj->model;
@@ -478,14 +478,14 @@ static void sub_112A40(Vec3 *pos, MarkPlace *list, int *count, ObjInst *obj, int
 
     if (!part->parts || (part->parts & obj->shownParts)) {
         PartFaces *faces = PART_FACES(part);
-        Face *face = &faces->faces[faceNum];
-        int n = face->unk04 >> 6;
+        Face *all = faces->faces;
+        int n = all[faceNum].unk04 >> 6;
         Vec3 dir;
 
-        dir.x = face->normal[0] * (1.0f / 127.0f);
-        dir.y = face->normal[1] * (1.0f / 127.0f);
-        dir.z = face->normal[2] * (1.0f / 127.0f);
-        if ((normal->z * dir.z) + (normal->y * dir.y) + (normal->x * dir.x) >= 0.7f) {
+        dir.x = all[faceNum].normal[0] * (1.0f / 127.0f);
+        dir.y = all[faceNum].normal[1] * (1.0f / 127.0f);
+        dir.z = all[faceNum].normal[2] * (1.0f / 127.0f);
+        if (dir.x * normal->x + dir.y * normal->y + dir.z * normal->z >= 0.7f) {
             int i;
             void *vertices;
             Strip *strips, *strip;
@@ -496,8 +496,8 @@ static void sub_112A40(Vec3 *pos, MarkPlace *list, int *count, ObjInst *obj, int
                     return;
             vertices = &part->unk00[n];
             strips = PART_STRIPS(part, n);
-            strip = &strips[face->strip];
-            corner = &faces->corners[face->corners];
+            strip = &strips[all[faceNum].strip];
+            corner = &faces->corners[all[faceNum].corners];
             if (dword_79094C != 100 || strips) {
                 Vec3 p, away;
                 float d;
@@ -509,7 +509,7 @@ static void sub_112A40(Vec3 *pos, MarkPlace *list, int *count, ObjInst *obj, int
                 away.x = pos->x - p.x;
                 away.y = pos->y - p.y;
                 away.z = pos->z - p.z;
-                d = (away.z * dir.z) + (away.y * dir.y) + (away.x * dir.x);
+                d = away.x * dir.x + away.y * dir.y + away.z * dir.z;
                 list[*count].pos.x = pos->x - d * dir.x;
                 list[*count].pos.y = pos->y - d * dir.y;
                 list[*count].pos.z = pos->z - d * dir.z;

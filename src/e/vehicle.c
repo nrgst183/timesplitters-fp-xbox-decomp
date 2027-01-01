@@ -1093,14 +1093,6 @@ static __inline float fastSqrt(float x)
     return (r * r + x) / (r + r);
 }
 
-/* out = a * b, part by part */
-static __inline void vecMul(Vec3 *out, Vec3 *a, Vec3 *b)
-{
-    out->x = a->x * b->x;
-    out->y = a->y * b->y;
-    out->z = a->z * b->z;
-}
-
 static __forceinline void randomVector(Vec3 *v)
 {
     v->x = (randomFloat() - 0.5f) * 2.0f;
@@ -1115,9 +1107,8 @@ static __inline float refinedSqrt(float x)
 }
 
 /* a vehicle of level 5 breaks: seven pieces fly away from its middle, with smoke and an explosion
-   NONMATCHING: two products of the place of a piece take their operands the other way round, 6 instructions, same size; constants, calls and offsets
-   agree. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (6% of the code run), no difference.
-   Own runs with replaced callees: 48 runs the same bit for bit, 96% of the code run */
+   FORM UNCERTAIN: `breaks`, the kept answer of the question at the head, is a guess, looked for because one step without code was missing in front of the products (0x17424D); the bare question does not match, nor does
+   an unread value in its place. The vectors are worked out by lines as in c/damage.c; helpers of ours that stood here did not match */
 void sub_174120(Prop *obj)
 {
     Vehicle *v = (Vehicle *)obj->data;
@@ -1125,13 +1116,14 @@ void sub_174120(Prop *obj)
     float *matrix;
     Vec3 up, offset;
     int models[3], smoke[2];
-    int i, kind;
+    int i, kind, breaks;
     float late;
 
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    if (dword_79094C != 5 || !(v->flags & 1))
+    breaks = dword_79094C == 5 && (v->flags & 1);
+    if (!breaks)
         return;
     matrix = bodyGet(obj->body)->unk000;
     models[0] = 1357;
@@ -1148,8 +1140,12 @@ void sub_174120(Prop *obj)
         rot.y = 0.0f;
         rot.z = 0.0f;
         randomVector(&at);
-        vecMul(&offset, &at, &obj->unk1C0);
-        vecPlus(&at, (Vec3 *)centre, &offset);
+        offset.x = at.x * obj->unk1C0.x;
+        offset.y = at.y * obj->unk1C0.y;
+        offset.z = at.z * obj->unk1C0.z;
+        at.x = centre[0] + offset.x;
+        at.y = centre[1] + offset.y;
+        at.z = centre[2] + offset.z;
         piece = sub_A6880(models[syncRand() % 3], &at, &rot);
         handle = sub_16C170(piece, 2);
         if (!handle) {
@@ -1168,7 +1164,7 @@ void sub_174120(Prop *obj)
         push.x = body->pos[0] - centre[0];
         push.y = body->pos[1] - centre[1];
         push.z = body->pos[2] - centre[2];
-        len = push.z * push.z + push.y * push.y + push.x * push.x;
+        len = SQ(push.x) + SQ(push.y) + SQ(push.z);
         if (absf(len) < 1.1920929e-7f) {
             randomVector(&push);
         } else {
@@ -1182,9 +1178,15 @@ void sub_174120(Prop *obj)
         push.y *= len;
         push.z *= len;
         randomVector(&at);
-        vecMul(&at, &piece->unk1C0, &at);
-        vecPlus(&at, &piece->pos, &at);
-        vecPlus(&at, &piece->centre, &at);
+        at.x = piece->unk1C0.x * at.x;
+        at.y = piece->unk1C0.y * at.y;
+        at.z = piece->unk1C0.z * at.z;
+        at.x = piece->pos.x + at.x;
+        at.y = piece->pos.y + at.y;
+        at.z = piece->pos.z + at.z;
+        at.x = piece->centre.x + at.x;
+        at.y = piece->centre.y + at.y;
+        at.z = piece->centre.z + at.z;
         sub_16C710(handle, &at, &push);
     }
     smoke[0] = 38;
@@ -1193,9 +1195,15 @@ void sub_174120(Prop *obj)
         Vec3 push;
 
         randomVector(&push);
-        vecMul(&offset, &obj->unk1C0, &push);
-        vecTimes(&offset, &offset, 0.5f);
-        vecPlus(&push, (Vec3 *)centre, &offset);
+        offset.x = obj->unk1C0.x * push.x;
+        offset.y = obj->unk1C0.y * push.y;
+        offset.z = obj->unk1C0.z * push.z;
+        offset.x *= 0.5f;
+        offset.y *= 0.5f;
+        offset.z *= 0.5f;
+        push.x = centre[0] + offset.x;
+        push.y = centre[1] + offset.y;
+        push.z = centre[2] + offset.z;
         kind = smoke[syncRand() & 1];
         late = (i + (syncRand() * 2.3283064e-10f)) * 0.2f;
         sub_EFBD0(kind, 51, &push, &up, 0, 0, late, 1);
@@ -3671,9 +3679,10 @@ void sub_17AA20(Prop *obj, Prop *rider)
 #define BONE(prop, bone) (&((Mtx *)(prop)->obj->mtx)[(prop)->obj->bones->bone])
 
 /* put a rider where its seat is, with its animation, and the eyes of its player
-   NONMATCHING: the order of the factors in three products of viewTurn (0x17B752, 0x17B872, 0x17B888: the original has the scale first), the same helper as in
-   0x17AA20, which matches with it; constants and calls compared.
-   Differential test: INCOMPLETE with 3 seeds, no difference */
+   NONMATCHING: 8 lines, 2 bytes too long: the order of the factors in two products of viewTurn (0x17B752, 0x17B872: the original has the scale first), the same helper as in
+   0x17AA20, which matches with it; constants and calls compared. `moving`, the kept answer of the question at the head, is a guess: sub_17DA00 keeps the same two questions so,
+   and an unread value in its place does not do it.
+   Differential test: INCOMPLETE (seeds 1, 77, 5303), no run differs, 4 to 54% of the code; 100 made-up valid records the same, 721 of 721 instructions */
 void sub_17AEE0(Prop *obj, Seat *seat)
 {
     Vehicle *v = (Vehicle *)obj->data;
@@ -3685,6 +3694,7 @@ void sub_17AEE0(Prop *obj, Seat *seat)
     Vec3 at, place, d;
     AnimFrame frame;
     float matrix[16], turn[16];
+    int moving;
 
     if (!rider)
         return;
@@ -3695,7 +3705,8 @@ void sub_17AEE0(Prop *obj, Seat *seat)
     }
     point = partPoint(obj->obj->model, seat->point);
     sub_173630(seat->point, &place, obj);
-    if ((seat->anim[0] && modelIsPlaying(rider, seat->anim[0])) || (seat->anim[1] && modelIsPlaying(rider, seat->anim[1]))) {
+    moving = (seat->anim[0] && modelIsPlaying(rider, seat->anim[0])) || (seat->anim[1] && modelIsPlaying(rider, seat->anim[1]));
+    if (moving) {
         if (modelIsPlaying(rider, seat->anim[0])) {
             AnimHeader *header = g_animHeaders[g_animIndex[seat->anim[0]]];
             sub_59320(header, 0, header->numKeys - 1, &frame, size);
@@ -4165,22 +4176,13 @@ static void sub_17C1F0(VehicleInput *input, Prop *obj, float speed)
         sub_1781D0(obj, &dir, speed, input);
 }
 
-/* the gun of the seat, if it has one: 10 when it is done, but what has happened to the vehicle goes first */
-static __forceinline int gunEvent(Prop *obj, Prop *rider, Vehicle *v, Seat *seat, VehicleInput *input, int event)
-{
-    if (seat->gun >= 0 && seat->gun < v->numGuns && sub_179130(obj, rider, input) == 10)
-        return event ? event : 10;
-    return 0;
-}
-
 /* a character that drives a vehicle or uses its gun, by the state of its script: what happens next, 0 nothing
-   NONMATCHING: 10 instructions, 8 besides registers. Left: the gear is loaded once in state 5, the original compares it twice in memory (0x17E379 to 0x17E391) and tests
-   the flag twice. It likely had the flag written out in both questions (as the matching 0x2B7F30 does) and back is ours; written so, 141 instructions differ, v and way change places;
-   six of the ways to an ending with 2 go to the one of states 1 and 3 (0x17E117) where the original takes the last one (0x17E551).
-   A guess: driving, set in the two states that drive and asked behind the switch. It leaves no code; the original has the event as result once, behind all states (0x17E558),
-   reached from states 4 and 5 only. Other spellings of such a mark give the same code. The matching 0x224170 has a question of this kind behind its switch.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (46 to 53% of the code run), none different;
-   on 1,000 made-up valid records the same, all of the code run */
+   NONMATCHING: 9 lines, 7 besides registers, all at 0x17E379 to 0x17E391: the gear is loaded once in state 5, the original compares it twice in memory and tests
+   the flag twice. It likely had the flag written out in both questions (as the matching 0x2B7F30 does), and back is ours, a guess; written so, 140 lines differ, v and way change places.
+   The event and the result are one variable, as in the PS2 demo of the same game. The original fits it and does not prove it: it keeps the event in memory and the numbers
+   of the other states in a register, as our compiler does with the one variable, and reads the memory again before the common end (0x17E558).
+   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (127, 108 and 83 runs the same, none different);
+   on 100 made-up valid records the same */
 int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
 {
     Vehicle *v = (Vehicle *)obj->data;
@@ -4190,8 +4192,7 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
     int *way;
     float dt;
     VehicleInput input;
-    int driving = 0;
-    int result, event;
+    int event;
     Seat *seat;
 
     if (path->flags & 2)
@@ -4200,7 +4201,6 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
         way = (int *)path;
     dt = 1.0f / dword_4E8CEC;
     dt *= dword_4E794C;
-    result = 0;
     event = 0;
     seat = &v->seat[chr->unkC0C];
     memset(&input, 0, sizeof(input));
@@ -4214,7 +4214,7 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
             walk->target = sub_9CC40(way[1]);
             walk->unk334 = 0;
             walk->unk330 = 0;
-            result = 2;
+            event = 2;
         }
         break;
     case 2:
@@ -4224,19 +4224,19 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
             walk->target = sub_9CC40(way[path->step * 3 + 2]);
             walk->unk334 = 0;
             walk->unk330 = 0;
-            result = 2;
+            event = 2;
         }
         break;
     case 4:
         {
             int next = sub_1596F0(rider, (int *)walk, 0);
             if (next == -2) {
-                result = 3;
+                event = 3;
                 break;
             }
             if (next == -1) {
                 if (path->step > 0) {
-                    result = 2;
+                    event = 2;
                     break;
                 }
                 path->step++;
@@ -4244,7 +4244,7 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                 walk->unk334 = 0;
                 walk->unk330 = 0;
                 sub_1596F0(rider, (int *)walk, 0);
-                result = 1;
+                event = 1;
                 break;
             }
             walk->next = next;
@@ -4266,8 +4266,8 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                     event = 6;
             }
             sub_177D60(obj, &event);
-            driving = 1;
-            result = gunEvent(obj, rider, v, seat, &input, event);
+            if (seat->gun >= 0 && seat->gun < v->numGuns && sub_179130(obj, rider, &input) == 10 && !event)
+                event = 10;
         }
         break;
     case 5:
@@ -4288,12 +4288,12 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
                 event = 9;
         }
         sub_177D60(obj, &event);
-        driving = 1;
-        result = gunEvent(obj, rider, v, seat, &input, event);
+        if (seat->gun >= 0 && seat->gun < v->numGuns && sub_179130(obj, rider, &input) == 10 && !event)
+            event = 10;
         break;
     case 6:
         if (!v->gear || v->gear == 2 || (v->flags & 0x10000))
-            result = 2;
+            event = 2;
         else
             input.flags |= 2;
         break;
@@ -4301,32 +4301,30 @@ int sub_17E010(Prop *obj, Prop *rider, int state, float speed)
     case 9:
     case 10:
         if (seat->gun >= 0 && seat->gun < v->numGuns)
-            result = sub_179130(obj, rider, &input);
+            event = sub_179130(obj, rider, &input);
         break;
     case 11:
         if (!sub_177E90(obj) || (walk->node > 0 && walk->node == walk->target))
-            result = 2;
+            event = 2;
         else if (!sub_179F70(obj, 0))
-            result = 4;
+            event = 4;
         break;
     case 0:
         if (!seat->anim[0] || !modelIsPlaying(rider, seat->anim[0]) || sub_59DD0(rider->obj))
-            result = 2;
+            event = 2;
         break;
     case 13:
         if (seat->anim[1] && modelIsPlaying(rider, seat->anim[1])) {
             if (sub_59DD0(rider->obj))
-                result = 2;
+                event = 2;
         } else {
             input.flags |= 0x40;
             if (!seat->anim[1])
-                result = 2;
+                event = 2;
         }
         break;
     }
-    if (driving && !result)
-        result = event;
     input.driver = rider->id;
     sub_17DA00(obj, &input);
-    return result;
+    return event;
 }

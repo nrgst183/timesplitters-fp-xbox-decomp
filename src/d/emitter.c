@@ -18,7 +18,6 @@
 #include "spawn.h"
 #include "worldcalls.h"
 
-#define TO_FLOAT(x) ((float)(x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -633,14 +632,26 @@ static __forceinline float absf(float x)
     return *(float *)&bits;
 }
 
-#define DOT(a, b) (((a).x * (b).x) + (((a).y * (b).y) + ((a).z * (b).z)))
+#define ROOT(a) ((float)sqrt(a))
+#define DOT(a, b) (((a).x * (b).x) + ((a).y * (b).y) + ((a).z * (b).z))
+
+/* out = s * v */
+#define SCALE_TO(out, s, v) { (out).x = ((s) * (v).x); (out).y = ((s) * (v).y); (out).z = ((s) * (v).z); }
+
+/* one part of the speed of a flying emitter, with its random share */
+static __inline float flightSpeed(Emitter *e, float *speed)
+{
+    return (sub_153BD0() - 0.5f) * e->unkA4[1] + *speed;
+}
 
 /* everything about the particles of an emitter that only some emitters need
-   NONMATCHING: 31 of 584 instructions, 21 besides registers and slots, frame exact: the order of some loads and of a few x87 instructions.
-   TO_FLOAT is a guess: the four fmod ask for it (0x10EFE8, 0x10F00A, 0x10F049, 0x10F06E: the cast stands apart from the difference and sum behind it; without it 41 instructions
-   differ), at the two roots it leaves no trace. The way from the emitter is set and then moved, so that its
-   parts are rounded to floats before they are squared, as in the original. All sums and products are grouped as in the original.
-   The walls of the box are a loop over the three axes (shared slots, unrolled). Differential test: INCOMPLETE with seeds 1, 77 and 5303 (31, 60 and 72 runs the same, none different, 47 to 96% of the code run) */
+   FORM UNCERTAIN, accepted by the maintainer for this function alone (docs/STANDARDS.md); first refused. SCALE_TO stands at the two directions that are scaled to length 1 (rot, turn), the way from the emitter and the speed of the owner are scaled by hand:
+   SCALE_TO at all four places, or at rot, turn and the way, does not match. That the original was uneven here is a guess; 0x10D070 (emitter_update.c), where ROOT and SCALE_TO come from, scales three directions in three
+   notations in our text. flightSpeed (name, pointer, shape) and the brackets round the four casts and the two lower limits are guesses too. The forms were chosen one after the other among ordinary ones; the bytes show the
+   whole, not each part, and it is not ruled out that the number of brackets alone decides.
+   Shown: the cast of the four fmod stands apart from the difference and sum behind it (0x10EFE8, 0x10F00A, 0x10F049, 0x10F06E); the speed of each axis is a value of its own behind the sum (0x10EEE5, 0x10EEF7).
+   The way from the emitter is set and then moved, so that its parts are rounded to floats before they are squared, as in the original.
+   The walls of the box are a loop over the three axes (shared slots, unrolled). */
 static void sub_10EE10(Emitter *e, float dt)
 {
     int n = e->unk48;
@@ -650,18 +661,16 @@ static void sub_10EE10(Emitter *e, float dt)
     if (e->flags & 0x20) {      /* the emitter itself flies */
         float len2;
         e->unk98.y -= e->unkA4[0] * dt;
-        e->pos.x += ((sub_153BD0() - 0.5f) * e->unkA4[1] + e->unk98.x) * dt;
-        e->pos.y += ((sub_153BD0() - 0.5f) * e->unkA4[1] + e->unk98.y) * dt;
-        e->pos.z += ((sub_153BD0() - 0.5f) * e->unkA4[1] + e->unk98.z) * dt;
+        e->pos.x += flightSpeed(e, &e->unk98.x) * dt;
+        e->pos.y += flightSpeed(e, &e->unk98.y) * dt;
+        e->pos.z += flightSpeed(e, &e->unk98.z) * dt;
         e->rot.x = 0.0f - e->unk98.x;
         e->rot.y = 0.0f - e->unk98.y;
         e->rot.z = 0.0f - e->unk98.z;
         len2 = (e->rot.x * e->rot.x) + (e->rot.y * e->rot.y) + (e->rot.z * e->rot.z);
         if (len2 > 0.0000001f) {
             float inv = divSqrt(1.0f, len2);
-            e->rot.x *= inv;
-            e->rot.y *= inv;
-            e->rot.z *= inv;
+            SCALE_TO(e->rot, inv, e->rot)
         }
     }
     if (e->flags & 0x14A380) {
@@ -675,15 +684,15 @@ static void sub_10EE10(Emitter *e, float dt)
             if (e->flags & 0x80) {      /* keep it in a box that moves with the emitter */
                 p->pos.x -= e->pos.x;
                 if (p->pos.x > EMITTER_DEF(e)->scale.x)
-                    p->pos.x = TO_FLOAT(fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) - EMITTER_DEF(e)->scale.x;
-                if (p->pos.x < 0.0f - EMITTER_DEF(e)->scale.x)
-                    p->pos.x = TO_FLOAT(fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) + EMITTER_DEF(e)->scale.x;
+                    p->pos.x = ((float)fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) - EMITTER_DEF(e)->scale.x;
+                if (p->pos.x < (0.0f - EMITTER_DEF(e)->scale.x))
+                    p->pos.x = ((float)fmod(p->pos.x, EMITTER_DEF(e)->scale.x)) + EMITTER_DEF(e)->scale.x;
                 p->pos.x += e->pos.x;
                 p->pos.z -= e->pos.z;
                 if (p->pos.z > EMITTER_DEF(e)->scale.z)
-                    p->pos.z = TO_FLOAT(fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) - EMITTER_DEF(e)->scale.z;
-                if (p->pos.z < 0.0f - EMITTER_DEF(e)->scale.z)
-                    p->pos.z = TO_FLOAT(fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) + EMITTER_DEF(e)->scale.z;
+                    p->pos.z = ((float)fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) - EMITTER_DEF(e)->scale.z;
+                if (p->pos.z < (0.0f - EMITTER_DEF(e)->scale.z))
+                    p->pos.z = ((float)fmod(p->pos.z, EMITTER_DEF(e)->scale.z)) + EMITTER_DEF(e)->scale.z;
                 p->pos.z += e->pos.z;
             }
             if (e->flags & 0x2000) {    /* away from the emitter at a constant speed */
@@ -694,7 +703,7 @@ static void sub_10EE10(Emitter *e, float dt)
                 d.x -= e->pos.x;
                 d.y -= e->pos.y;
                 d.z -= e->pos.z;
-                len = TO_FLOAT(sqrt(d.z * d.z + d.y * d.y + d.x * d.x));
+                len = ROOT((d.x * d.x) + (d.y * d.y) + (d.z * d.z));
                 if (len >= 0.1f) {
                     float step = ((1.0f / (float)dword_4E8CEC) * (float)dword_4E7944) / len;
                     d.x = step * d.x;
@@ -732,21 +741,17 @@ static void sub_10EE10(Emitter *e, float dt)
             if (e->flags & 0x8000) {    /* the air turns it and slows it down */
                 SpinParticle *s = (SpinParticle *)p;
                 Vec3 cross;
-                cross.x = s->axis.y * s->p.vel.z - s->axis.z * s->p.vel.y;
-                cross.y = s->axis.z * s->p.vel.x - s->axis.x * s->p.vel.z;
-                cross.z = s->axis.x * s->p.vel.y - s->axis.y * s->p.vel.x;
+                CROSS(&cross, &s->axis, &s->p.vel)
                 s->turn.x += cross.x;
                 s->turn.y += cross.y;
                 s->turn.z += cross.z;
                 if ((cross.x * cross.x) + (cross.y * cross.y) + (cross.z * cross.z) != 0.0f) {
                     float m[16];
                     float len2 = (s->turn.x * s->turn.x) + (s->turn.y * s->turn.y) + (s->turn.z * s->turn.z);
-                    float angle = TO_FLOAT(sqrt(len2)) * 0.005f;
+                    float angle = ROOT(len2) * 0.005f;
                     if (len2 > 0.0000001f) {
                         float inv = divSqrt(1.0f, len2);
-                        s->turn.x *= inv;
-                        s->turn.y *= inv;
-                        s->turn.z *= inv;
+                        SCALE_TO(s->turn, inv, s->turn)
                     }
                     matFromAxisAngle(m, &s->turn.x, angle);
                     matRotateVec(m, &s->axis);
@@ -754,8 +759,7 @@ static void sub_10EE10(Emitter *e, float dt)
                 }
                 s->p.vel.x = (DOT(s->axis, s->p.vel) * -0.05f) * s->axis.x + s->p.vel.x;
                 s->p.vel.y = (DOT(s->axis, s->p.vel) * -0.05f) * s->axis.y + s->p.vel.y;
-                /* the original adds z last here, unlike the two above */
-                p->vel.z = (((s->axis.x * s->p.vel.x + s->axis.y * s->p.vel.y) + s->axis.z * s->p.vel.z) * -0.05f) * s->axis.z + p->vel.z;
+                s->p.vel.z = (DOT(s->axis, s->p.vel) * -0.05f) * s->axis.z + s->p.vel.z;
             }
             if ((e->flags & 0x40000) && p->pos.y > EMITTER_DEF(e)->scale.y + e->pos.y - 0.5f) {    /* a ceiling */
                 if (p->vel.y > 0.0f) {

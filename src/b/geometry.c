@@ -1136,8 +1136,8 @@ static __forceinline int clipLine(Vec3 *a, Vec3 *b, Vec4 *planes, int num)
 
     for (i = 0; i < num; i++) {
         Vec4 *p = &planes[i];
-        float da = p->x * a->x + p->y * a->y + p->z * a->z + p->w;
-        float db = p->x * b->x + p->y * b->y + p->z * b->z + p->w;
+        float da = DOT_XYZ(*a, *p) + p->w;
+        float db = DOT_XYZ(*b, *p) + p->w;
         if (da < 0.0f && db < 0.0f)
             break;
         if (da >= 0.0f && db >= 0.0f)
@@ -1149,13 +1149,13 @@ static __forceinline int clipLine(Vec3 *a, Vec3 *b, Vec4 *planes, int num)
             d.x = b->x - a->x;
             d.y = b->y - a->y;
             d.z = b->z - a->z;
-            along = p->x * d.x + p->y * d.y + p->z * d.z;
+            along = DOT_XYZ(d, *p);
             if (along == 0.0f)
                 break;
-            /* the original works the factor out once (0x4F730 to 0x4F73C), which does not show whether it had a name; with a local t ours copies the factor in front of each product in 0x4E2F0 */
-            out->x = d.x * ((-1.0f / along) * da) + a->x;
-            out->y = d.y * ((-1.0f / along) * da) + a->y;
-            out->z = d.z * ((-1.0f / along) * da) + a->z;
+            da = -da / along;           /* the original works the factor out once (0x4F730 to 0x4F73C); that da takes it up, a second job for it, is a guess */
+            out->x = d.x * da + a->x;
+            out->y = d.y * da + a->y;
+            out->z = d.z * da + a->z;
         }
     }
     return i == num;
@@ -1181,7 +1181,7 @@ static __forceinline void planeThrough(Vec4 *plane, Vec3 *a, Vec3 *b, Vec3 *c)
 }
 
 /* a turned box against a face: up to max points, how deep each is and the direction */
-/* NONMATCHING: registers, stack slots and the order of two sums, 474 instructions, 255 without registers and slots; frame and blocks agree. cut is one array because in the original its two records lie side by side
+/* NONMATCHING: registers, stack slots and the order of two sums, 612 lines, 201 without registers and slots; frame and blocks agree. The last loop walks its pointer, as the original does (0x4D085); the original does so in 0x4E2F0 too, where ours still counts. cut is one array because in the original its two records lie side by side
    in the words of side; that is no gain in this function: the words have the original's uses, but 12 bytes away from its place, and 714 lines differ with the true stack words (it was 772 before, and 669 with two locals). Differential test: DIFFERENT with seeds 1, 77 and 5303 in 5 of 358, 4 of 359 and 4 of 358 runs: last bits of
    the w of planes in the page of corners; the result is the same
    index stands behind best because the original stores it last (0x4C5C4). count stands in front of num although num is stored first (0x4C5A8; count and best at 0x4C5BC, 0x4C5C0):
@@ -1221,8 +1221,10 @@ int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int two
     reachZ = absf(DOT_XYZ(box->axes[2], plane));
     reach = reachX + reachY + reachZ;
     deep = absf(dist) - reach;
-    if (deep > 0.0f)
-        goto none;
+    if (deep > 0.0f) {
+        sub_3D6B0(corners);
+        return 0;
+    }
     if (deep > most) {
         most = deep;
         best = &plane;
@@ -1372,8 +1374,10 @@ int sub_4C560(TurnedBox *box, Vec4 *points, float *depths, Vec3 *normal, int two
                 side.z = best->z;
                 side.w = best->w;
             }
-            for (i = 0; i < in->count; i++)
-                count = sub_4C450(max, points, depths, &p[i], &side, count, 1);
+            for (i = 0; i < in->count; i++) {
+                count = sub_4C450(max, points, depths, p, &side, count, 1);
+                p++;
+            }
             normal->x = side.x;
             normal->y = side.y;
             normal->z = side.z;
@@ -1396,7 +1400,7 @@ static __forceinline void paneCorner(Vec3 *out, Pane *pane, int index)
 }
 
 /* a turned box against a piece of glass: up to max points, how deep each is and the direction */
-/* NONMATCHING: the same as in 0x4C560, 352 instructions, 206 without registers and slots; cut lies in the original's four words; the distance of the middle, the three axes and the lines against the planes add as in the original.
+/* NONMATCHING: the same as in 0x4C560, 346 lines, 174 without registers and slots; cut lies in the original's four words; the distance of the middle, the three axes and the lines against the planes add as in the original.
    The w of two of the five planes does not: pass 2 of the unrolled loop (0x4F3C6) is (x + z) + y in the original, (x + y) + z here; pass 3 (0x4F494) is (x + y) + z there, (x + z) + y here.
    Of 1,000 made-up valid records 80 differ: 60 only in the page of planes, 20 by 6e-5 at most in a point or depth; once in 1,400 others ours had four points of contact and the original five.
    Known deviation (docs/KNOWN_DEVIATIONS.md)

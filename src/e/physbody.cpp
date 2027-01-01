@@ -1746,8 +1746,9 @@ static void sub_169310(Body *a, Body *b, ContactRow *ja, ContactRow *jb, float *
     }
 }
 
-/* friction of a joint: slows the turning of a body around the axis through pos, and the movement that comes with it
-   NONMATCHING: float registers and the order of some loads. Differential test: SAME with seeds 1, 77 and 5303 */
+/* friction of a joint: slows the turning of a body around the axis through pos, and the movement that comes with it.
+   FORM UNCERTAIN: the original finishes the three sums of the force before the first store (0x16A247). The local for the force and the first projection written out
+   are guesses, found while looking for the registers; the torque through a local too, or vecDot for the projection, does not match */
 static void sub_16A0D0(int body, Vec3 *pos, Vec3 *axis, float amount)
 {
     Body *b = BODY(body);
@@ -1755,7 +1756,7 @@ static void sub_16A0D0(int body, Vec3 *pos, Vec3 *axis, float amount)
     Vec3 v;
     float along, k;
     sub_166140(body, pos, axis, &v);
-    along = vecDot(axis, &v);
+    along = (axis->x * v.x) + (axis->y * v.y) + (axis->z * v.z);
     if (absf(along) > FLT_EPSILON) {
         Vec3 r, t;
         float len2;
@@ -1764,9 +1765,13 @@ static void sub_16A0D0(int body, Vec3 *pos, Vec3 *axis, float amount)
         len2 = (t.x * t.x) + (t.y * t.y) + (t.z * t.z);
         if (len2 > FLT_EPSILON) {
             float s = (divSqrt(1.0f, len2) * along) * rate;
-            b->force[0] += s * t.x;
-            b->force[1] += s * t.y;
-            b->force[2] += s * t.z;
+            Vec3 force;
+            force.x = b->force[0] + s * t.x;
+            force.y = b->force[1] + s * t.y;
+            force.z = b->force[2] + s * t.z;
+            b->force[0] = force.x;
+            b->force[1] = force.y;
+            b->force[2] = force.z;
         }
     }
     k = 0.0f - ((b->unk134[0] * axis->x) + (b->unk134[1] * axis->y) + (b->unk134[2] * axis->z)) * rate;
@@ -3039,8 +3044,8 @@ static int sub_16DA90(int body, Contact *c, float friction, float roll, float sp
 }
 
 /* the same for two bodies
-   NONMATCHING: as sub_16DA90; 92 of 442 instructions, 58 besides registers, 2 bytes more, the order of the sums is the original's
-   (the brackets of k state it, it differs between the two bodies). The original loads the inverse mass three times here, once in sub_16DA90. Differential test: INCOMPLETE (made-up pointers, none different);
+   NONMATCHING: as sub_16DA90; 39 of 442 instructions, 20 besides registers, 8 bytes short: the torque of body 1 (0x16E3BF to 0x16E496). The pointer to the normal is a guess, by the habit of other functions; the step written out
+   and the sum by vecDot are as in the matching functions of the file; the brackets of k state the order, which differs between the two bodies. The original loads the inverse mass three times here, once in sub_16DA90. Differential test: INCOMPLETE (made-up pointers, none different);
    on 600 made-up valid records the same, 100% of the code run */
 static int sub_16DF60(int body1, int body2, Contact *c, float friction, float roll, float speed, Vec3 *v, float impulse)
 {
@@ -3054,6 +3059,7 @@ static int sub_16DF60(int body1, int body2, Contact *c, float friction, float ro
     if (friction > 0.0f && impulse > 0.0f) {
         Vec3 t, r1, r2, n, p, w, d;
         float limit, along, push;
+        Vec3 *normal = &c->normal;
         limit = (0.0f - friction) * impulse;
         r1.x = c->pos.x - b1->pos[0];
         r1.y = c->pos.y - b1->pos[1];
@@ -3061,12 +3067,14 @@ static int sub_16DF60(int body1, int body2, Contact *c, float friction, float ro
         r2.x = c->pos.x - b2->pos[0];
         r2.y = c->pos.y - b2->pos[1];
         r2.z = c->pos.z - b2->pos[2];
-        vecAddScaled(&t, v, &c->normal, (0.0f - speed));
+        t.x = (0.0f - speed) * normal->x + v->x;
+        t.y = (0.0f - speed) * normal->y + v->y;
+        t.z = (0.0f - speed) * normal->z + v->z;
         n.x = t.x;
         n.y = t.y;
         n.z = t.z;
         NORMALIZE(n.x, n.y, n.z);
-        along = ((n.z * t.z) + (n.y * t.y)) + (n.x * t.x);
+        along = vecDot(&n, &t);
         push = sub_166380(body1, body2, &r1, &r2, &n, 0.0f - along);
         push = MAX(push, limit);
         p.x = push * n.x;
@@ -3101,10 +3109,10 @@ static int sub_16DF60(int body1, int body2, Contact *c, float friction, float ro
                 b1->torque[0] += t.x;
                 b1->torque[1] += t.y;
                 b1->torque[2] += t.z;
-                k = 0.0f - (((c->normal.x * b1->unk134[0]) + (c->normal.y * b1->unk134[1])) + (c->normal.z * b1->unk134[2])) * f;
-                d.x = k * c->normal.x;
-                d.y = k * c->normal.y;
-                d.z = k * c->normal.z;
+                k = 0.0f - (((normal->x * b1->unk134[0]) + (normal->y * b1->unk134[1])) + (normal->z * b1->unk134[2])) * f;
+                d.x = k * normal->x;
+                d.y = k * normal->y;
+                d.z = k * normal->z;
                 b1->torque[0] += d.x;
                 b1->torque[1] += d.y;
                 b1->torque[2] += d.z;
@@ -3139,10 +3147,10 @@ static int sub_16DF60(int body1, int body2, Contact *c, float friction, float ro
                 b2->torque[0] += t.x;
                 b2->torque[1] += t.y;
                 b2->torque[2] += t.z;
-                k = 0.0f - (((c->normal.x * b2->unk134[0]) + (c->normal.z * b2->unk134[2])) + (c->normal.y * b2->unk134[1])) * f;
-                d.x = k * c->normal.x;
-                d.y = k * c->normal.y;
-                d.z = k * c->normal.z;
+                k = 0.0f - (((normal->x * b2->unk134[0]) + (normal->z * b2->unk134[2])) + (normal->y * b2->unk134[1])) * f;
+                d.x = k * normal->x;
+                d.y = k * normal->y;
+                d.z = k * normal->z;
                 b2->torque[0] += d.x;
                 b2->torque[1] += d.y;
                 b2->torque[2] += d.z;

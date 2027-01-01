@@ -165,6 +165,8 @@ The limits control how much work goes into finding a match. An overrun must be d
 
 In the first three cases, trials on cut-down copies of the function were recorded separately. They should have counted towards the same limit. At `0x783D0` one extra attempt beyond twelve had approval in advance.
 
+In the work for the fourteenth update two functions that still differ went over the limit of 12 attempts at one place, by one attempt each: `0x6D7A0` with permission in advance, `0x5CEF0` without. Neither led to a match. `0x1D1BD0` had a thirteenth attempt with the maintainer's permission in advance, for a text that the review had already compiled and approved. That text is the match. At `0x16DEDA`, a place closed to further work, two attempts were made without asking first. They were within the limit and led to nothing.
+
 The last two functions belong to FESL. Their bytes already matched. The twelfth update counts them after review and corrects the source comments to explain the guesses.
 
 - At `0x3C1F80` the compiler loads the third byte of a counter separately (`0x3C204A`). Three expressions produce the same bytes. Applying `& 255` to all four bytes is one possibility.

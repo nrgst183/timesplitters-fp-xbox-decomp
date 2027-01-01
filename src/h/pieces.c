@@ -1071,11 +1071,12 @@ void sub_368A10(void)
 
 /* the tick of the pieces themselves. Those of a group follow the way it has gone, each some ticks behind it, along the walls or on the floor.
    When its time is up a piece flies at the nearest player, or at the character FOOD, and hurts whom it reaches; hit ones fall and go to dust.
-   NONMATCHING: 291 instructions, 105 without registers and slots: sub_3675E0 inside it twice (it matches by itself; its two copies of from share a slot in the
+   NONMATCHING: 262 instructions, 123 without registers and slots, 32 bytes too long, 139 jumps for 138. TO_FLOAT is a guess (the original keeps the two angles at 0x36A0C3
+   apart); that the flight stands in lines is the habit of the other states, the code of that place is the same with a loop: sub_3675E0 inside it twice (it matches by itself; its two copies of from share a slot in the
    original), the copy of the place of FOOD. DIST_SQ is a guess, spelled as in h/flyer.c, where the matching sub_379E30 asks in both arms as well: with the squares
    written out the last of the four copies of the search for the nearest player (0x36AE28) adds y and z first. sub_368A10 writes its own distance out, from three single fields.
    No sum is known to be added in another order; 400 runs on made-up records of rooms, walls and pieces the same;
-   differential test INCOMPLETE (3, 5, 2 runs the same with seeds 1, 77, 5303, none different, up to 60% executed) */
+   differential test INCOMPLETE (3, 5, 2 runs the same with seeds 1, 77, 5303, none different, up to 60% executed); 200 made-up valid records the same, 1584 of 1625 instructions */
 void sub_369940(void)
 {
     Prop *food = sub_15BA90('FOOD', 3);
@@ -1153,8 +1154,8 @@ void sub_369940(void)
             to.y -= p->pos.y;
             to.z -= p->pos.z;
             if (normal.y == 1.0f) {
-                there = (float)atan2(to.x, to.z);
-                here = (float)atan2(p->way.x, p->way.z);
+                there = TO_FLOAT(atan2(to.x, to.z));
+                here = TO_FLOAT(atan2(p->way.x, p->way.z));
             } else {
                 Vec3 up, side;
 
@@ -1162,8 +1163,8 @@ void sub_369940(void)
                 up.y = 1.0f;
                 up.z = 0.0f;
                 CROSS(&side, &up, &normal)
-                there = (float)atan2(DOT(&to, &up), to.x * side.x + to.y * side.y + to.z * side.z);
-                here = (float)atan2(DOT(&p->way, &up), (p->way.y * side.y + p->way.x * side.x) + p->way.z * side.z);
+                there = TO_FLOAT(atan2(DOT(&to, &up), to.x * side.x + to.y * side.y + to.z * side.z));
+                here = TO_FLOAT(atan2(DOT(&p->way, &up), (p->way.y * side.y + p->way.x * side.x) + p->way.z * side.z));
             }
             behind = (p->unk48 / (dword_4E8CEC * 2) + 1.0f) * 16.0f;
             behind = 0.0f - behind;
@@ -1273,8 +1274,8 @@ void sub_369940(void)
                 p->way.y *= speed;
                 p->way.z *= speed;
                 p->rot.x = 0.0f;
-                p->rot.z = -(float)atan2(p->way.y, (float)sqrt(p->way.x * p->way.x + p->way.z * p->way.z));
-                p->rot.y = (float)atan2(p->way.x, p->way.z) + 1.5707964f;
+                p->rot.z = -TO_FLOAT(atan2(p->way.y, TO_FLOAT(sqrt(p->way.x * p->way.x + p->way.z * p->way.z))));
+                p->rot.y = TO_FLOAT(atan2(p->way.x, p->way.z)) + 1.5707964f;
                 p->unk34 = (int)((RANDOM + 0.5f) * (dword_4E8CEC * 4.0f));
             } else if (p->state == 2) {
                 p->unk38 -= (1.0f / dword_4E8CEC) * dword_4E794C;
@@ -1308,9 +1309,9 @@ void sub_369940(void)
             }
         } else if (p->state == 1) {
             p->way.y -= STEP * 9.8f;
-            for (axis = 0; axis < 3; axis++) {
-                (&p->pos.x)[axis] += STEP * (&p->way.x)[axis];
-            }
+            p->pos.x += STEP * p->way.x;
+            p->pos.y += STEP * p->way.y;
+            p->pos.z += STEP * p->way.z;
             p->rot.z += STEP * 3.1415927f;
             for (k = 0; k < g_numPlayers; k++) {
                 float z = p->pos.z - g_players[k].unk0B4.z, y = p->pos.y - g_players[k].unk0B4.y, x = p->pos.x - g_players[k].unk0B4.x;
@@ -1412,6 +1413,7 @@ void sub_36BAB0(void)
     Vec3 ways[3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 1.0f } };
     int rooms[3] = { 40, 39, 39 };
     Vec3 one = { 1.0f, 1.0f, 1.0f };
+    Vec3 rest = { -29.72f, 12.0f, 32.8f };
     Prop *room = bgGetRoomObj(40);
     unsigned int count = room->unk1E4;
     Piece **walls = room->unk1F4;
@@ -1441,9 +1443,9 @@ void sub_36BAB0(void)
             if (i)
                 sub_367CE0(&dword_76C238->group[i].head, &dword_76C238->group[i].axis);
         } else {
-            dword_76C238->group[i].pos.x = -29.72f;
-            dword_76C238->group[i].pos.y = 12.0f;
-            dword_76C238->group[i].pos.z = 32.8f;
+            dword_76C238->group[i].pos.x = rest.x;
+            dword_76C238->group[i].pos.y = rest.y;
+            dword_76C238->group[i].pos.z = rest.z;
         }
         dword_76C238->group[i].unk018.x = dword_76C238->group[i].pos.x;
         dword_76C238->group[i].unk018.y = dword_76C238->group[i].pos.y;

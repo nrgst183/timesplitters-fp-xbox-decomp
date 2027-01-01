@@ -826,13 +826,25 @@ Fx *sub_102320(Fx **handle, int subType, int unused, Vec3 *pos, Vec3 *dir, int p
 
 static __inline float sine(float angle) { return dword_7A38A0[(unsigned int)(angle * 325.94931f + 0.5f) & 0x7FF]; }
 
-/* NONMATCHING: the original works out the address of each point again in the loop; difftest INCOMPLETE (seeds 1, 77, 5303: no difference in the runs
-   that end) */
+static __inline float turnCos(float angle)
+{
+    angle *= 325.94931f;
+    return dword_7A38A0[((int)(angle + 0.5f) + 512) & 0x7FF];
+}
+
+static __inline float turnSin(float angle)
+{
+    angle *= 325.94931f;
+    return dword_7A38A0[(int)(angle + 0.5f) & 0x7FF];
+}
+
+/* NONMATCHING: 81 lines, 42 besides registers and stack words: the original works out the address of each point again in the loop, and with that pos has another register; the jump at 0x104AC2 goes to another place.
+   turnCos and turnSin here rest on the picture they share with 0x1053D0. difftest INCOMPLETE (seeds 1, 77, 5303: no run differs); 100 made-up valid records the same, 198 of 200 instructions */
 Fx *sub_104870(Fx **handle, int subType, int flags, Vec3 *pos, Vec3 *rot, Vec3 *size, float a, float b, int playerMask)
 {
     FxType *t = &g_fxTypes[subType];
     Fx *fx = fxAlloc(34, 1);
-    FxRing *d;
+    FxRing *d = fx->data;
     Vec3 box;
     int i;
 
@@ -843,9 +855,8 @@ Fx *sub_104870(Fx **handle, int subType, int flags, Vec3 *pos, Vec3 *rot, Vec3 *
     fx->unk10 = t->life;
     fx->brightness = 0.0f;
     fx->subType = subType;
-    fx->unk2C = 0.0f;
     fx->time = t->duration;
-    d = fx->data;
+    fx->unk2C = 0.0f;
     fx->pos.x = pos->x;
     fx->pos.y = pos->y;
     fx->pos.z = pos->z;
@@ -865,10 +876,11 @@ Fx *sub_104870(Fx **handle, int subType, int flags, Vec3 *pos, Vec3 *rot, Vec3 *
     d->unk128 = a;
     d->unk12C = b;
     for (i = 0; i < 8; i++) {
-        int angle = (int)(((i * (1.0f / 7.0f)) * 1.5707964f) * 325.94931f + 0.5f);
-        d->p[i * 2].x = dword_7A38A0[(angle + 512) & 0x7FF];
+        float angle = (i * (1.0f / 7.0f)) * 1.5707964f;
+
+        d->p[i * 2].x = turnCos(angle);
         d->p[i * 2].y = 0.5f;
-        d->p[i * 2].z = dword_7A38A0[angle & 0x7FF];
+        d->p[i * 2].z = turnSin(angle);
         d->p[i * 2 + 1].x = d->p[i * 2].x * t->unk34;
         d->p[i * 2 + 1].y = -0.5f;
         d->p[i * 2 + 1].z = d->p[i * 2].z * t->unk34;
@@ -950,6 +962,7 @@ Fx *sub_FF8A0(Fx **handle, int kind, Vec3 *pos)
     return fx;
 }
 
+#define LEN_SQ(v) (((v).x * (v).x) + ((v).y * (v).y) + ((v).z * (v).z))
 /* out = s * v */
 #define SCALE_TO(out, s, v) { (out).x = ((s) * (v).x); (out).y = ((s) * (v).y); (out).z = ((s) * (v).z); }
 
@@ -982,7 +995,7 @@ Fx *sub_104F30(Fx **handle, int flags, Vec3 *from, Vec3 *to, int colourA, int co
     v.x = d->end.x - fx->pos.x;
     v.y = d->end.y - fx->pos.y;
     v.z = d->end.z - fx->pos.z;
-    length = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    length = (float)sqrt(LEN_SQ(v));
     d->length = length;
     scale = 1.0f / length;
     SCALE_TO(dir, scale, v)
@@ -1369,18 +1382,6 @@ void sub_1078A0(Fx *fx)
     }
 }
 
-static __inline float turnCos(float angle)
-{
-    angle *= 325.94931f;
-    return dword_7A38A0[((int)(angle + 0.5f) + 512) & 0x7FF];
-}
-
-static __inline float turnSin(float angle)
-{
-    angle *= 325.94931f;
-    return dword_7A38A0[(int)(angle + 0.5f) & 0x7FF];
-}
-
 void sub_1053D0(Fx *fx)
 {
     Bolt *d = fx->data;
@@ -1505,16 +1506,15 @@ void sub_107500(Fx *fx)
 #define TEXCOORD(corner, k) (corner)->uv[k]
 
 /* one corner of a piece on the pane, x and y from 0 to 1 along the two edges */
-#define PANE_AXIS(k, s, t) \
-    (((t) * b->up.k + (s) * b->side.k + c0->pos.k) - (((c1->pos.k + b->up.k) - c3->pos.k) * (s) + ((c2->pos.k + b->side.k) - c3->pos.k) * (t)))
+#define PANE_AXIS(out, i, k, s, t) \
+    (out)[i] = (t) * up->k + (s) * side->k + c0->pos.k - ((c1->pos.k + up->k - c3->pos.k) * (s) + (c2->pos.k + side->k - c3->pos.k) * (t))
 #define PANE_POINT(out, s, t) \
-    (out).x = PANE_AXIS(x, s, t); (out).y = PANE_AXIS(y, s, t); (out).z = PANE_AXIS(z, s, t)
+    PANE_AXIS(out, 0, x, s, t); PANE_AXIS(out, 1, y, s, t); PANE_AXIS(out, 2, z, s, t)
 #define PANE_TEX(p, k) \
-    ((TEXCOORD(c0, k) * (1.0f - (p)[0]) + TEXCOORD(c1, k) * (p)[0]) * (1.0f - (p)[1]) + (TEXCOORD(c2, k) * (1.0f - (p)[0]) + TEXCOORD(c3, k) * (p)[0]) * (p)[1])
+    (TEXCOORD(c0, k) * (1.0f - (p)[0]) + TEXCOORD(c1, k) * (p)[0]) * (1.0f - (p)[1]) + (TEXCOORD(c2, k) * (1.0f - (p)[0]) + TEXCOORD(c3, k) * (p)[0]) * (p)[1]
 
-/* NONMATCHING: 322 of 953 instructions besides registers and slots, the frame is the original's: the first loads, and the sums for the four places, which the original
-   starts from the growth where ours starts from the point; difftest with 200 runs: seeds 1 and 5303 SAME (360 runs each), 77 2 of 360 different; with --runs 70, seed 1: 1 of 126.
-   Every differing word of these 3 runs is a NaN on both sides, another one of two. With many NaNs (--nans, seed 1) 275 of 360 runs differ: operands exchanged */
+/* FORM UNCERTAIN: side and up as pointers are shown by the PS2 demo of the same game; that the corners and the middle are arrays, and that side is set before up, comes from the
+   symbols of TimeSplitters 2, another game of the same engine, and the frame agrees. The bytes ask for the pair round the root one divides by; the other root is written alike */
 /* piece n of a broken pane: its four corners (two may be equal), and how it flies off */
 void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, float *p2, float *p3, int last)
 {
@@ -1522,47 +1522,51 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
     PaneVertex *c1 = b->corner[1];
     PaneVertex *c2 = b->corner[2];
     PaneVertex *c3 = b->corner[3];
+    Vec3 *side = &b->side;
+    Vec3 *up = &b->up;
     float *out = (float *)d->p[n];
-    float x = (p0[0] + p1[0] + p2[0]) * 0.33333334f;
-    float y = ((p0[1] + p2[1]) + p1[1]) * 0.33333334f;
-    float growX = b->away[0] * 0.01f;
-    float growY = b->away[1] * 0.01f;
+    float mid[2];
     float q0[2], q1[2], q2[2], q3[2];
-    Vec3 centre, w0, w1, w2, w3, dir;
-    float dx, dy, dist, power, still, spinX, spinY;
+    float w0[3], w1[3], w2[3], w3[3], centre[3];
+    Vec3 dir;
+    Vec3 way;
+    float spin[2];
+    float dist, power, still;
 
-    q0[0] = p0[0] + growX;
-    q0[1] = p0[1] + growY;
-    q1[0] = p1[0] + growX;
-    q1[1] = p1[1] + growY;
-    q2[0] = p2[0] + growX;
-    q2[1] = p2[1] + growY;
-    q3[0] = p3[0] + growX;
-    q3[1] = p3[1] + growY;
-    PANE_POINT(centre, x, y);
-    sub_153550(&d->m[n], centre.x, centre.y, centre.z);
+    mid[0] = (p0[0] + p1[0] + p2[0]) * 0.33333334f;
+    mid[1] = (p0[1] + p1[1] + p2[1]) * 0.33333334f;
+    q0[0] = p0[0] + b->away[0] * 0.01f;
+    q0[1] = p0[1] + b->away[1] * 0.01f;
+    q1[0] = p1[0] + b->away[0] * 0.01f;
+    q1[1] = p1[1] + b->away[1] * 0.01f;
+    q2[0] = p2[0] + b->away[0] * 0.01f;
+    q2[1] = p2[1] + b->away[1] * 0.01f;
+    q3[0] = p3[0] + b->away[0] * 0.01f;
+    q3[1] = p3[1] + b->away[1] * 0.01f;
+    PANE_POINT(centre, mid[0], mid[1]);
+    sub_153550(&d->m[n], centre[0], centre[1], centre[2]);
     PANE_POINT(w0, q0[0], q0[1]);
     PANE_POINT(w1, q1[0], q1[1]);
     PANE_POINT(w2, q2[0], q2[1]);
     PANE_POINT(w3, q3[0], q3[1]);
-    *out++ = w0.x - centre.x;
-    *out++ = w0.y - centre.y;
-    *out++ = w0.z - centre.z;
+    *out++ = w0[0] - centre[0];
+    *out++ = w0[1] - centre[1];
+    *out++ = w0[2] - centre[2];
     *(int *)out = 0x8000;
     out++;
-    *out++ = w1.x - centre.x;
-    *out++ = w1.y - centre.y;
-    *out++ = w1.z - centre.z;
+    *out++ = w1[0] - centre[0];
+    *out++ = w1[1] - centre[1];
+    *out++ = w1[2] - centre[2];
     *(int *)out = 0x8000;
     out++;
-    *out++ = w2.x - centre.x;
-    *out++ = w2.y - centre.y;
-    *out++ = w2.z - centre.z;
+    *out++ = w2[0] - centre[0];
+    *out++ = w2[1] - centre[1];
+    *out++ = w2[2] - centre[2];
     *(int *)out = 0;
     out++;
-    *out++ = w3.x - centre.x;
-    *out++ = w3.y - centre.y;
-    *out++ = w3.z - centre.z;
+    *out++ = w3[0] - centre[0];
+    *out++ = w3[1] - centre[1];
+    *out++ = w3[2] - centre[2];
     *(int *)out = 0;
     out++;
     if (d->blend) {
@@ -1583,25 +1587,27 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
         d->uv[n][3].w = PANE_TEX(p3, 2);
         d->uv[n][3].q = 1.0f;
     } else {
-        float upU = (TEXCOORD(c2, 0) - TEXCOORD(c0, 0));
-        float upV = TEXCOORD(c2, 1) - TEXCOORD(c0, 1);
-        float sideU = TEXCOORD(c1, 0) - TEXCOORD(c0, 0);
-        float sideV = TEXCOORD(c1, 1) - TEXCOORD(c0, 1);
+        float texSide[2], texUp[2];
 
-        d->uv[n][0].u = (p0[1] * upU) + (p0[0] * sideU) + TEXCOORD(c0, 0);
-        d->uv[n][0].v = (p0[1] * upV) + (p0[0] * sideV) + TEXCOORD(c0, 1);
+        texSide[0] = TEXCOORD(c1, 0) - TEXCOORD(c0, 0);
+        texSide[1] = TEXCOORD(c1, 1) - TEXCOORD(c0, 1);
+        texUp[0] = TEXCOORD(c2, 0) - TEXCOORD(c0, 0);
+        texUp[1] = TEXCOORD(c2, 1) - TEXCOORD(c0, 1);
+
+        d->uv[n][0].u = TEXCOORD(c0, 0) + texSide[0] * p0[0] + texUp[0] * p0[1];
+        d->uv[n][0].v = TEXCOORD(c0, 1) + texSide[1] * p0[0] + texUp[1] * p0[1];
         d->uv[n][0].w = 1.0f;
         d->uv[n][0].q = 1.0f;
-        d->uv[n][1].u = (p1[1] * upU) + (p1[0] * sideU) + TEXCOORD(c0, 0);
-        d->uv[n][1].v = (p1[1] * upV) + (p1[0] * sideV) + TEXCOORD(c0, 1);
+        d->uv[n][1].u = TEXCOORD(c0, 0) + texSide[0] * p1[0] + texUp[0] * p1[1];
+        d->uv[n][1].v = TEXCOORD(c0, 1) + texSide[1] * p1[0] + texUp[1] * p1[1];
         d->uv[n][1].w = 1.0f;
         d->uv[n][1].q = 1.0f;
-        d->uv[n][2].u = (p2[1] * upU) + (p2[0] * sideU) + TEXCOORD(c0, 0);
-        d->uv[n][2].v = (p2[1] * upV) + (p2[0] * sideV) + TEXCOORD(c0, 1);
+        d->uv[n][2].u = TEXCOORD(c0, 0) + texSide[0] * p2[0] + texUp[0] * p2[1];
+        d->uv[n][2].v = TEXCOORD(c0, 1) + texSide[1] * p2[0] + texUp[1] * p2[1];
         d->uv[n][2].w = 1.0f;
         d->uv[n][2].q = 1.0f;
-        d->uv[n][3].u = (p3[1] * upU) + (p3[0] * sideU) + TEXCOORD(c0, 0);
-        d->uv[n][3].v = (p3[1] * upV) + (p3[0] * sideV) + TEXCOORD(c0, 1);
+        d->uv[n][3].u = TEXCOORD(c0, 0) + texSide[0] * p3[0] + texUp[0] * p3[1];
+        d->uv[n][3].v = TEXCOORD(c0, 1) + texSide[1] * p3[0] + texUp[1] * p3[1];
         d->uv[n][3].w = 1.0f;
         d->uv[n][3].q = 1.0f;
     }
@@ -1625,12 +1631,12 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
         d->uv2[n][3].w = 1.0f;
         d->uv2[n][3].q = 1.0f;
     }
-    dir.x = centre.x - fx->pos.x;
-    dir.y = centre.y - fx->pos.y;
-    dir.z = centre.z - fx->pos.z;
-    dx = x - b->hole[0];
-    dy = y - b->hole[1];
-    dist = (float)(sqrt(dy * dy + dx * dx) / sqrt(2.0));
+    dir.x = centre[0] - fx->pos.x;
+    dir.y = centre[1] - fx->pos.y;
+    dir.z = centre[2] - fx->pos.z;
+    way.x = mid[0] - b->hole[0];
+    way.y = mid[1] - b->hole[1];
+    dist = ((float)sqrt(way.x * way.x + way.y * way.y)) / ((float)sqrt(2.0f));
     power = (1.0f - dist) * (1.0f - dist) * (1.0f - dist);
     d->speed[n].x = b->vel.x * (power * 14.0f);
     d->speed[n].y = b->vel.y * (power * 14.0f);
@@ -1658,17 +1664,17 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
     d->rot[n].x = 0.0f;
     d->rot[n].y = 0.0f;
     d->rot[n].z = 0.0f;
-    spinX = 1.0f - dx;
-    if (dx < 0.0f)
-        spinX = -1.0f - dx;
-    spinY = 1.0f - dy;
-    if (dy < 0.0f)
-        spinY = -1.0f - dy;
-    spinX = (sub_153BD0() * 0.25f + 0.75f) * spinX * power * 18.0f;
-    spinY = (sub_153BD0() * 0.25f + 0.75f) * spinY * power * 18.0f;
-    d->spin[n].x = (b->vel.y + b->vel.z) * spinY;
-    d->spin[n].y = (b->vel.x + b->vel.z) * spinX;
-    d->spin[n].z = spinY * b->vel.x + spinX * b->vel.y;
+    spin[0] = 1.0f - way.x;
+    if (way.x < 0.0f)
+        spin[0] = -1.0f - way.x;
+    spin[1] = 1.0f - way.y;
+    if (way.y < 0.0f)
+        spin[1] = -1.0f - way.y;
+    spin[0] = (sub_153BD0() * 0.25f + 0.75f) * spin[0] * power * 18.0f;
+    spin[1] = (sub_153BD0() * 0.25f + 0.75f) * spin[1] * power * 18.0f;
+    d->spin[n].x = (b->vel.y + b->vel.z) * spin[1];
+    d->spin[n].y = (b->vel.x + b->vel.z) * spin[0];
+    d->spin[n].z = spin[1] * b->vel.x + spin[0] * b->vel.y;
     if (last && !(b->flags & 0x200) && !(localRand() & 7)) {
         d->time[n] = -(sub_153BD0() * 0.2f + 0.5f);
         d->speed[n].x = 0.0f;
@@ -1683,10 +1689,14 @@ void sub_1028E0(Shatter *d, int n, BrokenPane *b, Fx *fx, float *p0, float *p1, 
     }
 }
 
-#define FROM_TO(out, a, b) { (out).x = ((b).x - (a).x); (out).y = ((b).y - (a).y); (out).z = ((b).z - (a).z); }
 
-/* least to least + 0.05. That it was a macro with these brackets is a guess: they decide where the product and the sum of r5 stand (1040D1) */
-#define RANDOM_FROM(least) ((sub_153BD0() * 0.05f) + (least))
+/* least to least + 0.05 */
+static __forceinline float randomFrom(float least)
+{
+    return (sub_153BD0() * 0.05f) + least;
+}
+
+#define ATAN2(y, x) ((float)atan2((y), (x)))
 
 /* the direction of (x, y), of length 1 */
 static __forceinline void setDirection(float *out, float x, float y)
@@ -1699,9 +1709,9 @@ static __forceinline void setDirection(float *out, float x, float y)
     out[1] *= 1.0f / length;
 }
 
-/* NONMATCHING: 10 of 867 instructions: the two factors of one product of fx->pos.x exchanged (103B53), and from 1040DB to 104114 the place of two loads, a difference and two stores;
-   400 runs on made-up records, 99% of the code executed: none different; difftest INCOMPLETE (seeds 1, 77, 5303: instruction limit, 5% of the code
-   run, no run differs) */
+/* FORM UNCERTAIN: randomFrom and ATAN2 are guesses (names and shape; ATAN2 is the macro of h/pieces.c), chosen by trying among ordinary forms; the bytes show the whole, not each part.
+   The edges and the place are written as in 0x12A590 (d/glass.c), the flags as in 0x108250. Shown: in the second part of the first angle the radius is multiplied by the sine first (0x1041F0, 0x104293, 0x10434B, 0x1043EA).
+   400 runs on made-up records, 99% of the code executed, none different: of the text before the match, not run again */
 /* the pieces of a pane that breaks: five rings of 16 around the hole */
 Fx *sub_103A00(Fx **handle, BrokenPane *b)
 {
@@ -1722,7 +1732,7 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
     fx->time = 0;
     fx->unk2C = b->groundY;
     if (b->flags & 1) {
-        fx->flags = 0xA0000;
+        fx->flags |= 0x20000;
         fx->unk10 = 2.7f;
     } else
         fx->unk10 = 1.7f;
@@ -1745,11 +1755,15 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
         d->unk6194 = 0;
         break;
     }
-    FROM_TO(b->side, c0->pos, c1->pos)
-    FROM_TO(b->up, c0->pos, c2->pos)
-    fx->pos.x = (b->hole[1] * b->up.x) + b->side.x * b->hole[0] + c0->pos.x;
-    fx->pos.y = (b->hole[1] * b->up.y) + b->side.y * b->hole[0] + c0->pos.y;
-    fx->pos.z = (b->hole[1] * b->up.z) + b->side.z * b->hole[0] + c0->pos.z;
+    b->side.x = c1->pos.x - c0->pos.x;
+    b->side.y = c1->pos.y - c0->pos.y;
+    b->side.z = c1->pos.z - c0->pos.z;
+    b->up.x = c2->pos.x - c0->pos.x;
+    b->up.y = c2->pos.y - c0->pos.y;
+    b->up.z = c2->pos.z - c0->pos.z;
+    fx->pos.x = (b->side.x * b->hole[0]) + (b->up.x * b->hole[1]) + c0->pos.x;
+    fx->pos.y = (b->side.y * b->hole[0]) + (b->up.y * b->hole[1]) + c0->pos.y;
+    fx->pos.z = (b->side.z * b->hole[0]) + (b->up.z * b->hole[1]) + c0->pos.z;
     d->count = 80;
 
     edge[0][0] = (sub_153BD0() - 0.5f) * 0.1f + b->hole[0];
@@ -1788,18 +1802,18 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
     }
     for (i = 0; i < 16; i++) {
         int k = (i + 1) % 16;
-        float angle0 = (float)atan2(from[i][1], from[i][0]);
-        float angle1 = (float)atan2(from[k][1], from[k][0]);
+        float angle0 = ATAN2(from[i][1], from[i][0]);
+        float angle1 = ATAN2(from[k][1], from[k][0]);
         float cos0 = turnCos(angle0);
         float sin0 = turnSin(angle0);
         float cos1 = turnCos(angle1);
         float sin1 = turnSin(angle1);
-        float r0 = RANDOM_FROM(0.2f);
-        float r1 = RANDOM_FROM(0.3f);
-        float r2 = RANDOM_FROM(0.5f);
-        float r3 = RANDOM_FROM(r2);
-        float r4 = RANDOM_FROM(0.7f);
-        float r5 = RANDOM_FROM(0.85f);
+        float r0 = randomFrom(0.2f);
+        float r1 = randomFrom(0.3f);
+        float r2 = randomFrom(0.5f);
+        float r3 = randomFrom(r2);
+        float r4 = randomFrom(0.7f);
+        float r5 = randomFrom(0.85f);
         float x = (from[k][0] - from[i][0]) * 0.5f + from[i][0];
         float y = (from[k][1] - from[i][1]) * 0.5f + from[i][1];
         float p0[2], p1[2], p2[2], p3[2];
@@ -1816,22 +1830,22 @@ Fx *sub_103A00(Fx **handle, BrokenPane *b)
         p0[0] = b->hole[0];
         p0[1] = b->hole[1];
         p1[0] = from[i][0] * r0 * cos0 + b->hole[0];
-        p1[1] = ((r0 * sin0) * from[i][1]) + b->hole[1];
+        p1[1] = r0 * sin0 * from[i][1] + b->hole[1];
         p2[0] = from[k][0] * r1 * cos1 + b->hole[0];
         p2[1] = from[k][1] * r1 * sin1 + b->hole[1];
         sub_1028E0(d, i * 5, b, fx, p0, p1, p2, p2, 0);
         p0[0] = from[i][0] * r2 * cos0 + b->hole[0];
-        p0[1] = ((r2 * sin0) * from[i][1]) + b->hole[1];
+        p0[1] = r2 * sin0 * from[i][1] + b->hole[1];
         p3[0] = from[k][0] * r3 * cos1 + b->hole[0];
         p3[1] = from[k][1] * r3 * sin1 + b->hole[1];
         sub_1028E0(d, i * 5 + 1, b, fx, p1, p0, p2, p3, 0);
         p1[0] = from[i][0] * r4 * cos0 + b->hole[0];
-        p1[1] = ((r4 * sin0) * from[i][1]) + b->hole[1];
+        p1[1] = r4 * sin0 * from[i][1] + b->hole[1];
         p2[0] = from[k][0] * r4 * cos1 + b->hole[0];
         p2[1] = from[k][1] * r4 * sin1 + b->hole[1];
         sub_1028E0(d, i * 5 + 2, b, fx, p1, p0, p2, p3, 0);
         p0[0] = from[i][0] * r5 * cos0 + b->hole[0];
-        p0[1] = ((r5 * sin0) * from[i][1]) + b->hole[1];
+        p0[1] = r5 * sin0 * from[i][1] + b->hole[1];
         p3[0] = from[k][0] * r5 * cos1 + b->hole[0];
         p3[1] = from[k][1] * r5 * sin1 + b->hole[1];
         sub_1028E0(d, i * 5 + 3, b, fx, p1, p0, p2, p3, 0);
@@ -2227,10 +2241,10 @@ static void sub_108780(Fx *fx)
             float dist;
             Vec3 v, step;
 
-            d->time[i] = dt + d->time[i];
-            d->speed[i].x = d->speed[i].x * drag;
-            d->speed[i].y = dt * def->gravity + d->speed[i].y;
-            d->speed[i].z = drag * d->speed[i].z;
+            d->time[i] += dt;
+            d->speed[i].x *= drag;
+            d->speed[i].y += def->gravity * dt;
+            d->speed[i].z *= drag;
             dist = d->p[i].pos.x * d->p[i].pos.x + d->p[i].pos.y * d->p[i].pos.y + d->p[i].pos.z * d->p[i].pos.z;
             if (dist < 0.08f) {
                 float push = 0.25f / dist;
@@ -2258,10 +2272,10 @@ static void sub_108780(Fx *fx)
             if ((fx->flags & 0x20000) && fx->unk2C > d->p[i].pos.y + fx->pos.y) {
                 d->p[i].pos.y = fx->unk2C - fx->pos.y;
                 d->speed[i].x *= def->friction;
-                d->speed[i].y = 0.0f - def->bounce * d->speed[i].y;
+                d->speed[i].y *= -def->bounce;
                 d->speed[i].z *= def->friction;
                 d->spin[i].x *= def->friction;
-                d->spin[i].y = 0.0f - def->bounce * d->spin[i].y;
+                d->spin[i].y *= -def->bounce;
                 d->spin[i].z *= def->friction;
             }
             fx->localMin.x = MIN(fx->localMin.x, d->p[i].pos.x);
@@ -2271,12 +2285,12 @@ static void sub_108780(Fx *fx)
             fx->localMax.y = MAX(fx->localMax.y, d->p[i].pos.y);
             fx->localMax.z = MAX(fx->localMax.z, d->p[i].pos.z);
         }
-        fx->worldMin.x = fx->localMin.x + fx->pos.x;
-        fx->worldMin.y = fx->localMin.y + fx->pos.y;
-        fx->worldMin.z = fx->localMin.z + fx->pos.z;
-        fx->worldMax.x = fx->localMax.x + fx->pos.x;
-        fx->worldMax.y = fx->localMax.y + fx->pos.y;
-        fx->worldMax.z = fx->localMax.z + fx->pos.z;
+        fx->worldMin.x = fx->pos.x + fx->localMin.x;
+        fx->worldMin.y = fx->pos.y + fx->localMin.y;
+        fx->worldMin.z = fx->pos.z + fx->localMin.z;
+        fx->worldMax.x = fx->pos.x + fx->localMax.x;
+        fx->worldMax.y = fx->pos.y + fx->localMax.y;
+        fx->worldMax.z = fx->pos.z + fx->localMax.z;
     }
 }
 
@@ -2963,7 +2977,6 @@ void sub_108B70(Fx *fx)
 
 extern float dword_4E60E8[17];      /* width of a glowing trail at each point from its head */
 
-#define LEN_SQ(v) (((v).x * (v).x) + ((v).y * (v).y) + ((v).z * (v).z))
 
 /* a trail of smoke in the form of a tube with nine sides (types 28 and up, guess) */
 void sub_100E70(Fx *fx)
@@ -3079,12 +3092,8 @@ void sub_100E70(Fx *fx)
 }
 
 /* a glowing trail: three crossed bands, twice, and a glow at the head */
-/* NONMATCHING: 21 of 446 instructions besides registers, 37 with them, size exact, all places on the stack right: the address of the sine goes to the stack in the original,
-   ours keeps it in a register, and with that the operands of y and z of dir and the registers of the two points; all before 0x101D43 and from 0x101F10 on is the same. difftest INCOMPLETE
-   (seeds 1, 77, 5303: instruction limit, 91, 129 and 37 runs the same, none different). With many NaNs 113 of 357, 128 of 356 and 116 of 353 runs (the same seeds) store the other one of
-   two NaNs in y and z, because these two sums begin with side in ours and with up in the original; with numbers a sum of two is the same either way (tests/replay);
-   1,000 runs on made-up valid records, all of the code executed: none different. With --runs 70, seed 1, 2 of 111 ordinary runs differ too, 48 words, each a NaN on both sides,
-   stored by the same four stores of y and z */
+/* FORM UNCERTAIN: the pairs round the products of the vectors and the pointer `at` are guesses. The pairs were chosen by trial between two even notations; without any, the terms of y and z of dir stand the other way round.
+   The second corner is set whole and handed to putVec, as in 0x10A2D0 */
 void sub_101B80(Fx *fx)
 {
     float size = (sub_153BD0() - 0.5f) * 0.3f + 1.0f;
@@ -3125,30 +3134,29 @@ void sub_101B80(Fx *fx)
                 float angle = k * 1.0471976f;
                 unsigned int colour = inner | 0x7F;
                 int n;
-                float *sine, *cosine;
-                Vec3 a;
+                Vec3 a, b;
+                Vec3 *at;
 
                 if (pass == 1) {
                     width = 2.0f;
                     colour = (outer & 0x7F7F7F00) | (unsigned int)((1.0f - (float)j / MIN(fx->time, 17)) * 95.0f);
                 }
                 n = (int)(angle * 325.94931f + 0.5f);
-                sine = &dword_7A38A0[n & 0x7FF];
-                cosine = &dword_7A38A0[(n + 512) & 0x7FF];
-                width *= scale;
-                dir[k].x = d->up[i].x * *sine + d->side[i].x * *cosine;
-                dir[k].y = d->up[i].y * *sine + d->side[i].y * *cosine;
-                dir[k].z = d->up[i].z * *sine + d->side[i].z * *cosine;
-                a.x = (width * 0.5f) * dir[k].x + d->p[i].x;
-                a.y = (width * 0.5f) * dir[k].y + d->p[i].y;
-                a.z = (width * 0.5f) * dir[k].z + d->p[i].z;
+                at = &d->p[i];
+                dir[k].x = (d->up[i].x * dword_7A38A0[n & 0x7FF]) + (d->side[i].x * dword_7A38A0[(n + 512) & 0x7FF]);
+                dir[k].y = (d->up[i].y * dword_7A38A0[n & 0x7FF]) + (d->side[i].y * dword_7A38A0[(n + 512) & 0x7FF]);
+                dir[k].z = (d->up[i].z * dword_7A38A0[n & 0x7FF]) + (d->side[i].z * dword_7A38A0[(n + 512) & 0x7FF]);
+                a.x = (dir[k].x * (width * scale * 0.5f)) + at->x;
+                a.y = (dir[k].y * (width * scale * 0.5f)) + at->y;
+                a.z = (dir[k].z * (width * scale * 0.5f)) + at->z;
                 putVec(&a);
                 PUT_INT(SWAP_COLOUR(colour));
                 PUT_FLOAT(j * (1.0f / 3.0f) + u);
                 PUT_FLOAT(1.0f);
-                PUT_FLOAT(a.x - width * dir[k].x);
-                PUT_FLOAT(a.y - width * dir[k].y);
-                PUT_FLOAT(a.z - width * dir[k].z);
+                b.x = a.x - (dir[k].x * (width * scale));
+                b.y = a.y - (dir[k].y * (width * scale));
+                b.z = a.z - (dir[k].z * (width * scale));
+                putVec(&b);
                 PUT_INT(SWAP_COLOUR(colour));
                 PUT_FLOAT(j * (1.0f / 3.0f) + u);
                 PUT_FLOAT(0.0f);
@@ -3165,36 +3173,36 @@ void sub_101B80(Fx *fx)
         float half = scale * size;
         Vec3 v, edge;
 
-        edge.x = dword_7B0CC0->unk364.x * (half * -2.0f) + d->p[first].x;
-        edge.y = dword_7B0CC0->unk364.y * (half * -2.0f) + d->p[first].y;
-        edge.z = dword_7B0CC0->unk364.z * (half * -2.0f) + d->p[first].z;
-        v.x = dword_7B0CC0->unk370.x * (half * -2.0f) + edge.x;
-        v.y = dword_7B0CC0->unk370.y * (half * -2.0f) + edge.y;
-        v.z = dword_7B0CC0->unk370.z * (half * -2.0f) + edge.z;
+        edge.x = (dword_7B0CC0->unk364.x * (half * -2.0f)) + d->p[first].x;
+        edge.y = (dword_7B0CC0->unk364.y * (half * -2.0f)) + d->p[first].y;
+        edge.z = (dword_7B0CC0->unk364.z * (half * -2.0f)) + d->p[first].z;
+        v.x = (dword_7B0CC0->unk370.x * (half * -2.0f)) + edge.x;
+        v.y = (dword_7B0CC0->unk370.y * (half * -2.0f)) + edge.y;
+        v.z = (dword_7B0CC0->unk370.z * (half * -2.0f)) + edge.z;
         putVec(&v);
         PUT_INT(SWAP_COLOUR(colour));
         PUT_FLOAT(0.0f);
         PUT_FLOAT(0.0f);
-        v.x = dword_7B0CC0->unk370.x * (half * 4.0f) + v.x;
-        v.y = dword_7B0CC0->unk370.y * (half * 4.0f) + v.y;
-        v.z = dword_7B0CC0->unk370.z * (half * 4.0f) + v.z;
+        v.x = (dword_7B0CC0->unk370.x * (half * 4.0f)) + v.x;
+        v.y = (dword_7B0CC0->unk370.y * (half * 4.0f)) + v.y;
+        v.z = (dword_7B0CC0->unk370.z * (half * 4.0f)) + v.z;
         putVec(&v);
         PUT_INT(SWAP_COLOUR(colour));
         PUT_FLOAT(1.0f);
         PUT_FLOAT(0.0f);
-        edge.x = dword_7B0CC0->unk364.x * (half * 2.0f) + d->p[first].x;
-        edge.y = dword_7B0CC0->unk364.y * (half * 2.0f) + d->p[first].y;
-        edge.z = dword_7B0CC0->unk364.z * (half * 2.0f) + d->p[first].z;
-        v.x = dword_7B0CC0->unk370.x * (half * -2.0f) + edge.x;
-        v.y = dword_7B0CC0->unk370.y * (half * -2.0f) + edge.y;
-        v.z = dword_7B0CC0->unk370.z * (half * -2.0f) + edge.z;
+        edge.x = (dword_7B0CC0->unk364.x * (half * 2.0f)) + d->p[first].x;
+        edge.y = (dword_7B0CC0->unk364.y * (half * 2.0f)) + d->p[first].y;
+        edge.z = (dword_7B0CC0->unk364.z * (half * 2.0f)) + d->p[first].z;
+        v.x = (dword_7B0CC0->unk370.x * (half * -2.0f)) + edge.x;
+        v.y = (dword_7B0CC0->unk370.y * (half * -2.0f)) + edge.y;
+        v.z = (dword_7B0CC0->unk370.z * (half * -2.0f)) + edge.z;
         putVec(&v);
         PUT_INT(SWAP_COLOUR(colour));
         PUT_FLOAT(0.0f);
         PUT_FLOAT(1.0f);
-        v.x = dword_7B0CC0->unk370.x * (half * 4.0f) + v.x;
-        v.y = dword_7B0CC0->unk370.y * (half * 4.0f) + v.y;
-        v.z = dword_7B0CC0->unk370.z * (half * 4.0f) + v.z;
+        v.x = (dword_7B0CC0->unk370.x * (half * 4.0f)) + v.x;
+        v.y = (dword_7B0CC0->unk370.y * (half * 4.0f)) + v.y;
+        v.z = (dword_7B0CC0->unk370.z * (half * 4.0f)) + v.z;
         putVec(&v);
         PUT_INT(SWAP_COLOUR(colour));
         PUT_FLOAT(1.0f);

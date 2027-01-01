@@ -315,9 +315,8 @@ void sub_2E01A0(float x, float y, int wide)
 
 /* sets the picture up. wide: all lines at once; screen: who shows it (guess), 0 and 1 the layout screen, 2 the help of the editor;
    kind 1 = no lines, sub_2E3520 moves them.
-   NONMATCHING: 23 instructions, one cause: the original reads `screen` and does nothing with it, and holds `kind` in ebx. It matches with the two 40 written three times, for screen 0, 1 and the
-   rest; refused, because arms that are all equal say nothing to a reader. Constants, calls, stores and orders of sums compared; 200 made-up valid records of the text before
-   the last change the same, 97% of the code */
+   FORM UNCERTAIN, accepted by the maintainer for this function alone (docs/STANDARDS.md); refused three times before. Shown: the original loads `screen` (0x2E050F) and does nothing with it, and its callers give 0, 1 and 2:
+   it was asked about. That there were three arms and what stood in them is a guess: with the stores to dword_789818 and dword_789650 in them the bytes are the same. Two arms, a switch, or a value nobody reads do not match. */
 void sub_2E0500(PadPicture *picture, float x, float y, int wide, int screen, int kind)
 {
     int i, row;
@@ -334,8 +333,17 @@ void sub_2E0500(PadPicture *picture, float x, float y, int wide, int screen, int
     picture->unk104 = 1;
     dword_789818 = 0x40181010;
     dword_789650 = 0x403C1818;
-    dword_789644 = 40;
-    dword_78964C = 40;
+    /* two parts of the colour of the lines, for each screen; that the three were the same, and that it was these two, is a guess */
+    if (screen == 0) {
+        dword_789644 = 40;
+        dword_78964C = 40;
+    } else if (screen == 1) {
+        dword_789644 = 40;
+        dword_78964C = 40;
+    } else {
+        dword_789644 = 40;
+        dword_78964C = 40;
+    }
     dword_78981C = 60;
     dword_789648 = (1.0f / dword_4E8CEC) * 22.0f;
     for (i = 0; i < 6; i++)

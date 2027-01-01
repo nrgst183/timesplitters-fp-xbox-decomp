@@ -1582,17 +1582,26 @@ void OnlineListener::v3C(int id)      /* 0x035F60 */
 }
 
 /* we have come into a match, or not */
-/* NONMATCHING: sub_35980 is inlined, in the original it is called, and the 1 is kept in a register: 66 of 181 instructions; the reasons -203 to -201 are compared as a range in the original;
-   differential test DIFFERENT, a limit of the tester: the runs break off in made-up code that reads eax, ebx or the depth of the stack, and the original with two scratch registers exchanged differs from itself
-   in the same way; on valid records 400 of 400 the same, all instructions, 37 of 37 planted mistakes seen */
+/* NONMATCHING: 2 lines: the stack words of the results of playerId (0x360AF) and lobbyId (0x361B0) are exchanged. That the found match is noted by a question of its own in front of the two arms is a guess:
+   the original shows no second question, its ground is the turn of the scratch registers alone (0x36084, 0x36172), and how they are dealt out is inferred; the sister 0x31560 has the joined form.
+   Guesses: that the second result of sub_358D0 is asked about (sub_3A890 does so in the original, 0x3A909; here the question leaves no instruction, and why only the second is not known), and that each arm
+   calls sub_35980 for itself (shown is only that the range -203 to -201 is compared, 0x361FF, though nothing of its own happens there). The question at both uses does not match either (24 lines, 11 without registers).
+   differential test INCOMPLETE: no run with seeds 1 and 77 comes to an end; with 5303 one run differs, a limit of the tester, inside made-up code only; 100 made-up valid records the same, all instructions, 8 of 8 planted mistakes seen */
 void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
 {
     if (error == 0 && match->state()) {
         if (match->state() == 5) {
             NetSettingsList *list = dword_68A8C0->settings();
             sub_352850(1);
-            if (!list) {
+            if (!list)
                 sub_2E810(match->found());
+            if (list) {
+                dword_68A8CC = 1;
+                sub_35E6A0(16, 0, -1);
+                dword_68A94C = match->matchId().value;
+                dword_68A950 = list->lobby().value;
+                dword_68A8C0->arrived(match->playerId().value, match->ticket());
+            } else {
                 FeslAddress *host = match->address();
                 FeslAddress a;
                 if (host) {
@@ -1600,13 +1609,7 @@ void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
                     unsigned long ip = host->ip;
                     sub_2F2F0(ip, id, match->ticket());
                 }
-                return;
             }
-            dword_68A8CC = 1;
-            sub_35E6A0(16, 0, -1);
-            dword_68A94C = match->matchId().value;
-            dword_68A950 = list->lobby().value;
-            dword_68A8C0->arrived(match->playerId().value, match->ticket());
         }
         return;
     }
@@ -1614,7 +1617,8 @@ void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
     if (id != sub_358D0()->b)
         return;
     id = match->lobbyId().value;
-    if (id == sub_358D0()->a) {
+    NetAddr *own = sub_358D0();
+    if (own && id == own->a) {
         dword_68A900 = 0;
         dword_68A904 = 0;
         if (error == 'jden') {
@@ -1622,14 +1626,20 @@ void OnlineListener::v2C(NetJoin *match, int error)      /* 0x036010 */
             case -203:
             case -202:
             case -201:
+                sub_35980();
                 break;
             case -200:
             case -1001:
                 sub_359200(1);
+                sub_35980();
+                break;
+            default:
+                sub_35980();
                 break;
             }
+        } else {
+            sub_35980();
         }
-        sub_35980();
     }
 }
 

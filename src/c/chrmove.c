@@ -793,7 +793,9 @@ int sub_C5A50(int num, Vec3 *from, Vec3 *to, float height, float radius, Vec3 *s
 }
 
 /* the same with sliding along the walls, up to three times for the players */
-/* NONMATCHING: scratch registers. Differential test: INCOMPLETE (at most 29%, one run ends with seeds 1 and 5303, none with 77), no difference found */
+/* FORM UNCERTAIN: each difference between two places is a pair of its own, as the PS2 demo of the same game stores them; both new ones, push and ahead, are needed, and the original keeps
+   neither in memory. That the arm of the other characters restores touched and who itself and returns is taken from two builds of Second Sight (June and July 2004), which have that code
+   twice; this one shows one copy. inv is a guess */
 int sub_C54A0(ChrMove *m, Vec3 *from, Vec3 *to, float height, float radius, MoveHit *hit, int store, int flags, int a, int b)
 {
     float floor = m->floor;
@@ -802,6 +804,8 @@ int sub_C54A0(ChrMove *m, Vec3 *from, Vec3 *to, float height, float radius, Move
     int touched, who, result, blocked = 0, slid = 0;
     float way[2], normal[2];
     Vec3 start, begin, goal, next, last;
+    float limit, x, y, z;
+
     if (m->num == -1)
         floor = sub_C3E60(from, height, radius, &wall, 0, 0);
     way[0] = to->x - from->x;
@@ -825,67 +829,76 @@ int sub_C54A0(ChrMove *m, Vec3 *from, Vec3 *to, float height, float radius, Move
         to->y = next.y;
         to->z = next.z;
         result |= sub_C4350(&begin, to, m, hit, store);
-    } else {
-        float limit, x, y, z;
-        if ((result & 2) && (to->x != next.x || to->z != next.z)) {
-            if (result & 4) {
-                normal[0] = dword_732F78;
-                blocked = 1;
-                normal[1] = dword_732F7C;
-            }
-            if ((next.x - to->x) * way[0] + (next.z - to->z) * way[1] > 0.0f) {
-                next.y = toY;
-                result |= sub_C4700(m, to, &next, height, radius, &last, 0, store, flags);
-                if ((result & 2) && (next.x != last.x || next.z != last.z)) {
-                    float side[2];
-                    side[0] = last.x - next.x;
-                    side[1] = last.z - next.z;
-                    if (side[0] * way[0] + side[1] * way[1] > 0.0f) {
-                        float along;
-                        way[0] = 1.0f / (float)sqrt(side[0] * side[0] + side[1] * side[1]);
-                        side[1] = way[0] * side[1];
-                        side[0] = way[0] * side[0];
-                        along = (goal.x - next.x) * side[0] + (goal.z - next.z) * side[1];
-                        if (along > 0.0f) {
-                            last.x = along * side[0] + next.x;
-                            last.z = along * side[1] + next.z;
-                            last.y = toY;
-                            result |= sub_C4700(m, &next, &last, height, radius, 0, 0, store, flags);
-                            next.x = last.x;
-                            next.z = last.z;
-                            slid = 1;
-                        }
+        if (touched && !m->touched) {
+            m->touched = touched;
+            m->who = who;
+        }
+        return result;
+    }
+    if ((result & 2) && (to->x != next.x || to->z != next.z)) {
+        float push[2];
+        if (result & 4) {
+            normal[0] = dword_732F78;
+            blocked = 1;
+            normal[1] = dword_732F7C;
+        }
+        push[0] = next.x - to->x;
+        push[1] = next.z - to->z;
+        if (push[0] * way[0] + push[1] * way[1] > 0.0f) {
+            next.y = toY;
+            result |= sub_C4700(m, to, &next, height, radius, &last, 0, store, flags);
+            if ((result & 2) && (next.x != last.x || next.z != last.z)) {
+                float side[2];
+                side[0] = last.x - next.x;
+                side[1] = last.z - next.z;
+                if (side[0] * way[0] + side[1] * way[1] > 0.0f) {
+                    float ahead[2], along, inv;
+
+                    inv = 1.0f / (float)sqrt(side[0] * side[0] + side[1] * side[1]);
+                    side[0] *= inv;
+                    side[1] *= inv;
+                    ahead[0] = goal.x - next.x;
+                    ahead[1] = goal.z - next.z;
+                    along = ahead[0] * side[0] + ahead[1] * side[1];
+                    if (along > 0.0f) {
+                        last.x = along * side[0] + next.x;
+                        last.z = along * side[1] + next.z;
+                        last.y = toY;
+                        result |= sub_C4700(m, &next, &last, height, radius, 0, 0, store, flags);
+                        next.x = last.x;
+                        next.z = last.z;
+                        slid = 1;
                     }
                 }
-                next.y = last.y;
             }
+            next.y = last.y;
         }
-        to->x = next.x;
-        to->y = next.y;
-        to->z = next.z;
-        result |= sub_C4350(&begin, to, m, hit, store);
-        x = from->x - to->x;
-        y = from->y - to->y;
-        z = from->z - to->z;
-        if ((result & 4) && blocked && normal[1] * dword_732F7C + normal[0] * dword_732F78 < 0.9f)
-            limit = 0.0001f;
-        else
-            limit = slid ? 0.000001f : 0.00001f;
-        if (x * x + y * y + z * z < limit * dword_4E794C * dword_4E794C && from->y > floor - 2.0f) {
-            to->x = from->x;                        /* too little: stay */
-            to->y = from->y;
-            to->z = from->z;
-            if (wall) {
-                m->floor = floor;
-                m->wall = wall;
-                to->y = floor;
-                if (hit)
-                    hit->floor = wall;
-                if (toY > to->y)
-                    to->y = toY;
-                else
-                    result |= 1;
-            }
+    }
+    to->x = next.x;
+    to->y = next.y;
+    to->z = next.z;
+    result |= sub_C4350(&begin, to, m, hit, store);
+    x = from->x - to->x;
+    y = from->y - to->y;
+    z = from->z - to->z;
+    if ((result & 4) && blocked && normal[1] * dword_732F7C + normal[0] * dword_732F78 < 0.9f)
+        limit = 0.0001f;
+    else
+        limit = slid ? 0.000001f : 0.00001f;
+    if (x * x + y * y + z * z < limit * dword_4E794C * dword_4E794C && from->y > floor - 2.0f) {
+        to->x = from->x;                        /* too little: stay */
+        to->y = from->y;
+        to->z = from->z;
+        if (wall) {
+            m->floor = floor;
+            m->wall = wall;
+            to->y = floor;
+            if (hit)
+                hit->floor = wall;
+            if (toY > to->y)
+                to->y = toY;
+            else
+                result |= 1;
         }
     }
     if (touched && !m->touched) {

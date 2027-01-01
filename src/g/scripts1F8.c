@@ -62,9 +62,12 @@ extern float dword_502D74;
 extern Vec3  dword_502D78[4];
 static float dword_502DA8 = 0.02f, dword_502DAC = -0.2f, dword_502DB0 = 0.001f, dword_502DB4 = -0.2f;
 
+#define SQ(x) ((x) * (x))
+#define DOT(a, b) (((a)->x * (b)->x) + ((a)->y * (b)->y) + ((a)->z * (b)->z))
+
 static __forceinline void normalize(Vec3 *v)
 {
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+    float lenSq = SQ(v->x) + SQ(v->y) + SQ(v->z);
 
     if (lenSq > 0.0000001f) {
         float s = divSqrt(1.0f, lenSq);
@@ -75,7 +78,6 @@ static __forceinline void normalize(Vec3 *v)
     }
 }
 
-extern float dword_78DD90;
 void  sub_1FBAC0();
 
 void  sub_1FACF0(Vec3 *from, Vec3 *to, float size, unsigned int colour, int texture);
@@ -94,8 +96,9 @@ typedef struct SplashDrop {
     float unk78;
     int   unk7C, unk80;
 } SplashDrop;
-extern SplashDrop *dword_78DD98;
-extern int dword_78DD94;
+/* the splash of 0x1FD570: one record, as the function of the demo reads it */
+typedef struct Splash { float left; int room; SplashDrop *drops; } Splash;
+extern Splash dword_78DD90;
 #define RANDS() (((syncRand() * 2.3283064e-10f) - 0.5f) * 2.0f)
 #define RAND1() ((((syncRand() * 2.3283064e-10f) - 0.5f) * 0.5f + 1.0f))
 
@@ -374,7 +377,6 @@ int sub_1F8430(Prop *prop, int *part)
     return 0;
 }
 
-#define SQ(x) ((x) * (x))
 #define DISTANCE(a, b) ((float)sqrt(SQ((a).x - (b).x) + SQ((a).y - (b).y) + SQ((a).z - (b).z)))
 
 /* puts an emitter where the hand(?) of the character touches */
@@ -1785,8 +1787,8 @@ void sub_1FD530(Action *event)
 
 void sub_1FD550(void)
 {
-    dword_78DD98 = 0;
-    dword_78DD90 = 0.0f;
+    dword_78DD90.drops = 0;
+    dword_78DD90.left = 0.0f;
 }
 
 #ifndef MIN
@@ -1807,14 +1809,14 @@ void sub_1FD570(int room, Vec3 *pos, Vec3 *normal)
     sub_EFBD0(41, 44, pos, normal, mine, 0, 0.0f, 1);
     if (byte_7DE455 == 10 && g_numPlayers > 1)
         return;
-    if (!dword_78DD98) {
-        dword_78DD98 = heapAlloc(15 * sizeof(SplashDrop), 1, &dword_78DD98, sub_1FD550);
-        if (!dword_78DD98)
+    if (!dword_78DD90.drops) {
+        dword_78DD90.drops = heapAlloc(15 * sizeof(SplashDrop), 1, &dword_78DD90.drops, sub_1FD550);
+        if (!dword_78DD90.drops)
             return;
-        memset(dword_78DD98, 0, 15 * sizeof(SplashDrop));
+        memset(dword_78DD90.drops, 0, 15 * sizeof(SplashDrop));
     }
-    dword_78DD90 = 2.0f;
-    dword_78DD94 = room;
+    dword_78DD90.left = 2.0f;
+    dword_78DD90.room = room;
     at.x = pos->x;
     at.y = pos->y;
     at.z = pos->z;
@@ -1837,7 +1839,7 @@ void sub_1FD570(int room, Vec3 *pos, Vec3 *normal)
         moving = 0;
     }
     for (i = 0; i < 15; i++) {
-        SplashDrop *drop = &dword_78DD98[i];
+        SplashDrop *drop = &dword_78DD90.drops[i];
         int angle = (int)(((syncRand() * 2.3283064e-10f) * 6.2831855f) * 325.94931f + 0.5f);
 
         way.x = dword_7A38A0[(angle + 512) & 0x7FF] * 15.0f;
@@ -1873,7 +1875,7 @@ static __forceinline float vecDistance(Vec3 *a, Vec3 *b)
 {
     float z = a->z - b->z, y = a->y - b->y, x = a->x - b->x;
 
-    return ((float)sqrt(x * x + y * y + z * z));
+    return ((float)sqrt(SQ(x) + SQ(y) + SQ(z)));
 }
 
 /* is the room in sight of the camera? */
@@ -1884,22 +1886,23 @@ static __inline int roomVisible(int room)
 
 #define TICK ((1.0f / dword_4E8CEC) * dword_4E7944)
 
-/* NONMATCHING: 11 of 714 instructions: the operands of three products (each with speed.y) and one address (0x1FD982). That speed is scaled by a loop over the axes is
-   shown by two addresses only (0x1FDE40, 0x1FDE9F: written out they have base and index exchanged). Differential test INCOMPLETE (seeds 1, 77, 5303: instruction and memory limit), no run different.
+/* FORM UNCERTAIN: DOT and SQ, as h/pieces.c has them, were found by the bytes; another function of this file keeps its plain sum. Whether the part along the normal had a name
+   with its sign turned is not decided by the PS2 demo of the same game. That speed is scaled by a loop over the axes is shown by two addresses only (0x1FDE40, 0x1FDE9F).
    The drops of the splash creep over the walls and floors and draw a trail of four pieces behind them; ends with a push for every player */
 void sub_1FD950(Prop *unused)
 {
     int i, k;
     Vec3 at, hitNormal;
+    Splash *splash = &dword_78DD90;
 
-    if (!dword_78DD98)
+    if (!splash->drops)
         return;
-    if (!(dword_78DD90 > 0.0f))
+    if (!(splash->left > 0.0f))
         return;
-    if (!roomVisible(dword_78DD94))
+    if (!roomVisible(splash->room))
         return;
     for (i = 0; i < 15; i++) {
-        SplashDrop *drop = &dword_78DD98[i];
+        SplashDrop *drop = &splash->drops[i];
 
         drop->size -= TICK;
         if (drop->size <= 0.0f) {
@@ -1909,20 +1912,22 @@ void sub_1FD950(Prop *unused)
                 continue;
             if (drop->unk2C) {
                 if (drop->unk2E) {
-                    Vec3 normal;
-                    float dy = drop->next->b.y - drop->next->a.y;
-                    float dx = drop->next->b.x - drop->next->a.x;
-                    float dz = drop->next->b.z - drop->next->a.z;
+                    Vec3 up, side, normal;
                     float along;
 
-                    normal.x = dz * dy;
-                    normal.y = (dx * 0.0f) - (dz * 0.0f);
-                    normal.z = 0.0f - dx * dy;
+                    up.x = 0.0f;
+                    up.y = drop->next->b.y - drop->next->a.y;
+                    up.z = 0.0f;
+                    side.x = drop->next->b.x - drop->next->a.x;
+                    side.y = 0.0f;
+                    side.z = drop->next->b.z - drop->next->a.z;
+                    CROSS(&normal, &up, &side)
                     normalize(&normal);
-                    along = (drop->speed.x * normal.x + drop->speed.y * normal.y) + normal.z * drop->speed.z;
+                    along = DOT(&drop->speed, &normal);
                     drop->speed.x += (0.0f - along) * normal.x;
+                    drop->speed.y += (0.0f - along) * normal.y;
                     drop->speed.z += (0.0f - along) * normal.z;
-                    drop->speed.y = drop->speed.y + ((0.0f - along) * normal.y + absf(along));
+                    drop->speed.y += absf(along);
                     drop->normal.x = normal.x;
                     drop->normal.y = normal.y;
                     drop->normal.z = normal.z;
@@ -1940,13 +1945,13 @@ void sub_1FD950(Prop *unused)
                     from.y = drop->pos.y;
                     from.z = drop->pos.z;
                     from.y += 0.1f;
-                    ground = sub_C3B10(dword_78DD94, &from, 0.0f, &floor, 0, 1);
+                    ground = sub_C3B10(splash->room, &from, 0.0f, &floor, 0, 1);
                     if (ground != -3.4028235e38f && !(drop->pos.y - ground > 0.2f)) {
                         float along;
 
                         drop->surface = floor;
                         drop->pos.y = ground;
-                        along = (drop->speed.x * drop->normal.x + drop->speed.z * drop->normal.z) + drop->normal.y * drop->speed.y;
+                        along = DOT(&drop->speed, &drop->normal);
                         drop->speed.x += absf(along) * drop->normal.x;
                         drop->speed.z += absf(along) * drop->normal.z;
                         drop->moving = 0;
@@ -1966,7 +1971,7 @@ void sub_1FD950(Prop *unused)
             drop->unk2C = 0;
             drop->unk2E = 0;
             drop->size = 1.0f;
-            if (sub_A3500(dword_78DD94, &drop->pos, &drop->speed, 0, &at, &hitNormal, &drop->next, -3)) {
+            if (sub_A3500(splash->room, &drop->pos, &drop->speed, 0, &at, &hitNormal, &drop->next, -3)) {
                 drop->unk2C = 1;
                 drop->unk2E = 1;
                 drop->hitPos.x = at.x;
@@ -2008,7 +2013,7 @@ void sub_1FD950(Prop *unused)
                             from.y = drop->pos.y;
                             from.z = drop->pos.z;
                             from.y += 0.1f;
-                            ground = sub_C3B10(dword_78DD94, &from, 0.0f, 0, 0, 1);
+                            ground = sub_C3B10(splash->room, &from, 0.0f, 0, 0, 1);
                             if (ground != -3.4028235e38f && next.y - ground < 0.02f && drop->speed.y < 0.0f) {
                                 drop->unk2C = 1;
                                 drop->size = absf((drop->pos.y - ground) / drop->speed.y);
@@ -2030,7 +2035,7 @@ void sub_1FD950(Prop *unused)
             }
             {
                 float z = drop->speed.z, y = drop->speed.y, x = drop->speed.x;
-                float s = divSqrt(15.0f, x * x + y * y + z * z);
+                float s = divSqrt(15.0f, SQ(x) + SQ(y) + SQ(z));
 
                 for (k = 0; k < 3; k++)
                     (&drop->speed.x)[k] *= s;
@@ -2072,13 +2077,13 @@ void sub_1FD950(Prop *unused)
         sub_12B840(&drop->trail[(drop->unk7C + 2) % 4], &drop->pos, 0.1f);
         casingSetScale(1.0f);
     }
-    dword_78DD90 -= TICK;
-    if (dword_78DD90 < 0.0f) {
-        heapFree(dword_78DD98);
-        dword_78DD98 = 0;
+    splash->left -= TICK;
+    if (splash->left < 0.0f) {
+        heapFree(splash->drops);
+        splash->drops = 0;
     }
     for (i = 0; i < g_numPlayers; i++) {
-        float strength = dword_78DD90 * 0.5f;
+        float strength = splash->left * 0.5f;
 
         playerAddShake(&g_players[i], 0.1f, strength * 4.0f, strength * 0.5f);
     }
@@ -2089,15 +2094,13 @@ void sub_1FD950(Prop *unused)
 #define TO_FLOAT(x) ((float)(x))
 
 /* a beam between two places, turned to the camera; its texture starts at random.
-   NONMATCHING: 4 of 237 instructions, size exact: at 0x1FE743 the step of g_vtxOut stands in front of the sum of z and the load of 1.0f, in the original behind them.
+   FORM UNCERTAIN: the corner as a local vector is what the original needs; putVec, putColour and putUV of vertexPut.h in place of BEAM_VERTEX give the same bytes.
    Guesses: vecSet, square as a value of its own (0x1FACF0 has one too), the division by the length, TO_FLOAT round the root (as in e/lockView.c and h/pieces.c) and the macro CROSS for the
-   cross product. The last two were found by a count, not read in the original: together they put the loads and stores of the corners (0x1FE67D, 0x1FE7BA to 0x1FE7E0) and the six products right.
-   TO_FLOAT alone puts the corners right and exchanges two products (0x1FE5B6, 0x1FE5D7); CROSS alone exchanges four (0x1FE5AF, 0x1FE5B6, 0x1FE5D7, 0x1FE5EB)
-   Differential test INCOMPLETE (instruction limit; no difference with seeds 1, 77 and 5303) */
+   cross product. The last two were found by a count, not read in the original */
 void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigned int colour, unsigned int colour2, float width, float width2)
 {
     float shift = RANDOM();
-    Vec3 way, side;
+    Vec3 way, side, corner;
     float square, length;
 
     vecSet(&way, x2 - x, y2 - y, z2 - z);
@@ -2108,22 +2111,22 @@ void sub_1FE500(float x, float y, float z, float x2, float y2, float z2, unsigne
     way.z /= length;
     CROSS(&side, &way, &dword_7B0CC0->unk334)
     sub_1CD90(2, 146, 0, 4, texGetId(829));
-    x += (width * 0.05f) * side.x;
-    y += (width * 0.05f) * side.y;
-    z += (width * 0.05f) * side.z;
-    BEAM_VERTEX(x, y, z, colour, 0.0f, 0.0f);
-    x += (width * -0.1f) * side.x;
-    y += (width * -0.1f) * side.y;
-    z += (width * -0.1f) * side.z;
-    BEAM_VERTEX(x, y, z, colour, 0.0f, 1.0f);
-    x2 += (width2 * 0.05f) * side.x;
-    y2 += (width2 * 0.05f) * side.y;
-    z2 += (width2 * 0.05f) * side.z;
-    BEAM_VERTEX(x2, y2, z2, colour2, (length / width2) * 0.1f + shift, 0.0f);
-    x2 += (width2 * -0.1f) * side.x;
-    y2 += (width2 * -0.1f) * side.y;
-    z2 += (width2 * -0.1f) * side.z;
-    BEAM_VERTEX(x2, y2, z2, colour2, (length / width2) * 0.1f + shift, 1.0f);
+    corner.x = x + (width * 0.05f) * side.x;
+    corner.y = y + (width * 0.05f) * side.y;
+    corner.z = z + (width * 0.05f) * side.z;
+    BEAM_VERTEX(corner.x, corner.y, corner.z, colour, 0.0f, 0.0f);
+    corner.x += (width * -0.1f) * side.x;
+    corner.y += (width * -0.1f) * side.y;
+    corner.z += (width * -0.1f) * side.z;
+    BEAM_VERTEX(corner.x, corner.y, corner.z, colour, 0.0f, 1.0f);
+    corner.x = x2 + (width2 * 0.05f) * side.x;
+    corner.y = y2 + (width2 * 0.05f) * side.y;
+    corner.z = z2 + (width2 * 0.05f) * side.z;
+    BEAM_VERTEX(corner.x, corner.y, corner.z, colour2, (length / width2) * 0.1f + shift, 0.0f);
+    corner.x += (width2 * -0.1f) * side.x;
+    corner.y += (width2 * -0.1f) * side.y;
+    corner.z += (width2 * -0.1f) * side.z;
+    BEAM_VERTEX(corner.x, corner.y, corner.z, colour2, (length / width2) * 0.1f + shift, 1.0f);
     sub_1D380();
 }
 

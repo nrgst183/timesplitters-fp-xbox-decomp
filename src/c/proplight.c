@@ -258,19 +258,18 @@ void sub_8CE30(ObjInst *o, Vec3 *out)
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-/* NONMATCHING: player and out are in each other's register (edi and esi) throughout, and with it the place of two pushes; everything else is the same.
-   Differential test: INCOMPLETE with seeds 1, 77 and 5303 (37, 59 and 74 runs the same, none different, 52 to 53% executed);
-   on made-up records 600 runs the same, all of the code (evidence, not a verdict)
+/* NONMATCHING: 4 instructions: held is set to 1 in front of the call and to 0 on the other way; size exact, but more bytes differ by place than before (65 for 48).
+   That held is the answer of the question about the room, kept and asked, is a guess; it gives player and out their registers.
+   Differential test INCOMPLETE (seeds 1, 77, 5303: none different, 52 to 53%); 100 made-up valid records the same, all of the code, 8 of 8 planted mistakes seen
    The same with what the object, a gun being fired and a fade add */
 void sub_8D040(ObjInst *o, Vec3 *out)
 {
     Player *player = 0;
     ObjInst *from = o;
-    int held = 0;
-    if (o->prop->roomNum >= 202 && o->prop->roomNum < 206) {
+    int held = o->prop->roomNum >= 202 && o->prop->roomNum < 206;
+    if (held) {
         player = &g_players[sub_356800(o->prop->roomNum - 202)];
         from = player->prop->obj;
-        held = 1;
     } else if (o->prop->parent)
         from = o->prop->parent->prop->obj;
     sub_8CE30(o, out);
@@ -283,16 +282,16 @@ void sub_8D040(ObjInst *o, Vec3 *out)
         if (first || second) {
             int kind = sub_1B75E0(player);
             if (kind != -1) {
-                float flash[3];
+                union { int bits[3]; float value[3]; } flash;
                 float f;
-                sub_DCA40(kind, (int *)flash);
+                sub_DCA40(kind, flash.bits);
                 if ((first && player->gun[0].model->obj == o) || (second && player->gun[1].model->obj == o))
                     f = 0.1f;
                 else
                     f = 0.05f;
-                out->x += flash[0] * f;
-                out->y += flash[1] * f;
-                out->z += flash[2] * f;
+                out->x += flash.value[0] * f;
+                out->y += flash.value[1] * f;
+                out->z += flash.value[2] * f;
                 {
                     float *c = &out->x;
                     int k;

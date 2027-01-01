@@ -90,6 +90,13 @@ void sub_2321C0(Player *player)
     }
 }
 
+static __inline void takeSectionPickup(Prop *prop, ScriptState *state)
+{
+    state->unk20 = 1;
+    state->flags |= 0x10;
+    prop->flags &= ~3;
+}
+
 /* The sections of a mission with several machines. The one that decides works out for each section which parts are done, one bit each,
    0x8000 for all of it and a random number beside that; everybody then carries out what is new since the last time.
    Oddities of the original: pick-ups count as one part here and are not counted on below, so the bits of what follows them are not
@@ -322,9 +329,7 @@ void sub_232270(void)
                                 }
                             }
                             sectionEvent(section, j, prop);
-                            state->unk20 = 1;
-                            state->flags |= 0x10;
-                            prop->flags &= ~3;
+                            takeSectionPickup(prop, state);
                             memFree(list);
                         }
                         bit++;
@@ -345,9 +350,7 @@ void sub_232270(void)
                             if ((new & (1 << k)) && !(old & (1 << k))) {
                                 sectionEvent(section, j, prop);
                                 if (prop->flags & 3) {
-                                    state->unk20 = 1;
-                                    state->flags |= 0x10;
-                                    prop->flags &= ~3;
+                                    takeSectionPickup(prop, state);
                                 }
                             }
                         }

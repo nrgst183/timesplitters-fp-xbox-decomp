@@ -1,17 +1,17 @@
 {
- "accepted": "2026-12-30",
- "revision": "9bbc62e",
+ "accepted": "2027-01-01",
+ "revision": "f9915a1",
  "functions": {
-  "matching": 10249,
-  "tested": 10,
-  "written": 169,
+  "matching": 10281,
+  "tested": 6,
+  "written": 141,
   "missing": 0,
   "total": 10428
  },
  "bytes": {
-  "matching": 3115663,
-  "tested": 12132,
-  "written": 344241,
+  "matching": 3162346,
+  "tested": 10456,
+  "written": 299234,
   "missing": 0,
   "total": 3472036
  },

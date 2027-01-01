@@ -248,27 +248,14 @@ address,kind,ours,count,end,reason
 0x7eb728,"a place retail's code reads, ours has it nowhere",,1,,"read by 3 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
 0x7eb730,"a place retail's code reads, ours has it nowhere",,1,,"read by 5 of the SDK (not in our program: 0x38494b, 0x384a64 ..)"
 0x7eb734,"a place retail's code reads, ours has it nowhere",,1,,"read by 2 of the SDK (not in our program: 0x384fd9, 0x385305)"
-0x35980,"called a match, not in the final program",,1,,
 0x1f74b0,"called a match, not in the final program",,1,,
 0x36e7b0,"called a match, not in the final program",,1,,
 0x36e7c0,"called a match, not in the final program",,1,,
 0x678d7,code: an open function names another place,_g_numPlayers,1,,"0x674c0: only the order of the lines differs, ours names every place of retail's as many times"
 0x678dd,code: an open function names another place,_dword_7A2958,1,,"0x674c0: only the order of the lines differs, ours names every place of retail's as many times"
-0x10491e,code: an open function names another place,__real@3fc90fdb,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
-0x104926,code: an open function names another place,__real@43a2f983,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
-0x10492e,code: an open function names another place,__real@bf000000,1,,"0x104870: only the order of the lines differs, ours names every place of retail's as many times"
 0x133d1f,code: an open function names another place,_g_numPlayers,1,,"0x133ab0: only the order of the lines differs; ours names every place of retail's, dword_7A2C14 once more; the end 0x77AD94 has the same distance from its start"
 0x133d25,code: an open function names another place,_dword_7A2958,1,,"0x133ab0: only the order of the lines differs; ours names every place of retail's, dword_7A2C14 once more; the end 0x77AD94 has the same distance from its start"
 0x13b1eb,code: an open function names another place,__real@3fb6db6e,1,,"0x13ab60: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1c8c,code: an open function names another place,_dword_78F640+0x130,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1c94,code: an open function names another place,_dword_78F640+0x270,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1ca0,code: an open function names another place,_dword_790280+0x138,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1ca8,code: an open function names another place,_dword_78F640+0x138,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1cb0,code: an open function names another place,_dword_78F640+0x278,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1cfc,code: an open function names another place,__real@3ea0d97c,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1d04,code: an open function names another place,__real@3e4ccccd,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d1d50,code: an open function names another place,_dword_78F380,1,,"0x1d1bd0: only the order of the lines differs, ours names every place of retail's as many times"
-0x1d7320,code: an open function names another place,__real@be99999a,1,,"0x1d7200: only the order of the lines differs, ours names every place of retail's as many times"
 0x1ecda5,code: an open function names another place,_sub_1ED60,1,,"0x1ecc70: only the order of the lines differs, ours names every place of retail's as many times"
 0x1ecdaf,code: an open function names another place,_sub_19650,1,,"0x1ecc70: only the order of the lines differs, ours names every place of retail's as many times"
 0x209796,code: an open function names another place,__real@40000000,1,,"0x209680: only the order of the lines differs; the constant 1.0 stands twice less in ours, all else as many times"
@@ -279,12 +266,11 @@ address,kind,ours,count,end,reason
 0x13450,code: line without a partner,,16,,
 0x22560,code: line without a partner,,4,,
 0x2fde0,code: line without a partner,,1,,
-0x36010,code: line without a partner,,9,,
 0x3acb0,code: line without a partner,,7,,
 0x3fcf0,code: line without a partner,,1,,
 0x4bbd0,code: line without a partner,,4,,
-0x4c560,code: line without a partner,,40,,
-0x4e2f0,code: line without a partner,,16,,
+0x4c560,code: line without a partner,,34,,
+0x4e2f0,code: line without a partner,,13,,
 0x50630,code: line without a partner,,163,,
 0x54730,code: line without a partner,,1,,
 0x57f30,code: line without a partner,,4,,
@@ -292,57 +278,41 @@ address,kind,ours,count,end,reason
 0x668f0,code: line without a partner,,3,,
 0x72b70,code: line without a partner,,2,,
 0x777e0,code: line without a partner,,1,,
-0x7e800,code: line without a partner,,1,,
 0x82f20,code: line without a partner,,8,,
 0x85030,code: line without a partner,,3,,
-0x88430,code: line without a partner,,7,,
 0x89280,code: line without a partner,,5,,
 0x8c300,code: line without a partner,,1,,
-0x8d040,code: line without a partner,,4,,
+0x8d040,code: line without a partner,,1,,
 0x8dd10,code: line without a partner,,3,,
-0xa0130,code: line without a partner,,2,,
-0xa0559,code: line without a partner,,8,,
 0xa3ae0,code: line without a partner,,1,,
 0xa46a0,code: line without a partner,,2,,
 0xa92f0,code: line without a partner,,1,,
 0xbb850,code: line without a partner,,1,,
-0xc54a0,code: line without a partner,,8,,
 0xc66f0,code: line without a partner,,64,,
 0xca040,code: line without a partner,,4,,
-0xccab0,code: line without a partner,,15,,
-0xd73b0,code: line without a partner,,2,,
-0xe4ea0,code: line without a partner,,1,,
+0xccab0,code: line without a partner,,11,,
 0xe8490,code: line without a partner,,3,,
 0xedd40,code: line without a partner,,5,,
 0xf2b80,code: line without a partner,,1,,
-0x101b80,code: line without a partner,,8,,
-0x1028e0,code: line without a partner,,34,,
-0x103a00,code: line without a partner,,1,,
-0x104870,code: line without a partner,,15,,
+0x104870,code: line without a partner,,9,,
 0x106bd0,code: line without a partner,,1,,
 0x108780,code: line without a partner,,2,,
 0x10d5e0,code: line without a partner,,1,,
-0x10ee10,code: line without a partner,,3,,
-0x116ec0,code: line without a partner,,14,,
-0x126de0,code: line without a partner,,1,,
+0x116ec0,code: line without a partner,,1,,
 0x127830,code: line without a partner,,6,,
 0x12ed10,code: line without a partner,,1,,
 0x12f060,code: line without a partner,,1,,
-0x131c60,code: line without a partner,,2,,
-0x133ab0,code: line without a partner,,16,,
+0x133ab0,code: line without a partner,,15,,
 0x13ab60,code: line without a partner,,42,,
 0x13e090,code: line without a partner,,1,,
 0x141e30,code: line without a partner,,1,,
-0x148ee0,code: line without a partner,,1,,
 0x15e120,code: line without a partner,,10,,
 0x162710,code: line without a partner,,1,,
 0x168500,code: line without a partner,,7,,
-0x16a0d0,code: line without a partner,,4,,
 0x16da90,code: line without a partner,,1,,
-0x16df60,code: line without a partner,,22,,
+0x16df60,code: line without a partner,,13,,
 0x173790,code: line without a partner,,2,,
-0x174120,code: line without a partner,,2,,
-0x17aee0,code: line without a partner,,3,,
+0x17aee0,code: line without a partner,,2,,
 0x17e010,code: line without a partner,,1,,
 0x181d40,code: line without a partner,,6,,
 0x189aa0,code: line without a partner,,3,,
@@ -352,19 +322,13 @@ address,kind,ours,count,end,reason
 0x1b2ff0,code: line without a partner,,30,,
 0x1b5300,code: line without a partner,,9,,
 0x1bd020,code: line without a partner,,3,,
-0x1be870,code: line without a partner,,1,,
-0x1d1bd0,code: line without a partner,,11,,
-0x1d7200,code: line without a partner,,1,,
 0x1ecc70,code: line without a partner,,5,,
 0x1eebd0,code: line without a partner,,2,,
 0x1f3400,code: line without a partner,,1,,
 0x1f9330,code: line without a partner,,1,,
-0x1fd950,code: line without a partner,,1,,
-0x1fe500,code: line without a partner,,1,,
-0x2007d0,code: line without a partner,,2,,
+0x2007d0,code: line without a partner,,3,,
 0x204e20,code: line without a partner,,3,,
 0x209680,code: line without a partner,,5,,
-0x219ca0,code: line without a partner,,5,,
 0x21bca0,code: line without a partner,,1,,
 0x21c900,code: line without a partner,,8,,
 0x21e6d0,code: line without a partner,,9,,
@@ -377,7 +341,6 @@ address,kind,ours,count,end,reason
 0x272800,code: line without a partner,,20,,
 0x27ea10,code: line without a partner,,3,,
 0x28ca40,code: line without a partner,,6,,
-0x28e650,code: line without a partner,,1,,
 0x28e9e0,code: line without a partner,,1,,
 0x29ff40,code: line without a partner,,1,,
 0x2ae400,code: line without a partner,,1,,
@@ -385,12 +348,10 @@ address,kind,ours,count,end,reason
 0x2b4870,code: line without a partner,,2,,
 0x2b9990,code: line without a partner,,3,,
 0x2d2c70,code: line without a partner,,1,,
-0x2e0500,code: line without a partner,,7,,
 0x2e0a20,code: line without a partner,,3,,
 0x2e5480,code: line without a partner,,2,,
-0x2e5f20,code: line without a partner,,5,,
 0x2edce0,code: line without a partner,,3,,
-0x301a90,code: line without a partner,,16,,
+0x301a90,code: line without a partner,,10,,
 0x308730,code: line without a partner,,1,,
 0x30aea0,code: line without a partner,,9,,
 0x316b50,code: line without a partner,,1,,
@@ -398,17 +359,14 @@ address,kind,ours,count,end,reason
 0x33ae50,code: line without a partner,,3,,
 0x33af40,code: line without a partner,,5,,
 0x33db60,code: line without a partner,,3,,
-0x33f7d0,code: line without a partner,,2,,
+0x33f7d0,code: line without a partner,,1,,
 0x341280,code: line without a partner,,1,,
 0x343550,code: line without a partner,,3,,
 0x34f5b0,code: line without a partner,,1,,
-0x363d90,code: line without a partner,,5,,
 0x3644c0,code: line without a partner,,1,,
-0x369940,code: line without a partner,,31,,
-0x37acf0,code: line without a partner,,6,,
+0x369940,code: line without a partner,,82,,
 0x38024d,code: line without a partner,,12,,
 0x3c837d,code: line without a partner,,1,,
-0x36200,code: other number in an open function,0xfffffc17,1,,"0x36010: the chain of comparisons with the reasons -201, -203, -1001, -200 stands in another order in ours"
 0x83013,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
 0x838fb,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
 0x83920,"code: same number, but a place other code reads through a register or an index",0x500000,1,,
@@ -603,7 +561,6 @@ address,kind,ours,count,end,reason
 0x51b278,"data: same number, but start of a function",,1,,
 0x54a010,"data: same number, but start of a function",,1,,
 0x47db5c,data: seen in open functions only,,1,,
-0x47ddb4,data: seen in open functions only,,1,,
 0x475860,"data: without a partner, named by functions that ours has",,1,,0x475860 is used by 1 of the SDK (in our program with the same code: 0x46e099)
 0x49f4f0,"data: without a partner, named by functions that ours has",,1,,"a constant of 0x2AE400 (open); ours has the same number, in a line that is not set beside this one"
 0x549798,"data: without a partner, named by functions that ours has",,12,,0x549798 is used by 1 of the SDK (in our program with the same code: 0x3ed7d1)

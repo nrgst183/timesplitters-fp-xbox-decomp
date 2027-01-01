@@ -38,8 +38,10 @@ extern int dword_715FA4;
 float sub_47440(float x, float z, float radius, float dx, float dz, float px, float pz, float other, float *normal);
 
 #define RANDOM() (syncRand() * 2.3283064e-10f)
-/* the first character or thing with an outline that a move meets; returns the number of the character, -1 for none. Two players are allowed closer,
-   and the kind 77 as well */
+/* Tests a move against characters and body outlines. A nearer character sets the return index (initially -1).
+   A later body hit can replace the hit record without clearing that index.
+   For character hits, type 77 on either side scales both radii by 0.8. Otherwise both radii are
+   halved only when the mover has a prop and neither prop has a player. */
 /* NONMATCHING: one of 232 instructions: the 1.0 of part is loaded in front of the first test of the loop, ours loads it behind that test. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (14, 17 and 11 runs the same, none different, 44 to 58% executed) */
 int sub_A3AE0(ChrMove *m, float *box, Vec3 *from, float radius, float height, float *dir, MoveHit *hit)
 {
@@ -129,8 +131,8 @@ int sub_A3E10(Prop *p)
 #define FAR 3.4028235e38f
 
 /* push a place out of the outline of a prop: by the shortest of three ways that is free. A closing door opens again instead */
-/* NONMATCHING: 30 of 299 instructions, only registers: xmm1 to xmm3 in the loop over the closest sides. Constants, calls, stores and
-   jumps are the same. Differential test: INCOMPLETE with seeds 1, 77 and 5303 (24, 160 and 76 runs the same, none different, 18 to 26% executed) */
+/* FORM UNCERTAIN: that the side and the way are pairs, and one way serves the loop and the end, is shown by the PS2 demo of the same game; the original shows no array,
+   but with four plain floats registers are exchanged. The order of the sums is free by the bytes. Whether one pair is enough was not tested */
 static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float height, MoveHit *hit)
 {
     int i, in = 0, out = 0;
@@ -162,7 +164,7 @@ static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float hei
         }
     }
     if (in > out) {
-        float dist[3], normal[3][2];
+        float dist[3], normal[3][2], delta[2];
 
         if (sub_A3E10(prop)) {
             hit->nearPiece = 0;
@@ -182,14 +184,16 @@ static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float hei
             Piece *p = prop->unk1F4[i];
 
             if (pos->y + height > p->a.y && p->b.y > pos->y) {
-                float nx = p->b.z - p->a.z;
-                float nz = p->a.x - p->b.x;
-                float scale = divSqrt(1.0f, nz * nz + nx * nx);
-                float d;
+                float n[2], scale, d;
 
-                nz = scale * nz;
-                nx = scale * nx;
-                d = (p->a.z - pos->z) * nz + (p->a.x - pos->x) * nx;
+                n[0] = p->b.z - p->a.z;
+                n[1] = p->a.x - p->b.x;
+                scale = divSqrt(1.0f, n[0] * n[0] + n[1] * n[1]);
+                n[0] = scale * n[0];
+                n[1] = scale * n[1];
+                delta[0] = p->a.x - pos->x;
+                delta[1] = p->a.z - pos->z;
+                d = delta[0] * n[0] + delta[1] * n[1];
                 if (d > 0.0f) {
                     if (dist[0] > d) {
                         dist[2] = dist[1];
@@ -199,19 +203,19 @@ static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float hei
                         normal[1][0] = normal[0][0];
                         normal[1][1] = normal[0][1];
                         dist[0] = d;
-                        normal[0][0] = nx;
-                        normal[0][1] = nz;
+                        normal[0][0] = n[0];
+                        normal[0][1] = n[1];
                     } else if (dist[1] > d) {
                         dist[2] = dist[1];
                         normal[2][0] = normal[1][0];
                         normal[2][1] = normal[1][1];
                         dist[1] = d;
-                        normal[1][0] = nx;
-                        normal[1][1] = nz;
+                        normal[1][0] = n[0];
+                        normal[1][1] = n[1];
                     } else if (dist[2] > d) {
                         dist[2] = d;
-                        normal[2][0] = nx;
-                        normal[2][1] = nz;
+                        normal[2][0] = n[0];
+                        normal[2][1] = n[1];
                     }
                 }
             }
@@ -243,25 +247,25 @@ static void sub_A3E40(Vec3 *pos, ChrMove *m, Prop *prop, float radius, float hei
             }
             prop->flags |= 0x40;
             if (!(result & 2)) {
-                float dx, dz, len2;
+                float len2;
 
                 pos->x = to.x;
                 pos->y = to.y;
                 pos->z = to.z;
-                dx = pos->x - prop->pos.x;
-                dz = pos->z - prop->pos.z;
-                len2 = dz * dz + dx * dx;
+                delta[0] = pos->x - prop->pos.x;
+                delta[1] = pos->z - prop->pos.z;
+                len2 = delta[0] * delta[0] + delta[1] * delta[1];
                 if (len2 > 0.0f) {
                     float scale = divSqrt(1.0f, len2);
 
-                    dx = scale * dx;
-                    dz = scale * dz;
+                    delta[0] = scale * delta[0];
+                    delta[1] = scale * delta[1];
                 }
-                hit->x = dx;
-                hit->z = dz;
+                hit->x = delta[0];
+                hit->z = delta[1];
                 hit->t = 0.0f;
-                hit->nearX = dx;
-                hit->nearZ = dz;
+                hit->nearX = delta[0];
+                hit->nearZ = delta[1];
                 hit->distance = radius * 0.1f;
             }
         }

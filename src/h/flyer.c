@@ -580,9 +580,7 @@ void sub_37ACB0(int unit)
     }
 }
 
-/* two that come too near to each other turn round.
-   NONMATCHING: the original copies the pointer to the other prop to a second register.
-   All constants and calls are the same; difftest SAME (seeds 1, 77 and 5303) */
+/* two that come too near to each other turn round */
 void sub_37ACF0(Chr *chr)
 {
     Flyer *f = chr->flyer;
@@ -594,10 +592,9 @@ void sub_37ACF0(Chr *chr)
         Flyer *other = list[i]->chr->flyer;
 
         if (other && f != other) {
-            Prop *prop = list[i], *own = chr->prop;
-            float dist = distSq(&prop->pos, &own->pos);
+            float dist = DIST_SQ(&list[i]->pos, &chr->prop->pos);
 
-            if (dist < 1.0f && distSq(&prop->prevPos, &own->prevPos) > dist) {
+            if (dist < 1.0f && DIST_SQ(&list[i]->prevPos, &chr->prop->prevPos) > dist) {
                 f->way = 0.0f - f->way;
                 other->way = 0.0f - other->way;
                 other->flags |= 1;

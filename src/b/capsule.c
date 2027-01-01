@@ -229,7 +229,7 @@ static __inline void closestOnLines(Vec3 *pa, Vec3 *ua, Vec3 *pb, Vec3 *ub, floa
     p.z = pb->z - pa->z;
     uaub = ua->x * ub->x + ua->y * ub->y + ua->z * ub->z;
     q1 = ua->x * p.x + ua->y * p.y + ua->z * p.z;
-    q2 = 0.0f - (ub->x * p.x + ub->y * p.y + ub->z * p.z);
+    q2 = -(ub->x * p.x + ub->y * p.y + ub->z * p.z);
     d = 1.0f - uaub * uaub;
     if (d <= 0.0f) {
         *alpha = 0.0f;
@@ -343,15 +343,15 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
     SIDE(DOTV(r2, p), (A[0] * Q11) + (A[1] * Q21) + (A[2] * Q31) + B[0], r2, 4)
     SIDE(DOTV(r2 + 4, p), (A[0] * Q12) + (A[1] * Q22) + (A[2] * Q32) + B[1], r2 + 4, 5)
     SIDE(DOTV(r2 + 8, p), (A[0] * Q13) + (A[1] * Q23) + (A[2] * Q33) + B[2], r2 + 8, 6)
-    EDGES((pp.z * R21) - (pp.y * R31), (A[1] * Q31) + (A[2] * Q21) + (B[1] * Q13) + (B[2] * Q12), 0.0f, 0.0f - R31, R21, 7)
-    EDGES((pp.z * R22) - (pp.y * R32), (A[1] * Q32) + (A[2] * Q22) + (B[0] * Q13) + (B[2] * Q11), 0.0f, 0.0f - R32, R22, 8)
-    EDGES((pp.z * R23) - (pp.y * R33), (A[1] * Q33) + (A[2] * Q23) + (B[0] * Q12) + (B[1] * Q11), 0.0f, 0.0f - R33, R23, 9)
-    EDGES((pp.x * R31) - (pp.z * R11), (A[0] * Q31) + (A[2] * Q11) + (B[1] * Q23) + (B[2] * Q22), R31, 0.0f, 0.0f - R11, 10)
-    EDGES((pp.x * R32) - (pp.z * R12), (A[0] * Q32) + (A[2] * Q12) + (B[0] * Q23) + (B[2] * Q21), R32, 0.0f, 0.0f - R12, 11)
-    EDGES((pp.x * R33) - (pp.z * R13), (A[0] * Q33) + (A[2] * Q13) + (B[0] * Q22) + (B[1] * Q21), R33, 0.0f, 0.0f - R13, 12)
-    EDGES((pp.y * R11) - (pp.x * R21), (A[0] * Q21) + (A[1] * Q11) + (B[1] * Q33) + (B[2] * Q32), 0.0f - R21, R11, 0.0f, 13)
-    EDGES((pp.y * R12) - (pp.x * R22), (A[0] * Q22) + (A[1] * Q12) + (B[0] * Q33) + (B[2] * Q31), 0.0f - R22, R12, 0.0f, 14)
-    EDGES((pp.y * R13) - (pp.x * R23), (A[0] * Q23) + (A[1] * Q13) + (B[0] * Q32) + (B[1] * Q31), 0.0f - R23, R13, 0.0f, 15)
+    EDGES((pp.z * R21) - (pp.y * R31), (A[1] * Q31) + (A[2] * Q21) + (B[1] * Q13) + (B[2] * Q12), 0.0f, -R31, R21, 7)
+    EDGES((pp.z * R22) - (pp.y * R32), (A[1] * Q32) + (A[2] * Q22) + (B[0] * Q13) + (B[2] * Q11), 0.0f, -R32, R22, 8)
+    EDGES((pp.z * R23) - (pp.y * R33), (A[1] * Q33) + (A[2] * Q23) + (B[0] * Q12) + (B[1] * Q11), 0.0f, -R33, R23, 9)
+    EDGES((pp.x * R31) - (pp.z * R11), (A[0] * Q31) + (A[2] * Q11) + (B[1] * Q23) + (B[2] * Q22), R31, 0.0f, -R11, 10)
+    EDGES((pp.x * R32) - (pp.z * R12), (A[0] * Q32) + (A[2] * Q12) + (B[0] * Q23) + (B[2] * Q21), R32, 0.0f, -R12, 11)
+    EDGES((pp.x * R33) - (pp.z * R13), (A[0] * Q33) + (A[2] * Q13) + (B[0] * Q22) + (B[1] * Q21), R33, 0.0f, -R13, 12)
+    EDGES((pp.y * R11) - (pp.x * R21), (A[0] * Q21) + (A[1] * Q11) + (B[1] * Q33) + (B[2] * Q32), -R21, R11, 0.0f, 13)
+    EDGES((pp.y * R12) - (pp.x * R22), (A[0] * Q22) + (A[1] * Q12) + (B[0] * Q33) + (B[2] * Q31), -R22, R12, 0.0f, 14)
+    EDGES((pp.y * R13) - (pp.x * R23), (A[0] * Q23) + (A[1] * Q13) + (B[0] * Q32) + (B[1] * Q31), -R23, R13, 0.0f, 15)
     if (!code)
         return 0;
     if (normalR) {
@@ -365,9 +365,9 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         matRotateVec(r1, normal);
     }
     if (invert) {
-        normal->x = 0.0f - normal->x;
-        normal->y = 0.0f - normal->y;
-        normal->z = 0.0f - normal->z;
+        normal->x = -normal->x;
+        normal->y = -normal->y;
+        normal->z = -normal->z;
     }
     *depths = s;
 
@@ -421,9 +421,9 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         pb = p1;
         Sa = B;
         Sb = A;
-        normal2.x = 0.0f - normal->x;
-        normal2.y = 0.0f - normal->y;
-        normal2.z = 0.0f - normal->z;
+        normal2.x = -normal->x;
+        normal2.y = -normal->y;
+        normal2.z = -normal->z;
     }
     nr.x = normal2.x;
     nr.y = normal2.y;
@@ -506,7 +506,7 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
     m22 *= det;
     for (j = 0; j < n; j++) {
         float k1 = m22 * (ret[j * 2] - c1) - m12 * (ret[j * 2 + 1] - c2);
-        float k2 = m11 * (ret[j * 2 + 1] - c2) - m21 * (ret[j * 2] - c1);
+        float k2 = -m21 * (ret[j * 2] - c1) + m11 * (ret[j * 2 + 1] - c2);
         for (i = 0; i < 3; i++)
             point[num * 3 + i] = (&centre.x)[i] + k1 * Rb[a1 * 4 + i] + k2 * Rb[a2 * 4 + i];
         dep[num] = Sa[codeN] - DOTV(point + num * 3, normal2);
@@ -526,7 +526,7 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         for (j = 0; j < num; j++) {
             for (i = 0; i < 3; i++)
                 ((float *)points)[stride * j + i] = point[j * 3 + i] + (&pa->x)[i];
-            depths[j] = 0.0f - dep[j];
+            depths[j] = -dep[j];
         }
     } else {
         /* too many: the deepest and others round it */
@@ -543,7 +543,7 @@ int sub_50630(Vec3 *p1, Vec3 *side1, float *r1, Vec3 *p2, Vec3 *side2, float *r2
         for (j = 0; j < max; j++) {
             for (i = 0; i < 3; i++)
                 ((float *)points)[stride * j + i] = point[picked[j] * 3 + i] + (&pa->x)[i];
-            depths[j] = 0.0f - dep[picked[j]];
+            depths[j] = -dep[picked[j]];
         }
         num = max;
     }

@@ -75,7 +75,7 @@ int sub_8DC70(int *p, int base)
 }
 
 /* the textures of an animation are used. A function of its own, as in the preview build of Second Sight of June 2004 (0x48598); its name and __forceinline are guesses */
-static __forceinline void texAnimMark(TexAnim *anim, TexRef *refs)
+static __forceinline void texAnimMark(TexRef *refs, TexAnim *anim)
 {
     int i;
     for (i = 0; i < anim->numFrames; i++)
@@ -101,22 +101,22 @@ void sub_8DD10(Material *mat, void *data, TexRef *refs)
             mat->flags |= 4;
         if (mat->flags & 8) {
             mat->slot[0].anim = AT(data, mat->slot[0].tex);
-            texAnimMark(mat->slot[0].anim, refs);
+            texAnimMark(refs, mat->slot[0].anim);
         } else if (mat->slot[0].tex >= 0)
             refs[mat->slot[0].tex].flags |= 0x200000;
         if (mat->flags & 0x10) {
             mat->slot[1].anim = AT(data, mat->slot[1].tex);
-            texAnimMark(mat->slot[1].anim, refs);
+            texAnimMark(refs, mat->slot[1].anim);
         } else if (mat->slot[1].tex >= 0)
             refs[mat->slot[1].tex].flags |= 0x200000;
         if (mat->flags & 0x20) {
             mat->slot[2].anim = AT(data, mat->slot[2].tex);
-            texAnimMark(mat->slot[2].anim, refs);
+            texAnimMark(refs, mat->slot[2].anim);
         } else if (!(mat->flags & 0x100) && mat->slot[2].tex >= 0)
             refs[mat->slot[2].tex].flags |= 0x200000;
         if (mat->flags & 0x40) {
             mat->slot[3].anim = AT(data, mat->slot[3].tex);
-            texAnimMark(mat->slot[3].anim, refs);
+            texAnimMark(refs, mat->slot[3].anim);
         } else if (mat->slot[3].tex >= 0)
             refs[mat->slot[3].tex].flags |= 0x200000;
         if (mat->unk18 == 19)

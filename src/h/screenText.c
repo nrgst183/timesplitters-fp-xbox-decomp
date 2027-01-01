@@ -230,7 +230,7 @@ void sub_341280(void)
             if (!dword_52F330[i].fades)
                 sub_42490(&at, &y, text, dword_52F330[i].colour);
             else
-                sub_42190((float)x, (float)y, text, dword_52F330[i].colour, (int)(shade * 128.0f));
+                sub_42190((float)at, (float)y, text, dword_52F330[i].colour, (int)(shade * 128.0f));
         }
     }
 }

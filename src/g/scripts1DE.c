@@ -1831,24 +1831,23 @@ static __forceinline void turnBlade(Prop *prop, int part, int point, float angle
     sub_1536E0(prop->obj->mtx + part * 16, angle, &axis, centre);
 }
 
-static __inline float lengthSquared(float x, float y, float z)
-{
-    return (x * x + y * y) + z * z;
-}
+#define SQ(x) ((x) * (x))
+#define DIST_SQ(a, b) ((SQ((a).x - (b).x)) + (SQ((a).y - (b).y)) + (SQ((a).z - (b).z)))
 
 /* the platform of the silo (guess) goes up once all players are near; its eight blades turn with it.
-   NONMATCHING: 27 of 637 instructions: the first and the last copy of the distance to a player add y before x, ours x before y (the same sum); the length for the first blade.
-   Differential test INCOMPLETE with seeds 1, 77 and 5303 (360 runs each the same, but only 4% of the code); 600 made-up valid records the same, 99% executed */
+   NONMATCHING: 8 of 637 instructions: the root of the first blade (0x1E7D8D). DIST_SQ is spelled as in h/tileCells.c; that the time of the picture is one macro, as in other files,
+   was looked for because one step was wanted in front of the distances: which macro this file had is a guess.
+   Differential test INCOMPLETE (seeds 1, 77, 5303: 360 runs each the same, but only 4% of the code); 200 made-up valid records the same, 631 of 637 instructions, 11 of 16 planted mistakes seen */
+#define TICK ((1.0f / dword_4E8CEC) * dword_4E794C)
 void sub_1E77E0(Prop *prop)
 {
     Mover *data = prop->mover;
-    float dt = 1.0f / dword_4E8CEC;
+    float dt = TICK;
     Vec3 *top, *bottom;
     Prop *other;
     float before, angle;
     int i, sign, slow, back;
 
-    dt *= dword_4E794C;
     top = sub_877C0(97, 0);
     bottom = sub_877C0(95, 0);
     if (!sub_2533E0())
@@ -1857,7 +1856,7 @@ void sub_1E77E0(Prop *prop)
         int away = 0;
 
         for (i = 0; i < g_numPlayers; i++) {
-            if (lengthSquared(prop->pos.x - g_players[i].unk0A8, prop->pos.y - g_players[i].unk0AC, prop->pos.z - g_players[i].unk0B0) > 30.25f)
+            if (DIST_SQ(prop->pos, g_players[i].place) > 30.25f)
                 away = 1;
         }
         if (!away) {
@@ -1944,7 +1943,7 @@ void sub_1E77E0(Prop *prop)
         break;
     }
     sub_153240(prop->obj->mtx);
-    angle = (top->y - bottom->y) * data->pos * -2.1276596f;
+    angle = (top->y - bottom->y) * data->pos / -0.47f;
     turnBlade(prop, 1, 0, angle);
     turnBlade(prop, 2, 2, angle);
     turnBlade(prop, 3, 4, angle);

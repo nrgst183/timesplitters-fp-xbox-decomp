@@ -421,12 +421,17 @@ __inline int sub_D7280part(int part, int type)
     return -1;
 }
 
-/* NONMATCHING: the arguments of sub_91370 are evaluated in another order */
+/* the parts of a character type are made once, drawn into its body and freed again.
+   FORM UNCERTAIN, accepted by the maintainer for this function alone (docs/STANDARDS.md). Shown by this executable: a loop over six parts, a model for part 0 only, and the mesh worked out whole (0xD7452) before the
+   matrix (0xD7462), which our compiler gives only when more than one way reads the mesh (two ways are enough, one is not). Shown by the PS2 demo of the same game (its file is dated November 2004; 0x1D7E48 there):
+   six ways with these six matrices in this order; the models of parts 1 to 5 are -1 there as well, so those ways could not run there either. INFERRED: that all six still stood in the source
+   of this version. The demo marks each part with a bit of its own (1 << i); the bytes here show bit 0 only */
 void sub_D73B0(int a, int type, int force)
 {
     Vec3 pos, rot;
     int i, model;
     Prop *p, *q;
+    RoomMesh *mesh;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -438,7 +443,15 @@ void sub_D73B0(int a, int type, int force)
         model = sub_D7280part(i, type);
         if (model != -1 && (force || !(dword_735368[type] & 1))) {
             q = propCreate(model, &p->pos, &rot, 0, 0);
-            sub_91370(q->obj, (RoomMesh *)q->obj->model - q->obj->model->numParts, p->obj->bones->single[0]);
+            mesh = (RoomMesh *)q->obj->model - q->obj->model->numParts;
+            switch (i) {
+            case 0: sub_91370(q->obj, mesh, p->obj->bones->single[0]); break;
+            case 1: sub_91370(q->obj, mesh, p->obj->bones->single[2]); break;
+            case 2: sub_91370(q->obj, mesh, p->obj->bones->single[3]); break;
+            case 3: sub_91370(q->obj, mesh, p->obj->bones->single[4]); break;
+            case 4: sub_91370(q->obj, mesh, p->obj->bones->single[5]); break;
+            case 5: sub_91370(q->obj, mesh, p->obj->bones->single[1]); break;
+            }
             propFree(q);
             dword_735368[type] |= 1;
         }

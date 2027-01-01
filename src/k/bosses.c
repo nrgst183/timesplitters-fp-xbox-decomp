@@ -2240,13 +2240,18 @@ int sub_28E530(int index)
     return 0;
 }
 
-/* NONMATCHING: the original loads 0.03 before the test, ours after it. difftest SAME (200 runs, 100% executed) */
+/* FORM UNCERTAIN: glowBrighten, its name and the question inside it are guesses. Retail loads 0.03 in front of the only question (0x28E65C); with the question written out five times it is loaded behind it */
+static __inline void glowBrighten(float *glow, int idle)
+{
+    if (idle)
+        glow[0] += 0.03f;
+}
+
 int sub_28E650(void)
 {
-    int i, idle = S32(dword_75F5E8, 0x2DDC) == 0;
-    if (idle)
-        for (i = 0; i < 5; i++)
-            F32(dword_75F5E8, 0x2D3C + i * 32) += 0.03f;
+    int i, idle = ARENA->found == 0;
+    for (i = 0; i < 5; i++)
+        glowBrighten(ARENA->glow[i], idle);
     return idle;
 }
 

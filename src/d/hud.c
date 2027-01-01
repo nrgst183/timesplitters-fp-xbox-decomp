@@ -436,7 +436,7 @@ __forceinline void drawSight(int cx, int cy)
 /* the same text comes in from both sides and goes out again */
 __forceinline void slideText(HudMessage *m, unsigned int colour, unsigned int shadow)
 {
-    int   w, h, x, y;
+    int   w, h, x, y, start;
     float t;
     char *text = m->text;
 
@@ -449,9 +449,11 @@ __forceinline void slideText(HudMessage *m, unsigned int colour, unsigned int sh
         t = ((m->time - (SLIDE(m) + m->unk148)) / SLIDE(m) + 1.0f) * 0.5f;
     else
         t = 0.5f;
-    sub_41E30((float)(int)((dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148) * t * 2.0f + (float)(dword_7E71C8->x0 - dword_7E71C8->x1 + dword_7A6148 + dword_7A6140 + x)),
+    start = dword_7E71C8->x0 - dword_7E71C8->x1 + dword_7A6148 + dword_7A6140 + x;
+    sub_41E30((float)(int)((dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148) * t * 2.0f + (float)start),
               (float)y, text, colour, shadow);
-    sub_41E30((float)(int)((float)(dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148 + x) - (dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148) * t * 2.0f), (float)y, text, colour, shadow);
+    start = dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148 + x;
+    sub_41E30((float)(int)((float)start - (dword_7E71C8->x1 - dword_7E71C8->x0 - dword_7A6140 - dword_7A6148) * t * 2.0f), (float)y, text, colour, shadow);
 }
 
 /* an eighth of the brightness, the same alpha */
@@ -2128,9 +2130,8 @@ void sub_131B80(int ammo, AmmoLook *look, int x, int y, int second, float alpha)
 }
 
 /* a bar with rounded ends that shows a part of the second picture over the first */
-/* NONMATCHING: 37 of 198 instructions, 4 besides slots and registers, size and frame exact: esi and edi exchanged, and eax and ecx in the arm for the right side.
-   Which uses write w - end out was found by a search. 400 runs on made-up valid records, all of the code executed: none different; difftest INCOMPLETE with seeds 1 and 77 (no run comes to an end),
-   DIFFERENT with 5303 in one run (6), a limit of the tester: made-up code reads registers no callee may rely on; with the original's registers at the calls nothing differs */
+/* FORM UNCERTAIN: the original keeps w - end in [esp+2C], which a name fits as well as the repeated expression; with a local of ours, in two notations, every byte comes out too.
+   Needed is x0 in front of x1 in the right arm (0x131D26). Found by trying many texts; the left sum is that of 0x131EC0 */
 void sub_131C60(int ammo, AmmoLook *look, int x, int y, float part, int fromRight, float alpha)
 {
     float scale = dword_4E68F0;
@@ -2144,17 +2145,15 @@ void sub_131C60(int ammo, AmmoLook *look, int x, int y, float part, int fromRigh
         int end = (int)(scale * 8.0f);
         unsigned int colour = ((unsigned int)(alpha * 127.0f) & 0xFF) | 0x7F7F7F00;
         int u1 = 8, u0 = 8;
-        int inner, x0, x1, v1;
+        int x0, x1, v1;
 
         if (fromRight) {
-            inner = w - end;
-            x1 = x + inner;
-            x0 = (int)(x1 - inner * 2 * part);
+            x0 = (int)(x + (w - end) - (w - end) * 2 * part);
+            x1 = x + (w - end);
             u0 = (int)((width - 16) * part) + 8;
         } else {
             x0 = x - (w - end);
-            inner = w - end;
-            x1 = (int)((w - end) * 2 * part + x0);
+            x1 = (int)((w - end) * 2 * part + (x - (w - end)));
             u1 = (int)((width - 16) * part) + 8;
         }
         sub_19D70(1);
@@ -2163,8 +2162,8 @@ void sub_131C60(int ammo, AmmoLook *look, int x, int y, float part, int fromRigh
         sub_1F090(x0, y - h, x1, y + h, u0 << 4, 0, u1 << 4, v1, colour);
         sub_1ED50(texGetId(look->texture));
         sub_1F090(x - w, y - h, x - (w - end), y + h, 0, 0, 128, v1, colour);
-        sub_1F090(x + inner, y - h, x + w, y + h, (width - 8) << 4, 0, width << 4, v1, colour);
-        sub_1F090(x - (w - end), y - h, x + inner, y + h, 128, 0, (width - 8) << 4, v1, colour);
+        sub_1F090(x + (w - end), y - h, x + w, y + h, (width - 8) << 4, 0, width << 4, v1, colour);
+        sub_1F090(x - (w - end), y - h, x + (w - end), y + h, 128, 0, (width - 8) << 4, v1, colour);
     }
 }
 
@@ -2700,15 +2699,16 @@ static __inline void vsum(Vec3 *o, Vec3 *v, Vec3 *s)
 
 static __inline float wrap360(float a)
 {
-    return a - (float)floor(a * 0.0027777778f) * 360.0f;
+    return a - ((float)floor(a / 360.0f)) * 360.0f;
 }
 
 #define TURN(from, to) (mathWrapDiff(from, to, 0.0f, 360.0f))    /* degrees, the short way round */
 
 /* the radar in the upper right corner: marks for the others and for what the mode is about, the arrow to the target. The result is half its height, nobody reads it */
-/* NONMATCHING: 67 of 1,155 instructions, 65 without the stack slots, 34 without registers too, size the same: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
+/* NONMATCHING: 59 of 1,155 instructions, 25 without registers and stack slots, size the same. That the corners are float[3] is a lead from the symbols of TimeSplitters 2, another game of the same engine; the original's frame does not tell it from Vec3.
+   Left: operand orders of products and sums; difftest INCOMPLETE (seeds 1, 77, 5303: 3, 5 and 2 runs the same,
    none different, limits hit, 1% executed); 1,000 made-up records, 99% of the code, none different. TURN at the arrow is a guess: this file names the step in sub_1353B0; with the call written out
-   here 36 instead of 34 differ (1344de: a copy of a register stands too early then). halfX and halfY are guesses: the original has the middle first in x + halfX (134ab4, 134c79), and that comes only where halfX
+   here 36 instead of 34 differed in an earlier text (1344de: a copy of a register stands too early then). halfX and halfY are guesses: the original has the middle first in x + halfX (134ab4, 134c79), and that comes only where halfX
    is set in front of x. halfY is worked out at the head like halfX, beside high with the same value; that it was set there is a guess, shown is only the order of the two sums (134aa1, 134c66). The disc works its half width out again, as the original does (134228) */
 int sub_133AB0(void)
 {
@@ -2718,13 +2718,13 @@ int sub_133AB0(void)
     Prop *target;
     int   i, flash, texture;
     float size, x, y, high, goal, turn, s, c;
-    Vec3  a, b, d, e;
+    float a[3], b[3], d[3], e[3];
     float angle, halfX, halfY;
 
     if (dword_7B0C7C->controller >= 0) {
     hud = &g_huds[dword_7B0C7C->controller];
     chr = dword_7B0C7C->prop->chr;
-    flash = (int)(clampFloat((SINE((1.0f / (float)dword_4E8CEC) * (float)dword_7DE318 * 9.424778f) + 1.0f) * 0.5f, 0.0f, 1.0f) * 127.0f);
+    flash = (int)(clampFloat(SINE((1.0f / (float)dword_4E8CEC) * (float)dword_7DE318 * 9.424778f) * 0.5f + 0.5f, 0.0f, 1.0f) * 127.0f);
     dword_7490F8 = 0;
     sub_19D70(1);
     for (i = 0; i < dword_7A2958 + g_numPlayers; i++) {
@@ -2865,26 +2865,23 @@ int sub_133AB0(void)
     goal = wrap360(goal - 45.0f);
     angle = wrap360(TURN(turn, goal) * (TICK * 8.0f) + turn);
     dword_748000[dword_7B0C7C->controller] = angle;
-    {
-        unsigned int index = (unsigned int)((angle * 0.017453292f) * 325.94931f + 0.5f);
-        c = dword_7A38A0[(index + 0x200) & 0x7FF] * size * 1.3f;
-        s = dword_7A38A0[index & 0x7FF] * size * 1.3f;
-    }
+    c = COSINE(angle * 0.017453292f) * size * 1.3f;
+    s = SINE(angle * 0.017453292f) * size * 1.3f;
     texture = texGetId(252);
     sub_1ED50(texture);
-    a.x = c * dword_4E68F4 + x;
-    a.y = s * dword_4E68F8 + y;
-    a.z = 1.0f;
-    b.x = s * dword_4E68F4 + x;
-    b.y = y - c * dword_4E68F8;
-    b.z = 1.0f;
-    d.x = x - s * dword_4E68F4;
-    d.y = c * dword_4E68F8 + y;
-    d.z = 1.0f;
-    e.x = x - c * dword_4E68F4;
-    e.y = y - s * dword_4E68F8;
-    e.z = 1.0f;
-    sub_167B0(TEXTURE(texture).width, TEXTURE(texture).height, sub_12CC30(63), &a, &b, &d, &e);
+    a[0] = c * dword_4E68F4 + x;
+    a[1] = s * dword_4E68F8 + y;
+    a[2] = 1.0f;
+    b[0] = s * dword_4E68F4 + x;
+    b[1] = y - c * dword_4E68F8;
+    b[2] = 1.0f;
+    d[0] = x - s * dword_4E68F4;
+    d[1] = c * dword_4E68F8 + y;
+    d[2] = 1.0f;
+    e[0] = x - c * dword_4E68F4;
+    e[1] = y - s * dword_4E68F8;
+    e[2] = 1.0f;
+    sub_167B0(TEXTURE(texture).width, TEXTURE(texture).height, sub_12CC30(63), (Vec3 *)a, (Vec3 *)b, (Vec3 *)d, (Vec3 *)e);
     sub_1ED50(texGetId(254));
     sub_1F090((int)(x - 2.0f), (int)(y - 2.0f), (int)(x + 2.0f), (int)(y + 2.0f), 0, 0, 80, 80, 0x7F7F7F80);
     sub_19D70(1);
@@ -2898,38 +2895,38 @@ int sub_133AB0(void)
                 float m[16];
                 Vec3  at;
                 sub_153490(m, 6.2831855f - unk_7A5DC0[i].angle + 1.5707964f);
-                a.x = -4.0f;
-                a.y = length + size;
-                a.z = 1.0f;
-                b.x = 4.0f;
-                b.y = length + size;
-                b.z = 1.0f;
-                d.x = -4.0f;
-                d.y = size;
-                d.z = 1.0f;
-                e.x = 4.0f;
-                e.y = size;
-                e.z = 1.0f;
-                matRotateVec(m, &a);
-                matRotateVec(m, &b);
-                matRotateVec(m, &d);
-                matRotateVec(m, &e);
-                a.x *= dword_4E68F4;
-                b.x *= dword_4E68F4;
-                d.x *= dword_4E68F4;
-                e.x *= dword_4E68F4;
-                a.y *= dword_4E68F8;
-                b.y *= dword_4E68F8;
-                d.y *= dword_4E68F8;
-                e.y *= dword_4E68F8;
+                a[0] = -4.0f;
+                a[1] = length + size;
+                a[2] = 1.0f;
+                b[0] = 4.0f;
+                b[1] = length + size;
+                b[2] = 1.0f;
+                d[0] = -4.0f;
+                d[1] = size;
+                d[2] = 1.0f;
+                e[0] = 4.0f;
+                e[1] = size;
+                e[2] = 1.0f;
+                matRotateVec(m, (Vec3 *)a);
+                matRotateVec(m, (Vec3 *)b);
+                matRotateVec(m, (Vec3 *)d);
+                matRotateVec(m, (Vec3 *)e);
+                a[0] *= dword_4E68F4;
+                b[0] *= dword_4E68F4;
+                d[0] *= dword_4E68F4;
+                e[0] *= dword_4E68F4;
+                a[1] *= dword_4E68F8;
+                b[1] *= dword_4E68F8;
+                d[1] *= dword_4E68F8;
+                e[1] *= dword_4E68F8;
                 vec(&at, x, y, 0.0f);
-                vadd(&a, &at);
-                vadd(&b, &at);
-                vadd(&d, &at);
-                vadd(&e, &at);
+                vadd((Vec3 *)a, &at);
+                vadd((Vec3 *)b, &at);
+                vadd((Vec3 *)d, &at);
+                vadd((Vec3 *)e, &at);
                 texture = texGetId(253);
                 sub_1ED50(texture);
-                sub_167B0(TEXTURE(texture).width, TEXTURE(texture).height, SWAP_COLOUR(colour), &a, &b, &d, &e);
+                sub_167B0(TEXTURE(texture).width, TEXTURE(texture).height, SWAP_COLOUR(colour), (Vec3 *)a, (Vec3 *)b, (Vec3 *)d, (Vec3 *)e);
             } else {
                 float atX = x - ((COSINE(unk_7A5DC0[i].angle) * unk_7A5DC0[i].distance) * size) * dword_4E68F4;
                 float atY = ((SINE(unk_7A5DC0[i].angle) * unk_7A5DC0[i].distance) * size) * dword_4E68F8 + y;
@@ -4462,26 +4459,37 @@ void sub_13AB10(int player, Vec3 *dir)
 
 #define BAR_PIECES 20
 
-/* how bright a piece of a bar is, on or off: it takes 0.7 seconds to change; left: what is left of that.
-   That it gets addresses is a guess: with the flag by value two registers (13B357, 13B863) are exchanged */
-static __forceinline float levelOf(float *left, int *on)
+/* how bright piece i of a bar is, on or off: it takes 0.7 seconds to change, the time is what is left of that */
+static __forceinline float healthLevel(struct Message *message, int i)
 {
-    if (*left > 0.0f) {
-        float time = *left * 1.4285715f;
+    if (message->unk0A0[i] > 0.0f) {
+        float time = message->unk0A0[i] * 1.4285715f;
 
-        if (*on)
+        if (message->healthy[i])
             return 1.0f - MIN(time, 1.0f);
         return MIN(time, 1.0f);
     }
-    return *on ? 1.0f : 0.0f;
+    return message->healthy[i] ? 1.0f : 0.0f;
 }
 
-/* the same for piece i of the bar of a side */
+static __forceinline float shieldLevel(struct Message *message, int i)
+{
+    if (message->unk0F0[i] > 0.0f) {
+        float time = message->unk0F0[i] * 1.4285715f;
+
+        if (message->shielded[i])
+            return 1.0f - MIN(time, 1.0f);
+        return MIN(time, 1.0f);
+    }
+    return message->shielded[i] ? 1.0f : 0.0f;
+}
+
+/* the same for the bar of a side */
 static __forceinline float pieceLevel(struct Message *message, int side, int i)
 {
     if (side == 0)
-        return levelOf(&message->unk0A0[i], &message->healthy[i]);
-    return levelOf(&message->unk0F0[i], &message->shielded[i]);
+        return healthLevel(message, i);
+    return shieldLevel(message, i);
 }
 
 static __forceinline void barVertex(float x, float y, unsigned int colour, float u, float v)
@@ -4549,7 +4557,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
     aside[1] = dword_7A38A0[(SINE_INDEX(flt_7A5DA0[number].angle + 1.5707964f) + 512) & 0x7FF];
     radius = dword_7E71C8->width * 0.3688f - 16.0f;
     at[0] = radius * along[0] + dword_7E71C8->cx;
-    at[1] = (radius * along[1]) * flat + dword_7E71C8->cy;
+    at[1] = radius * along[1] * flat + dword_7E71C8->cy;
     sub_1ED60(1);
     sub_19650(0);
     sub_19D70(2);
@@ -4601,7 +4609,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     on = message->healthy[i];
                     piece = &dword_4E6D80[i];
                     next = &dword_4E6D80[i + 1];
-                    level = levelOf(&message->unk0A0[i], &on);
+                    level = healthLevel(message, i);
                     x0 = left;
                     x1 = leftEnd;
                     u0 = 0.0f;
@@ -4610,7 +4618,7 @@ void sub_13AB60(struct Message *message, float x, float y, float scale, unsigned
                     on = message->shielded[i];
                     piece = &dword_4E6F28[i];
                     next = &dword_4E6F28[i + 1];
-                    level = levelOf(&message->unk0F0[i], &on);
+                    level = shieldLevel(message, i);
                     x0 = rightEnd;
                     x1 = right;
                     u0 = 1.0f;
@@ -7576,9 +7584,7 @@ void sub_148DC0(int player, Objective *objective, float delay)
     }
 }
 
-/* NONMATCHING: 3 of 133 instructions; in the first sub_41E30 the camera pointer is in ecx, not eax, and x0 is loaded before x1.
-   0x1490E0 and 0x149310 use the same inline function and match.
-   Differential test, seeds 1, 77, 5303: INCOMPLETE. */
+/* 0x1490E0 and 0x149310 use the same inline function for the text that slides in */
 void sub_148EE0(HudMessage *m)
 {
     unsigned int colour = 0x4069697F;

@@ -581,17 +581,17 @@ void sub_2AA6A0(Pillar *pillars, Cell **blocks, Vec3 *boss, float *bounds)
 
             centre[0] = pillars[i].pos[p->unkE4].x;
             centre[1] = pillars[i].pos[p->unkE4].z;
-            if (p->unkE4 + 1 < 4) {
-                float s = TO_FLOAT(sin(4.0f * (3.1415927f / 180.0)));
-                float c = TO_FLOAT(cos(4.0f * (3.1415927f / 180.0)));
-                for (j = p->unkE4 + 1; j < 4; j++) {
-                    way[0] = pillars[i].pos[j].x - centre[0];
-                    way[1] = pillars[i].pos[j].z - centre[1];
-                    pillars[i].pos[j].x = (s * way[1] + c * way[0]) + centre[0];
-                    pillars[i].pos[j].z = (c * way[1] - s * way[0]) + centre[1];
-                    if (sub_59DD0(pillars[i].props[j]->obj))
-                        sub_5F460(pillars[i].props[j], 2070, 0.0f, 1.0f);
-                }
+            for (j = p->unkE4 + 1; j < 4; j++) {
+                float s, c;
+
+                way[0] = pillars[i].pos[j].x - centre[0];
+                way[1] = pillars[i].pos[j].z - centre[1];
+                s = TO_FLOAT(sin(4.0f * (3.1415927f / 180.0)));
+                c = TO_FLOAT(cos(4.0f * (3.1415927f / 180.0)));
+                pillars[i].pos[j].x = s * way[1] + c * way[0] + centre[0];
+                pillars[i].pos[j].z = c * way[1] - s * way[0] + centre[1];
+                if (sub_59DD0(pillars[i].props[j]->obj))
+                    sub_5F460(pillars[i].props[j], 2070, 0.0f, 1.0f);
             }
             p->unkC0 += 4.0f;
             if (p->unkE4 == 0) {
@@ -1189,30 +1189,30 @@ void sub_2ADFA0(Drop *drops, float *mtx, Vec3 *pos, Plane *ray, float length, fl
 }
 
 /* a corner turned towards the viewer */
-#define TURNED(out, at, m, px, py) { \
-        (out).x = (at).x + ((py) * (m)[1] + (px) * (m)[0]); \
-        (out).y = (at).y + ((py) * (m)[5] + (px) * (m)[4]); \
-        (out).z = (at).z + ((py) * (m)[9] + (px) * (m)[8]); \
+#define TURNED(out, at, m, p) { \
+        (out)[0] = (at)[0] + ((p)[0] * (m)[0] + (p)[1] * (m)[1]); \
+        (out)[1] = (at)[1] + ((p)[0] * (m)[4] + (p)[1] * (m)[5]); \
+        (out)[2] = (at)[2] + ((p)[0] * (m)[8] + (p)[1] * (m)[9]); \
     }
-#define OPPOSITE(out, at, m, px, py) { \
-        (out).x = (at).x - ((py) * (m)[1] + (px) * (m)[0]); \
-        (out).y = (at).y - ((py) * (m)[5] + (px) * (m)[4]); \
-        (out).z = (at).z - ((py) * (m)[9] + (px) * (m)[8]); \
+#define OPPOSITE(out, at, m, p) { \
+        (out)[0] = (at)[0] - ((p)[0] * (m)[0] + (p)[1] * (m)[1]); \
+        (out)[1] = (at)[1] - ((p)[0] * (m)[4] + (p)[1] * (m)[5]); \
+        (out)[2] = (at)[2] - ((p)[0] * (m)[8] + (p)[1] * (m)[9]); \
     }
 #define PUT_CORNER(v, colour) { \
-        *g_vtxOut++ = (v).x; \
-        *g_vtxOut++ = (v).y; \
-        *g_vtxOut++ = (v).z; \
+        *g_vtxOut++ = (v)[0]; \
+        *g_vtxOut++ = (v)[1]; \
+        *g_vtxOut++ = (v)[2]; \
         *(unsigned int *)g_vtxOut++ = (colour); \
     }
 
 /* how much health is left, from 0 to 1: two arcs on opposite sides of pos. ring: 0 the angle at which they begin, 3 radius, 7 how far towards the viewer
    NONMATCHING: 89 of 669 instructions: order and registers of the products in the first loop, the step behind it and the left-over steps of the second loop; frame, constants, calls and jumps agree.
-   point has room for four, as the frame of the original shows; only two are used. difftest INCOMPLETE x3 (no conclusive run: the vertices go through the push buffer pointer) */
+   point has room for four, as the frame of the original shows; only two are used. That the corners are pairs and the points packed by three is taken from the PS2 demo of the
+   same game, an earlier state that draws something else: weak. difftest INCOMPLETE x3 (no conclusive run: the vertices go through the push buffer pointer) */
 void sub_2AE400(float *ring, Vec3 *pos, float amount, float *mtx)
 {
-    struct { float x, y, x2, y2; } corner[12];
-    Vec3 at, point[4];
+    float at[3], corner[12][2][2], point[4][3];
     float depth = ring[7];
     float angle = ring[0];
     int count = 1 - (int)(amount * -12.0f), i;
@@ -1220,9 +1220,9 @@ void sub_2AE400(float *ring, Vec3 *pos, float amount, float *mtx)
     unsigned int colour = sub_154D50(0x3014641E, 0x3000007F, amount);
     if (count > 12)
         count = 12;
-    at.x = mtx[2] * depth + pos->x;
-    at.y = mtx[6] * depth + pos->y;
-    at.z = mtx[10] * depth + pos->z;
+    at[0] = mtx[2] * depth + pos->x;
+    at[1] = mtx[6] * depth + pos->y;
+    at[2] = mtx[10] * depth + pos->z;
     sub_19650(2);
     if (count > 1) {
         float s, c;
@@ -1231,30 +1231,30 @@ void sub_2AE400(float *ring, Vec3 *pos, float amount, float *mtx)
             s = sin(angle) * ring[3];
             c = (float)cos(angle) * ring[3];
             angle += 0.28083935f;
-            corner[i].x = c;
-            corner[i].y = s;
-            corner[i].x2 = c * 0.7f;
-            corner[i].y2 = s * 0.7f;
-            TURNED(point[0], at, mtx, corner[i].x, corner[i].y);
-            TURNED(point[1], at, mtx, corner[i].x2, corner[i].y2);
+            corner[i][0][0] = c;
+            corner[i][0][1] = s;
+            corner[i][1][0] = c * 0.7f;
+            corner[i][1][1] = s * 0.7f;
+            TURNED(point[0], at, mtx, corner[i][0]);
+            TURNED(point[1], at, mtx, corner[i][1]);
             PUT_CORNER(point[0], colour);
             PUT_CORNER(point[1], colour);
         }
         s = SINE(end) * ring[3];
         c = COSINE(end) * ring[3];
-        corner[i].x = c;
-        corner[i].y = s;
-        corner[i].x2 = c * 0.7f;
-        corner[i].y2 = s * 0.7f;
-        TURNED(point[0], at, mtx, corner[i].x, corner[i].y);
-        TURNED(point[1], at, mtx, corner[i].x2, corner[i].y2);
+        corner[i][0][0] = c;
+        corner[i][0][1] = s;
+        corner[i][1][0] = c * 0.7f;
+        corner[i][1][1] = s * 0.7f;
+        TURNED(point[0], at, mtx, corner[i][0]);
+        TURNED(point[1], at, mtx, corner[i][1]);
         PUT_CORNER(point[0], colour);
         PUT_CORNER(point[1], colour);
         sub_1D380();
         sub_1CD90(2, 129, 0, count * 2, 0);
         for (i = 0; i < count; i++) {
-            OPPOSITE(point[0], at, mtx, corner[i].x, corner[i].y);
-            OPPOSITE(point[1], at, mtx, corner[i].x2, corner[i].y2);
+            OPPOSITE(point[0], at, mtx, corner[i][0]);
+            OPPOSITE(point[1], at, mtx, corner[i][1]);
             PUT_CORNER(point[0], colour);
             PUT_CORNER(point[1], colour);
         }

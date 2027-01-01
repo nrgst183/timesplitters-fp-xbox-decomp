@@ -366,7 +366,7 @@ void sub_3FCF0(float *w, float *h, char *text, int one)
                 x += size;
                 if (x > right)
                     right = x;
-                y = size + (line * height + (height * 0.5f) * raise);
+                y = line * height + raise * (height * 0.5f) + size;
                 if (y > bottom)
                     bottom = y;
             }
@@ -376,7 +376,7 @@ void sub_3FCF0(float *w, float *h, char *text, int one)
             if (letter == ',' && g_textUseSmallFont) {
                 sub_3FC90(text, &text);
                 x += g_font->unk1C * smallX;
-                y = (line + 1.0f) * smallHeight + (smallHeight * 0.5f) * raise;
+                y = line * smallHeight + raise * (smallHeight * 0.5f) + smallHeight;
                 if (x > right)
                     right = x;
                 if (y > bottom)
@@ -421,7 +421,7 @@ void sub_3FCF0(float *w, float *h, char *text, int one)
                 }
                 if (x > right)
                     right = x;
-                y = (shape->h + shape->y) * scaleY + line * height + (height * 0.5f) * raise;
+                y = line * height + raise * (height * 0.5f) + (shape->h + shape->y) * scaleY;
                 if (y > bottom)
                     bottom = y;
             }

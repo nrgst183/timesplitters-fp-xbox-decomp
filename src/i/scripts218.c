@@ -27,7 +27,7 @@ typedef struct Falling {
     int   unk24;
     Fx   *fx;                   /* 0x28 */
 } Falling;
-extern Falling dword_78D0E0;
+extern Falling dword_78D0E0[1];
 
 /* what the level keeps, 44 bytes */
 extern EmitterDef dword_78D120, dword_78D380, dword_78D560, dword_78D640, dword_78D720;
@@ -87,7 +87,7 @@ void sub_218EB0(void)
     b.x = 10.0f;
     b.y = 0.0f;
     b.z = 2.0f;
-    memset(&dword_78D0E0, 0, sizeof(dword_78D0E0));
+    memset(dword_78D0E0, 0, sizeof(dword_78D0E0));
     emitterHandleInit(&dword_78D554);
     emitterHandleInit(&dword_78D360);
     emitterDefInit(&dword_78D120, 0, 0, 1, 2.0f, 809, 0, 1.0f);
@@ -139,7 +139,7 @@ void sub_218EB0(void)
 
 static __forceinline void fallingNormalise(Vec3 *v)
 {
-    float square = (v->z * v->z + v->y * v->y) + v->x * v->x;
+    float square = v->x * v->x + v->y * v->y + v->z * v->z;
 
     if (square > 0.0000001f) {
         float inv = divSqrt(1.0f, square);
@@ -250,100 +250,90 @@ void sub_2196B0(Falling *thing)
     }
 }
 
-/* the lower and the upper corner of the box round a way */
-static __inline void lowerCorner(Vec3 *corner, Vec3 *from, Vec3 *way)
-{
-    int i;
-
-    for (i = 0; i < 3; i++)
-        if ((&from->x)[i] < (&from->x)[i] + (&way->x)[i])
-            (&corner->x)[i] = (&from->x)[i];
-        else
-            (&corner->x)[i] = (&from->x)[i] + (&way->x)[i];
-}
-
-static __inline void upperCorner(Vec3 *corner, Vec3 *from, Vec3 *way)
-{
-    int i;
-
-    for (i = 0; i < 3; i++)
-        if ((&from->x)[i] > (&from->x)[i] + (&way->x)[i])
-            (&corner->x)[i] = (&from->x)[i];
-        else
-            (&corner->x)[i] = (&from->x)[i] + (&way->x)[i];
-}
-
 #define TICK ((1.0f / dword_4E8CEC) * dword_4E794C)
 
-/* NONMATCHING: 38 of 248 instructions, 14 besides registers. Left: from 219d5c to 219da0 the original loads pos.x in front of the store of speed.y and multiplies speed.y by the tick,
-   ours loads it behind and multiplies the tick by speed.y; at 219de7, 219e41 and 219e57 ours copies pos.y and pos.z once more. lowerCorner and upperCorner are a guess, names and the
-   loop over the axes included: the original works pos + step out again behind each comparison; lines share the sum, and so does the same loop written in the case itself.
-   difftest INCOMPLETE (seeds 1, 77, 5303); 1,000 runs on made-up valid records, all of the code executed, are the same */
-/* one tick of it */
+
+#define SQ(x) ((x) * (x))
+#define DIST_SQ(a, b) (SQ((a).x - (b).x) + SQ((a).y - (b).y) + SQ((a).z - (b).z))
+
+/* one tick of what falls.
+   FORM UNCERTAIN, accepted by the maintainer under the rule for unusual forms (docs/STANDARDS.md): the body stands in a loop over a list of ONE thing. Shown by the PS2 demo of the same game (its file is dated November 2004;
+   0x360C78 there): a counter from 0, times 44, the size of a Falling, added to the address of the list (0x360CCC to 0x360CF0), one more, back while it is 0 or less (0x360D24, 0x360D28). Retail shows no
+   loop: that it still stood in this version is INFERRED. What fits it here: pos + step is worked out again behind each comparison (0x219D5C to 0x219E57), which a pointer, an index without the
+   loop, a do..while (0) or a loop that leaves its index unused do not give. Written with or without the pointer `thing` every byte comes out. The goto is ours: the demo sets a value and asks
+   behind the loop over the rooms, which was not compiled */
 void sub_219CA0(void)
 {
-    dword_78D0E0.time += TICK;
-    switch (dword_78D0E0.state) {
-    case 0:
-        sub_2196B0(&dword_78D0E0);
-        break;
-    case 1:
-        dword_78D0E0.pos.x += TICK * dword_78D0E0.speed.x;
-        dword_78D0E0.pos.y += TICK * dword_78D0E0.speed.y;
-        dword_78D0E0.pos.z += TICK * dword_78D0E0.speed.z;
-        if (dword_78D0E0.time > 3.0f)
-            dword_78D0E0.state = 0;
-        break;
-    case 2: {
-        Vec3 step, hit, normal, box[2];
-        int rooms[10];
-        int count, i;
+    int n;
 
-        hit.x = 0.0f;
-        hit.y = 0.0f;
-        hit.z = 0.0f;
-        dword_78D0E0.speed.y -= TICK * 9.8f;
-        step.x = TICK * dword_78D0E0.speed.x;
-        step.y = TICK * dword_78D0E0.speed.y;
-        step.z = TICK * dword_78D0E0.speed.z;
-        lowerCorner(&box[0], &dword_78D0E0.pos, &step);
-        upperCorner(&box[1], &dword_78D0E0.pos, &step);
-        count = bgFindRooms(0, box, rooms, 10);
-        for (i = 0; i < count; i++) {
-            if (sub_88C60(rooms[i], &dword_78D0E0.pos, &step, 0, &hit, &normal, 0, 0x2000070, 0, 0)) {
-                float loud;
+    for (n = 0; n < 1; n++) {
+        Falling *thing = &dword_78D0E0[n];
 
-                syncRand();
-                loud = (1200.0f - (((hit.x - dword_7B0CC0->unk27C.x) * (hit.x - dword_7B0CC0->unk27C.x))
-                                   + ((hit.y - dword_7B0CC0->unk27C.y) * (hit.y - dword_7B0CC0->unk27C.y))
-                                   + ((hit.z - dword_7B0CC0->unk27C.z) * (hit.z - dword_7B0CC0->unk27C.z)))) * 0.00083333335f;
-                dword_78D0E0.state = 3;
-                dword_78D0E0.pos.x = hit.x;
-                dword_78D0E0.pos.y = hit.y;
-                dword_78D0E0.pos.z = hit.z;
-                sub_EFBD0(39, -1, &hit, &normal, 0, 0, 0.0f, 1);
-                if (loud > 0.0f) {
-                    playerSetShake(g_players, loud * 0.5f, loud, loud * 0.2f);
-                    g_players->unkFBC = 2.75f;
-                    g_players->unkFC0 = MIN(0.9f, loud);
+        thing->time += TICK;
+        switch (thing->state) {
+        case 0:
+            sub_2196B0(thing);
+            break;
+        case 1:
+            thing->pos.x += TICK * thing->speed.x;
+            thing->pos.y += TICK * thing->speed.y;
+            thing->pos.z += TICK * thing->speed.z;
+            if (thing->time > 3.0f)
+                thing->state = 0;
+            break;
+        case 2: {
+            Vec3 step, hit, normal, box[2];
+            int rooms[10];
+            int count, i;
+
+            hit.x = 0.0f;
+            hit.y = 0.0f;
+            hit.z = 0.0f;
+            thing->speed.y -= TICK * 9.8f;
+            step.x = TICK * thing->speed.x;
+            step.y = TICK * thing->speed.y;
+            step.z = TICK * thing->speed.z;
+            box[0].x = MIN(thing->pos.x, thing->pos.x + step.x);
+            box[0].y = MIN(thing->pos.y, thing->pos.y + step.y);
+            box[0].z = MIN(thing->pos.z, thing->pos.z + step.z);
+            box[1].x = MAX(thing->pos.x, thing->pos.x + step.x);
+            box[1].y = MAX(thing->pos.y, thing->pos.y + step.y);
+            box[1].z = MAX(thing->pos.z, thing->pos.z + step.z);
+            count = bgFindRooms(0, box, rooms, 10);
+            for (i = 0; i < count; i++) {
+                if (sub_88C60(rooms[i], &thing->pos, &step, 0, &hit, &normal, 0, 0x2000070, 0, 0)) {
+                    float loud;
+
+                    syncRand();
+                    loud = (1200.0f - DIST_SQ(hit, dword_7B0CC0->unk27C)) * 0.00083333335f;
+                    thing->state = 3;
+                    thing->pos.x = hit.x;
+                    thing->pos.y = hit.y;
+                    thing->pos.z = hit.z;
+                    sub_EFBD0(39, -1, &hit, &normal, 0, 0, 0.0f, 1);
+                    if (loud > 0.0f) {
+                        playerSetShake(g_players, loud * 0.5f, loud, loud * 0.2f);
+                        g_players->unkFBC = 2.75f;
+                        g_players->unkFC0 = MIN(0.9f, loud);
+                    }
+                    fallingNormalise(&step);
+                    goto done;
                 }
-                fallingNormalise(&step);
-                goto done;
             }
+            if (thing->time > 10.0f) {
+                thing->state = 0;
+            } else {
+                thing->pos.x += step.x;
+                thing->pos.y += step.y;
+                thing->pos.z += step.z;
+            }
+        done:
+            fxSetPos(thing->fx, &thing->pos);
+            break;
         }
-        if (dword_78D0E0.time > 10.0f) {
-            dword_78D0E0.state = 0;
-        } else {
-            dword_78D0E0.pos.x += step.x;
-            dword_78D0E0.pos.y += step.y;
-            dword_78D0E0.pos.z += step.z;
+        case 3:
+            thing->state = 0;
+            break;
         }
-    done:
-        fxSetPos(dword_78D0E0.fx, &dword_78D0E0.pos);
-        break;
-    }
-    case 3:
-        dword_78D0E0.state = 0;
-        break;
     }
 }

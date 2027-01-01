@@ -4621,22 +4621,13 @@ void sub_E29D0(Projectile *p)
     }
 }
 
-static __forceinline void vecSet(Vec3 *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* the wave of a ring: hurts everybody between two distances in the plane it spreads in.
    The original compares inside the call that takes the absolute value: fabs(d < 1.5) */
-/* NONMATCHING: 2 of 163 instructions: the load of surface.z stands behind the difference in y instead of in front of it; size, stack, registers and all
-   other instructions are the same; difftest INCOMPLETE (seeds 1, 77, 5303: 42, 40 and at least 50 runs the same, none different, a third of the code) */
+/* dir belongs to the block that asks for it; declared with its value, Vec3 dir = { .. }, it gives the same bytes */
 static void sub_E81B0(Projectile *p)
 {
     float outer, inner;
     Vec3 box[2];
-    Vec3 dir;
     Damage damage;
     int rooms[10];
     int i, j, n;
@@ -4665,7 +4656,10 @@ static void sub_E81B0(Projectile *p)
                 square = SQUARE(at.x - p->unk01C.x) + SQUARE(at.z - p->unk01C.z);
 
                 if (square >= inner && square <= outer) {
-                    vecSet(&dir, at.x - prop->pos.x, at.y - prop->pos.y, at.z - prop->pos.z);
+                    Vec3 dir;
+                    dir.x = at.x - prop->pos.x;
+                    dir.y = at.y - prop->pos.y;
+                    dir.z = at.z - prop->pos.z;
                     if (ABSF((float)(p->surface.x * dir.x + p->surface.y * dir.y + p->surface.z * dir.z < 1.5f)) != 0.0f) {
                         sub_B91F0(&damage);
                         damage.unk14 = 48;
@@ -7697,8 +7691,9 @@ void sub_E5E60(Prop *prop)
 
 /* the shot of such a gun: twenty flat rays from the muzzle to the place it flies to, and the ball of light with its sparks on the way there;
    shakes the view of every player while it is young */
-/* NONMATCHING: 33 of 889 instructions, 14 without the registers: the registers of the first cross product (side.x has xmm0 in the original, dir.x here); size and stack are the same.
-   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run). 300 runs on made-up valid records, 887 of 889 instructions executed: none different */
+/* FORM UNCERTAIN, accepted by the maintainer under the rule for unusual forms (docs/STANDARDS.md): a start value nobody reads. Shown by the original: axis.z = 0 alone at 0xE4FBA, and dir in front of the cosine and the sine.
+   That x and y were cleared with it is a guess, no byte shows it; an initializer gives the same bytes, z alone does not match.
+   difftest INCOMPLETE (seeds 1, 77, 5303: no conclusive run); 300 runs on made-up valid records of the text before, 887 of 889 instructions executed: none different */
 void sub_E4EA0(Projectile *p)
 {
     int blend = sub_19650(2);
@@ -7714,14 +7709,16 @@ void sub_E4EA0(Projectile *p)
 
     for (i = 0; i < g_numPlayers; i++)
         playerAddShake(&g_players[i], 0.1f, (1.0f - way) * 2.0f, (1.0f - way) * 0.04f);
+    axis.x = 0.0f;
+    axis.y = 0.0f;
     axis.z = 0.0f;
     colour = ((int)((1.0f - way) * 127.0f) & 0xFF) | 0x7F7F6F00;
     angle = way * TURN;
-    axis.x = COSINE(angle);
-    axis.y = SINE(angle);
     dir.x = p->way.x;
     dir.y = p->way.y;
     dir.z = p->way.z;
+    axis.x = COSINE(angle);
+    axis.y = SINE(angle);
     cross(&side, &dir, &axis);
     inv = divSqrt(4.0f, side.x * side.x + side.y * side.y + side.z * side.z);
     side.x *= inv;

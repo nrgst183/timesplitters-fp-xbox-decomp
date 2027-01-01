@@ -12,11 +12,22 @@ Functions that do not match and are known to calculate something slightly differ
 | `0x4E2F0`, `src/b/geometry.c`: a turned box against glass | the order of two sums | 80 of 1,000, nearly all in the last bit | yes: seen in 1 of 1,400 |
 | `0x33B940`, `src/h/mapScript.c`: the nearest node | the order of a sum of squares | 37 of 1,000, constructed so that two nodes are equally far | yes: which of two equally distant nodes is chosen |
 
+### Two constructed cases with one contact more
+
+In two constructed cases the original finds four points of contact and our source finds five. Each was made from a test record by moving the centre of the box up or down. At the next smaller number both programs agree again.
+
+| Function | Height of the box's centre | Original | Ours |
+|---|---:|---:|---:|
+| `0x4C560` | 184.66342163085938 | 4 | 5 |
+| `0x4E2F0` | 13.808448791503906 | 4 | 5 |
+
+Both cases were measured before the source of these functions last changed in the fourteenth update, and were not run again. The 1,000 runs above were, with the same results. Whether such a position occurs in the game is not known.
+
 ## Only with invalid numbers
 
 If two operands are both NaN, the processor keeps the first one, so exchanged operands store a different NaN. With ordinary numbers these functions showed no difference from this cause:
 
-`0x777E0`, `0xC66F0`, `0xE8490`, `0x101B80`, `0x1028E0`, `0x108780`, `0x10D5E0`, `0x1EEBD0`, `0x251450`
+`0x777E0`, `0xC66F0`, `0xE8490`, `0x108780`, `0x10D5E0`, `0x1EEBD0`, `0x251450`
 
 ## In the FESL library
 
